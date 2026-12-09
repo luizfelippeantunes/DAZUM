@@ -108,10 +108,10 @@ const hdr=(t,back)=>`<header>${back?'<button class="ib" data-a="back" aria-label
 
 function homeView(){
  return `<main><div class="hero"><img src="${LOGO}" alt="DAZUM" width="96" height="96"><h1>DAZUM</h1><p>Sua pelada organizada</p></div>
- ${resumeCard()}
- <h2>Meus grupos</h2>
+ ${resumeCard()}${window.NV?NV.home():''}
+ <h2>${window.NV&&NV.uid()?'Peladas neste aparelho':'Meus grupos'}</h2>${window.NV&&NV.uid()?'<small>Até a próxima etapa, presença, sorteio, partidas e financeiro continuam aqui, salvos neste aparelho.</small>':''}
  ${D.groups.length?D.groups.map(g=>`<button class="card gc" style="width:100%" data-a="open" data-g="${g.id}"><span class="av">${esc((g.name.trim()[0]||'?').toUpperCase())}</span><span class="sp"><b>${esc(g.name)}</b><br><small>${esc(g.tipo)} · ${g.players.length} jogadores</small></span><span class="mut">›</span></button>`).join(''):'<p class="mut">Nenhum grupo ainda. Crie o primeiro para começar.</p>'}
- <button class="pri" style="width:100%;margin-top:8px" data-a="new">Criar grupo</button>${bkHtml()}</main>`;
+ <button class="${window.NV&&NV.uid()?'':'pri'}" style="width:100%;margin-top:8px" data-a="new">${window.NV&&NV.uid()?'Criar pelada neste aparelho':'Criar grupo'}</button>${bkHtml()}<p style="text-align:center;margin-top:24px"><small><a href="termos.html" target="_blank">Termos de Uso</a> · <a href="privacidade.html" target="_blank">Política de Privacidade</a></small></p></main>`;
 }
 const posSel=id=>`<select id="${id}" style="width:auto" aria-label="Posição">${POS.map(x=>`<option>${x}</option>`).join('')}</select>`;
 const addRow=(a,l)=>`<div class="row"><input type="text" id="pn" class="sp" placeholder="${l}" aria-label="${l}">${posSel('pp')}<label style="margin:0"><input type="checkbox" id="pm" checked> Mensalista</label><button class="pri" data-a="${a}">Adicionar</button></div>`;
@@ -241,7 +241,8 @@ function matchView(){
  return h;
 }
 function render(){
- const app=$('#app');
+ const app=$('#app'),nv=window.NV&&NV.view();
+ if(nv){app.innerHTML=nv+(V.out?outView():'');if(focus){const e=$('#'+focus);e&&e.focus();focus=null}return}
  app.innerHTML=(V.v==='match'&&D.match?matchView():V.v==='create'?createView():V.v==='group'&&G()?groupView():homeView())+(V.out?outView():'')+(V.rst?rstView():'');
  if(focus){const e=$('#'+focus);e&&e.focus();focus=null}
 }
@@ -560,7 +561,7 @@ function act(a,el){
  const g2=G();if(g2){if(g2.agenda)syncAuto(g2);if(g2.fin)syncFin(g2)}
  save();render();
 }
-document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el)act(el.dataset.a,el)});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(a.startsWith('n:')){if(window.NV)NV.act(a.slice(2),el);return}act(a,el)});
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset,g=G();
  if(d.in==='name')draft.name=t.value;
  else if(d.in==='pos'){g.players.find(x=>x.id===d.p).pos=t.value;save()}
@@ -573,6 +574,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='rn'){
 D.groups.forEach(g=>{syncAuto(g);syncFin(g)});
 setInterval(()=>{const m=D.match,e=$('#clock');if(m&&m.start&&e&&V.v==='match')e.textContent=fmtT(Date.now()-m.start)},500);
 render();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="nuvem.js"></script>
+<script>
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>

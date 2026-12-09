@@ -1,14 +1,19 @@
 // DAZUM service worker: faz o app abrir mesmo sem internet.
 // Ao publicar uma nova versão, aumente o número em VERSION.
-const VERSION = 'dazum-v1';
+const VERSION = 'dazum-v2';
 const SHELL = [
   './',
   './index.html',
+  './nuvem.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './icon-180.png'
+  './icon-180.png',
+  './termos.html',
+  './privacidade.html'
 ];
+// Arquivos de fora que podem ficar guardados (biblioteca do Supabase e fontes).
+const CDN = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -23,20 +28,26 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
-  const req = e.request;
+  const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET') return;
+  const own = url.origin === self.location.origin;
+  // Dados do Supabase (e qualquer outro site) nunca passam pelo cache.
+  if (!own && !CDN.includes(url.hostname)) return;
 
-  // Páginas: tenta a internet primeiro (para pegar a versão nova) e usa o cache se estiver offline.
-  if (req.mode === 'navigate') {
+  // Páginas e scripts do app: tenta a internet primeiro (para pegar a versão nova) e usa o cache se estiver offline.
+  if (req.mode === 'navigate' || (own && /\.(js|html|json)$/.test(url.pathname))) {
     e.respondWith(
       fetch(req)
-        .then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return res; })
-        .catch(() => caches.match('./index.html'))
+        .then(res => {
+          if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req.mode === 'navigate' ? './index.html' : req, copy)); }
+          return res;
+        })
+        .catch(() => caches.match(req.mode === 'navigate' ? './index.html' : req, {ignoreSearch: req.mode === 'navigate'}))
     );
     return;
   }
 
-  // Demais arquivos (ícones, fontes): usa o cache e atualiza em segundo plano.
+  // Ícones, fontes e a biblioteca do Supabase: usa o cache e atualiza em segundo plano.
   e.respondWith(
     caches.match(req).then(hit => {
       const net = fetch(req).then(res => {
