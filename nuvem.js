@@ -151,6 +151,7 @@ function memberEdit(m) {
   <div class="row" style="margin-top:10px"><button class="chip ${f.mensalista ? 'on' : ''}" data-a="n:fflag" data-v="mensalista">${f.mensalista ? 'Mensalista' : 'Avulso'}</button>${!f.mensalista && f.position === 'GK' ? `<button class="chip ${f.aluguel ? 'on' : ''}" data-a="n:fflag" data-v="aluguel">Aluguel</button>` : ''}<button class="chip ${f.status === 'ativo' ? 'on' : ''}" data-a="n:fflag" data-v="status">${f.status === 'ativo' ? 'Ativo' : 'Inativo'}</button>
   <span class="nt"><small>Nota adm.</small><button class="ic" data-a="n:fnota" data-d="-0.5" aria-label="Diminuir nota">−</button><b>${f.rating == null ? '–' : String(f.rating).replace('.', ',')}</b><button class="ic" data-a="n:fnota" data-d="0.5" aria-label="Aumentar nota">+</button></span></div>
   <div class="row" style="margin-top:12px"><button class="pri sp" data-a="n:memsave" data-id="${m.id}">Salvar</button><button class="sp" data-a="n:memcancel">Cancelar</button></div>
+  ${m.user_id ? '' : `<button style="width:100%;margin-top:8px" data-a="n:claim" data-id="${m.id}">🙋 Este jogador sou eu</button><small>Junta este cadastro à sua conta: você fica com o nome, a posição, a nota e o histórico dele.</small>`}
   <button class="dng ${N.rcf === m.id ? 'on' : ''}" style="width:100%;margin-top:8px" data-a="n:memdel" data-id="${m.id}">${N.rcf === m.id ? 'Toque de novo para remover do grupo' : 'Remover do grupo'}</button>${r == null ? '' : ''}</div>`;
 }
 
@@ -190,7 +191,7 @@ function cfgTab() {
   <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:16px"><input type="checkbox" ${f.ranking_open ? 'checked' : ''} data-nd="ranking_open"><span><b>Ranking aberto</b><br><small>Desmarcado: cada jogador vê só os próprios números, sem a posição no ranking. Administradores sempre veem tudo.</small></span></label>
   <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:12px"><input type="checkbox" ${f.cash_visible ? 'checked' : ''} data-nd="cash_visible"><span><b>Jogadores veem o saldo do caixa</b><br><small>Cada jogador sempre vê as próprias cobranças.</small></span></label>
   <button class="pri" style="width:100%;margin-top:14px" data-a="n:gsave">Salvar</button></div>
-  <h2>Importar jogadores</h2><div class="card"><small>Traz os jogadores de uma pelada deste aparelho (ou de um arquivo de backup) para este grupo, com posição, mensalista/avulso, aluguel e nota. Jogadores já importados são ignorados. O backup completo fica guardado para importarmos partidas e financeiro na próxima etapa.</small>
+  <h2>Importar jogadores</h2><div class="card"><small>Traz os jogadores de uma pelada deste aparelho (ou de um arquivo de backup) para este grupo, com posição, mensalista/avulso, aluguel e nota. Jogadores já importados são ignorados. Se você estiver na lista, depois abra o seu cadastro antigo em Jogadores e toque em "Este jogador sou eu". O backup completo fica guardado para importarmos partidas e financeiro na próxima etapa.</small>
   ${loc.length ? `<label for="im-g">Pelada deste aparelho</label><select id="im-g">${loc.map(x => `<option value="${esc(x.id)}">${esc(x.name)} · ${x.players.length} jogadores</option>`).join('')}</select><button class="pri" style="width:100%;margin-top:8px" data-a="n:import">Importar jogadores</button>` : ''}
   <label for="im-f">${loc.length ? 'Ou a partir de um arquivo de backup (.json)' : 'Arquivo de backup (.json)'}</label><input type="file" id="im-f" accept=".json,application/json,text/plain" data-nf="import"></div>
   <h2>Zona de perigo</h2><button class="dng ${N.gdcf ? 'on' : ''}" style="width:100%" data-a="n:gdel">${N.gdcf ? 'Toque de novo para excluir o grupo e todos os dados' : 'Excluir grupo'}</button>`;
@@ -299,6 +300,10 @@ async function act(a, el) {
       const r = await N.sb.from('group_members').update(up).eq('id', m.id); if (r.error) throw r.error;
       if (f.rating != null && f.rating !== N.rat[m.id]) { const q = await N.sb.from('member_admin_ratings').upsert({member_id: m.id, group_id: N.gid, rating: f.rating, updated_by: N.uid}); if (q.error) throw q.error; }
       N.ed = null; await loadGroup(); await loadGroups(); toast('Jogador atualizado');
+    });
+    case 'claim': return run(async () => {
+      const r = await N.sb.rpc('claim_member', {p_member_id: d.id}); if (r.error) throw r.error;
+      N.ed = null; await loadGroup(); await loadGroups(); toast('Pronto, esse cadastro agora é seu');
     });
     case 'memdel': if (N.rcf !== d.id) { N.rcf = d.id; return draw(); } N.rcf = null; return run(async () => {
       const r = await N.sb.from('group_members').delete().eq('id', d.id); if (r.error) throw r.error; N.ed = null; await loadGroup(); toast('Jogador removido');
