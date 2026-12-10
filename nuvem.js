@@ -45,6 +45,7 @@ st.textContent = `.avi{width:44px;height:44px;border-radius:50%;object-fit:cover
 .mrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font-weight:400;padding:10px 12px}.mrow .sp b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bdg{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}.lnk{word-break:break-all;font-size:13px;color:var(--mut)}
 .wa{color:var(--pri);font-weight:700;text-decoration:none;font-size:14px}
+.tabs .ti{position:relative}.tcnt{position:absolute;top:-6px;left:calc(100% - 4px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--b);color:#fff;font:800 11px/18px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--card2)}
 .badge.st-wait{color:var(--c);border-color:var(--c);font-weight:700}.neg{color:var(--b)}.pos{color:var(--pri)}
 .fcash{border-left:6px solid var(--pri)}.frow{padding:10px 12px;margin:6px 0}.frow.tap{cursor:pointer}.frow .bdg:empty{display:none}
 .fgrp{margin:6px 0;border:1px solid var(--bd);border-radius:14px;background:var(--card);padding:0 10px}.fgrp>summary{display:flex;align-items:center;gap:8px;padding:12px 2px;cursor:pointer;list-style:none}.fgrp>summary::-webkit-details-marker{display:none}.fgrp[open]{padding-bottom:6px}`;
@@ -379,11 +380,11 @@ function pelTab() {
 
 function grupoView() {
   const g = N.g, adm = isAdm(), tabs = [['pel', '📅', 'Pelada'], ['jog', '👥', 'Jogadores'], ['est', '📊', 'Ranking']].concat(g && g.fin_enabled ? [['fin', '💰', 'Financeiro']] : [], adm ? [['conv', '🔗', 'Convites'], ['cfg', '⚙️', 'Ajustes']] : []);
-  const finDot = finMgr() && N.fin && N.fin.pay.some(p => p.status === 'pendente');
+  const cnt = {pel: adm ? N.nts.length : 0, jog: adm ? N.mem.filter(m => m.status === 'pendente').length : 0, fin: finMgr() && N.fin ? N.fin.pay.filter(p => p.status === 'pendente').length : 0};
   if (!g) return head('Carregando…', 'home') + '<main><p class="mut">Carregando o grupo…</p></main>';
   const t = tabs.find(x => x[0] === N.tab) ? N.tab : 'pel';
   return `<header><button class="ib" data-a="n:home" aria-label="Voltar">‹</button>${crest(g.crest_path, g.name, 1)}<h1>${esc(g.name)}</h1><span class="badge" style="background:transparent;color:#cfd8d3;border-color:rgba(255,255,255,.25)">${esc(ROLE[myRole()] || '')}</span></header><main>` +
-    `<div class="tabs">${tabs.map(([k, i, l]) => `<button class="${t === k ? 'on' : ''}" data-a="n:tab" data-v="${k}"><span class="ti">${i}</span>${l}${(k === 'pel' && adm && N.nts.length) || (k === 'jog' && adm && N.mem.some(m => m.status === 'pendente')) || (k === 'fin' && finDot) ? ' •' : ''}</button>`).join('')}</div>` +
+    `<div class="tabs">${tabs.map(([k, i, l]) => `<button class="${t === k ? 'on' : ''}" data-a="n:tab" data-v="${k}"><span class="ti">${i}${cnt[k] ? `<b class="tcnt">${cnt[k] > 99 ? '99+' : cnt[k]}</b>` : ''}</span>${l}</button>`).join('')}</div>` +
     (t === 'conv' ? convTab() : t === 'cfg' ? cfgTab() : t === 'fin' ? finTab() : t === 'jog' ? jogTab() : t === 'est' ? estTab() : pelTab()) + '</main>';
 }
 
@@ -1538,7 +1539,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '2C',
+  ver: '2C.1',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,

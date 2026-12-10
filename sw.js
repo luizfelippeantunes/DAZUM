@@ -1,6 +1,6 @@
 // DAZUM service worker: faz o app abrir mesmo sem internet.
 // Ao publicar uma nova versão, aumente o número em VERSION.
-const VERSION = 'dazum-v9';
+const VERSION = 'dazum-v10';
 const SHELL = [
   './',
   './index.html',
