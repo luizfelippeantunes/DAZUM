@@ -30,14 +30,15 @@ st.textContent = `.avi{width:44px;height:44px;border-radius:50%;object-fit:cover
 .apanel{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 8px;padding:10px;border:1px dashed var(--bd);border-radius:12px}.apanel button{min-height:40px;padding:0 12px;font-size:14px}.apanel select{width:auto;min-height:40px}
 .warnbox{border-left:6px solid var(--c)}
 .field{position:relative;aspect-ratio:2/3;border-radius:18px;margin:6px 0;overflow:hidden;background:repeating-linear-gradient(180deg,#2f8f46 0 10%,#2a8540 10% 20%)}.field.halfonly{aspect-ratio:4/3}
-.fs{position:absolute;transform:translate(-50%,-50%);width:84px}.fp{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:0;min-height:0;width:100%;color:#fff;font-weight:800;cursor:default}button.fp{cursor:pointer}
+.fs{position:absolute;transform:translate(-50%,-50%);width:84px}.fp{display:flex;flex-direction:column;align-items:center;gap:9px;background:none;border:0;padding:0;min-height:0;width:100%;color:#fff;font-weight:800;cursor:default}button.fp{cursor:pointer}
 .fpi{position:relative;display:block;width:50px;height:50px;border-radius:50%;box-shadow:0 0 0 3px var(--tc),0 0 0 5px #fff,0 4px 10px rgba(0,0,0,.35)}.fpi img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:#d9dfdc}
 .fpi i{position:absolute;left:-8px;top:-8px;min-width:22px;height:22px;border-radius:11px;font:800 12px/22px Inter,system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px #fff}
-.fpn{font-size:12px;line-height:1.1;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.8);max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fpn small{font-size:10px;opacity:.85}
+.fpn{font-size:12px;line-height:1.15;text-align:center;color:#fff;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 3px rgba(0,0,0,.9);max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fpn small{font-size:10px;color:#fff;font-weight:800}
+.fwrap{max-width:540px;margin:0 auto}
 .fp.sel .fpi{box-shadow:0 0 0 3px var(--tc),0 0 0 6px #ffd400,0 4px 12px rgba(0,0,0,.4)}
-.bench{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}.bench>small{font-weight:800;letter-spacing:.06em;color:var(--mut);margin-right:4px}.bench .fp{width:68px;color:var(--tx)}.bench .fpn{text-shadow:none;max-width:68px}.fp.sm .fpi{width:40px;height:40px}
+.bench{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}.bench>small{font-weight:800;letter-spacing:.06em;color:var(--mut);margin-right:4px}.bench .fp{width:68px;color:var(--tx)}.bench .fpn{text-shadow:none;color:var(--tx);max-width:68px}.bench .fpn small{color:var(--tx)}.fp.sm .fpi{width:40px;height:40px}
 .fh{margin-top:10px}.fdot{display:inline-block;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 2px var(--bd);vertical-align:-1px;margin-right:6px}
-@media (max-width:420px){.fs{width:70px}.fpi{width:42px;height:42px}.fpn{font-size:11px;max-width:70px}}.vagas{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+@media (max-width:460px){.fs{width:74px}.fpi{width:42px;height:42px}.fpn{font-size:11px;max-width:74px}.fp{gap:8px}}.vagas{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .gbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font-weight:400}.or{display:flex;align-items:center;gap:10px;color:var(--mut);margin:16px 0}.or:before,.or:after{content:"";flex:1;border-top:1px solid var(--bd)}
 .gbtn-g{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fff;color:#1f1f1f;border:1px solid #dadce0;font-weight:700}
 .note{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:10px 0;color:var(--mut);font-size:14px}.err{color:var(--b);font-weight:600}
@@ -86,6 +87,7 @@ async function afterLogin(user) {
   await loadGroups();
   const code = localStorage.getItem('dazum-convite');
   if (code && done) await openInvite(code);
+  else if (done && N.openG && N.groups.some(x => x.group_id === N.openG && x.status === 'ativo')) { const g0 = N.openG; N.openG = null; setTimeout(() => act('open', {dataset: {id: g0}}), 0); }
 }
 async function loadGroups() {
   const r = await N.sb.from('group_members').select('id,role,status,group_id,display_name,groups(name,crest_path,field_type)').eq('user_id', N.uid);
@@ -203,6 +205,7 @@ const recoveryView = () => head('Nova senha') + `<main><label for="np1">Nova sen
 function perfilView() {
   return head('Meu perfil', 'home') + `<main>${profileForm(false)}
   <h2>Meus grupos</h2><small>O apelido do perfil é só a sugestão inicial. Em cada grupo você pode ter um apelido diferente.</small>${N.groups.length ? N.groups.map(x => `<div class="card"><div class="row">${crest(x.groups.crest_path, x.groups.name, 1)}<span class="sp"><b>${esc(x.groups.name)}</b></span>${bd(x.status === 'pendente' ? 'aguardando aprovação' : ROLE[x.role])}</div>${x.status === 'pendente' ? '' : `<div class="row" style="margin-top:8px"><input type="text" id="gn-${x.group_id}" class="sp" maxlength="40" value="${esc(x.display_name || '')}" aria-label="Apelido em ${esc(x.groups.name)}"><button data-a="n:gname" data-id="${x.group_id}">Salvar apelido</button></div>`}</div>`).join('') : '<p class="mut">Você ainda não participa de nenhum grupo.</p>'}
+  ${pushCard()}
   <h2>Conta</h2><button style="width:100%" data-a="n:signout">Sair da conta</button>
   <button class="dng ${N.dcf ? 'on' : ''}" style="width:100%;margin-top:10px" data-a="n:delacc">${N.dcf ? 'Toque de novo para excluir a conta' : 'Excluir minha conta'}</button>
   <small>Ao excluir, seu perfil, foto e WhatsApp são apagados. Suas estatísticas continuam nos grupos como jogador sem conta.</small>${legal}</main>`;
@@ -385,7 +388,8 @@ function homeBlock() {
 function homeBlock0() {
   if (!N.uid) return `<div class="card row"><span class="sp"><b>Grupos online</b><br><small>Entre na sua conta para acessar os grupos.</small></span><button class="pri" data-a="n:tologin">Entrar</button></div>`;
   const me = N.me || {};
-  return (N.offline ? '<div class="note">📴 Sem conexão com a nuvem agora. Partidas em andamento continuam funcionando e sincronizam quando a internet voltar.</div>' : '') + `<button class="card gbtn" data-a="n:perfil">${avatar(me.photo_path, me.nickname)}<span class="sp"><b>${esc(me.nickname || 'Meu perfil')}</b><br><small>${esc(me.full_name || '')}</small></span><span class="mut">Meu perfil ›</span></button>
+  const ask = N.push.st === 'inativo' && !localStorage.getItem('dazum-push-ask') && N.groups.length ? `<div class="card" style="border-left:6px solid var(--a)"><b>🔔 Receba os avisos no celular</b><br><small>Pedidos, aprovação, vaga confirmada e pelada cancelada.</small><div class="row" style="margin-top:8px"><button class="pri sp" data-a="n:pushon">Ativar</button><button class="sp ghost" data-a="n:pushlater">Agora não</button></div></div>` : '';
+  return ask + (N.offline ? '<div class="note">📴 Sem conexão com a nuvem agora. Partidas em andamento continuam funcionando e sincronizam quando a internet voltar.</div>' : '') + `<button class="card gbtn" data-a="n:perfil">${avatar(me.photo_path, me.nickname)}<span class="sp"><b>${esc(me.nickname || 'Meu perfil')}</b><br><small>${esc(me.full_name || '')}</small></span><span class="mut">Meu perfil ›</span></button>
   <h2>Grupos online</h2>` + (N.groups.length ? N.groups.map(x => `<button class="card gbtn" data-a="n:open" data-id="${x.group_id}" ${x.status === 'pendente' ? 'disabled' : ''}>${crest(x.groups.crest_path, x.groups.name)}<span class="sp"><b>${esc(x.groups.name)}</b><br><small>${esc(x.groups.field_type)} · ${x.status === 'pendente' ? 'aguardando aprovação' : ROLE[x.role]}</small></span>${(N.liveG && N.liveG[x.group_id]) || (N.live && N.live.gid === x.group_id) ? '<span class="badge" style="background:var(--b);color:#fff;border-color:var(--b);font-weight:800">🔴 AO VIVO</span>' : ''}${N.pendG && N.pendG[x.group_id] ? `<span class="badge" style="background:var(--b);color:#fff;border-color:var(--b);font-weight:800">${N.pendG[x.group_id]}</span>` : ''}<span class="mut">›</span></button>`).join('') : '<p class="mut">Você ainda não participa de nenhum grupo online. Peça o link de convite ao administrador.</p>') +
     (N.owner ? `<div class="row" style="margin-top:8px"><input type="text" id="ng-n" class="sp" maxlength="60" placeholder="Nome do novo grupo" aria-label="Nome do novo grupo"><button class="pri" data-a="n:gcreate">Criar grupo online</button></div>` : '');
 }
@@ -451,7 +455,7 @@ async function act(a, el) {
       await N.sb.auth.signOut(); toast('Conta excluída');
     });
     case 'home': unsubscribe(); N.v = null; N.g = null; N.ed = null; N.pid = null; N.pform = null; N.pa = null; N.warn = false; localStorage.removeItem('dazum-convite'); V.v = 'home'; return run(loadGroups);
-    case 'perfil': N.v = 'perfil'; N.f = {full_name: N.me.full_name, nickname: N.me.nickname, position: N.me.position, whatsapp: N.wa || ''}; markSaved('perfil'); return draw();
+    case 'perfil': pushCheck().then(draw); N.v = 'perfil'; N.f = {full_name: N.me.full_name, nickname: N.me.nickname, position: N.me.position, whatsapp: N.wa || ''}; markSaved('perfil'); return draw();
     case 'join': return run(async () => {
       const r = await N.sb.rpc('join_group', {p_code: N.invCode}); if (r.error) throw r.error;
       localStorage.removeItem('dazum-convite'); await loadGroups(); toast('Pedido enviado. Aguarde a aprovação.');
@@ -526,6 +530,9 @@ async function act(a, el) {
     case 'lstart': { const p = N.pel.find(x => x.id === N.pid); return startLive(p, Number(d.i), Number(d.j)); }
     case 'lresume': return goLive();
     case 'astop': return alarmOff();
+    case 'pushon': return pushOn();
+    case 'pushoff': return pushOff();
+    case 'pushlater': localStorage.setItem('dazum-push-ask', 'depois'); return draw();
     case 'lgo': case 'lgoal': case 'lstep': case 'lcancel': case 'lpick': case 'ldef': case 'lundo': case 'lend': case 'lexit': return liveAct(a, d);
     case 'mdet': N.mid = d.id; N.mdcf = false; N.ee = null; window.scrollTo(0, 0); return draw();
     case 'eedit': return eeOpen(d.c, d.id || null);
@@ -877,16 +884,19 @@ function teamLayout(p, i) {
     const ord = [...p.ordem[i].filter(id => ln.includes(id)), ...ln.filter(id => !p.ordem[i].includes(id))];
     ord.forEach((id, k) => num[id] = k + 1); field = ord.slice(0, o.linha || 6); bench = ord.slice(o.linha || 6);
   }
-  const by = ps => field.filter(id => posOf(id) === ps).sort((a, b) => (num[a] || 99) - (num[b] || 99) || nameOf(a).localeCompare(nameOf(b), 'pt-BR'));
-  const rows = [by('ZAG'), by('MEI'), by('ATA')].filter(r => r.length).flatMap(r => r.length > 4 ? [r.slice(0, Math.ceil(r.length / 2)), r.slice(Math.ceil(r.length / 2))] : [r]);
-  return {gk, rows, bench, num};
+  field = [...field].sort((a, b) => (num[a] || 99) - (num[b] || 99) || nameOf(a).localeCompare(nameOf(b), 'pt-BR'));
+  return {gk, field, bench, num};
 }
 // posições (em % do campo) de um time; top = time de cima
 function spots(lay, top) {
   const out = [], Y = y => top ? y : 100 - y;
-  lay.gk.forEach((id, j) => out.push({id, x: (j + 1) / (lay.gk.length + 1) * 100, y: Y(8)}));
-  const R = lay.rows.length;
-  lay.rows.forEach((r, k) => { const y = R === 1 ? 28 : 18 + (37 - 18) * k / (R - 1); r.forEach((id, j) => out.push({id, x: (j + 1) / (r.length + 1) * 100, y: Y(y)})); });
+  // goleiro perto do gol; os outros em fileiras iguais (2, 3 ou 4 por fileira), sem se amontoar
+  lay.gk.forEach((id, j) => out.push({id, x: (j + 1) / (lay.gk.length + 1) * 100, y: Y(9)}));
+  const f = lay.field, n = f.length, cols = n <= 4 ? 2 : n <= 6 ? 3 : 4, R = Math.ceil(n / cols);
+  for (let k = 0; k < R; k++) {
+    const row = f.slice(k * cols, (k + 1) * cols), y = R === 1 ? 30 : 24 + (42 - 24) * k / (R - 1);
+    row.forEach((id, j) => out.push({id, x: (j + 1) / (row.length + 1) * 100, y: Y(y)}));
+  }
   return out;
 }
 const FIELD_SVG = '<svg viewBox="0 0 100 150" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true"><g fill="none" stroke="rgba(255,255,255,.75)" stroke-width=".6"><rect x="3" y="3" width="94" height="144" rx="1"/><line x1="3" y1="75" x2="97" y2="75"/><circle cx="50" cy="75" r="12"/><rect x="25" y="3" width="50" height="20"/><rect x="38" y="3" width="24" height="8"/><rect x="25" y="127" width="50" height="20"/><rect x="38" y="139" width="24" height="8"/></g><circle cx="50" cy="75" r=".9" fill="rgba(255,255,255,.8)"/></svg>';
@@ -898,13 +908,13 @@ function fieldHtml(p, adm) {
     return `<div class="fh" style="--tc:${hex6(c.c)}"><span class="fdot" style="background:${hex6(c.c)}"></span><b>Time ${esc(c.n)}</b> <small>${t.length} jogadores${adm ? ' · nota média ' + avg : ''}</small>
     ${adm ? `<div class="row" style="margin:6px 0 2px;gap:6px">${COLORS.map((cc, k) => `<button class="sw ${c.c === cc.c ? 'on' : ''}" style="background:${cc.c}" data-a="n:tcor" data-t="${i}" data-k="${k}" aria-label="Cor ${cc.n}"></button>`).join('')}<input type="color" class="swc" data-np="tcor" data-t="${i}" value="${hex6(c.c)}" aria-label="Outra cor">${N.sel && !t.includes(N.sel) ? `<button class="pc" data-a="n:tmove" data-t="${i}">+ Mover para cá</button>` : ''}</div>` : ''}</div>`; };
   const bench = (i, lay) => lay.bench.length ? `<div class="bench"><small>Banco</small>${lay.bench.map(id => pl(id, hex6(((p.colors || [])[i] || {}).c), lay.num[id], 1)).join('')}</div>` : '';
-  const half = (i, top) => { const lay = teamLayout(p, i), c = hex6(((p.colors || [])[i] || {}).c); return {lay, html: spots(lay, top).map(sp => `<div class="fs" style="left:${sp.x}%;top:${sp.y}%">${pl(sp.id, c, lay.num[sp.id])}</div>`).join('')}; };
+  const half = (i, top, only) => { const lay = teamLayout(p, i), c = hex6(((p.colors || [])[i] || {}).c); return {lay, html: spots(lay, top).map(sp => `<div class="fs" style="left:${sp.x}%;top:${only ? sp.y * 2 : sp.y}%">${pl(sp.id, c, lay.num[sp.id])}</div>`).join('')}; };
   let h = '';
   for (let i = 0; i < T.length; i += 2) {
-    const A = half(i, true), B = i + 1 < T.length ? half(i + 1, false) : null;
-    h += head(i) + bench(i, A.lay) + `<div class="field${B ? '' : ' halfonly'}">${FIELD_SVG}${A.html}${B ? B.html : ''}</div>` + (B ? bench(i + 1, B.lay) + head(i + 1) : '');
+    const only = i + 1 >= T.length, A = half(i, true, only), B = only ? null : half(i + 1, false);
+    h += head(i) + bench(i, A.lay) + `<div class="field${B ? '' : ' halfonly'}">${B ? FIELD_SVG : ''}${A.html}${B ? B.html : ''}</div>` + (B ? bench(i + 1, B.lay) + head(i + 1) : '');
   }
-  return h;
+  return `<div class="fwrap">${h}</div>`;
 }
 function teamsHtml(p, adm) {
   if (!p.teams) return '';
@@ -951,7 +961,7 @@ async function drawTeams(p) {
     if (num) { x.beginPath(); x.arc(cx - r * .78, cy - r * .78, r * .38, 0, 7); x.fillStyle = c; x.fill(); x.lineWidth = 3; x.strokeStyle = '#fff'; x.stroke(); x.fillStyle = ink(c); x.font = F(800, Math.round(r * .42)); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(num, cx - r * .78, cy - r * .76); }
     let nm = nameOf(id) + (posOf(id) === 'GK' ? ' (GK)' : ''); x.font = F(800, nameSz); x.textAlign = 'center'; x.textBaseline = 'top';
     while (x.measureText(nm).width > r * 3.4 && nm.length > 4) nm = nm.slice(0, -2) + '…';
-    x.lineWidth = 6; x.strokeStyle = 'rgba(0,0,0,.55)'; x.strokeText(nm, cx, cy + r + 12); x.fillStyle = '#fff'; x.fillText(nm, cx, cy + r + 12); x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+    x.lineWidth = 6; x.strokeStyle = 'rgba(0,0,0,.55)'; x.strokeText(nm, cx, cy + r + 20); x.fillStyle = '#fff'; x.fillText(nm, cx, cy + r + 20); x.textAlign = 'left'; x.textBaseline = 'alphabetic';
   };
   const headRow = (i, y) => { const c = (p.colors || [])[i] || COLORS[i]; x.beginPath(); x.arc(pad + 16, y + 30, 16, 0, 7); x.fillStyle = hex6(c.c); x.fill(); x.lineWidth = 3; x.strokeStyle = '#fff'; x.stroke();
     x.fillStyle = '#fff'; x.font = F(800, 36); x.fillText('Time ' + c.n, pad + 46, y + 43); return y + headH; };
@@ -1348,6 +1358,51 @@ async function importMatches() {
   toast(novas ? novas + ' partida(s) importada(s)' : 'Nenhuma partida nova para importar');
 }
 
+/* ================= Notificações no celular ================= */
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const pushOk = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+N.push = {st: 'checando'};
+async function pushCheck() {
+  if (!pushOk()) { N.push.st = isIOS && !standalone() ? 'ios-instalar' : 'sem-suporte'; return; }
+  if (Notification.permission === 'denied') { N.push.st = 'bloqueado'; return; }
+  try { const reg = await navigator.serviceWorker.getRegistration(); const sub = reg && await reg.pushManager.getSubscription(); N.push.st = sub ? 'ativo' : 'inativo'; }
+  catch (e) { N.push.st = 'inativo'; }
+}
+const fromB64u = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); s += '='.repeat((4 - s.length % 4) % 4); return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
+async function pushOn() {
+  if (!pushOk()) return toast(isIOS ? 'No iPhone, instale o app na tela de início e abra por ele para ativar.' : 'Este navegador não aceita notificações.');
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') { N.push.st = perm === 'denied' ? 'bloqueado' : 'inativo'; draw(); return toast('Permissão de notificação não concedida.'); }
+  await run(async () => {
+    const reg = await navigator.serviceWorker.ready;
+    const k = await N.sb.functions.invoke('push', {body: {action: 'key'}});
+    if (k.error || !k.data || !k.data.key) throw new Error('As notificações ainda não foram configuradas no servidor.');
+    let sub = await reg.pushManager.getSubscription();
+    if (sub) { const cur = sub.options && sub.options.applicationServerKey ? btoaKey(sub.options.applicationServerKey) : null; if (cur && cur !== k.data.key) { await sub.unsubscribe(); sub = null; } }
+    sub = sub || await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: fromB64u(k.data.key)});
+    const j = sub.toJSON();
+    const r = await N.sb.rpc('save_push_sub', {p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_ua: navigator.userAgent});
+    if (r.error) throw r.error;
+    N.push.st = 'ativo'; localStorage.setItem('dazum-push-ask', 'feito'); toast('🔔 Notificações ativadas neste aparelho');
+  });
+}
+const btoaKey = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+async function pushOff() {
+  await run(async () => {
+    const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription();
+    if (sub) { await N.sb.from('push_subs').delete().eq('endpoint', sub.endpoint); await sub.unsubscribe(); }
+    N.push.st = 'inativo'; toast('Notificações desativadas neste aparelho');
+  });
+}
+function pushCard() {
+  const st = N.push.st;
+  const txt = {ativo: '🔔 Ativadas neste aparelho.', inativo: 'Desativadas neste aparelho.', bloqueado: 'Bloqueadas nas configurações do navegador. Para liberar: toque no cadeado ao lado do endereço (ou nas configurações do app) → Notificações → Permitir.',
+    'ios-instalar': 'No iPhone, as notificações só funcionam com o app instalado: Safari → Compartilhar → Adicionar à Tela de Início, e abra o DAZUM pelo ícone.', 'sem-suporte': 'Este navegador não aceita notificações. No Android, use o Chrome.', checando: 'Verificando…'}[st] || '';
+  return `<h2>Notificações</h2><div class="card"><small>Avisos de pedidos para entrar e desistências (administradores), aprovação no grupo, vaga confirmada e pelada cancelada.</small><p style="margin:8px 0 0">${txt}</p>
+  ${st === 'inativo' ? '<button class="pri" style="width:100%;margin-top:10px" data-a="n:pushon">🔔 Ativar notificações</button>' : st === 'ativo' ? '<button style="width:100%;margin-top:10px" data-a="n:pushoff">Desativar neste aparelho</button>' : ''}</div>`;
+}
+
 /* ---------------- integração com o app ---------------- */
 window.NV = {
   view() {
@@ -1363,7 +1418,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '2B.2',
+  ver: '2B.3.1',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,
@@ -1390,6 +1445,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.i
 function init() {
   const q = new URLSearchParams(location.search), code = q.get('convite');
   if (code) localStorage.setItem('dazum-convite', code.slice(0, 40));
+  const gq = q.get('g'); if (gq && /^[0-9a-f-]{36}$/i.test(gq)) N.openG = gq;
+  pushCheck().then(() => { if (N.uid) draw(); });
   if (!window.supabase || !window.supabase.createClient) { N.off = true; N.gate = null; draw(); return; }
   N.sb = window.supabase.createClient(SB_URL, SB_KEY, {auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce'}});
   N.skip = localStorage.getItem('dazum-skip') === '1';
