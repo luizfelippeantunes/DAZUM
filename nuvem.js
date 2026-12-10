@@ -32,7 +32,8 @@ st.textContent = `.avi{width:44px;height:44px;border-radius:50%;object-fit:cover
 .field{position:relative;aspect-ratio:2/3;border-radius:18px;margin:6px 0;overflow:hidden;background:repeating-linear-gradient(180deg,#2f8f46 0 10%,#2a8540 10% 20%)}.field.halfonly{aspect-ratio:4/3}
 .fs{position:absolute;transform:translate(-50%,-50%);width:84px}.fp{display:flex;flex-direction:column;align-items:center;gap:9px;background:none;border:0;padding:0;min-height:0;width:100%;color:#fff;font-weight:800;cursor:default}button.fp{cursor:pointer}
 .fpi{position:relative;display:block;width:50px;height:50px;border-radius:50%;box-shadow:0 0 0 3px var(--tc),0 0 0 5px #fff,0 4px 10px rgba(0,0,0,.35)}.fpi img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:#d9dfdc}
-.fpi i{position:absolute;left:-8px;top:-8px;min-width:22px;height:22px;border-radius:11px;font:800 12px/22px Inter,system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px #fff}
+.fpi i{position:absolute;right:-9px;bottom:-3px;min-width:19px;height:19px;padding:0 3px;border-radius:10px;font:800 11px/19px Inter,system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px #fff}
+.fpos{position:absolute;left:-10px;top:-7px;height:16px;padding:0 4px;border-radius:8px;background:#fff;color:#111;font:800 9px/16px Inter,system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 0 0 1.5px var(--tc),0 1px 3px rgba(0,0,0,.35)}
 .fpn{font-size:12px;line-height:1.15;text-align:center;color:#fff;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 3px rgba(0,0,0,.9);max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fpn small{font-size:10px;color:#fff;font-weight:800}
 .fwrap{max-width:540px;margin:0 auto}
 .fp.sel .fpi{box-shadow:0 0 0 3px var(--tc),0 0 0 6px #ffd400,0 4px 12px rgba(0,0,0,.4)}
@@ -57,7 +58,7 @@ document.head.appendChild(st);
 
 const pub = (b, p) => p ? N.sb.storage.from(b).getPublicUrl(p).data.publicUrl : '';
 const ini = s => esc(((s || '').trim()[0] || '?').toUpperCase());
-const avatar = (path, name, lg) => path ? `<img class="avi${lg ? ' lg' : ''}" src="${esc(pub('avatars', path))}" alt="">` : `<span class="avi${lg ? ' lg' : ''}">${ini(name)}</span>`;
+const avatar = (path, name, lg) => path ? `<img class="avi${lg ? ' lg' : ''}" src="${esc(/^https?:/.test(path) ? path : pub('avatars', path))}" alt="">` : `<span class="avi${lg ? ' lg' : ''}">${ini(name)}</span>`;
 const crest = (path, name, sm) => path ? `<img class="crest${sm ? ' sm' : ''}" src="${esc(pub('crests', path))}" alt="">` : `<span class="av"${sm ? ' style="width:30px;height:30px;font-size:14px;border-radius:9px"' : ''}>${ini(name)}</span>`;
 const bd = (t, c) => `<span class="badge ${c || ''}">${esc(t)}</span>`;
 const fail = (e, m) => { console.error(e); toast(m || (e && e.message) || 'Algo deu errado. Tente de novo.'); };
@@ -234,7 +235,8 @@ function conviteView() {
 
 function memberEdit(m) {
   const f = N.f, r = N.rat[m.id];
-  return `<div class="card" data-sc="me-${m.id}"><label for="me-n" style="margin-top:0">Nome no grupo</label><input type="text" id="me-n" maxlength="40" value="${esc(f.display_name)}" data-nd="display_name">
+  return `<div class="card" data-sc="me-${m.id}"><div class="row" style="flex-wrap:nowrap;margin-bottom:6px">${avatar(memPhoto(m), m.display_name, 1)}<div class="sp"><label class="pc" style="display:inline-flex;align-items:center;cursor:pointer;margin:0;font-weight:600;border:1px solid var(--bd);background:var(--card);min-height:40px">📷 ${m.photo_path ? 'Trocar foto' : 'Adicionar foto'}<input type="file" accept="image/*" data-nf="mphoto:${m.id}" style="display:none"></label>${m.photo_path ? ` <button class="ghost" style="min-height:40px" data-a="n:mphdel" data-id="${m.id}">Remover</button>` : ''}<br><small>${m.photo_path ? 'Foto definida pelo grupo: aparece no lugar da foto do perfil.' : m.user_id ? 'Hoje aparece a foto do perfil. Uma foto do grupo fica no lugar dela.' : 'Jogador sem conta. A foto continua mesmo depois de ligar a uma conta.'}</small></div></div>
+  <label for="me-n" style="margin-top:0">Nome no grupo</label><input type="text" id="me-n" maxlength="40" value="${esc(f.display_name)}" data-nd="display_name">
   <div class="row" style="margin-top:10px"><label style="margin:0" for="me-p">Posição</label><select id="me-p" style="width:auto" data-nd="position">${POSN.map(p => `<option ${f.position === p ? 'selected' : ''}>${p}</option>`).join('')}</select>
   <label style="margin:0" for="me-r">Papel</label><select id="me-r" style="width:auto" data-nd="role" ${m.user_id ? '' : 'disabled'}>${Object.keys(ROLE).filter(k => k !== 'tesoureiro' || finOn() || f.role === k).map(k => `<option value="${k}" ${f.role === k ? 'selected' : ''}>${ROLE[k]}</option>`).join('')}</select></div>
   ${m.user_id ? '' : '<small>Jogador sem conta: o papel só pode mudar depois que ele criar a conta.</small>'}
@@ -251,7 +253,7 @@ function jogTab() {
   const pend = N.mem.filter(x => x.status === 'pendente'), noAcc = N.mem.filter(x => !x.user_id && x.status !== 'pendente');
   const act = N.mem.filter(x => x.status !== 'pendente').sort((a, b) => (a.status === 'inativo') - (b.status === 'inativo') || (b.mensalista - a.mensalista) || POSN.indexOf(a.position) - POSN.indexOf(b.position) || a.display_name.localeCompare(b.display_name, 'pt-BR'));
   let h = '';
-  if (adm && pend.length) h += `<h2>Pedidos para entrar · ${pend.length}</h2>` + pend.map(m => `<div class="card"><div class="row">${avatar(m.profiles && m.profiles.photo_path, m.display_name)}<span class="sp"><b>${esc(m.display_name)}</b><br><small>${esc(m.full_name || '')} · ${m.position}</small></span></div>
+  if (adm && pend.length) h += `<h2>Pedidos para entrar · ${pend.length}</h2>` + pend.map(m => `<div class="card"><div class="row">${avatar(memPhoto(m), m.display_name)}<span class="sp"><b>${esc(m.display_name)}</b><br><small>${esc(m.full_name || '')} · ${m.position}</small></span></div>
     ${noAcc.length ? `<details style="margin-top:6px"><summary><small>Ligar a um cadastro existente</small></summary><select id="lk-${m.id}"><option value="">Não, é um jogador novo</option>${noAcc.map(x => `<option value="${x.id}">É o ${esc(x.display_name)} (sem conta)</option>`).join('')}</select><small>Use quando a pessoa já jogava no grupo antes de ter conta: o histórico dela continua.</small></details>` : ''}
     <div class="row" style="margin-top:8px"><button class="pri sp" data-a="n:approve" data-id="${m.id}">Aprovar</button><button class="sp dng ${N.rcf === m.id ? 'on' : ''}" data-a="n:reject" data-id="${m.id}">${N.rcf === m.id ? 'Confirmar recusa' : 'Recusar'}</button></div></div>`).join('');
   const gkFirst = (a, b) => (a.position === 'GK' ? 0 : 1) - (b.position === 'GK' ? 0 : 1) || a.display_name.localeCompare(b.display_name, 'pt-BR');
@@ -262,7 +264,7 @@ function jogTab() {
   const rowOf = m => {
     if (N.ed === m.id) return memberEdit(m);
     const wa = m.user_id && canWa && N.cont[m.user_id];
-    const inner = `${avatar(m.profiles && m.profiles.photo_path, m.display_name)}<span class="sp"><b>${esc(m.display_name)}</b><span class="bdg">${bd(m.position)}${bd(m.mensalista ? 'mensalista' : m.aluguel ? 'aluguel' : 'avulso')}${m.role !== 'jogador' ? bd(ROLE[m.role], 'st-ok') : ''}${m.user_id ? '' : bd('sem conta')}${m.status === 'inativo' ? bd('inativo', 'st-late') : ''}${adm && N.rat[m.id] != null ? bd('nota ' + String(N.rat[m.id]).replace('.', ',')) : ''}${adm && N.fal[m.id] ? bd(N.fal[m.id] + (N.fal[m.id] > 1 ? ' faltas' : ' falta'), 'st-late') : ''}${dv[m.id] && dv[m.id].v > 0 ? bd('💰 ' + brl(dv[m.id].v) + (dv[m.id].late ? ' atrasado' : ' em aberto'), dv[m.id].late ? 'st-late' : 'st-wait') : ''}</span>${wa ? `<a class="wa" href="${esc(waLink(wa))}" target="_blank" rel="noopener">WhatsApp ${esc(wa)}</a>` : ''}</span>${adm ? '<span class="mut">✎</span>' : ''}`;
+    const inner = `${avatar(memPhoto(m), m.display_name)}<span class="sp"><b>${esc(m.display_name)}</b><span class="bdg">${bd(m.position)}${bd(m.mensalista ? 'mensalista' : m.aluguel ? 'aluguel' : 'avulso')}${m.role !== 'jogador' ? bd(ROLE[m.role], 'st-ok') : ''}${m.user_id ? '' : bd('sem conta')}${m.status === 'inativo' ? bd('inativo', 'st-late') : ''}${adm && N.rat[m.id] != null ? bd('nota ' + String(N.rat[m.id]).replace('.', ',')) : ''}${adm && N.fal[m.id] ? bd(N.fal[m.id] + (N.fal[m.id] > 1 ? ' faltas' : ' falta'), 'st-late') : ''}${dv[m.id] && dv[m.id].v > 0 ? bd('💰 ' + brl(dv[m.id].v) + (dv[m.id].late ? ' atrasado' : ' em aberto'), dv[m.id].late ? 'st-late' : 'st-wait') : ''}</span>${wa ? `<a class="wa" href="${esc(waLink(wa))}" target="_blank" rel="noopener">WhatsApp ${esc(wa)}</a>` : ''}</span>${adm ? '<span class="mut">✎</span>' : ''}`;
     return adm ? `<button class="card mrow" data-a="n:memedit" data-id="${m.id}">${inner}</button>` : `<div class="card mrow">${inner}</div>`;
   };
   h += `<h2>Jogadores · ${ativo.length} ativos</h2>` + grps.filter(g => g[2].length).map(([k, l, L]) => `<details data-grp="${k}" ${N.jo[k] ? 'open' : ''} style="margin:10px 0"><summary><b>${l} · ${L.length}</b></summary>${L.map(rowOf).join('')}</details>`).join('');
@@ -363,7 +365,7 @@ function pelTab() {
   const row = (r, i, m0) => {
     const m = m0 || by(r.member_id), pos = (r && r.position) || m.position, open = adm && N.pa === m.id, falta = N.falP[N.pid + '|' + m.id];
     const b = `${bd(pos)}${r && r.kind === 'avulso' && m.mensalista ? bd('aguarda liberação', 'st-wait') : (r ? r.kind === 'avulso' : !m.mensalista) ? bd('avulso') : ''}${r && r.late_cancel ? bd('desistiu após o prazo', 'st-late') : ''}${adm && falta ? bd('faltou', 'st-late') : ''}${adm && N.fal[m.id] && !falta ? bd(N.fal[m.id] + (N.fal[m.id] > 1 ? ' faltas' : ' falta')) : ''}`;
-    const inner = `${i ? `<span class="num">${i}</span>` : ''}${avatar(m.profiles && m.profiles.photo_path, m.display_name)}<span class="sp"><b>${esc(m.display_name)}</b><span class="bdg">${b}</span></span>${adm ? '<span class="mut">⋯</span>' : ''}`;
+    const inner = `${i ? `<span class="num">${i}</span>` : ''}${avatar(memPhoto(m), m.display_name)}<span class="sp"><b>${esc(m.display_name)}</b><span class="bdg">${b}</span></span>${adm ? '<span class="mut">⋯</span>' : ''}`;
     let out = adm ? `<button class="card prow" style="width:100%;text-align:left;font-weight:400" data-a="n:pa" data-id="${m.id}">${inner}</button>` : `<div class="card prow">${inner}</div>`;
     if (open) out += `<div class="apanel" data-sc="pa-${m.id}">${[['confirmado', 'Confirmar'], ['espera', 'Espera'], ['fora', 'Fora'], ['limpar', 'Sem resposta']].map(([k, l]) => `<button class="${r && r.status === k ? 'pri' : ''}" data-a="n:pset" data-id="${m.id}" data-v="${k}">${l}</button>`).join('')}
       ${r ? `<select data-np="pos" data-id="${m.id}" aria-label="Posição nesta pelada">${POSN.map(o => `<option ${pos === o ? 'selected' : ''}>${o}</option>`).join('')}</select>` : ''}
@@ -375,6 +377,12 @@ function pelTab() {
   const inaM = adm ? N.mem.filter(m => m.status === 'inativo' && m.mensalista && !answered.has(m.id)).sort((a, b) => a.display_name.localeCompare(b.display_name, 'pt-BR')) : [];
   if (inaM.length) h += `<details style="margin-top:14px" ${dk('inaM', false)}><summary><b>Mensalistas inativos · ${inaM.length}</b> <small>(só entram se você incluir)</small></summary>${inaM.map(m => row(null, 0, m)).join('')}</details>`;
   if (semResp.length) h += `<details style="margin-top:14px" ${dk('semResp', adm)}><summary><b>Ainda não responderam · ${semResp.length}</b></summary>${semResp.map(m => row(null, 0, m)).join('')}</details>`;
+  if (adm && p.status !== 'cancelada') h += `<details style="margin-top:14px" ${dk('addav', false)}><summary><b>＋ Adicionar avulso</b> <small>(sem cadastro prévio)</small></summary><div class="card" data-sc="addav">
+    <small>Entra confirmado nesta pelada e fica cadastrado em Jogadores como avulso.</small>
+    <label for="av-n">Nome ou apelido</label><input type="text" id="av-n" maxlength="40" placeholder="Ex.: Primo do João">
+    <div class="row" style="margin-top:8px"><div class="sp"><label for="av-p" style="margin-top:0">Posição</label><select id="av-p">${POSN.map(o => `<option ${o === 'MEI' ? 'selected' : ''}>${o}</option>`).join('')}</select></div>
+    <div class="sp"><label for="av-r" style="margin-top:0">Nota</label><select id="av-r">${[1, 2, 3, 4, 5].map(v => `<option ${v === 3 ? 'selected' : ''}>${v}</option>`).join('')}</select></div></div>
+    <button class="pri" style="width:100%;margin-top:10px" data-a="n:avadd">Adicionar e confirmar</button></div></details>`;
   if (adm && conf.length) h += sorteioHtml(p);
   h += teamsHtml(p, adm);
   if (adm && after) h += `<p><small>Faltas: marque no histórico da partida (aba Ranking → partida → Faltas). As faltas ficam no histórico do jogador (só administradores veem) e não geram cobrança de avulso.</small></p>`;
@@ -718,13 +726,21 @@ async function act(a, el) {
     case 'tolocal': return toLocal();
     case 'tsel': case 'tmove': { const p = N.pel.find(x => x.id === N.pid), T = p.teams.map(t => t.slice());
       if (a === 'tsel') { if (!N.sel) { N.sel = d.id; return draw(); } if (N.sel === d.id) { N.sel = null; return draw(); }
-        const f = id => { for (let i = 0; i < T.length; i++) { const j = T[i].indexOf(id); if (j > -1) return [i, j]; } }, [a1, b1] = f(N.sel), [a2, b2] = f(d.id); T[a1][b1] = d.id; T[a2][b2] = N.sel; }
+        const f = id => { for (let i = 0; i < T.length; i++) { const j = T[i].indexOf(id); if (j > -1) return [i, j]; } }, [a1, b1] = f(N.sel), [a2, b2] = f(d.id);
+        if (a1 === a2) {   // mesmo time: só troca quem começa (titular ↔ banco) e só sem ordem de trocas
+          const L = teamLayout(p, a1), on = id => !L.bench.includes(id), s1 = N.sel; N.sel = null;
+          if (on(s1) === on(d.id) || L.gk.includes(s1) || L.gk.includes(d.id)) { draw(); return toast('Para trocar, escolha jogadores de times diferentes.'); }
+          if (opts().ordem && p.ordem) { draw(); return toast('Com ordem de trocas, quem começa segue a ordem. Para mudar, use "Reordenar trocas".'); }
+          T[a1][b1] = d.id; T[a1][b2] = s1; return run(async () => { await saveTeams(p, T, p.colors, null); toast('Titular trocado'); });
+        }
+        T[a1][b1] = d.id; T[a2][b2] = N.sel; }
       else { T.forEach(t => { const j = t.indexOf(N.sel); if (j > -1) t.splice(j, 1); }); T[Number(d.t)].push(N.sel); }
       N.sel = null; const o = opts(), pl = plMap(T);
       return run(() => saveTeams(p, T, p.colors, o.ordem ? T.map(t => ordenar(t, pl, o.linha)) : null)); }
     case 'tcor': { const p = N.pel.find(x => x.id === N.pid), C = p.colors.map(c => Object.assign({}, c)), t = Number(d.t), nc = COLORS[Number(d.k)], u = C.findIndex((c, i) => i !== t && c.c === nc.c);
       if (u > -1) C[u] = C[t]; C[t] = {n: nc.n, c: nc.c}; return run(() => saveTeams(p, p.teams, C, p.ordem)); }
-    case 'tdraw': { const p = N.pel.find(x => x.id === N.pid), nt = N.nt || (p.teams ? p.teams.length : 2), pl = confPlayers(p), arr = Object.values(pl);
+    case 'tdraw': { const p = N.pel.find(x => x.id === N.pid), G = gkRule(p); if (G.msg) return toast(G.msg);
+      const nt0 = N.nt || (p.teams ? p.teams.length : 2), nt = G.teams.includes(nt0) ? nt0 : G.teams[0], pl = confPlayers(p), arr = Object.values(pl);
       if (arr.length < nt * 2) return toast('Confirme pelo menos ' + nt * 2 + ' jogadores');
       const o = opts(), T = sortear(arr, nt, o.hist), C = (p.colors && p.colors.length >= nt ? p.colors : defColors()).slice(0, nt).map(c => ({n: c.n, c: c.c}));
       N.sel = null; return run(async () => { await saveTeams(p, T, C, o.ordem ? T.map(t => ordenar(t, pl, o.linha)) : null); toast('Times sorteados'); }); }
@@ -806,6 +822,17 @@ async function act(a, el) {
     case 'memdel': if (N.rcf !== d.id) { N.rcf = d.id; return draw(); } N.rcf = null; return run(async () => {
       const r = await N.sb.from('group_members').delete().eq('id', d.id); if (r.error) throw r.error; N.ed = null; await loadGroup(); toast('Jogador removido');
     });
+    case 'mphdel': { const m = N.mem.find(x => x.id === d.id), old = m && m.photo_path; if (!old) return;
+      return run(async () => { const r = await N.sb.from('group_members').update({photo_path: null}).eq('id', d.id); if (r.error) throw r.error; await N.sb.storage.from('crests').remove([old]); await loadGroup(); toast('Foto do grupo removida'); }); }
+    case 'avadd': { const n = ($('#av-n').value || '').trim(); if (!n) return toast('Digite o nome ou apelido');
+      if (N.mem.some(m => m.display_name.trim().toLowerCase() === n.toLowerCase())) return toast('Já existe um jogador com esse nome no grupo. Use a lista acima ou mude o nome.');
+      const pos = $('#av-p').value, nota = Number($('#av-r').value) || 3, pid = N.pid;
+      return run(async () => {
+        const r = await N.sb.from('group_members').insert({group_id: N.gid, display_name: n, position: pos, mensalista: false, aluguel: false, status: 'ativo'}).select('id').single(); if (r.error) throw r.error;
+        const q = await N.sb.from('member_admin_ratings').upsert({member_id: r.data.id, group_id: N.gid, rating: nota, updated_by: N.uid}); if (q.error) throw q.error;
+        const s2 = await N.sb.rpc('admin_presence', {p_pelada: pid, p_member: r.data.id, p_status: 'confirmado', p_position: pos}); if (s2.error) throw s2.error;
+        await loadGroup(); toast(n + ' adicionado como avulso e confirmado');
+      }); }
     case 'memadd': { const n = ($('#nm-n').value || '').trim(); if (!n) return toast('Digite o nome do jogador');
       const pos = $('#nm-p').value, men = $('#nm-m').checked;
       return run(async () => { const r = await N.sb.from('group_members').insert({group_id: N.gid, display_name: n, position: pos, mensalista: men}); if (r.error) throw r.error; await loadGroup(); toast('Jogador cadastrado'); }); }
@@ -891,6 +918,12 @@ async function onFile(kind, file) {
       const u = await N.sb.storage.from('avatars').upload(path, blob, {contentType: 'image/jpeg'}); if (u.error) throw u.error;
       const r = await N.sb.from('profiles').update({photo_path: path}).eq('id', N.uid); if (r.error) throw r.error;
       N.me.photo_path = path; if (old) await N.sb.storage.from('avatars').remove([old]); toast('Foto atualizada');
+    } else if (kind.startsWith('mphoto:')) {
+      const mid = kind.slice(7), m = N.mem.find(x => x.id === mid), old = m && m.photo_path;
+      const blob = await shrink(file, 512, true, 'image/jpeg'), path = N.gid + '/jogadores/' + mid + '-' + Date.now() + '.jpg';
+      const u = await N.sb.storage.from('crests').upload(path, blob, {contentType: 'image/jpeg'}); if (u.error) throw u.error;
+      const r = await N.sb.from('group_members').update({photo_path: path}).eq('id', mid); if (r.error) throw r.error;
+      if (old) await N.sb.storage.from('crests').remove([old]); await loadGroup(); toast('Foto do jogador atualizada');
     } else if (kind === 'crest') {
       const blob = await shrink(file, 512, false, 'image/png'), path = N.gid + '/' + Date.now() + '.png', old = N.g.crest_path;
       if (blob.size > 1048576) throw new Error('Imagem muito grande. Use uma imagem menor.');
@@ -1019,7 +1052,7 @@ function sortear(pres, nt, useHist) {
   const H = useHist ? histTeams() : [];
   const gen = () => {
     const T = Array.from({length: nt}, () => []), sum = Array(nt).fill(0), C = Array.from({length: nt}, () => ({})), AV = Array(nt).fill(0);
-    const put = x => { const av = x.mensal ? 0 : 1; let k = 0; const key = i => [av ? AV[i] : 0, C[i][x.pos] || 0, T[i].length, sum[i] + Math.random() * 0.02];
+    const put = x => { const av = x.mensal ? 0 : 1; let k = 0; const key = i => x.pos === 'GK' ? [C[i].GK || 0, av ? AV[i] : 0, T[i].length, sum[i] + Math.random() * 0.02] : [av ? AV[i] : 0, C[i][x.pos] || 0, T[i].length, sum[i] + Math.random() * 0.02];   // goleiro: sempre um por time
       for (let i = 1; i < nt; i++) { const a = key(i), b = key(k); for (let z = 0; z < 4; z++) { if (a[z] !== b[z]) { if (a[z] < b[z]) k = i; break; } } }
       T[k].push(x.id); sum[k] += x.nota; C[k][x.pos] = (C[k][x.pos] || 0) + 1; if (av) AV[k]++; };
     POSN.forEach(ps => pres.filter(x => x.pos === ps).map(x => [x.nota + (Math.random() - .5) * 1.6, x]).sort((u, v) => v[0] - u[0]).forEach(([, x]) => put(x)));
@@ -1028,6 +1061,7 @@ function sortear(pres, nt, useHist) {
     let c = 0; const avg = T.map(t => t.reduce((s, id) => s + by[id].nota, 0) / (t.length || 1)); c += 12 * (Math.max(...avg) - Math.min(...avg));
     const sz = T.map(t => t.length); c += 60 * Math.max(0, Math.max(...sz) - Math.min(...sz) - 1);
     POSN.forEach(ps => { const n = T.map(t => t.filter(id => by[id].pos === ps).length); c += 3 * (Math.max(...n) - Math.min(...n)); });
+    { const g = T.map(t => t.filter(id => by[id].pos === 'GK').length); c += 1000 * (Math.max(...g) - Math.min(...g)); }
     const av = T.map(t => t.filter(id => !by[id].mensal).length); c += 200 * Math.max(0, Math.max(...av) - Math.min(...av) - 1);
     H.forEach(h => T.forEach(t => h.teams.forEach(P => { let k = 0; t.forEach(id => { if (P.has(id)) k++; }); c += h.w * k * (k - 1); })));
     return c; };
@@ -1062,16 +1096,18 @@ function teamList(p) {
   return L.join('\n');
 }
 const SIL = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" fill="#d9dfdc"/><circle cx="32" cy="25" r="12" fill="#8f9a95"/><path d="M9 64c1-15 11-23 23-23s22 8 23 23z" fill="#8f9a95"/></svg>');
-const photoOf = id => { const m = N.mem.find(x => x.id === id); return m && m.profiles && m.profiles.photo_path ? pub('avatars', m.profiles.photo_path) : ''; };
+// foto no grupo: a escolhida pelo administrador tem prioridade sobre a do perfil
+const memPhoto = m => !m ? '' : m.photo_path ? pub('crests', m.photo_path) : m.profiles && m.profiles.photo_path ? pub('avatars', m.profiles.photo_path) : '';
+const photoOf = id => memPhoto(N.mem.find(x => x.id === id));
 function teamLayout(p, i) {
   const o = opts(), t = p.teams[i], ln = t.filter(id => posOf(id) !== 'GK'), gk = t.filter(id => posOf(id) === 'GK');
-  let field = ln, bench = []; const num = {};
+  let field = ln.slice(0, o.linha || 6), bench = ln.slice(o.linha || 6); const num = {}, pos = {};
   if (o.ordem && p.ordem && p.ordem[i]) {
     const ord = [...p.ordem[i].filter(id => ln.includes(id)), ...ln.filter(id => !p.ordem[i].includes(id))];
     ord.forEach((id, k) => num[id] = k + 1); field = ord.slice(0, o.linha || 6); bench = ord.slice(o.linha || 6);
   }
-  field = [...field].sort((a, b) => (num[a] || 99) - (num[b] || 99) || nameOf(a).localeCompare(nameOf(b), 'pt-BR'));
-  return {gk, field, bench, num};
+  t.forEach(id => pos[id] = posOf(id) || 'MEI');
+  return {gk, field, bench, num, pos};
 }
 // posições (em % do campo) de um time; top = time de cima
 // fileiras do time: até 8 de linha em 2 fileiras (2, 3 ou 4 por fileira); acima disso, 3 fileiras (ex.: 10 → 4-3-3)
@@ -1079,13 +1115,27 @@ function rowsOf(n) {
   if (n <= 8) { const c = n <= 4 ? 2 : n <= 6 ? 3 : 4, R = Math.ceil(n / c); return Array.from({length: R}, (_, k) => Math.min(c, n - k * c)); }
   const R = Math.ceil(n / 4), b = Math.floor(n / R), x = n % R; return Array.from({length: R}, (_, k) => b + (k < x ? 1 : 0));
 }
-const tallOf = lays => lays.some(l => l && rowsOf(l.field.length).length >= 3);
+// fileiras por posição: ZAG na frente do goleiro, depois MEI, depois ATA; fileira cheia passa o excedente para a vizinha
+function posRows(lay) {
+  const F = lay.field, n = F.length; if (!n) return [];
+  const cap = Math.max(...rowsOf(n)), rows = [[], [], []];
+  F.forEach(id => rows[{ZAG: 0, MEI: 1, ATA: 2}[lay.pos[id]] ?? 1].push(id));
+  rows.forEach(r => r.sort((a, b) => nameOf(a).localeCompare(nameOf(b), 'pt-BR')));
+  for (let guard = 0; guard < 20; guard++) {
+    const k = rows.findIndex(r => r.length > cap); if (k < 0) break;
+    const to = [k - 1, k + 1, k - 2, k + 2].filter(j => j >= 0 && j < 3 && rows[j].length < cap).sort((a, b) => Math.abs(a - k) - Math.abs(b - k) || rows[a].length - rows[b].length)[0];
+    if (to == null) break;
+    if (to < k) rows[to].push(rows[k].shift()); else rows[to].unshift(rows[k].pop());
+  }
+  return rows.filter(r => r.length);
+}
+const tallOf = lays => lays.some(l => l && posRows(l).length >= 3);
 // posições (em % da altura do campo) de um time; top = time de cima
 function spots(lay, top) {
-  const out = [], Y = y => top ? y : 100 - y, rows = rowsOf(lay.field.length), R = rows.length;
+  const out = [], Y = y => top ? y : 100 - y, rows = posRows(lay), R = rows.length;
   lay.gk.forEach((id, j) => out.push({id, x: (j + 1) / (lay.gk.length + 1) * 100, y: Y(R >= 3 ? 7.5 : 9)}));
-  const y0 = R >= 3 ? 19.5 : 24, y1 = R >= 3 ? 44 : 42; let k0 = 0;
-  rows.forEach((c, k) => { const row = lay.field.slice(k0, k0 + c), y = R === 1 ? 30 : y0 + (y1 - y0) * k / (R - 1); k0 += c;
+  const y0 = R >= 3 ? 19.5 : 24, y1 = R >= 3 ? 44 : 42;
+  rows.forEach((row, k) => { const y = R === 1 ? 30 : y0 + (y1 - y0) * k / (R - 1);
     row.forEach((id, j) => out.push({id, x: (j + 1) / (row.length + 1) * 100, y: Y(y)})); });
   return out;
 }
@@ -1102,7 +1152,7 @@ function fieldSvg(H, quadra) {
 function fieldHtml(p, adm) {
   const o = opts(), T = p.teams;
   const pl = (id, c, num, sm) => { const ph = photoOf(id), sel = adm && N.sel === id, tag = adm ? 'button' : 'div';
-    return `<${tag} class="fp${sm ? ' sm' : ''}${sel ? ' sel' : ''}" ${adm ? `data-a="n:tsel" data-id="${id}"` : ''} style="--tc:${c}"><span class="fpi"><img src="${esc(ph || SIL)}" alt="" onerror="this.src='${SIL}'">${num ? `<i style="background:${c};color:${ink(c)}">${num}</i>` : ''}</span><span class="fpn">${esc(nameOf(id))}${posOf(id) === 'GK' ? ' <small>GK</small>' : ''}</span></${tag}>`; };
+    return `<${tag} class="fp${sm ? ' sm' : ''}${sel ? ' sel' : ''}" ${adm ? `data-a="n:tsel" data-id="${id}"` : ''} style="--tc:${c}"><span class="fpi"><img src="${esc(ph || SIL)}" alt="" onerror="this.src='${SIL}'"><b class="fpos">${esc(posOf(id) || 'MEI')}</b>${num ? `<i style="background:${c};color:${ink(c)}" aria-label="troca ${num}">${num}</i>` : ''}</span><span class="fpn">${esc(nameOf(id))}</span></${tag}>`; };
   const head = i => { const c = (p.colors || [])[i] || COLORS[i], t = T[i], avg = t.length ? (t.reduce((s, id) => s + (N.rat[id] || 3), 0) / t.length).toFixed(1).replace('.', ',') : '–';
     return `<div class="fh" style="--tc:${hex6(c.c)}"><span class="fdot" style="background:${hex6(c.c)}"></span><b>Time ${esc(c.n)}</b> <small>${t.length} jogadores${adm ? ' · nota média ' + avg : ''}</small>
     ${adm ? `<div class="row" style="margin:6px 0 2px;gap:6px">${COLORS.map((cc, k) => `<button class="sw ${c.c === cc.c ? 'on' : ''}" style="background:${cc.c}" data-a="n:tcor" data-t="${i}" data-k="${k}" aria-label="Cor ${cc.n}"></button>`).join('')}<input type="color" class="swc" data-np="tcor" data-t="${i}" value="${hex6(c.c)}" aria-label="Outra cor">${N.sel && !t.includes(N.sel) ? `<button class="pc" data-a="n:tmove" data-t="${i}">+ Mover para cá</button>` : ''}</div>` : ''}</div>`; };
@@ -1119,7 +1169,7 @@ function fieldHtml(p, adm) {
 function teamsHtml(p, adm) {
   if (!p.teams) return '';
   setTimeout(() => prepImg(p), 50);
-  return `<h2>Times${adm ? '' : ' sorteados'}</h2>${adm ? '<small>Toque em um jogador e depois em outro para trocar de time.</small>' : ''}` + fieldHtml(p, adm) + teamsHtmlRest(p, adm);
+  return `<h2>Times${adm ? '' : ' sorteados'}</h2>${adm ? `<small>Toque em um jogador e depois em outro de outro time para trocá-los.${opts().ordem ? '' : ' No mesmo time, toque num titular e num reserva para escolher quem começa.'}</small>` : ''}` + fieldHtml(p, adm) + teamsHtmlRest(p, adm);
 }
 function teamsHtmlRest(p, adm) {
   const o = opts(); let h = '';
@@ -1159,8 +1209,11 @@ async function drawTeams(p) {
     x.beginPath(); x.arc(cx, cy, r + 6, 0, 7); x.fillStyle = c; x.fill();
     x.beginPath(); x.arc(cx, cy, r, 0, 7); x.clip(); const im = photos[id];
     if (im) { const s2 = Math.min(im.width, im.height); x.drawImage(im, (im.width - s2) / 2, (im.height - s2) / 2, s2, s2, cx - r, cy - r, r * 2, r * 2); } x.restore();
-    if (num) { x.beginPath(); x.arc(cx - r * .78, cy - r * .78, r * .38, 0, 7); x.fillStyle = c; x.fill(); x.lineWidth = 3; x.strokeStyle = '#fff'; x.stroke(); x.fillStyle = ink(c); x.font = F(800, Math.round(r * .42)); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(num, cx - r * .78, cy - r * .76); }
-    let nm = nameOf(id) + (posOf(id) === 'GK' ? ' (GK)' : ''); x.font = F(800, nameSz); x.textAlign = 'center'; x.textBaseline = 'top';
+    { const ps = posOf(id) || 'MEI', fs = Math.round(r * .34); x.font = F(800, fs); const tw = x.measureText(ps).width + fs * .8, ph2 = fs * 1.45, px = cx - r * .72 - tw / 2, py = cy - r * .95;
+      x.beginPath(); x.roundRect ? x.roundRect(px, py, tw, ph2, ph2 / 2) : x.rect(px, py, tw, ph2); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 3; x.strokeStyle = c; x.stroke();
+      x.fillStyle = '#111'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ps, px + tw / 2, py + ph2 / 2 + 1); }
+    if (num) { x.beginPath(); x.arc(cx + r * .82, cy + r * .7, r * .34, 0, 7); x.fillStyle = c; x.fill(); x.lineWidth = 3; x.strokeStyle = '#fff'; x.stroke(); x.fillStyle = ink(c); x.font = F(800, Math.round(r * .38)); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(num, cx + r * .82, cy + r * .72); }
+    let nm = nameOf(id); x.font = F(800, nameSz); x.textAlign = 'center'; x.textBaseline = 'top';
     while (x.measureText(nm).width > r * 3.4 && nm.length > 4) nm = nm.slice(0, -2) + '…';
     x.lineWidth = 6; x.lineJoin = 'round'; x.strokeStyle = 'rgba(0,0,0,.55)'; x.strokeText(nm, cx, cy + r + 20); x.fillStyle = '#fff'; x.fillText(nm, cx, cy + r + 20); x.textAlign = 'left'; x.textBaseline = 'alphabetic';
   };
@@ -1208,9 +1261,19 @@ async function shareTeams(p) {
   }
   copyText(text);
 }
+// goleiros confirmados decidem quantos times dá para sortear (um goleiro por time)
+function gkRule(p) {
+  const g = Object.values(confPlayers(p)).filter(x => x.pos === 'GK').length;
+  if (g === 1) return {g, teams: [], msg: 'Só 1 goleiro confirmado. Para sortear, confirme mais um goleiro (dá para adicionar um avulso ou um goleiro de aluguel).'};
+  if (g === 2) return {g, teams: [2]};
+  if (g === 3) return {g, teams: [3]};
+  if (g > 3) return {g, teams: [], msg: g + ' goleiros confirmados. O sorteio aceita 2 ou 3 times, um goleiro em cada. Mude a posição de algum goleiro nesta pelada para jogar na linha.'};
+  return {g, teams: [2, 3]};
+}
 function sorteioHtml(p) {
-  const conf = N.pres.filter(r => r.status === 'confirmado').length, nt = N.nt || (p.teams ? p.teams.length : 2);
-  return `<h2>Sorteio de times</h2><div class="row"><label for="ntsel" style="margin:0">Times</label><select id="ntsel" style="width:auto" data-np="nt"><option value="2" ${nt === 2 ? 'selected' : ''}>2</option><option value="3" ${nt === 3 ? 'selected' : ''}>3</option></select><button class="pri sp" data-a="n:tdraw" ${conf < nt * 2 ? 'disabled' : ''}>${p.teams ? 'Sortear de novo' : 'Sortear times'}</button></div>
+  const conf = N.pres.filter(r => r.status === 'confirmado').length, G = gkRule(p), nt0 = N.nt || (p.teams ? p.teams.length : 2), nt = G.teams.includes(nt0) ? nt0 : (G.teams[0] || nt0);
+  if (G.msg) return `<h2>Sorteio de times</h2><div class="note">🧤 ${esc(G.msg)}</div>`;
+  return `<h2>Sorteio de times</h2><div class="row"><label for="ntsel" style="margin:0">Times</label><select id="ntsel" style="width:auto" data-np="nt" ${G.teams.length < 2 ? 'disabled' : ''}>${G.teams.map(v => `<option value="${v}" ${nt === v ? 'selected' : ''}>${v}</option>`).join('')}</select><button class="pri sp" data-a="n:tdraw" ${conf < nt * 2 ? 'disabled' : ''}>${p.teams ? 'Sortear de novo' : 'Sortear times'}</button></div>${G.g >= 2 ? `<small>${G.g} goleiros confirmados: ${G.g} times, um goleiro em cada.</small><br>` : ''}
   <small>Usa os confirmados. Equilibra por posição e nota, espalha os avulsos${opts().hist ? ' e evita repetir os times dos últimos jogos' : ''}. Opções em Ajustes.</small>`;
 }
 
@@ -1665,7 +1728,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '2C.2',
+  ver: '2C.3',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,
