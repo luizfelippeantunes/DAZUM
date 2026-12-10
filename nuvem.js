@@ -1,4 +1,4 @@
-/* DAZUM · Nuvem (Fase 1): login, cadastro, perfil, grupos online, convites e papéis.
+/* DAZUM · Nuvem: login, cadastro, perfil, grupos online, convites, papéis (Fase 1) e lista de presença (Fase 2A).
    Depende do script principal (index.html): $, esc, toast, render, V, D, shareText. */
 (() => {
 const SB_URL = 'https://aepszhphftdpcdxndngo.supabase.co';
@@ -9,11 +9,26 @@ const POSN = ['GK', 'ZAG', 'MEI', 'ATA'];
 
 const N = {sb: null, off: false, gate: 'loading', uid: null, me: null, wa: '', owner: false, groups: [], v: null,
   gid: null, g: null, mem: [], rat: {}, cont: {}, inv: [], tab: 'jog', ed: null, f: {}, mode: 'entrar', msg: '',
-  skip: false, invInfo: null, dcf: false, rcf: null, gdcf: false, busy: false};
+  skip: false, invInfo: null, dcf: false, rcf: null, gdcf: false, busy: false,
+  pel: [], pid: null, pres: [], fal: {}, falP: {}, nts: [], pf: {}, pform: null, pa: null, warn: false, pdcf: false, rt: null};
+const TZ = 'America/Sao_Paulo';
+const DIAS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+const fdt = (ts, o) => new Date(ts).toLocaleString('pt-BR', Object.assign({timeZone: TZ}, o));
+const hm = ts => fdt(ts, {hour: '2-digit', minute: '2-digit'});
+const whenLong = ts => { const s = fdt(ts, {weekday: 'long', day: 'numeric', month: 'long'}); return s.charAt(0).toUpperCase() + s.slice(1) + ' · ' + hm(ts); };
+const whenShort = ts => fdt(ts, {weekday: 'short', day: '2-digit', month: '2-digit'}).replace('.', '') + ' às ' + hm(ts);
+const spParts = ts => { const p = {}; new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(new Date(ts)).forEach(x => p[x.type] = x.value); return {d: p.year + '-' + p.month + '-' + p.day, t: p.hour + ':' + p.minute}; };
+const toTs = (d, t) => new Date(d + 'T' + t + ':00-03:00').toISOString();
+const until = ts => { let m = Math.max(0, Math.round((new Date(ts) - Date.now()) / 60000)); const d = Math.floor(m / 1440); m -= d * 1440; const h = Math.floor(m / 60); m -= h * 60; return (d ? d + 'd ' : '') + (h ? h + 'h ' : '') + (d ? '' : m + 'min'); };
+const intOrNull = (v, min) => { const n = parseInt(v, 10); return Number.isFinite(n) && n >= min ? n : null; };
 
 const st = document.createElement('style');
 st.textContent = `.avi{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;background:var(--card2);display:grid;place-items:center;font-weight:800;color:var(--mut);border:1px solid var(--bd)}
-.avi.lg{width:96px;height:96px;font-size:34px}.crest{width:44px;height:44px;object-fit:contain;flex:none}.crest.sm{width:30px;height:30px}
+.avi.lg{width:96px;height:96px;font-size:34px}.crest{width:46px;height:46px;object-fit:contain;flex:none;background:#fff;border-radius:50%;padding:4px;box-shadow:0 0 0 1px rgba(0,0,0,.08)}.crest.sm{width:36px;height:36px;padding:3px}
+.pcard{border-left:6px solid var(--pri)}.big2{font-size:20px;font-weight:800;line-height:1.2}.phase{margin-top:4px;font-weight:600}.me{display:flex;gap:8px;margin-top:12px}.me button{flex:1;min-height:56px;font-size:17px}
+.prow{display:flex;align-items:center;gap:10px;padding:8px 12px;margin:6px 0}.prow .sp b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.num{width:24px;text-align:right;color:var(--mut);font-weight:700;flex:none;font-variant-numeric:tabular-nums}
+.apanel{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 8px;padding:10px;border:1px dashed var(--bd);border-radius:12px}.apanel button{min-height:40px;padding:0 12px;font-size:14px}.apanel select{width:auto;min-height:40px}
+.warnbox{border-left:6px solid var(--c)}.vagas{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .gbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font-weight:400}.or{display:flex;align-items:center;gap:10px;color:var(--mut);margin:16px 0}.or:before,.or:after{content:"";flex:1;border-top:1px solid var(--bd)}
 .gbtn-g{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fff;color:#1f1f1f;border:1px solid #dadce0;font-weight:700}
 .note{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:10px 0;color:var(--mut);font-size:14px}.err{color:var(--b);font-weight:600}
@@ -64,7 +79,7 @@ async function afterLogin(user) {
   if (code && done) await openInvite(code);
 }
 async function loadGroups() {
-  const r = await N.sb.from('group_members').select('id,role,status,group_id,groups(name,crest_path,field_type)').eq('user_id', N.uid);
+  const r = await N.sb.from('group_members').select('id,role,status,group_id,display_name,groups(name,crest_path,field_type)').eq('user_id', N.uid);
   if (r.error) throw r.error;
   N.groups = (r.data || []).filter(x => x.groups).sort((a, b) => a.groups.name.localeCompare(b.groups.name, 'pt-BR'));
 }
@@ -84,7 +99,48 @@ async function loadGroup() {
   if (c && c.data) c.data.forEach(x => { if (x.whatsapp) N.cont[x.user_id] = x.whatsapp; });
   if (r && r.data) r.data.forEach(x => N.rat[x.member_id] = Number(x.rating));
   if (i && i.data) N.inv = i.data;
+  await loadPeladas();
 }
+async function loadPeladas() {
+  const gid = N.gid;
+  try { await N.sb.rpc('ensure_next_pelada', {p_group: gid}); } catch (e) { /* segue sem a automática */ }
+  const r = await N.sb.from('peladas').select('*').eq('group_id', gid).order('starts_at', {ascending: false}).limit(15);
+  if (r.error) throw r.error;
+  N.pel = (r.data || []).sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
+  if (!N.pel.find(x => x.id === N.pid)) {
+    const lim = Date.now() - 6 * 3600e3, up = N.pel.find(x => new Date(x.starts_at).getTime() > lim);
+    N.pid = up ? up.id : (N.pel.length ? N.pel[N.pel.length - 1].id : null);
+  }
+  await loadPres();
+  if (isAdm()) {
+    const [f, n] = await Promise.all([
+      N.sb.from('pelada_faltas').select('pelada_id,member_id').eq('group_id', gid),
+      N.sb.from('admin_notices').select('*').eq('group_id', gid).eq('seen', false).order('created_at', {ascending: false})
+    ]);
+    N.fal = {}; N.falP = {};
+    (f.data || []).forEach(x => { N.fal[x.member_id] = (N.fal[x.member_id] || 0) + 1; N.falP[x.pelada_id + '|' + x.member_id] = 1; });
+    N.nts = n.data || [];
+  }
+}
+async function loadPres() {
+  if (!N.pid) { N.pres = []; return; }
+  const r = await N.sb.from('pelada_presencas').select('*').eq('pelada_id', N.pid);
+  if (r.error) throw r.error;
+  N.pres = r.data || [];
+}
+function subscribe() {
+  unsubscribe();
+  if (!N.sb.channel) return;
+  N.rt = N.sb.channel('pres-' + N.gid)
+    .on('postgres_changes', {event: '*', schema: 'public', table: 'pelada_presencas', filter: 'group_id=eq.' + N.gid}, () => {
+      clearTimeout(N.rtT);
+      N.rtT = setTimeout(async () => { if (N.v !== 'grupo' || N.busy) return; try { await loadPres(); draw(); } catch (e) {} }, 400);
+    }).subscribe();
+}
+function unsubscribe() { if (N.rt) { try { N.sb.removeChannel(N.rt); } catch (e) {} N.rt = null; } }
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && N.v === 'grupo' && N.gid && !N.busy) run(loadPeladas);
+});
 async function openInvite(code) {
   const r = await N.sb.rpc('invite_info', {p_code: code});
   N.v = 'convite'; N.invCode = code; N.invInfo = (r.data && r.data[0]) || null;
@@ -128,7 +184,7 @@ const recoveryView = () => head('Nova senha') + `<main><label for="np1">Nova sen
 
 function perfilView() {
   return head('Meu perfil', 'home') + `<main>${profileForm(false)}
-  <h2>Meus grupos</h2>${N.groups.length ? N.groups.map(x => `<div class="card row">${crest(x.groups.crest_path, x.groups.name, 1)}<span class="sp"><b>${esc(x.groups.name)}</b></span>${bd(x.status === 'pendente' ? 'aguardando aprovação' : ROLE[x.role])}</div>`).join('') : '<p class="mut">Você ainda não participa de nenhum grupo.</p>'}
+  <h2>Meus grupos</h2><small>O apelido do perfil é só a sugestão inicial. Em cada grupo você pode ter um apelido diferente.</small>${N.groups.length ? N.groups.map(x => `<div class="card"><div class="row">${crest(x.groups.crest_path, x.groups.name, 1)}<span class="sp"><b>${esc(x.groups.name)}</b></span>${bd(x.status === 'pendente' ? 'aguardando aprovação' : ROLE[x.role])}</div>${x.status === 'pendente' ? '' : `<div class="row" style="margin-top:8px"><input type="text" id="gn-${x.group_id}" class="sp" maxlength="40" value="${esc(x.display_name || '')}" aria-label="Apelido em ${esc(x.groups.name)}"><button data-a="n:gname" data-id="${x.group_id}">Salvar apelido</button></div>`}</div>`).join('') : '<p class="mut">Você ainda não participa de nenhum grupo.</p>'}
   <h2>Conta</h2><button style="width:100%" data-a="n:signout">Sair da conta</button>
   <button class="dng ${N.dcf ? 'on' : ''}" style="width:100%;margin-top:10px" data-a="n:delacc">${N.dcf ? 'Toque de novo para excluir a conta' : 'Excluir minha conta'}</button>
   <small>Ao excluir, seu perfil, foto e WhatsApp são apagados. Suas estatísticas continuam nos grupos como jogador sem conta.</small>${legal}</main>`;
@@ -167,7 +223,7 @@ function jogTab() {
   h += act.map(m => {
     if (N.ed === m.id) return memberEdit(m);
     const wa = m.user_id && canWa && N.cont[m.user_id];
-    const inner = `${avatar(m.profiles && m.profiles.photo_path, m.display_name)}<span class="sp"><b>${esc(m.display_name)}</b><span class="bdg">${bd(m.position)}${bd(m.mensalista ? 'mensalista' : 'avulso')}${m.aluguel ? bd('aluguel') : ''}${m.role !== 'jogador' ? bd(ROLE[m.role], 'st-ok') : ''}${m.user_id ? '' : bd('sem conta')}${m.status === 'inativo' ? bd('inativo', 'st-late') : ''}${adm && N.rat[m.id] != null ? bd('nota ' + String(N.rat[m.id]).replace('.', ',')) : ''}</span>${wa ? `<a class="wa" href="${esc(waLink(wa))}" target="_blank" rel="noopener">WhatsApp ${esc(wa)}</a>` : ''}</span>${adm ? '<span class="mut">✎</span>' : ''}`;
+    const inner = `${avatar(m.profiles && m.profiles.photo_path, m.display_name)}<span class="sp"><b>${esc(m.display_name)}</b><span class="bdg">${bd(m.position)}${bd(m.mensalista ? 'mensalista' : 'avulso')}${m.aluguel ? bd('aluguel') : ''}${m.role !== 'jogador' ? bd(ROLE[m.role], 'st-ok') : ''}${m.user_id ? '' : bd('sem conta')}${m.status === 'inativo' ? bd('inativo', 'st-late') : ''}${adm && N.rat[m.id] != null ? bd('nota ' + String(N.rat[m.id]).replace('.', ',')) : ''}${adm && N.fal[m.id] ? bd(N.fal[m.id] + (N.fal[m.id] > 1 ? ' faltas' : ' falta'), 'st-late') : ''}</span>${wa ? `<a class="wa" href="${esc(waLink(wa))}" target="_blank" rel="noopener">WhatsApp ${esc(wa)}</a>` : ''}</span>${adm ? '<span class="mut">✎</span>' : ''}`;
     return adm ? `<button class="card mrow" data-a="n:memedit" data-id="${m.id}">${inner}</button>` : `<div class="card mrow">${inner}</div>`;
   }).join('');
   if (adm) h += `<h3>Cadastrar jogador sem conta</h3><small>Para avulsos, goleiros de aluguel ou quem ainda não instalou o app. Quando a pessoa criar a conta, você liga ao cadastro na aprovação.</small>
@@ -191,20 +247,94 @@ function cfgTab() {
   <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:16px"><input type="checkbox" ${f.ranking_open ? 'checked' : ''} data-nd="ranking_open"><span><b>Ranking aberto</b><br><small>Desmarcado: cada jogador vê só os próprios números, sem a posição no ranking. Administradores sempre veem tudo.</small></span></label>
   <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:12px"><input type="checkbox" ${f.cash_visible ? 'checked' : ''} data-nd="cash_visible"><span><b>Jogadores veem o saldo do caixa</b><br><small>Cada jogador sempre vê as próprias cobranças.</small></span></label>
   <button class="pri" style="width:100%;margin-top:14px" data-a="n:gsave">Salvar</button></div>
+  <h2>Agenda e lista de presença</h2><div class="card"><small>O padrão da pelada semanal. Com a criação automática ligada, o app cria a próxima pelada sozinho com estes horários. Para exceções, crie ou edite a pelada na aba Pelada.</small>
+  ${[['g', 'Dia e hora do jogo'], ['o', 'Abertura da lista'], ['c', 'Prazo para confirmar']].map(([k, l]) => `<label for="ag-${k}w">${l}</label><div class="row" style="flex-wrap:nowrap"><select id="ag-${k}w" data-nd="${k}w"><option value="">${k === 'g' ? 'Não definido' : k === 'o' ? 'Assim que for criada' : 'Até o início do jogo'}</option>${DIAS.map((d, i) => `<option value="${i}" ${String(f[k + 'w']) === String(i) ? 'selected' : ''}>${d}</option>`).join('')}</select><input type="time" id="ag-${k}t" value="${esc(f[k + 't'] || '')}" data-nd="${k}t" style="width:118px;flex:none"></div>`).join('')}
+  <small>Exemplos: abre domingo 18:00 e o prazo é quarta 23:59 (meia-noite do dia anterior) ou quinta 12:00 (meio-dia do dia do jogo).</small>
+  <div class="row" style="margin-top:4px"><div class="sp"><label for="ag-ll">Vagas de linha</label><input type="text" id="ag-ll" inputmode="numeric" placeholder="sem limite" value="${esc(f.ll == null ? '' : f.ll)}" data-nd="ll"></div><div class="sp"><label for="ag-gl">Vagas de goleiro</label><input type="text" id="ag-gl" inputmode="numeric" placeholder="sem limite" value="${esc(f.gl == null ? '' : f.gl)}" data-nd="gl"></div></div>
+  <small>Mensalistas entram direto enquanto houver vaga; com a lista cheia, vão para a espera na frente dos avulsos e sobem sozinhos quando alguém desiste. Avulsos sempre vão para a espera e são liberados por um administrador.</small>
+  <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:14px"><input type="checkbox" ${f.auto ? 'checked' : ''} data-nd="auto"><span><b>Criar a pelada da semana automaticamente</b></span></label>
+  <button class="pri" style="width:100%;margin-top:12px" data-a="n:agsave">Salvar agenda</button></div>
   <h2>Importar jogadores</h2><div class="card"><small>Traz os jogadores de uma pelada deste aparelho (ou de um arquivo de backup) para este grupo, com posição, mensalista/avulso, aluguel e nota. Jogadores já importados são ignorados. Se você estiver na lista, depois abra o seu cadastro antigo em Jogadores e toque em "Este jogador sou eu". O backup completo fica guardado para importarmos partidas e financeiro na próxima etapa.</small>
   ${loc.length ? `<label for="im-g">Pelada deste aparelho</label><select id="im-g">${loc.map(x => `<option value="${esc(x.id)}">${esc(x.name)} · ${x.players.length} jogadores</option>`).join('')}</select><button class="pri" style="width:100%;margin-top:8px" data-a="n:import">Importar jogadores</button>` : ''}
   <label for="im-f">${loc.length ? 'Ou a partir de um arquivo de backup (.json)' : 'Arquivo de backup (.json)'}</label><input type="file" id="im-f" accept=".json,application/json,text/plain" data-nf="import"></div>
   <h2>Zona de perigo</h2><button class="dng ${N.gdcf ? 'on' : ''}" style="width:100%" data-a="n:gdel">${N.gdcf ? 'Toque de novo para excluir o grupo e todos os dados' : 'Excluir grupo'}</button>`;
 }
 
+function pelForm() {
+  const f = N.pf, edit = N.pform === 'edit';
+  const dt = (k, l) => `<div class="sp"><label for="pf-${k}d">${l}</label><div class="row" style="flex-wrap:nowrap"><input type="date" id="pf-${k}d" value="${esc(f[k + 'd'] || '')}" data-nd="pf.${k}d"><input type="time" id="pf-${k}t" value="${esc(f[k + 't'] || '')}" data-nd="pf.${k}t" style="width:118px;flex:none"></div></div>`;
+  return `<div class="card"><h3 style="margin-top:0">${edit ? 'Editar esta pelada' : 'Nova pelada'}</h3>
+  ${dt('s', 'Dia e hora do jogo')}${dt('o', 'Abertura da lista')}${dt('c', 'Prazo para confirmar')}
+  <div class="row" style="margin-top:4px"><div class="sp"><label for="pf-ll">Vagas de linha</label><input type="text" id="pf-ll" inputmode="numeric" placeholder="sem limite" value="${esc(f.ll == null ? '' : f.ll)}" data-nd="pf.ll"></div><div class="sp"><label for="pf-gl">Vagas de goleiro</label><input type="text" id="pf-gl" inputmode="numeric" placeholder="sem limite" value="${esc(f.gl == null ? '' : f.gl)}" data-nd="pf.gl"></div></div>
+  <div class="row" style="margin-top:12px"><button class="pri sp" data-a="n:psave">${edit ? 'Salvar alterações' : 'Criar pelada'}</button><button class="sp" data-a="n:pformx">Cancelar</button></div>
+  ${edit ? `<button class="dng ${N.pdcf ? 'on' : ''}" style="width:100%;margin-top:8px" data-a="n:pdel">${N.pdcf ? 'Toque de novo para excluir a pelada e a lista' : 'Excluir esta pelada'}</button>` : ''}</div>`;
+}
+
+function pelTab() {
+  const adm = isAdm(), p = N.pel.find(x => x.id === N.pid), now = Date.now();
+  let h = '';
+  const pend = N.mem.filter(m => m.status === 'pendente').length;
+  if (adm && pend) h += `<button class="card warnbox gbtn" data-a="n:tab" data-v="jog"><span class="sp"><b>🙋 ${pend} ${pend > 1 ? 'pedidos' : 'pedido'} para entrar no grupo</b><br><small>Toque para aprovar em Jogadores.</small></span><span class="mut">›</span></button>`;
+  if (adm && N.nts.length) h += `<div class="card warnbox"><b>⚠️ Avisos · ${N.nts.length}</b>${N.nts.map(n => `<div class="row" style="margin-top:8px;flex-wrap:nowrap"><span class="sp"><small>${esc(n.message)}</small></span><button class="ghost" style="min-height:36px" data-a="n:ntseen" data-id="${n.id}">Visto</button></div>`).join('')}</div>`;
+  if (N.pel.length > 1) h += `<div class="row" style="margin:6px 0"><label for="psel" style="margin:0">Pelada</label><select id="psel" class="sp" data-np="sel">${N.pel.map(x => `<option value="${x.id}" ${x.id === N.pid ? 'selected' : ''}>${esc(whenShort(x.starts_at))}</option>`).join('')}</select></div>`;
+  if (adm) h += N.pform ? pelForm() : `<div class="row" style="margin:6px 0"><button class="sp" data-a="n:pformnew">＋ Nova pelada</button>${p ? '<button class="sp" data-a="n:pformedit">✎ Editar esta pelada</button>' : ''}</div>`;
+  if (!p) return h + `<div class="note">Nenhuma pelada marcada. ${adm ? 'Crie uma pelada acima ou configure a agenda semanal em Configurações para o app criar sozinho.' : 'Aguarde um administrador marcar a próxima.'}</div>`;
+
+  const st = new Date(p.starts_at).getTime(), op = new Date(p.opens_at).getTime(), cl = new Date(p.closes_at).getTime();
+  const phase = now < op ? `🔒 A lista abre ${whenShort(p.opens_at)} (em ${until(p.opens_at)})` : now <= cl ? `✅ Lista aberta · confirmações até ${whenShort(p.closes_at)}` : now < st ? `⏰ Prazo de confirmação encerrado` : `🏁 Pelada realizada`;
+  const by = id => N.mem.find(m => m.id === id) || {display_name: '?', position: 'MEI'};
+  const conf = N.pres.filter(r => r.status === 'confirmado').sort((a, b) => new Date(a.queued_at) - new Date(b.queued_at));
+  const confL = conf.filter(r => r.slot === 'linha'), confG = conf.filter(r => r.slot === 'gk');
+  const esp = N.pres.filter(r => r.status === 'espera').sort((a, b) => (a.kind === 'avulso') - (b.kind === 'avulso') || new Date(a.queued_at) - new Date(b.queued_at));
+  const fora = N.pres.filter(r => r.status === 'fora');
+  const answered = new Set(N.pres.map(r => r.member_id));
+  const semResp = N.mem.filter(m => m.status === 'ativo' && !answered.has(m.id)).sort((a, b) => (b.mensalista - a.mensalista) || a.display_name.localeCompare(b.display_name, 'pt-BR'));
+  const lim = (n, l) => l == null ? `${n}` : `${n}/${l}`;
+
+  h += `<div class="card pcard"><div class="big2">${esc(whenLong(p.starts_at))}</div><small>${esc(N.g.field_type)}</small><div class="phase">${phase}</div>
+  <div class="vagas">${bd('Linha ' + lim(confL.length, p.line_limit))}${bd('Goleiros ' + lim(confG.length, p.gk_limit))}${esp.length ? bd('Espera ' + esp.length, 'st-late') : ''}</div>`;
+
+  const me = N.mem.find(m => m.user_id === N.uid && m.status === 'ativo');
+  if (me && now < st + 6 * 3600e3) {
+    const r = N.pres.find(x => x.member_id === me.id), s0 = r ? r.status : null, locked = now < op && !adm, closed = now > cl && !adm;
+    const pos = esp.findIndex(x => x.member_id === me.id) + 1;
+    const msg = s0 === 'confirmado' ? '✔ Você está confirmado.' : s0 === 'espera' ? `⏳ Você está na lista de espera (${pos}º).${me.mensalista ? ' Se abrir vaga, você entra automaticamente.' : ' Avulsos são liberados por um administrador.'}` : s0 === 'fora' ? 'Você marcou que não vai.' : 'Você ainda não respondeu.';
+    h += `<div class="phase" style="margin-top:12px">${msg}</div><div class="me">` +
+      (s0 === 'confirmado' || s0 === 'espera' ? `<button class="no on" data-a="n:pno">${s0 === 'espera' ? 'Sair da espera' : 'Desistir'}</button>`
+        : `<button class="yes on" data-a="n:pyes" ${locked || closed ? 'disabled' : ''}>✔ Vou jogar</button>${s0 === 'fora' ? '' : `<button class="no" data-a="n:pno" ${locked ? 'disabled' : ''}>Não vou</button>`}`) + `</div>` +
+      (!me.mensalista && !s0 ? '<small>Como avulso, você entra na lista de espera e um administrador libera a sua vaga.</small>' : '') +
+      (closed && s0 !== 'confirmado' && s0 !== 'espera' ? '<small>O prazo terminou. Para entrar agora, fale com um administrador.</small>' : '');
+  }
+  h += `</div>`;
+  if (adm && conf.length) h += `<button class="sp" style="width:100%" data-a="n:tolocal">🎲 Levar confirmados para o sorteio (pelada deste aparelho)</button>`;
+
+  const after = now >= st;
+  const row = (r, i, m0) => {
+    const m = m0 || by(r.member_id), pos = (r && r.position) || m.position, open = adm && N.pa === m.id, falta = N.falP[N.pid + '|' + m.id];
+    const b = `${bd(pos)}${(r ? r.kind === 'avulso' : !m.mensalista) ? bd('avulso') : ''}${r && r.late_cancel ? bd('desistiu após o prazo', 'st-late') : ''}${adm && falta ? bd('faltou', 'st-late') : ''}${adm && N.fal[m.id] && !falta ? bd(N.fal[m.id] + (N.fal[m.id] > 1 ? ' faltas' : ' falta')) : ''}`;
+    const inner = `${i ? `<span class="num">${i}</span>` : ''}${avatar(m.profiles && m.profiles.photo_path, m.display_name)}<span class="sp"><b>${esc(m.display_name)}</b><span class="bdg">${b}</span></span>${adm ? '<span class="mut">⋯</span>' : ''}`;
+    let out = adm ? `<button class="card prow" style="width:100%;text-align:left;font-weight:400" data-a="n:pa" data-id="${m.id}">${inner}</button>` : `<div class="card prow">${inner}</div>`;
+    if (open) out += `<div class="apanel">${[['confirmado', 'Confirmar'], ['espera', 'Espera'], ['fora', 'Fora'], ['limpar', 'Sem resposta']].map(([k, l]) => `<button class="${r && r.status === k ? 'pri' : ''}" data-a="n:pset" data-id="${m.id}" data-v="${k}">${l}</button>`).join('')}
+      ${r ? `<select data-np="pos" data-id="${m.id}" aria-label="Posição nesta pelada">${POSN.map(o => `<option ${pos === o ? 'selected' : ''}>${o}</option>`).join('')}</select>` : ''}
+      ${after && r && r.status === 'confirmado' ? `<button class="${falta ? 'dng on' : 'dng'}" data-a="n:pfalta" data-id="${m.id}">${falta ? 'Faltou ✓' : 'Marcar falta'}</button>` : ''}</div>`;
+    return out;
+  };
+  const sec = (t, cls, L, num) => L.length ? `<div class="seg"><i class="${cls}"></i>${t} · ${L.length}</div>` + L.map((r, i) => row(r, num ? i + 1 : 0)).join('') : '';
+  h += sec('Confirmados · linha', 'd-in', confL, true) + sec('Confirmados · goleiros', 'd-in', confG, true) + sec('Lista de espera', 'd-wait', esp, true) + sec('Fora', 'd-out', fora, false);
+  if (semResp.length) h += `<details style="margin-top:14px" ${adm ? 'open' : ''}><summary><b>Ainda não responderam · ${semResp.length}</b></summary>${semResp.map(m => row(null, 0, m)).join('')}</details>`;
+  if (adm && after) h += `<p><small>Depois do jogo, toque em quem faltou e use "Marcar falta". As faltas ficam no histórico do jogador (só administradores veem) e não geram cobrança de avulso.</small></p>`;
+  if (N.warn) h += `<div class="ov"><div class="box"><h2 style="margin-top:0">Desistir depois do prazo?</h2><p>O prazo de confirmação desta pelada já terminou. A desistência agora pode gerar punição, conforme as regras do grupo.</p><p><b>Antes de confirmar, avise alguém da diretoria.</b> Os administradores serão notificados da sua desistência.</p><div class="row"><button class="sp" data-a="n:warnx">Voltar</button><button class="sp dng on" data-a="n:pnook">Confirmar desistência</button></div></div></div>`;
+  return h;
+}
+
 function grupoView() {
-  const g = N.g, adm = isAdm(), tabs = adm ? [['jog', '👥', 'Jogadores'], ['conv', '🔗', 'Convites'], ['cfg', '⚙️', 'Configurações']] : null;
+  const g = N.g, adm = isAdm(), tabs = [['pel', '📅', 'Pelada'], ['jog', '👥', 'Jogadores']].concat(adm ? [['conv', '🔗', 'Convites'], ['cfg', '⚙️', 'Ajustes']] : []);
   if (!g) return head('Carregando…', 'home') + '<main><p class="mut">Carregando o grupo…</p></main>';
-  const t = adm ? N.tab : 'jog';
+  const t = tabs.find(x => x[0] === N.tab) ? N.tab : 'pel';
   return `<header><button class="ib" data-a="n:home" aria-label="Voltar">‹</button>${crest(g.crest_path, g.name, 1)}<h1>${esc(g.name)}</h1><span class="badge" style="background:transparent;color:#cfd8d3;border-color:rgba(255,255,255,.25)">${esc(ROLE[myRole()] || '')}</span></header><main>` +
-    (tabs ? `<div class="tabs">${tabs.map(([k, i, l]) => `<button class="${t === k ? 'on' : ''}" data-a="n:tab" data-v="${k}"><span class="ti">${i}</span>${l}</button>`).join('')}</div>` : '') +
-    `<div class="note">Presença, sorteio, partidas, estatísticas e financeiro deste grupo chegam na próxima etapa. Até lá, use as peladas deste aparelho.</div>` +
-    (t === 'conv' ? convTab() : t === 'cfg' ? cfgTab() : jogTab()) + '</main>';
+    `<div class="tabs">${tabs.map(([k, i, l]) => `<button class="${t === k ? 'on' : ''}" data-a="n:tab" data-v="${k}"><span class="ti">${i}</span>${l}${(k === 'pel' && adm && N.nts.length) || (k === 'jog' && adm && N.mem.some(m => m.status === 'pendente')) ? ' •' : ''}</button>`).join('')}</div>` +
+    (t === 'conv' ? convTab() : t === 'cfg' ? cfgTab() : t === 'jog' ? jogTab() : pelTab()) +
+    (t === 'pel' ? `<p><small>Sorteio, partidas, estatísticas e financeiro online chegam nas próximas etapas. Até lá, use as peladas deste aparelho para o sorteio e o jogo.</small></p>` : '') + '</main>';
 }
 
 /* ---------------- início (dentro da tela inicial do app) ---------------- */
@@ -277,7 +407,7 @@ async function act(a, el) {
       const r = await N.sb.rpc('delete_my_account'); if (r.error) throw r.error;
       await N.sb.auth.signOut(); toast('Conta excluída');
     });
-    case 'home': N.v = null; N.g = null; N.ed = null; localStorage.removeItem('dazum-convite'); V.v = 'home'; return run(loadGroups);
+    case 'home': unsubscribe(); N.v = null; N.g = null; N.ed = null; N.pid = null; N.pform = null; N.pa = null; N.warn = false; localStorage.removeItem('dazum-convite'); V.v = 'home'; return run(loadGroups);
     case 'perfil': N.v = 'perfil'; N.f = {full_name: N.me.full_name, nickname: N.me.nickname, position: N.me.position, whatsapp: N.wa}; return draw();
     case 'join': return run(async () => {
       const r = await N.sb.rpc('join_group', {p_code: N.invCode}); if (r.error) throw r.error;
@@ -286,8 +416,68 @@ async function act(a, el) {
     case 'gcreate': { const n = ($('#ng-n').value || '').trim(); if (n.length < 2) return toast('Digite o nome do grupo');
       return run(async () => { const r = await N.sb.rpc('create_group', {p_name: n, p_field_type: 'Society'}); if (r.error) throw r.error;
         await loadGroups(); N.gid = r.data; N.v = 'grupo'; N.tab = 'cfg'; await loadGroup(); setCfg(); toast('Grupo criado'); }); }
-    case 'open': N.gid = d.id; N.v = 'grupo'; N.tab = 'jog'; N.g = null; N.ed = null; draw(); return run(async () => { await loadGroup(); setCfg(); });
-    case 'tab': N.tab = d.v; N.ed = null; if (d.v === 'cfg') setCfg(); return draw();
+    case 'open': N.gid = d.id; N.v = 'grupo'; N.tab = 'pel'; N.g = null; N.ed = null; N.pid = null; N.pform = null; N.pa = null; draw(); return run(async () => { await loadGroup(); setCfg(); subscribe(); });
+    case 'tab': N.tab = d.v; N.ed = null; N.pa = null; if (d.v === 'cfg') setCfg(); return draw();
+    case 'pyes': return run(async () => {
+      const r = await N.sb.rpc('set_presence', {p_pelada: N.pid, p_going: true}); if (r.error) throw r.error;
+      await loadPres(); toast(r.data === 'confirmado' ? 'Presença confirmada' : 'Você entrou na lista de espera');
+    });
+    case 'pno': { const p = N.pel.find(x => x.id === N.pid), me = N.mem.find(m => m.user_id === N.uid), r = me && N.pres.find(x => x.member_id === me.id);
+      if (r && r.status === 'confirmado' && Date.now() > new Date(p.closes_at).getTime() && !isAdm()) { N.warn = true; return draw(); } }
+    // segue
+    case 'pnook': N.warn = false; return run(async () => {
+      const r = await N.sb.rpc('set_presence', {p_pelada: N.pid, p_going: false}); if (r.error) throw r.error;
+      await loadPres(); toast('Presença atualizada');
+    });
+    case 'warnx': N.warn = false; return draw();
+    case 'pa': N.pa = N.pa === d.id ? null : d.id; return draw();
+    case 'pset': return run(async () => {
+      const r = await N.sb.rpc('admin_presence', {p_pelada: N.pid, p_member: d.id, p_status: d.v, p_position: null}); if (r.error) throw r.error;
+      N.pa = null; await loadPres();
+    });
+    case 'pfalta': return run(async () => {
+      const on = !N.falP[N.pid + '|' + d.id];
+      const r = await N.sb.rpc('set_absent', {p_pelada: N.pid, p_member: d.id, p_absent: on}); if (r.error) throw r.error;
+      await loadPeladas(); toast(on ? 'Falta registrada' : 'Falta removida');
+    });
+    case 'ntseen': return run(async () => {
+      const r = await N.sb.from('admin_notices').update({seen: true}).eq('id', d.id); if (r.error) throw r.error;
+      N.nts = N.nts.filter(x => x.id !== d.id);
+    });
+    case 'pformnew': { const g = N.g, today = spParts(Date.now()), gt = g.game_time ? String(g.game_time).slice(0, 5) : '21:00';
+      N.pf = {sd: today.d, st: gt, od: today.d, ot: today.t, cd: today.d, ct: gt, ll: g.line_limit, gl: g.gk_limit}; N.pform = 'new'; N.pdcf = false; return draw(); }
+    case 'pformedit': { const p = N.pel.find(x => x.id === N.pid), a = spParts(p.starts_at), o = spParts(p.opens_at), c = spParts(p.closes_at);
+      N.pf = {sd: a.d, st: a.t, od: o.d, ot: o.t, cd: c.d, ct: c.t, ll: p.line_limit, gl: p.gk_limit}; N.pform = 'edit'; N.pdcf = false; return draw(); }
+    case 'pformx': N.pform = null; N.pdcf = false; return draw();
+    case 'psave': { const f2 = N.pf;
+      if (!f2.sd || !f2.st || !f2.od || !f2.ot || !f2.cd || !f2.ct) return toast('Preencha todas as datas e horários');
+      const row = {starts_at: toTs(f2.sd, f2.st), opens_at: toTs(f2.od, f2.ot), closes_at: toTs(f2.cd, f2.ct), line_limit: intOrNull(f2.ll, 1), gk_limit: intOrNull(f2.gl, 0)};
+      if (row.opens_at > row.closes_at) return toast('A abertura precisa ser antes do prazo');
+      return run(async () => {
+        let r;
+        if (N.pform === 'edit') r = await N.sb.from('peladas').update(row).eq('id', N.pid);
+        else { r = await N.sb.from('peladas').insert(Object.assign({group_id: N.gid, created_by: N.uid}, row)).select().single(); if (!r.error) N.pid = r.data.id; }
+        if (r.error) throw r.error.code === '23505' ? new Error('Já existe uma pelada neste mesmo dia e horário.') : r.error;
+        N.pform = null; await loadPeladas(); toast('Pelada salva');
+      }); }
+    case 'pdel': if (!N.pdcf) { N.pdcf = true; return draw(); } N.pdcf = false; return run(async () => {
+      const r = await N.sb.from('peladas').delete().eq('id', N.pid); if (r.error) throw r.error;
+      N.pform = null; N.pid = null; await loadPeladas(); toast('Pelada excluída');
+    });
+    case 'tolocal': return toLocal();
+    case 'agsave': { const f2 = N.f, wd = v => v === '' || v == null ? null : Number(v), tm = v => v ? v : null;
+      const up = {game_weekday: wd(f2.gw), game_time: tm(f2.gt), open_weekday: wd(f2.ow), open_time: tm(f2.ot), close_weekday: wd(f2.cw), close_time: tm(f2.ct),
+        line_limit: intOrNull(f2.ll, 1), gk_limit: intOrNull(f2.gl, 0), auto_pelada: !!f2.auto};
+      if ((up.game_weekday == null) !== (up.game_time == null)) return toast('Escolha o dia e o horário do jogo');
+      if ((up.open_weekday == null) !== (up.open_time == null)) return toast('Escolha o dia e o horário da abertura');
+      if ((up.close_weekday == null) !== (up.close_time == null)) return toast('Escolha o dia e o horário do prazo');
+      if (up.auto_pelada && up.game_weekday == null) return toast('Defina o dia e o horário do jogo para criar automaticamente');
+      return run(async () => {
+        const r = await N.sb.from('groups').update(up).eq('id', N.gid); if (r.error) throw r.error;
+        await loadGroup(); setCfg(); toast(up.auto_pelada && N.pel.length ? 'Agenda salva. A próxima pelada já está na aba Pelada.' : 'Agenda salva');
+      }); }
+    case 'gname': { const v = (($('#gn-' + d.id) || {}).value || '').trim(); if (!v) return toast('Digite o apelido');
+      return run(async () => { const r = await N.sb.rpc('set_my_group_name', {p_group: d.id, p_name: v}); if (r.error) throw r.error; await loadGroups(); toast('Apelido salvo'); }); }
     case 'memedit': { const m = N.mem.find(x => x.id === d.id); N.ed = m.id;
       N.f = {display_name: m.display_name, position: m.position, role: m.role, mensalista: m.mensalista, aluguel: m.aluguel, status: m.status, rating: N.rat[m.id] == null ? null : N.rat[m.id]}; return draw(); }
     case 'memcancel': N.ed = null; return draw();
@@ -338,7 +528,38 @@ async function act(a, el) {
     });
   }
 }
-function setCfg() { if (N.g) N.f = {name: N.g.name, field_type: N.g.field_type, ranking_open: N.g.ranking_open, cash_visible: N.g.cash_visible}; }
+function setCfg() {
+  const g = N.g; if (!g) return;
+  const t = x => x ? String(x).slice(0, 5) : '', w = x => x == null ? '' : String(x);
+  N.f = {name: g.name, field_type: g.field_type, ranking_open: g.ranking_open, cash_visible: g.cash_visible,
+    gw: w(g.game_weekday), gt: t(g.game_time), ow: w(g.open_weekday), ot: t(g.open_time), cw: w(g.close_weekday), ct: t(g.close_time),
+    ll: g.line_limit, gl: g.gk_limit, auto: g.auto_pelada};
+}
+
+function toLocal() {
+  const p = N.pel.find(x => x.id === N.pid); if (!p || typeof D === 'undefined') return;
+  const conf = N.pres.filter(r => r.status === 'confirmado').map(r => ({r, m: N.mem.find(m => m.id === r.member_id)})).filter(x => x.m);
+  if (conf.length < 4) return toast('Confirme pelo menos 4 jogadores antes');
+  const lid = x => x.m.legacy_id || x.m.id;
+  let lg = null, best = 0;
+  D.groups.forEach(g => { const ids = new Set(g.players.map(pl => pl.id)), n = conf.filter(x => ids.has(lid(x))).length; if (n > best) { best = n; lg = g; } });
+  if (lg && D.match && D.match.gid === lg.id) return toast('Encerre a partida em andamento neste aparelho primeiro');
+  if (!lg) { lg = fixGroup({id: N.gid, name: N.g.name, tipo: N.g.field_type, players: [], pelada: null, partidas: []}); D.groups.push(lg); }
+  const posOv = {};
+  conf.forEach(x => {
+    const id = lid(x), pos = x.r.position || x.m.position;
+    let pl = lg.players.find(q => q.id === id);
+    if (!pl) { pl = {id, name: x.m.display_name, pos: x.m.position, mensal: x.m.mensalista, nota: Math.round(N.rat[x.m.id] || 3), aluguel: x.m.aluguel}; lg.players.push(pl); }
+    if (pos !== pl.pos) posOv[id] = pos;
+  });
+  const a = spParts(p.starts_at), ids = conf.map(lid), pres = {}; ids.forEach(id => pres[id] = 1);
+  lg.pelada = {data: a.d, hora: a.t, ids, pres, nt: (lg.pelada && lg.pelada.nt) || 2, times: null, cores: ((lg.agenda && lg.agenda.cores) || [3, 1, 4]).slice(), pos: posOv};
+  save(); unsubscribe();
+  N.v = null; N.g = null; N.pa = null;
+  V.v = 'group'; V.gid = lg.id; V.tab = 'pelada'; V.sel = null;
+  toast(conf.length + ' confirmados levados para "' + lg.name + '". Agora é só sortear.');
+  draw();
+}
 
 async function importPlayers(lg) {
   const have = new Set(N.mem.map(x => x.legacy_id).filter(Boolean));
@@ -398,8 +619,14 @@ window.NV = {
   act: (a, el) => { act(a, el); },
 };
 
-document.addEventListener('input', e => { const t = e.target, k = t.dataset && t.dataset.nd; if (k) N.f[k] = t.type === 'checkbox' ? t.checked : t.value; });
-document.addEventListener('change', e => { const t = e.target, k = t.dataset && t.dataset.nd; if (k) N.f[k] = t.type === 'checkbox' ? t.checked : t.value; if (t.dataset && t.dataset.nf) { onFile(t.dataset.nf, t.files[0]); t.value = ''; } });
+const keep = t => { const k = t.dataset && t.dataset.nd; if (!k) return; const v = t.type === 'checkbox' ? t.checked : t.value; if (k.startsWith('pf.')) N.pf[k.slice(3)] = v; else N.f[k] = v; };
+document.addEventListener('input', e => keep(e.target));
+document.addEventListener('change', e => {
+  const t = e.target; keep(t);
+  if (t.dataset && t.dataset.nf) { onFile(t.dataset.nf, t.files[0]); t.value = ''; }
+  if (t.dataset && t.dataset.np === 'sel') { N.pid = t.value; N.pform = null; N.pa = null; run(loadPres); }
+  if (t.dataset && t.dataset.np === 'pos') run(async () => { const r = await N.sb.rpc('admin_presence', {p_pelada: N.pid, p_member: t.dataset.id, p_status: null, p_position: t.value}); if (r.error) throw r.error; await loadPres(); });
+});
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'lp' || e.target.id === 'le') && N.gate === 'login') { const b = document.querySelector('[data-a="n:signin"],[data-a="n:signup"],[data-a="n:reset"]'); b && b.click(); } });
 
 function init() {
