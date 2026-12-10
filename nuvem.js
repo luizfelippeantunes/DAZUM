@@ -301,7 +301,6 @@ function cfgTab() {
   <label style="display:flex;gap:10px;align-items:center;font-weight:400;margin-top:8px"><input type="checkbox" ${f.oo ? 'checked' : ''} data-nd="oo"> Numerar a ordem de trocas</label>
   <label for="rm-l">Jogadores de linha em campo (sem o goleiro)</label><input type="text" id="rm-l" inputmode="numeric" value="${esc(f.ol == null ? '' : f.ol)}" data-nd="ol">
   ${saveBtn('partida', 'Salvar', 'jsave')}</div>
-  <h2>Importar partidas antigas</h2><div class="card"><small>Traz as partidas guardadas nos backups que já foram importados para o grupo, com placar, gols, assistências e defesas. Jogadores que não estão mais no grupo entram como inativos para não perder o histórico. Partidas já importadas são ignoradas.</small><button class="pri" style="width:100%;margin-top:8px" data-a="n:impm">Importar partidas antigas</button></div>
   <h2>Zona de perigo</h2><button class="dng ${N.gdcf ? 'on' : ''}" style="width:100%" data-a="n:gdel">${N.gdcf ? 'Toque de novo para excluir o grupo e todos os dados' : 'Excluir grupo'}</button>`;
 }
 
@@ -735,7 +734,6 @@ async function act(a, el) {
     case 'reveal': if (!N.rvcf) { N.rvcf = true; return draw(); } N.rvcf = false; return run(async () => { const r = await N.sb.from('groups').update({ranking_open: true}).eq('id', N.gid); if (r.error) throw r.error; N.g.ranking_open = true; setCfg(); toast('🏆 Ranking revelado para todos'); });
     case 'pcancel': { const why = (N.pf.cr || '').trim(); return run(async () => { const r = await N.sb.from('peladas').update({status: 'cancelada', cancel_reason: why || null}).eq('id', N.pid); if (r.error) throw r.error; N.pform = null; await loadPeladas(); toast('Pelada cancelada'); }); }
     case 'preact': return run(async () => { const r = await N.sb.from('peladas').update({status: 'ativa', cancel_reason: null}).eq('id', N.pid); if (r.error) throw r.error; N.pform = null; await loadPeladas(); toast('Pelada reativada'); });
-    case 'impm': return run(importMatches);
     case 'jsave': { const f2 = N.f, al = f2.al === '' || f2.al == null ? null : intOrNull(f2.al, 1), ol = intOrNull(f2.ol, 2);
       if (f2.al !== '' && f2.al != null && (al == null || al > 90)) return toast('Alarme: use de 1 a 90 minutos, ou deixe em branco');
       const dc = [0, 1, 2].map(i => COLORS[Number(f2['dc' + i]) || 0]); if (new Set(dc.map(c => c.c)).size < 3) return toast('Escolha cores diferentes para os times');
@@ -799,7 +797,6 @@ async function act(a, el) {
       const old = N.g.crest_path; const r = await N.sb.from('groups').update({crest_path: null}).eq('id', N.gid); if (r.error) throw r.error;
       if (old) await N.sb.storage.from('crests').remove([old]); await loadGroup(); await loadGroups();
     });
-    case 'import': { const lg = D.groups.find(x => x.id === $('#im-g').value); if (lg) return run(() => importPlayers(lg)); return; }
     case 'gdel': if (!N.gdcf) { N.gdcf = true; return draw(); } N.gdcf = false; return run(async () => {
       const ls = await N.sb.storage.from('crests').list(N.gid); if (ls.data && ls.data.length) await N.sb.storage.from('crests').remove(ls.data.map(x => N.gid + '/' + x.name));
       const r = await N.sb.from('groups').delete().eq('id', N.gid); if (r.error) throw r.error;
@@ -851,28 +848,8 @@ function toLocal() {
   draw();
 }
 
-async function importPlayers(lg) {
-  const have = new Set(N.mem.map(x => x.legacy_id).filter(Boolean));
-  const novos = (lg.players || []).filter(p => p && p.id && p.name && !have.has(String(p.id)));
-  if (novos.length) {
-    const rows = novos.map(p => ({group_id: N.gid, display_name: String(p.name).trim().slice(0, 40), position: POSN.includes(p.pos) ? p.pos : (p.gk ? 'GK' : 'MEI'), mensalista: p.mensal !== false, aluguel: !!p.aluguel && p.mensal === false && p.pos === 'GK', legacy_id: String(p.id)}));
-    const r = await N.sb.from('group_members').insert(rows).select('id,legacy_id'); if (r.error) throw r.error;
-    const byLeg = {}; novos.forEach(p => byLeg[String(p.id)] = p);
-    const rat = r.data.map(m => ({member_id: m.id, group_id: N.gid, rating: Math.max(1, Math.min(5, Number(byLeg[m.legacy_id].nota) || 3)), updated_by: N.uid}));
-    if (rat.length) { const q = await N.sb.from('member_admin_ratings').upsert(rat); if (q.error) throw q.error; }
-  }
-  const b = await N.sb.from('legacy_imports').insert({group_id: N.gid, payload: lg, imported_by: N.uid}); if (b.error) throw b.error;
-  await loadGroup(); N.tab = 'jog';
-  toast(novos.length ? novos.length + ' jogador(es) importado(s)' : 'Nenhum jogador novo para importar');
-}
-
 async function onFile(kind, file) {
   if (!file) return;
-  if (kind === 'import') return run(async () => {
-    let o; try { o = JSON.parse(await file.text()); } catch (e) { throw new Error('Arquivo de backup inválido'); }
-    const gs = (o && o.groups) || []; if (!gs.length) throw new Error('O arquivo não tem nenhuma pelada');
-    for (const lg of gs) await importPlayers(lg);
-  });
   if (!/^image\//.test(file.type)) return toast('Escolha uma imagem');
   return run(async () => {
     toast('Enviando imagem…');
@@ -1447,7 +1424,7 @@ function estTab() {
   const adm = isAdm();
   if (N.mid) { const p = N.parts.find(x => x.id === N.mid); if (p) return matchDetail(p); N.mid = null; }
   const done = N.parts.filter(p => p.status === 'encerrada');
-  if (!done.length) return '<p class="mut">Nenhuma partida encerrada ainda.</p>' + (adm ? '<p><small>As partidas do app antigo podem ser importadas em Ajustes → Importar partidas antigas.</small></p>' : '');
+  if (!done.length) return '<p class="mut">Nenhuma partida encerrada ainda.</p>';
   const mk = p => spDay(p.started_at || p.created_at).slice(0, 7), uniq = a => [...new Set(a)].sort().reverse();
   const counted = done.filter(p => p.counts), yrs = uniq(counted.map(p => mk(p).slice(0, 4))), mos = uniq(counted.map(mk)), nowK = spDay(Date.now()).slice(0, 7);
   const mode = N.rk === 'mes' ? 'mes' : 'ano', ry = yrs.includes(N.ry) ? N.ry : yrs[0], rm = mos.includes(N.rm) ? N.rm : (mos.includes(nowK) ? nowK : mos[0]);
@@ -1500,39 +1477,6 @@ function estTab() {
 }
 
 /* ---------- importar partidas do app antigo ---------- */
-async function importMatches() {
-  const r = await N.sb.from('legacy_imports').select('payload').eq('group_id', N.gid); if (r.error) throw r.error;
-  const payloads = (r.data || []).map(x => x.payload).filter(x => x && Array.isArray(x.partidas));
-  if (!payloads.length) return toast('Nenhum backup com partidas. Importe os jogadores de uma pelada antes.');
-  const byLeg = {}; N.mem.forEach(m => { if (m.legacy_id) byLeg[m.legacy_id] = m.id; });
-  const missing = {};
-  payloads.forEach(lg => lg.partidas.forEach(m => [...(m.a || []), ...(m.b || [])].forEach(id => { if (!byLeg[id]) missing[id] = (m.nm && m.nm[id]) || ((lg.players || []).find(p => p.id === id) || {}).name || 'Jogador antigo'; })));
-  const miss = Object.keys(missing);
-  if (miss.length) {
-    const ins = await N.sb.from('group_members').insert(miss.map(id => ({group_id: N.gid, display_name: String(missing[id]).slice(0, 40), status: 'inativo', mensalista: false, legacy_id: id}))).select('id,legacy_id');
-    if (ins.error) throw ins.error; ins.data.forEach(m => byLeg[m.legacy_id] = m.id);
-  }
-  const rows = [], evsByKey = {};
-  payloads.forEach(lg => lg.partidas.forEach(m => {
-    const key = String(m.ts), A = (m.a || []).map(id => byLeg[id]).filter(Boolean), B = (m.b || []).map(id => byLeg[id]).filter(Boolean);
-    const info = {nm: {}, ps: {}, ord: {}}; [...(m.a || []), ...(m.b || [])].forEach(id => { const mid = byLeg[id]; if (!mid) return; if (m.nm && m.nm[id]) info.nm[mid] = m.nm[id]; if (m.ps && m.ps[id]) info.ps[mid] = m.ps[id]; if (m.ord && m.ord[id]) info.ord[mid] = m.ord[id]; });
-    const st = m.st || (m.ts - (m.dur || 0));
-    rows.push({id: uuid4(), group_id: N.gid, status: 'encerrada', mode: 'completo', counts: true, started_at: new Date(st).toISOString(), ended_at: new Date(m.ts).toISOString(),
-      team_a: A, team_b: B, name_a: String(m.na || 'Time A').slice(0, 40), name_b: String(m.nb || 'Time B').slice(0, 40), color_a: hex6(m.ca), color_b: hex6(m.cb), info, legacy_key: key, created_by: N.uid});
-    evsByKey[key] = (m.ev || []).map(e => { const pid = byLeg[e.p]; if (!pid) return null; const sideP = (m.a || []).includes(e.p) ? 'a' : 'b';
-      return {kind: e.t, side: e.t === 'gc' ? (sideP === 'a' ? 'b' : 'a') : sideP, member_id: pid, assist_id: e.as ? byLeg[e.as] || null : null, at: new Date(e.ts || m.ts).toISOString()}; }).filter(Boolean);
-  }));
-  let novas = 0;
-  for (let i = 0; i < rows.length; i += 200) {
-    const ins = await N.sb.from('partidas').upsert(rows.slice(i, i + 200), {onConflict: 'group_id,legacy_key', ignoreDuplicates: true}).select('id,legacy_key');
-    if (ins.error) throw ins.error;
-    const evs = []; (ins.data || []).forEach(p => (evsByKey[p.legacy_key] || []).forEach(e => evs.push(Object.assign({id: uuid4(), partida_id: p.id, group_id: N.gid}, e))));
-    novas += (ins.data || []).length;
-    for (let j = 0; j < evs.length; j += 500) { const q = await N.sb.from('partida_eventos').insert(evs.slice(j, j + 500)); if (q.error) throw q.error; }
-  }
-  await loadGroup();
-  toast(novas ? novas + ' partida(s) importada(s)' : 'Nenhuma partida nova para importar');
-}
 
 /* ================= Notificações no celular ================= */
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
