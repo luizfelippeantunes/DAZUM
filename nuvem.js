@@ -28,7 +28,16 @@ st.textContent = `.avi{width:44px;height:44px;border-radius:50%;object-fit:cover
 .pcard{border-left:6px solid var(--pri)}.big2{font-size:20px;font-weight:800;line-height:1.2}.phase{margin-top:4px;font-weight:600}.me{display:flex;gap:8px;margin-top:12px}.me button{flex:1;min-height:56px;font-size:17px}
 .prow{display:flex;align-items:center;gap:10px;padding:8px 12px;margin:6px 0}.prow .sp b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.num{width:24px;text-align:right;color:var(--mut);font-weight:700;flex:none;font-variant-numeric:tabular-nums}
 .apanel{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 8px;padding:10px;border:1px dashed var(--bd);border-radius:12px}.apanel button{min-height:40px;padding:0 12px;font-size:14px}.apanel select{width:auto;min-height:40px}
-.warnbox{border-left:6px solid var(--c)}.vagas{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.warnbox{border-left:6px solid var(--c)}
+.field{position:relative;aspect-ratio:2/3;border-radius:18px;margin:6px 0;overflow:hidden;background:repeating-linear-gradient(180deg,#2f8f46 0 10%,#2a8540 10% 20%)}.field.halfonly{aspect-ratio:4/3}
+.fs{position:absolute;transform:translate(-50%,-50%);width:84px}.fp{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:0;min-height:0;width:100%;color:#fff;font-weight:800;cursor:default}button.fp{cursor:pointer}
+.fpi{position:relative;display:block;width:50px;height:50px;border-radius:50%;box-shadow:0 0 0 3px var(--tc),0 0 0 5px #fff,0 4px 10px rgba(0,0,0,.35)}.fpi img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:#d9dfdc}
+.fpi i{position:absolute;left:-8px;top:-8px;min-width:22px;height:22px;border-radius:11px;font:800 12px/22px Inter,system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px #fff}
+.fpn{font-size:12px;line-height:1.1;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.8);max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fpn small{font-size:10px;opacity:.85}
+.fp.sel .fpi{box-shadow:0 0 0 3px var(--tc),0 0 0 6px #ffd400,0 4px 12px rgba(0,0,0,.4)}
+.bench{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}.bench>small{font-weight:800;letter-spacing:.06em;color:var(--mut);margin-right:4px}.bench .fp{width:68px;color:var(--tx)}.bench .fpn{text-shadow:none;max-width:68px}.fp.sm .fpi{width:40px;height:40px}
+.fh{margin-top:10px}.fdot{display:inline-block;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 2px var(--bd);vertical-align:-1px;margin-right:6px}
+@media (max-width:420px){.fs{width:70px}.fpi{width:42px;height:42px}.fpn{font-size:11px;max-width:70px}}.vagas{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .gbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font-weight:400}.or{display:flex;align-items:center;gap:10px;color:var(--mut);margin:16px 0}.or:before,.or:after{content:"";flex:1;border-top:1px solid var(--bd)}
 .gbtn-g{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fff;color:#1f1f1f;border:1px solid #dadce0;font-weight:700}
 .note{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:10px 0;color:var(--mut);font-size:14px}.err{color:var(--b);font-weight:600}
@@ -213,7 +222,7 @@ function memberEdit(m) {
   <div class="row" style="margin-top:10px"><label style="margin:0" for="me-p">Posição</label><select id="me-p" style="width:auto" data-nd="position">${POSN.map(p => `<option ${f.position === p ? 'selected' : ''}>${p}</option>`).join('')}</select>
   <label style="margin:0" for="me-r">Papel</label><select id="me-r" style="width:auto" data-nd="role" ${m.user_id ? '' : 'disabled'}>${Object.keys(ROLE).map(k => `<option value="${k}" ${f.role === k ? 'selected' : ''}>${ROLE[k]}</option>`).join('')}</select></div>
   ${m.user_id ? '' : '<small>Jogador sem conta: o papel só pode mudar depois que ele criar a conta.</small>'}
-  <label>Tipo</label><div class="chips"><button class="chip ${f.mensalista ? 'on' : ''}" data-a="n:fset" data-k="mensalista" data-v="1">Mensalista</button><button class="chip ${!f.mensalista ? 'on' : ''}" data-a="n:fset" data-k="mensalista" data-v="0">Avulso</button>${!f.mensalista && f.position === 'GK' ? `<button class="chip ${f.aluguel ? 'on' : ''}" data-a="n:fflag" data-v="aluguel">Goleiro de aluguel</button>` : ''}</div>
+  <label>Tipo</label><div class="chips"><button class="chip ${f.mensalista ? 'on' : ''}" data-a="n:fset" data-k="tipo" data-v="mensalista">Mensalista</button><button class="chip ${!f.mensalista && !f.aluguel ? 'on' : ''}" data-a="n:fset" data-k="tipo" data-v="avulso">Avulso</button>${f.position === 'GK' ? `<button class="chip ${!f.mensalista && f.aluguel ? 'on' : ''}" data-a="n:fset" data-k="tipo" data-v="aluguel">Goleiro de aluguel</button>` : ''}</div>
   <label>Situação</label><div class="chips"><button class="chip ${f.status === 'ativo' ? 'on' : ''}" data-a="n:fset" data-k="status" data-v="ativo">Ativo</button><button class="chip ${f.status === 'inativo' ? 'on' : ''}" data-a="n:fset" data-k="status" data-v="inativo">Inativo</button></div>
   <div class="row" style="margin-top:10px"><span class="nt" style="margin-left:0"><small>Nota adm.</small><button class="ic" data-a="n:fnota" data-d="-0.5" aria-label="Diminuir nota">−</button><b>${f.rating == null ? '–' : String(f.rating).replace('.', ',')}</b><button class="ic" data-a="n:fnota" data-d="0.5" aria-label="Aumentar nota">+</button></span></div>
   <div class="row" style="margin-top:12px"><button class="pri sp" data-a="n:memsave" data-id="${m.id}">Salvar</button><button class="sp" data-a="n:memcancel">Cancelar</button></div>
@@ -229,13 +238,17 @@ function jogTab() {
   if (adm && pend.length) h += `<h2>Pedidos para entrar · ${pend.length}</h2>` + pend.map(m => `<div class="card"><div class="row">${avatar(m.profiles && m.profiles.photo_path, m.display_name)}<span class="sp"><b>${esc(m.display_name)}</b><br><small>${esc(m.full_name || '')} · ${m.position}</small></span></div>
     ${noAcc.length ? `<details style="margin-top:6px"><summary><small>Ligar a um cadastro existente</small></summary><select id="lk-${m.id}"><option value="">Não, é um jogador novo</option>${noAcc.map(x => `<option value="${x.id}">É o ${esc(x.display_name)} (sem conta)</option>`).join('')}</select><small>Use quando a pessoa já jogava no grupo antes de ter conta: o histórico dela continua.</small></details>` : ''}
     <div class="row" style="margin-top:8px"><button class="pri sp" data-a="n:approve" data-id="${m.id}">Aprovar</button><button class="sp dng ${N.rcf === m.id ? 'on' : ''}" data-a="n:reject" data-id="${m.id}">${N.rcf === m.id ? 'Confirmar recusa' : 'Recusar'}</button></div></div>`).join('');
-  h += `<h2>Jogadores · ${act.filter(x => x.status === 'ativo').length}</h2>`;
-  h += act.map(m => {
+  const gkFirst = (a, b) => (a.position === 'GK' ? 0 : 1) - (b.position === 'GK' ? 0 : 1) || a.display_name.localeCompare(b.display_name, 'pt-BR');
+  const ativo = act.filter(x => x.status === 'ativo');
+  const grps = [['men', 'Mensalistas', ativo.filter(x => x.mensalista).sort(gkFirst)], ['avu', 'Avulsos', ativo.filter(x => !x.mensalista && !x.aluguel).sort(gkFirst)],
+    ['alu', 'Goleiros de aluguel', ativo.filter(x => !x.mensalista && x.aluguel).sort((a, b) => a.display_name.localeCompare(b.display_name, 'pt-BR'))], ['ina', 'Inativos', act.filter(x => x.status === 'inativo').sort(gkFirst)]];
+  const rowOf = m => {
     if (N.ed === m.id) return memberEdit(m);
     const wa = m.user_id && canWa && N.cont[m.user_id];
-    const inner = `${avatar(m.profiles && m.profiles.photo_path, m.display_name)}<span class="sp"><b>${esc(m.display_name)}</b><span class="bdg">${bd(m.position)}${bd(m.mensalista ? 'mensalista' : 'avulso')}${m.aluguel ? bd('aluguel') : ''}${m.role !== 'jogador' ? bd(ROLE[m.role], 'st-ok') : ''}${m.user_id ? '' : bd('sem conta')}${m.status === 'inativo' ? bd('inativo', 'st-late') : ''}${adm && N.rat[m.id] != null ? bd('nota ' + String(N.rat[m.id]).replace('.', ',')) : ''}${adm && N.fal[m.id] ? bd(N.fal[m.id] + (N.fal[m.id] > 1 ? ' faltas' : ' falta'), 'st-late') : ''}</span>${wa ? `<a class="wa" href="${esc(waLink(wa))}" target="_blank" rel="noopener">WhatsApp ${esc(wa)}</a>` : ''}</span>${adm ? '<span class="mut">✎</span>' : ''}`;
+    const inner = `${avatar(m.profiles && m.profiles.photo_path, m.display_name)}<span class="sp"><b>${esc(m.display_name)}</b><span class="bdg">${bd(m.position)}${bd(m.mensalista ? 'mensalista' : m.aluguel ? 'aluguel' : 'avulso')}${m.role !== 'jogador' ? bd(ROLE[m.role], 'st-ok') : ''}${m.user_id ? '' : bd('sem conta')}${m.status === 'inativo' ? bd('inativo', 'st-late') : ''}${adm && N.rat[m.id] != null ? bd('nota ' + String(N.rat[m.id]).replace('.', ',')) : ''}${adm && N.fal[m.id] ? bd(N.fal[m.id] + (N.fal[m.id] > 1 ? ' faltas' : ' falta'), 'st-late') : ''}</span>${wa ? `<a class="wa" href="${esc(waLink(wa))}" target="_blank" rel="noopener">WhatsApp ${esc(wa)}</a>` : ''}</span>${adm ? '<span class="mut">✎</span>' : ''}`;
     return adm ? `<button class="card mrow" data-a="n:memedit" data-id="${m.id}">${inner}</button>` : `<div class="card mrow">${inner}</div>`;
-  }).join('');
+  };
+  h += `<h2>Jogadores · ${ativo.length} ativos</h2>` + grps.filter(g => g[2].length).map(([k, l, L]) => `<details data-grp="${k}" ${N.jo[k] ? 'open' : ''} style="margin:10px 0"><summary><b>${l} · ${L.length}</b></summary>${L.map(rowOf).join('')}</details>`).join('');
   if (adm) h += `<h3>Cadastrar jogador sem conta</h3><small>Para avulsos, goleiros de aluguel ou quem ainda não instalou o app. Quando a pessoa criar a conta, você liga ao cadastro na aprovação.</small>
     <div class="row" style="margin-top:6px"><input type="text" id="nm-n" class="sp" maxlength="40" placeholder="Nome ou apelido" aria-label="Nome do jogador"><select id="nm-p" style="width:auto" aria-label="Posição">${POSN.map(p => `<option ${p === 'MEI' ? 'selected' : ''}>${p}</option>`).join('')}</select><label style="margin:0;font-weight:400"><input type="checkbox" id="nm-m"> Mensalista</label><button class="pri" data-a="n:memadd">Adicionar</button></div>`;
   return h;
@@ -343,6 +356,8 @@ function pelTab() {
   };
   const sec = (t, cls, L, num) => L.length ? `<div class="seg"><i class="${cls}"></i>${t} · ${L.length}</div>` + L.map((r, i) => row(r, num ? i + 1 : 0)).join('') : '';
   h += sec('Confirmados · goleiros', 'd-in', confG, true) + sec('Confirmados · linha', 'd-in', confL, true) + sec('Lista de espera', 'd-wait', esp, true) + sec('Fora', 'd-out', fora, false);
+  const inaM = adm ? N.mem.filter(m => m.status === 'inativo' && m.mensalista && !answered.has(m.id)).sort((a, b) => a.display_name.localeCompare(b.display_name, 'pt-BR')) : [];
+  if (inaM.length) h += `<details style="margin-top:14px"><summary><b>Mensalistas inativos · ${inaM.length}</b> <small>(só entram se você incluir)</small></summary>${inaM.map(m => row(null, 0, m)).join('')}</details>`;
   if (semResp.length) h += `<details style="margin-top:14px" ${adm ? 'open' : ''}><summary><b>Ainda não responderam · ${semResp.length}</b></summary>${semResp.map(m => row(null, 0, m)).join('')}</details>`;
   if (adm && conf.length) h += sorteioHtml(p);
   h += teamsHtml(p, adm);
@@ -506,9 +521,11 @@ async function act(a, el) {
       const o = opts(), T = sortear(arr, nt, o.hist), C = (p.colors && p.colors.length >= nt ? p.colors : defColors()).slice(0, nt).map(c => ({n: c.n, c: c.c}));
       N.sel = null; return run(async () => { await saveTeams(p, T, C, o.ordem ? T.map(t => ordenar(t, pl, o.linha)) : null); toast('Times sorteados'); }); }
     case 'treord': { const p = N.pel.find(x => x.id === N.pid), o = opts(), pl = plMap(p.teams); return run(async () => { await saveTeams(p, p.teams, p.colors, p.teams.map(t => ordenar(t, pl, o.linha))); toast('Trocas reordenadas'); }); }
-    case 'tshare': return shareText(teamList(N.pel.find(x => x.id === N.pid)));
+    case 'tshare': return shareTeams(N.pel.find(x => x.id === N.pid));
+    case 'tcopy': return copyText(teamList(N.pel.find(x => x.id === N.pid)));
     case 'lstart': { const p = N.pel.find(x => x.id === N.pid); return startLive(p, Number(d.i), Number(d.j)); }
     case 'lresume': return goLive();
+    case 'astop': return alarmOff();
     case 'lgo': case 'lgoal': case 'lstep': case 'lcancel': case 'lpick': case 'ldef': case 'lundo': case 'lend': case 'lexit': return liveAct(a, d);
     case 'mdet': N.mid = d.id; N.mdcf = false; N.ee = null; window.scrollTo(0, 0); return draw();
     case 'eedit': return eeOpen(d.c, d.id || null);
@@ -554,15 +571,17 @@ async function act(a, el) {
       }); }
     case 'gname': { const v = (($('#gn-' + d.id) || {}).value || '').trim(); if (!v) return toast('Digite o apelido');
       return run(async () => { const r = await N.sb.rpc('set_my_group_name', {p_group: d.id, p_name: v}); if (r.error) throw r.error; await loadGroups(); toast('Apelido salvo'); }); }
-    case 'memedit': { const m = N.mem.find(x => x.id === d.id); N.ed = m.id;
+    case 'memedit': N.inacf = false; { const m = N.mem.find(x => x.id === d.id); N.ed = m.id;
       N.f = {display_name: m.display_name, position: m.position, role: m.role, mensalista: m.mensalista, aluguel: m.aluguel, status: m.status, rating: N.rat[m.id] == null ? null : N.rat[m.id]}; return draw(); }
     case 'memcancel': N.ed = null; return draw();
-    case 'fset': if (d.k === 'mensalista') { f.mensalista = d.v === '1'; if (f.mensalista) f.aluguel = false; } else f[d.k] = d.v; return draw();
+    case 'fset': if (d.k === 'tipo') { f.mensalista = d.v === 'mensalista'; f.aluguel = d.v === 'aluguel'; } else f[d.k] = d.v; return draw();
     case 'fflag': if (d.v === 'status') f.status = f.status === 'ativo' ? 'inativo' : 'ativo'; else { f[d.v] = !f[d.v]; if (d.v === 'mensalista' && f.mensalista) f.aluguel = false; } return draw();
     case 'fnota': f.rating = Math.max(1, Math.min(5, (f.rating == null ? 3 : f.rating) + Number(d.d))); return draw();
     case 'memsave': return run(async () => {
       const m = N.mem.find(x => x.id === d.id), dn = (f.display_name || '').trim(); if (!dn) return toast('Digite o nome');
-      const up = {display_name: dn, position: f.position, mensalista: f.mensalista, aluguel: !f.mensalista && f.position === 'GK' && f.aluguel, status: f.status};
+      if (m.status === 'ativo' && f.status === 'inativo' && !N.inacf) { N.inacf = true; return toast('Toque em Salvar de novo para confirmar: ' + dn + ' ficará inativo' + (f.mensalista ? ' (só entra na pelada se um administrador incluir).' : ' e não poderá entrar nas peladas.')); }
+      N.inacf = false;
+      const up = {display_name: dn, position: f.position, mensalista: f.mensalista, aluguel: !f.mensalista && f.position === 'GK' && !!f.aluguel, status: f.status};
       if (m.user_id) up.role = f.role;
       const r = await N.sb.from('group_members').update(up).eq('id', m.id); if (r.error) throw r.error;
       if (f.rating != null && f.rating !== N.rat[m.id]) { const q = await N.sb.from('member_admin_ratings').upsert({member_id: m.id, group_id: N.gid, rating: f.rating, updated_by: N.uid}); if (q.error) throw q.error; }
@@ -697,6 +716,8 @@ const hex6 = c => /^#[0-9a-fA-F]{6}$/.test(c || '') ? c : '#888888';
 const spDay = ts => spParts(ts).d;
 try { N.live = JSON.parse(localStorage.getItem(LKEY) || 'null'); } catch (e) { N.live = null; }
 try { N.q = JSON.parse(localStorage.getItem(QKEY) || '[]'); } catch (e) { N.q = []; }
+N.jo = {men: true, avu: true, alu: false, ina: false}; N.inacf = false;
+document.addEventListener('toggle', e => { const g = e.target && e.target.dataset && e.target.dataset.grp; if (g) N.jo[g] = e.target.open; }, true);
 N.parts = []; N.evs = {}; N.ee = null; N.rf = null; N.eedcf = false; N.sel = null; N.nt = null; N.mid = null; N.mdcf = false; N.rk = 'ano'; N.rt2 = 'pts'; N.rvcf = false;
 
 /* ---------- fila de sincronização (funciona sem internet) ---------- */
@@ -847,26 +868,130 @@ function teamList(p) {
   });
   return L.join('\n');
 }
+const SIL = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" fill="#d9dfdc"/><circle cx="32" cy="25" r="12" fill="#8f9a95"/><path d="M9 64c1-15 11-23 23-23s22 8 23 23z" fill="#8f9a95"/></svg>');
+const photoOf = id => { const m = N.mem.find(x => x.id === id); return m && m.profiles && m.profiles.photo_path ? pub('avatars', m.profiles.photo_path) : ''; };
+function teamLayout(p, i) {
+  const o = opts(), t = p.teams[i], ln = t.filter(id => posOf(id) !== 'GK'), gk = t.filter(id => posOf(id) === 'GK');
+  let field = ln, bench = []; const num = {};
+  if (o.ordem && p.ordem && p.ordem[i]) {
+    const ord = [...p.ordem[i].filter(id => ln.includes(id)), ...ln.filter(id => !p.ordem[i].includes(id))];
+    ord.forEach((id, k) => num[id] = k + 1); field = ord.slice(0, o.linha || 6); bench = ord.slice(o.linha || 6);
+  }
+  const by = ps => field.filter(id => posOf(id) === ps).sort((a, b) => (num[a] || 99) - (num[b] || 99) || nameOf(a).localeCompare(nameOf(b), 'pt-BR'));
+  const rows = [by('ZAG'), by('MEI'), by('ATA')].filter(r => r.length).flatMap(r => r.length > 4 ? [r.slice(0, Math.ceil(r.length / 2)), r.slice(Math.ceil(r.length / 2))] : [r]);
+  return {gk, rows, bench, num};
+}
+// posições (em % do campo) de um time; top = time de cima
+function spots(lay, top) {
+  const out = [], Y = y => top ? y : 100 - y;
+  lay.gk.forEach((id, j) => out.push({id, x: (j + 1) / (lay.gk.length + 1) * 100, y: Y(8)}));
+  const R = lay.rows.length;
+  lay.rows.forEach((r, k) => { const y = R === 1 ? 28 : 18 + (37 - 18) * k / (R - 1); r.forEach((id, j) => out.push({id, x: (j + 1) / (r.length + 1) * 100, y: Y(y)})); });
+  return out;
+}
+const FIELD_SVG = '<svg viewBox="0 0 100 150" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true"><g fill="none" stroke="rgba(255,255,255,.75)" stroke-width=".6"><rect x="3" y="3" width="94" height="144" rx="1"/><line x1="3" y1="75" x2="97" y2="75"/><circle cx="50" cy="75" r="12"/><rect x="25" y="3" width="50" height="20"/><rect x="38" y="3" width="24" height="8"/><rect x="25" y="127" width="50" height="20"/><rect x="38" y="139" width="24" height="8"/></g><circle cx="50" cy="75" r=".9" fill="rgba(255,255,255,.8)"/></svg>';
+function fieldHtml(p, adm) {
+  const o = opts(), T = p.teams;
+  const pl = (id, c, num, sm) => { const ph = photoOf(id), sel = adm && N.sel === id, tag = adm ? 'button' : 'div';
+    return `<${tag} class="fp${sm ? ' sm' : ''}${sel ? ' sel' : ''}" ${adm ? `data-a="n:tsel" data-id="${id}"` : ''} style="--tc:${c}"><span class="fpi"><img src="${esc(ph || SIL)}" alt="" onerror="this.src='${SIL}'">${num ? `<i style="background:${c};color:${ink(c)}">${num}</i>` : ''}</span><span class="fpn">${esc(nameOf(id))}${posOf(id) === 'GK' ? ' <small>GK</small>' : ''}</span></${tag}>`; };
+  const head = i => { const c = (p.colors || [])[i] || COLORS[i], t = T[i], avg = t.length ? (t.reduce((s, id) => s + (N.rat[id] || 3), 0) / t.length).toFixed(1).replace('.', ',') : '–';
+    return `<div class="fh" style="--tc:${hex6(c.c)}"><span class="fdot" style="background:${hex6(c.c)}"></span><b>Time ${esc(c.n)}</b> <small>${t.length} jogadores${adm ? ' · nota média ' + avg : ''}</small>
+    ${adm ? `<div class="row" style="margin:6px 0 2px;gap:6px">${COLORS.map((cc, k) => `<button class="sw ${c.c === cc.c ? 'on' : ''}" style="background:${cc.c}" data-a="n:tcor" data-t="${i}" data-k="${k}" aria-label="Cor ${cc.n}"></button>`).join('')}<input type="color" class="swc" data-np="tcor" data-t="${i}" value="${hex6(c.c)}" aria-label="Outra cor">${N.sel && !t.includes(N.sel) ? `<button class="pc" data-a="n:tmove" data-t="${i}">+ Mover para cá</button>` : ''}</div>` : ''}</div>`; };
+  const bench = (i, lay) => lay.bench.length ? `<div class="bench"><small>Banco</small>${lay.bench.map(id => pl(id, hex6(((p.colors || [])[i] || {}).c), lay.num[id], 1)).join('')}</div>` : '';
+  const half = (i, top) => { const lay = teamLayout(p, i), c = hex6(((p.colors || [])[i] || {}).c); return {lay, html: spots(lay, top).map(sp => `<div class="fs" style="left:${sp.x}%;top:${sp.y}%">${pl(sp.id, c, lay.num[sp.id])}</div>`).join('')}; };
+  let h = '';
+  for (let i = 0; i < T.length; i += 2) {
+    const A = half(i, true), B = i + 1 < T.length ? half(i + 1, false) : null;
+    h += head(i) + bench(i, A.lay) + `<div class="field${B ? '' : ' halfonly'}">${FIELD_SVG}${A.html}${B ? B.html : ''}</div>` + (B ? bench(i + 1, B.lay) + head(i + 1) : '');
+  }
+  return h;
+}
 function teamsHtml(p, adm) {
   if (!p.teams) return '';
-  const o = opts();
-  let h = `<h2>Times${adm ? '' : ' sorteados'}</h2>${adm ? '<small>Toque em um jogador e depois em outro para trocar de time.</small>' : ''}`;
-  h += p.teams.map((t, i) => {
-    const c = (p.colors || [])[i] || COLORS[i], ln = t.filter(id => posOf(id) !== 'GK'), gk = t.filter(id => posOf(id) === 'GK');
-    const ord = o.ordem && p.ordem && p.ordem[i] ? [...p.ordem[i].filter(id => ln.includes(id)), ...ln.filter(id => !p.ordem[i].includes(id))] : ln;
-    const avg = t.length ? (t.reduce((s, id) => s + (N.rat[id] || 3), 0) / t.length).toFixed(1).replace('.', ',') : '–';
-    const chip = (id, num) => adm ? `<button class="pc ${N.sel === id ? 'sel' : ''}" data-a="n:tsel" data-id="${id}">${num ? num + '. ' : ''}${esc(nameOf(id))} <small>${posOf(id)}</small></button>` : `<span class="pc" style="display:inline-block;border:1px solid var(--bd)">${num ? num + '. ' : ''}${esc(nameOf(id))} <small>${posOf(id)}</small></span>`;
-    return `<div class="card team" style="--tc:${hex6(c.c)}"><b>Time ${esc(c.n)}</b> <small>${t.length} jogadores${adm ? ' · nota média ' + avg : ''}</small>
-    ${adm ? `<div class="row" style="margin:6px 0;gap:6px">${COLORS.map((cc, k) => `<button class="sw ${c.c === cc.c ? 'on' : ''}" style="background:${cc.c}" data-a="n:tcor" data-t="${i}" data-k="${k}" aria-label="Cor ${cc.n}"></button>`).join('')}<input type="color" class="swc" data-np="tcor" data-t="${i}" value="${hex6(c.c)}" aria-label="Outra cor"></div>` : ''}
-    <div style="margin-top:6px">${gk.map(id => chip(id)).join('')}${ord.map((id, k) => chip(id, o.ordem && p.ordem ? k + 1 : 0)).join('')}${adm && N.sel && !t.includes(N.sel) ? `<button class="pc" data-a="n:tmove" data-t="${i}">+ Mover para cá</button>` : ''}</div></div>`;
-  }).join('');
-  h += `<div class="row" style="margin:8px 0"><button class="sp pri" data-a="n:tshare">📤 Compartilhar times</button>${adm && o.ordem ? '<button class="sp" data-a="n:treord">Reordenar trocas</button>' : ''}</div>`;
+  setTimeout(() => prepImg(p), 50);
+  return `<h2>Times${adm ? '' : ' sorteados'}</h2>${adm ? '<small>Toque em um jogador e depois em outro para trocar de time.</small>' : ''}` + fieldHtml(p, adm) + teamsHtmlRest(p, adm);
+}
+function teamsHtmlRest(p, adm) {
+  const o = opts(); let h = '';
+  h += `<div class="row" style="margin:8px 0"><button class="sp pri" data-a="n:tshare">📤 Compartilhar imagem + lista</button><button class="sp" data-a="n:tcopy">📋 Copiar lista</button></div>${adm && o.ordem ? '<button style="width:100%" data-a="n:treord">Reordenar trocas</button>' : ''}`;
   if (adm) {
     const pairs = []; for (let i = 0; i < p.teams.length; i++) for (let j = i + 1; j < p.teams.length; j++) pairs.push([i, j]);
     h += `<h2>Iniciar partida</h2>` + pairs.map(([i, j]) => `<button class="pri" style="width:100%;margin:4px 0" data-a="n:lstart" data-i="${i}" data-j="${j}">▶ ${esc(p.colors[i].n)} × ${esc(p.colors[j].n)}</button>`).join('') +
       (N.rf ? retroForm(p) : `<button style="width:100%;margin:4px 0" data-a="n:rnew">📝 Lançar partida já jogada</button>`);
   }
   return h;
+}
+const imgCache = {};
+function loadImg(url) {
+  if (!url) return Promise.resolve(null);
+  if (imgCache[url]) return imgCache[url];
+  return imgCache[url] = new Promise(res => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = () => res(null); im.src = url; });
+}
+async function drawTeams(p) {
+  const T = p.teams, W = 1080, pad = 40, FW = W - pad * 2, halves = T.length >= 2 ? 2 : 1, FH = Math.round(FW * 1.5 * (halves === 2 ? 1 : 0.5));
+  const lays = T.map((t, i) => teamLayout(p, i)), benchH = i => lays[i] && lays[i].bench.length ? 120 : 0, headH = 64;
+  const extra = T.length === 3 ? headH + benchH(2) + Math.round(FW * 0.75) + 30 : 0;
+  const H = 150 + headH + benchH(0) + FH + benchH(1) + (T.length >= 2 ? headH : 0) + extra + 70;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  try { await document.fonts.ready; } catch (e) {}
+  const F = (w, sz) => `${w} ${sz}px Inter, system-ui, sans-serif`;
+  x.fillStyle = '#0e1113'; x.fillRect(0, 0, W, H);
+  const crest = N.g.crest_path ? await loadImg(pub('crests', N.g.crest_path)) : null;
+  let tx = pad;
+  if (crest) { x.save(); x.beginPath(); x.arc(pad + 48, 75, 48, 0, 7); x.fillStyle = '#fff'; x.fill(); x.clip(); const k = Math.min(80 / crest.width, 80 / crest.height); x.drawImage(crest, pad + 48 - crest.width * k / 2, 75 - crest.height * k / 2, crest.width * k, crest.height * k); x.restore(); tx = pad + 116; }
+  x.fillStyle = '#fff'; x.font = F(800, 44); x.textBaseline = 'alphabetic'; x.fillText(N.g.name, tx, 68);
+  x.fillStyle = '#9fb0a8'; x.font = F(600, 30); x.fillText(whenLong(p.starts_at), tx, 112);
+  const sil = await loadImg(SIL);
+  const photos = {}; await Promise.all(T.flat().map(async id => { photos[id] = (await loadImg(photoOf(id))) || sil; }));
+  const player = (id, cx, cy, r, c, num, nameSz) => {
+    x.save(); x.beginPath(); x.arc(cx, cy, r + 9, 0, 7); x.fillStyle = '#fff'; x.fill();
+    x.beginPath(); x.arc(cx, cy, r + 6, 0, 7); x.fillStyle = c; x.fill();
+    x.beginPath(); x.arc(cx, cy, r, 0, 7); x.clip(); const im = photos[id];
+    if (im) { const s2 = Math.min(im.width, im.height); x.drawImage(im, (im.width - s2) / 2, (im.height - s2) / 2, s2, s2, cx - r, cy - r, r * 2, r * 2); } x.restore();
+    if (num) { x.beginPath(); x.arc(cx - r * .78, cy - r * .78, r * .38, 0, 7); x.fillStyle = c; x.fill(); x.lineWidth = 3; x.strokeStyle = '#fff'; x.stroke(); x.fillStyle = ink(c); x.font = F(800, Math.round(r * .42)); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(num, cx - r * .78, cy - r * .76); }
+    let nm = nameOf(id) + (posOf(id) === 'GK' ? ' (GK)' : ''); x.font = F(800, nameSz); x.textAlign = 'center'; x.textBaseline = 'top';
+    while (x.measureText(nm).width > r * 3.4 && nm.length > 4) nm = nm.slice(0, -2) + '…';
+    x.lineWidth = 6; x.strokeStyle = 'rgba(0,0,0,.55)'; x.strokeText(nm, cx, cy + r + 12); x.fillStyle = '#fff'; x.fillText(nm, cx, cy + r + 12); x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+  };
+  const headRow = (i, y) => { const c = (p.colors || [])[i] || COLORS[i]; x.beginPath(); x.arc(pad + 16, y + 30, 16, 0, 7); x.fillStyle = hex6(c.c); x.fill(); x.lineWidth = 3; x.strokeStyle = '#fff'; x.stroke();
+    x.fillStyle = '#fff'; x.font = F(800, 36); x.fillText('Time ' + c.n, pad + 46, y + 43); return y + headH; };
+  const benchRow = (i, y) => { const L = lays[i]; if (!L.bench.length) return y; const c = hex6(((p.colors || [])[i] || {}).c);
+    x.fillStyle = '#9fb0a8'; x.font = F(700, 24); x.fillText('BANCO', pad, y + 58); L.bench.forEach((id, k) => player(id, pad + 170 + k * 150, y + 40, 32, c, L.num[id], 22)); return y + benchH(i); };
+  const field = (y, h, list) => {
+    const g = x.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#2f8f46'); g.addColorStop(1, '#24763a'); x.fillStyle = g; x.beginPath(); x.roundRect ? x.roundRect(pad, y, FW, h, 18) : x.rect(pad, y, FW, h); x.fill();
+    x.save(); x.clip(); for (let k = 0; k < 10; k++) { if (k % 2) { x.fillStyle = 'rgba(255,255,255,.05)'; x.fillRect(pad, y + k * h / 10, FW, h / 10); } } x.restore();
+    x.strokeStyle = 'rgba(255,255,255,.8)'; x.lineWidth = 4; const X = v => pad + v / 100 * FW, Y = v => y + v / 100 * h, full = list.length === 2;
+    x.strokeRect(X(3), Y(2), X(97) - X(3), Y(full ? 98 : 100) - Y(2));
+    if (full) { x.beginPath(); x.moveTo(X(3), Y(50)); x.lineTo(X(97), Y(50)); x.stroke(); x.beginPath(); x.arc(X(50), Y(50), FW * .12, 0, 7); x.stroke(); }
+    x.strokeRect(X(25), Y(2), X(75) - X(25), (full ? 13 : 26) / 100 * h); x.strokeRect(X(38), Y(2), X(62) - X(38), (full ? 5 : 10) / 100 * h);
+    if (full) { x.strokeRect(X(25), Y(85), X(75) - X(25), Y(98) - Y(85)); x.strokeRect(X(38), Y(93), X(62) - X(38), Y(98) - Y(93)); }
+    list.forEach(([i, top]) => { const c = hex6(((p.colors || [])[i] || {}).c), L = lays[i];
+      spots(L, top).forEach(sp => { const yy = full ? sp.y : (top ? sp.y * 2 : (sp.y - 50) * 2); player(sp.id, X(sp.x), Y(yy) - 16, 52, c, L.num[sp.id], 28); }); });
+  };
+  let y = 150;
+  y = headRow(0, y); y = benchRow(0, y);
+  if (T.length >= 2) { field(y, FH, [[0, true], [1, false]]); y += FH; y = benchRow(1, y); y = headRow(1, y); }
+  else { field(y, FH, [[0, true]]); y += FH; }
+  if (T.length === 3) { y += 30; y = headRow(2, y); y = benchRow(2, y); field(y, Math.round(FW * .75), [[2, true]]); y += Math.round(FW * .75); }
+  x.fillStyle = '#6f7f78'; x.font = F(700, 24); x.textAlign = 'right'; x.fillText('DAZUM · sua pelada organizada', W - pad, H - 26); x.textAlign = 'left';
+  return await new Promise(r => cv.toBlob(r, 'image/png'));
+}
+const imgKey = p => JSON.stringify([p.id, p.teams, p.colors, p.ordem, opts(), (p.teams || []).flat().map(photoOf), N.g && N.g.crest_path]);
+async function prepImg(p) {
+  if (!p || !p.teams) return; const k = imgKey(p);
+  if (N.timg && N.timg.key === k) return; if (N.tprep === k) return; N.tprep = k;
+  try { const blob = await drawTeams(p); N.timg = {key: k, blob}; } catch (e) { console.error(e); } finally { if (N.tprep === k) N.tprep = null; }
+}
+async function shareTeams(p) {
+  const text = teamList(p), k = imgKey(p);
+  let blob = N.timg && N.timg.key === k ? N.timg.blob : null;
+  if (!blob) { toast('Preparando a imagem…'); try { blob = await drawTeams(p); N.timg = {key: k, blob}; } catch (e) { blob = null; } }
+  if (blob) {
+    const file = new File([blob], 'times-' + spParts(p.starts_at).d + '.png', {type: 'image/png'});
+    if (navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file], text}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    try { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('Imagem baixada. A lista foi copiada para colar junto.'); } catch (e) {}
+  }
+  copyText(text);
 }
 function sorteioHtml(p) {
   const conf = N.pres.filter(r => r.status === 'confirmado').length, nt = N.nt || (p.teams ? p.teams.length : 2);
@@ -890,19 +1015,26 @@ const evRow = e => ({id: e.id, partida_id: N.live.id, group_id: N.live.gid, kind
 function goLive() { unsubscribe(); unsubscribe2(); N.v = 'live'; draw(); keepAwake(); }
 async function keepAwake() { try { if (N.v === 'live' && N.live && N.live.start && navigator.wakeLock && document.visibilityState === 'visible') N.wl = await navigator.wakeLock.request('screen'); } catch (e) {} }
 document.addEventListener('visibilitychange', keepAwake);
+function alarmOn(min, msg) {
+  alarmOff();
+  N.alarm = {min, msg, t0: Date.now()};
+  beep(); N.alarmT = setInterval(() => { if (!N.alarm || Date.now() - N.alarm.t0 > 120000) return alarmOff(); beep(); }, 1600);
+  if (N.v !== 'live' && N.live) goLive(); else draw();
+}
+function alarmOff() { clearInterval(N.alarmT); N.alarmT = null; const had = !!N.alarm; N.alarm = null; try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(0); } catch (e) {} if (had) draw(); }
 function beep() {
   try {
     const ac = N.ac || (N.ac = new (window.AudioContext || window.webkitAudioContext)()); if (ac.state === 'suspended') ac.resume();
     [0, 0.35, 0.7].forEach(t => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.value = 880; g.gain.value = 0.25;
       o.connect(g); g.connect(ac.destination); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + 0.22); });
   } catch (e) {}
-  try { navigator.vibrate && navigator.vibrate([300, 150, 300, 150, 300]); } catch (e) {}
+  try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate([300, 150, 300, 150, 300]); } catch (e) {}
 }
 setInterval(() => {
   const L = N.live;
   if (L && L.start) {
     const el = document.getElementById('lclock'); if (el) el.textContent = fmtT(Date.now() - L.start);
-    if (L.alarm) { const k = Math.floor((Date.now() - L.start) / (L.alarm * 60000)); if (k > (L.lastAlarm || 0)) { L.lastAlarm = k; saveLive(); beep(); const tm = trocaMsg(L, k); toast('⏰ ' + (k * L.alarm) + ' minutos' + (tm ? ' · ' + tm : '')); if (N.v === 'live') draw(); } }
+    if (L.alarm) { const k = Math.floor((Date.now() - L.start) / (L.alarm * 60000)); if (k > (L.lastAlarm || 0)) { L.lastAlarm = k; saveLive(); alarmOn(k * L.alarm, trocaMsg(L, k)); } }
   }
   document.querySelectorAll('[data-since]').forEach(e => { e.textContent = fmtT(Date.now() - Number(e.dataset.since)); });
 }, 500);
@@ -924,13 +1056,13 @@ function trocasHtml(L) {
     return `<div class="card team" style="--tc:${c}"><b>${esc(nmT)}</b>${gk.length ? `<div><small>🧤 ${gk.map(id => esc(nm(id))).join(', ')}</small></div>` : ''}
     <div style="margin-top:6px"><small><b>Em campo:</b> ${r.field.map(id => esc(n(id))).join(' · ')}</small></div>
     ${r.bench.length ? `<div><small><b>Banco:</b> ${r.bench.map(id => esc(n(id))).join(' · ')}</small></div>` : ''}
-    ${r.next && nextAt ? `<div style="margin-top:6px"><b>Troca aos ${nextAt}:00</b><br><small>Saem ${r.next.out.map(id => esc(n(id))).join(', ')} · entram ${r.next.inn.map(id => esc(n(id))).join(', ')}</small></div>` : ''}</div>`; };
+    ${r.next && nextAt ? `<div style="margin-top:6px"><b>Troca aos ${nextAt}:00</b><br><small>${r.next.out.length > 1 ? 'Saem' : 'Sai'} ${r.next.out.map(id => esc(n(id))).join(', ')} · ${r.next.inn.length > 1 ? 'entram' : 'entra'} ${r.next.inn.map(id => esc(n(id))).join(', ')}</small></div>` : ''}</div>`; };
   return `<h3>Ordem de trocas</h3><div class="cols">${box(L.a, L.na, L.ca)}${box(L.b, L.nb, L.cb)}</div>`;
 }
 function trocaMsg(L, k) {
   if (!L.linha || !Object.keys(L.info.ord || {}).length) return '';
   const nm = id => (L.info.ord[id] ? L.info.ord[id] + '. ' : '') + (L.info.nm[id] || nameOf(id));
-  return [[L.a, L.na], [L.b, L.nb]].map(([ids, t]) => { const r = rotation(ids, L, k - 1); return r.next ? `${t}: saem ${r.next.out.map(nm).join(', ')}` : ''; }).filter(Boolean).join(' · ');
+  return [[L.a, L.na], [L.b, L.nb]].map(([ids, t]) => { const r = rotation(ids, L, k - 1); return r.next ? `${t}: ${r.next.out.length > 1 ? 'saem' : 'sai'} ${r.next.out.map(nm).join(', ')} · ${r.next.inn.length > 1 ? 'entram' : 'entra'} ${r.next.inn.map(nm).join(', ')}` : ''; }).filter(Boolean).join('\n');
 }
 function liveView() {
   const L = N.live; if (!L) return null;
@@ -956,6 +1088,7 @@ function liveView() {
   <div class="row" style="margin-top:10px"><button class="sp" data-a="n:lundo" ${L.ev.length ? '' : 'disabled'}>↶ Desfazer último</button><button class="sp ${L.cf ? 'pri' : ''}" data-a="n:lend">${L.cf ? (on ? 'Toque de novo para encerrar' : 'Toque de novo para cancelar') : (on ? 'Encerrar partida' : 'Cancelar partida')}</button></div>
   <button class="ghost" style="width:100%;margin-top:8px" data-a="n:lexit">Sair e continuar depois</button><small>Tudo fica salvo neste aparelho, mesmo se fechar o app, atualizar a página ou ficar sem internet.</small></main>`;
   if (N.ee && N.ee.ctx === 'live') h += `<div class="ov"><div class="box">${eeForm()}</div></div>`;
+  if (N.alarm) h += `<div class="ov" style="z-index:40"><div class="box" style="text-align:center"><div style="font-size:64px;line-height:1">⏰</div><h2 style="margin:8px 0">${N.alarm.min} minutos de jogo</h2>${N.alarm.msg ? `<div class="card" style="text-align:left;white-space:pre-line;font-weight:700">${esc(N.alarm.msg)}</div>` : ''}<button class="pri big" style="width:100%;margin-top:10px" data-a="n:astop">Parar alarme</button></div></div>`;
   if (L.step) {
     const k = L.step.k, sp = L.step.p, teams = k === 'ast' ? [L.a.includes(sp) ? 'a' : 'b'] : ['a', 'b'];
     const colm = s => { let ids = [...(s === 'a' ? L.a : L.b)].sort((x, y) => nm(x).localeCompare(nm(y), 'pt-BR')); if (k === 'ast') ids = ids.filter(id => id !== sp); const c = s === 'a' ? L.ca : L.cb;
@@ -1230,7 +1363,9 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '2B.1',
+  ver: '2B.2',
+  _img: () => N.timg ? N.timg.blob.size : 0,
+  _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,
   act: (a, el) => { act(a, el); },
 };
