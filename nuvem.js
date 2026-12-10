@@ -44,7 +44,10 @@ st.textContent = `.avi{width:44px;height:44px;border-radius:50%;object-fit:cover
 .note{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:10px 0;color:var(--mut);font-size:14px}.err{color:var(--b);font-weight:600}
 .mrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font-weight:400;padding:10px 12px}.mrow .sp b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bdg{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}.lnk{word-break:break-all;font-size:13px;color:var(--mut)}
-.wa{color:var(--pri);font-weight:700;text-decoration:none;font-size:14px}`;
+.wa{color:var(--pri);font-weight:700;text-decoration:none;font-size:14px}
+.badge.st-wait{color:var(--c);border-color:var(--c);font-weight:700}.neg{color:var(--b)}.pos{color:var(--pri)}
+.fcash{border-left:6px solid var(--pri)}.frow{padding:10px 12px;margin:6px 0}.frow.tap{cursor:pointer}.frow .bdg:empty{display:none}
+.fgrp{margin:6px 0;border:1px solid var(--bd);border-radius:14px;background:var(--card);padding:0 10px}.fgrp>summary{display:flex;align-items:center;gap:8px;padding:12px 2px;cursor:pointer;list-style:none}.fgrp>summary::-webkit-details-marker{display:none}.fgrp[open]{padding-bottom:6px}`;
 document.head.appendChild(st);
 
 const pub = (b, p) => p ? N.sb.storage.from(b).getPublicUrl(p).data.publicUrl : '';
@@ -96,8 +99,8 @@ async function loadGroups() {
   N.pendG = {}; N.liveG = {};
   const gids = N.groups.filter(x => x.status === 'ativo').map(x => x.group_id);
   if (gids.length) { try { const lv = await N.sb.from('partidas').select('group_id').eq('status', 'andamento').in('group_id', gids); (lv.data || []).forEach(x => N.liveG[x.group_id] = 1); } catch (e) {} }
-  if (N.groups.some(x => x.role === 'admin' && x.status === 'ativo')) {
-    try { const q = await N.sb.rpc('my_pending'); (q.data || []).forEach(x => N.pendG[x.group_id] = (x.pending || 0) + (x.notices || 0)); } catch (e) {}
+  if (N.groups.some(x => (x.role === 'admin' || x.role === 'tesoureiro') && x.status === 'ativo')) {
+    try { const q = await N.sb.rpc('my_pending'); (q.data || []).forEach(x => N.pendG[x.group_id] = (x.pending || 0) + (x.notices || 0) + (x.payments || 0)); } catch (e) {}
   }
   flush();
 }
@@ -119,6 +122,7 @@ async function loadGroup() {
   if (i && i.data) N.inv = i.data;
   await loadPeladas();
   await loadPartidas();
+  await loadFin();
 }
 async function loadPeladas() {
   const gid = N.gid;
@@ -154,6 +158,10 @@ function subscribe() {
     .on('postgres_changes', {event: '*', schema: 'public', table: 'pelada_presencas', filter: 'group_id=eq.' + N.gid}, () => {
       clearTimeout(N.rtT);
       N.rtT = setTimeout(async () => { if (N.v !== 'grupo' || N.busy) return; try { await loadPres(); draw(); } catch (e) {} }, 400);
+    })
+    .on('postgres_changes', {event: '*', schema: 'public', table: 'fin_payments', filter: 'group_id=eq.' + N.gid}, () => {
+      clearTimeout(N.rtF);
+      N.rtF = setTimeout(async () => { if (N.v !== 'grupo' || N.busy || !finOn()) return; try { await loadFin(); draw(); } catch (e) {} }, 600);
     }).subscribe();
   subscribe2();
 }
@@ -186,7 +194,7 @@ function loginView() {
   ${N.msg ? `<div class="note">${esc(N.msg)}</div>` : ''}
   <div class="card"><button class="gbtn-g" data-a="n:google"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar com Google</button>
   <div class="or">ou</div>${form}</div>
-  <button class="ghost" style="width:100%;margin-top:4px" data-a="n:skip">Usar sem conta, só com os dados deste aparelho</button>${legal}</main>`;
+${legal}</main>`;
 }
 
 function profileForm(first) {
@@ -223,7 +231,7 @@ function memberEdit(m) {
   const f = N.f, r = N.rat[m.id];
   return `<div class="card"><label for="me-n" style="margin-top:0">Nome no grupo</label><input type="text" id="me-n" maxlength="40" value="${esc(f.display_name)}" data-nd="display_name">
   <div class="row" style="margin-top:10px"><label style="margin:0" for="me-p">Posição</label><select id="me-p" style="width:auto" data-nd="position">${POSN.map(p => `<option ${f.position === p ? 'selected' : ''}>${p}</option>`).join('')}</select>
-  <label style="margin:0" for="me-r">Papel</label><select id="me-r" style="width:auto" data-nd="role" ${m.user_id ? '' : 'disabled'}>${Object.keys(ROLE).map(k => `<option value="${k}" ${f.role === k ? 'selected' : ''}>${ROLE[k]}</option>`).join('')}</select></div>
+  <label style="margin:0" for="me-r">Papel</label><select id="me-r" style="width:auto" data-nd="role" ${m.user_id ? '' : 'disabled'}>${Object.keys(ROLE).filter(k => k !== 'tesoureiro' || finOn() || f.role === k).map(k => `<option value="${k}" ${f.role === k ? 'selected' : ''}>${ROLE[k]}</option>`).join('')}</select></div>
   ${m.user_id ? '' : '<small>Jogador sem conta: o papel só pode mudar depois que ele criar a conta.</small>'}
   <label>Tipo</label><div class="chips"><button class="chip ${f.mensalista ? 'on' : ''}" data-a="n:fset" data-k="tipo" data-v="mensalista">Mensalista</button><button class="chip ${!f.mensalista && !f.aluguel ? 'on' : ''}" data-a="n:fset" data-k="tipo" data-v="avulso">Avulso</button>${f.position === 'GK' ? `<button class="chip ${!f.mensalista && f.aluguel ? 'on' : ''}" data-a="n:fset" data-k="tipo" data-v="aluguel">Goleiro de aluguel</button>` : ''}</div>
   <label>Situação</label><div class="chips"><button class="chip ${f.status === 'ativo' ? 'on' : ''}" data-a="n:fset" data-k="status" data-v="ativo">Ativo</button><button class="chip ${f.status === 'inativo' ? 'on' : ''}" data-a="n:fset" data-k="status" data-v="inativo">Inativo</button></div>
@@ -245,10 +253,11 @@ function jogTab() {
   const ativo = act.filter(x => x.status === 'ativo');
   const grps = [['men', 'Mensalistas', ativo.filter(x => x.mensalista).sort(gkFirst)], ['avu', 'Avulsos', ativo.filter(x => !x.mensalista && !x.aluguel).sort(gkFirst)],
     ['alu', 'Goleiros de aluguel', ativo.filter(x => !x.mensalista && x.aluguel).sort((a, b) => a.display_name.localeCompare(b.display_name, 'pt-BR'))], ['ina', 'Inativos', act.filter(x => x.status === 'inativo').sort(gkFirst)]];
+  const dv = debts();
   const rowOf = m => {
     if (N.ed === m.id) return memberEdit(m);
     const wa = m.user_id && canWa && N.cont[m.user_id];
-    const inner = `${avatar(m.profiles && m.profiles.photo_path, m.display_name)}<span class="sp"><b>${esc(m.display_name)}</b><span class="bdg">${bd(m.position)}${bd(m.mensalista ? 'mensalista' : m.aluguel ? 'aluguel' : 'avulso')}${m.role !== 'jogador' ? bd(ROLE[m.role], 'st-ok') : ''}${m.user_id ? '' : bd('sem conta')}${m.status === 'inativo' ? bd('inativo', 'st-late') : ''}${adm && N.rat[m.id] != null ? bd('nota ' + String(N.rat[m.id]).replace('.', ',')) : ''}${adm && N.fal[m.id] ? bd(N.fal[m.id] + (N.fal[m.id] > 1 ? ' faltas' : ' falta'), 'st-late') : ''}</span>${wa ? `<a class="wa" href="${esc(waLink(wa))}" target="_blank" rel="noopener">WhatsApp ${esc(wa)}</a>` : ''}</span>${adm ? '<span class="mut">✎</span>' : ''}`;
+    const inner = `${avatar(m.profiles && m.profiles.photo_path, m.display_name)}<span class="sp"><b>${esc(m.display_name)}</b><span class="bdg">${bd(m.position)}${bd(m.mensalista ? 'mensalista' : m.aluguel ? 'aluguel' : 'avulso')}${m.role !== 'jogador' ? bd(ROLE[m.role], 'st-ok') : ''}${m.user_id ? '' : bd('sem conta')}${m.status === 'inativo' ? bd('inativo', 'st-late') : ''}${adm && N.rat[m.id] != null ? bd('nota ' + String(N.rat[m.id]).replace('.', ',')) : ''}${adm && N.fal[m.id] ? bd(N.fal[m.id] + (N.fal[m.id] > 1 ? ' faltas' : ' falta'), 'st-late') : ''}${dv[m.id] && dv[m.id].v > 0 ? bd('💰 ' + brl(dv[m.id].v) + (dv[m.id].late ? ' atrasado' : ' em aberto'), dv[m.id].late ? 'st-late' : 'st-wait') : ''}</span>${wa ? `<a class="wa" href="${esc(waLink(wa))}" target="_blank" rel="noopener">WhatsApp ${esc(wa)}</a>` : ''}</span>${adm ? '<span class="mut">✎</span>' : ''}`;
     return adm ? `<button class="card mrow" data-a="n:memedit" data-id="${m.id}">${inner}</button>` : `<div class="card mrow">${inner}</div>`;
   };
   h += `<h2>Jogadores · ${ativo.length} ativos</h2>` + grps.filter(g => g[2].length).map(([k, l, L]) => `<details data-grp="${k}" ${N.jo[k] ? 'open' : ''} style="margin:10px 0"><summary><b>${l} · ${L.length}</b></summary>${L.map(rowOf).join('')}</details>`).join('');
@@ -264,15 +273,18 @@ function convTab() {
 }
 
 function cfgTab() {
-  const g = N.g, f = N.f, loc = (typeof D !== 'undefined' && D.groups) || [];
+  const g = N.g, f = N.f;
   return `<h2>Grupo</h2><div class="card">
   <div style="text-align:center">${g.crest_path ? `<img src="${esc(pub('crests', g.crest_path))}" alt="Escudo" style="width:120px;height:120px;object-fit:contain;background:#fff;border-radius:50%;padding:10px;box-shadow:0 0 0 1px rgba(0,0,0,.08)">` : '<p class="mut">Sem escudo</p>'}
   <div class="row" style="justify-content:center;margin-top:6px"><label class="pc" style="display:inline-flex;align-items:center;cursor:pointer;margin:0;font-weight:600;border:1px solid var(--bd);background:var(--card2)">🛡️ ${g.crest_path ? 'Trocar escudo' : 'Enviar escudo'}<input type="file" accept="image/png,image/jpeg,image/webp" data-nf="crest" style="display:none"></label>${g.crest_path ? '<button class="ghost" data-a="n:rmcrest">Remover</button>' : ''}</div><small>Use PNG com fundo transparente para ficar melhor.</small></div>
   <label for="gc-n">Nome do grupo</label><input type="text" id="gc-n" maxlength="60" value="${esc(f.name)}" data-nd="name">
   <label>Tipo de campo</label><div class="chips">${['Society', 'Campo', 'Futsal'].map(t => `<button class="chip ${f.field_type === t ? 'on' : ''}" data-a="n:ftipo" data-v="${t}">${t}</button>`).join('')}</div>
   <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:16px"><input type="checkbox" ${f.ranking_open ? 'checked' : ''} data-nd="ranking_open"><span><b>Ranking aberto</b><br><small>Desmarcado: cada jogador vê só os próprios números, sem a posição no ranking. Administradores sempre veem tudo.</small></span></label>
-  <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:12px"><input type="checkbox" ${f.cash_visible ? 'checked' : ''} data-nd="cash_visible"><span><b>Jogadores veem o saldo do caixa</b><br><small>Cada jogador sempre vê as próprias cobranças.</small></span></label>
+  ${g.fin_enabled ? `<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:12px"><input type="checkbox" ${f.cash_visible ? 'checked' : ''} data-nd="cash_visible"><span><b>Jogadores veem o saldo do caixa</b><br><small>Cada jogador sempre vê as próprias cobranças.</small></span></label>` : ''}
   ${saveBtn('grupo', 'Salvar', 'gsave')}</div>
+  <h2>Financeiro</h2><div class="card">${g.fin_enabled ? `<p style="margin:0">💰 <b>Ativado.</b> Valores, PIX e multas ficam na aba Financeiro.</p><small>${hasTreasurer() ? 'O tesoureiro cuida dos lançamentos; administradores só visualizam.' : 'Sem tesoureiro no grupo, os administradores cuidam dos lançamentos. Para ter um tesoureiro, mude o papel do jogador em Jogadores.'}</small>
+    <button class="dng ${N.fdcf ? 'on' : ''}" style="width:100%;margin-top:10px" data-a="n:finena">${N.fdcf ? 'Toque de novo: o financeiro some para todos e o tesoureiro vira jogador' : 'Desativar o financeiro'}</button>`
+    : `<small>Mensalidades, jogos avulsos, goleiro de aluguel, campo, multas e caixa do grupo, com "Já paguei" e confirmação pelo tesoureiro. Desativado, nada disso aparece e não existe o papel de tesoureiro.</small><button class="pri" style="width:100%;margin-top:10px" data-a="n:finena">Ativar o financeiro</button>`}</div>
   <h2>Agenda e lista de presença</h2><div class="card"><small>O padrão da pelada semanal. Com a criação automática ligada, o app cria a próxima pelada sozinho com estes horários. Para exceções, crie ou edite a pelada na aba Pelada.</small>
   ${[['g', 'Dia e hora do jogo'], ['o', 'Abertura da lista'], ['c', 'Prazo para confirmar']].map(([k, l]) => `<label for="ag-${k}w">${l}</label><div class="row" style="flex-wrap:nowrap"><select id="ag-${k}w" data-nd="${k}w"><option value="">${k === 'g' ? 'Não definido' : k === 'o' ? 'Assim que for criada' : 'Até o início do jogo'}</option>${DIAS.map((d, i) => `<option value="${i}" ${String(f[k + 'w']) === String(i) ? 'selected' : ''}>${d}</option>`).join('')}</select><input type="time" id="ag-${k}t" value="${esc(f[k + 't'] || '')}" data-nd="${k}t" style="width:118px;flex:none"></div>`).join('')}
   <small>Exemplos: abre domingo 18:00 e o prazo é quarta 23:59 (meia-noite do dia anterior) ou quinta 12:00 (meio-dia do dia do jogo).</small>
@@ -289,10 +301,7 @@ function cfgTab() {
   <label style="display:flex;gap:10px;align-items:center;font-weight:400;margin-top:8px"><input type="checkbox" ${f.oo ? 'checked' : ''} data-nd="oo"> Numerar a ordem de trocas</label>
   <label for="rm-l">Jogadores de linha em campo (sem o goleiro)</label><input type="text" id="rm-l" inputmode="numeric" value="${esc(f.ol == null ? '' : f.ol)}" data-nd="ol">
   ${saveBtn('partida', 'Salvar', 'jsave')}</div>
-  <h2>Importar jogadores</h2><div class="card"><small>Traz os jogadores de uma pelada deste aparelho (ou de um arquivo de backup) para este grupo, com posição, mensalista/avulso, aluguel e nota. Jogadores já importados são ignorados. Se você estiver na lista, depois abra o seu cadastro antigo em Jogadores e toque em "Este jogador sou eu". O backup completo fica guardado para importarmos partidas e financeiro na próxima etapa.</small>
-  ${loc.length ? `<label for="im-g">Pelada deste aparelho</label><select id="im-g">${loc.map(x => `<option value="${esc(x.id)}">${esc(x.name)} · ${x.players.length} jogadores</option>`).join('')}</select><button class="pri" style="width:100%;margin-top:8px" data-a="n:import">Importar jogadores</button>` : ''}
-  <label for="im-f">${loc.length ? 'Ou a partir de um arquivo de backup (.json)' : 'Arquivo de backup (.json)'}</label><input type="file" id="im-f" accept=".json,application/json,text/plain" data-nf="import"></div>
-  <h2>Importar partidas antigas</h2><div class="card"><small>Traz as partidas guardadas nos backups importados acima, com placar, gols, assistências e defesas. Jogadores que não estão mais no grupo entram como inativos para não perder o histórico. Partidas já importadas são ignoradas.</small><button class="pri" style="width:100%;margin-top:8px" data-a="n:impm">Importar partidas antigas</button></div>
+  <h2>Importar partidas antigas</h2><div class="card"><small>Traz as partidas guardadas nos backups que já foram importados para o grupo, com placar, gols, assistências e defesas. Jogadores que não estão mais no grupo entram como inativos para não perder o histórico. Partidas já importadas são ignoradas.</small><button class="pri" style="width:100%;margin-top:8px" data-a="n:impm">Importar partidas antigas</button></div>
   <h2>Zona de perigo</h2><button class="dng ${N.gdcf ? 'on' : ''}" style="width:100%" data-a="n:gdel">${N.gdcf ? 'Toque de novo para excluir o grupo e todos os dados' : 'Excluir grupo'}</button>`;
 }
 
@@ -333,15 +342,15 @@ function pelTab() {
   h += `<div class="card pcard"><div class="big2">${esc(whenLong(p.starts_at))}</div><small>${esc(N.g.field_type)}</small><div class="phase">${phase}</div>
   <div class="vagas">${bd('Linha ' + lim(confL.length, p.line_limit))}${bd('Goleiros ' + lim(confG.length, p.gk_limit))}${esp.length ? bd('Espera ' + esp.length, 'st-late') : ''}</div>`;
 
-  const me = N.mem.find(m => m.user_id === N.uid && m.status === 'ativo');
+  const me = N.mem.find(m => m.user_id === N.uid && (m.status === 'ativo' || m.mensalista));
   if (me && now < st + 6 * 3600e3) {
     const r = N.pres.find(x => x.member_id === me.id), s0 = r ? r.status : null, locked = now < op && !adm, closed = now > cl && !adm;
     const pos = esp.findIndex(x => x.member_id === me.id) + 1;
-    const msg = s0 === 'confirmado' ? '✔ Você está confirmado.' : s0 === 'espera' ? `⏳ Você está na lista de espera (${pos}º).${me.mensalista ? ' Se abrir vaga, você entra automaticamente.' : ' Avulsos são liberados por um administrador.'}` : s0 === 'fora' ? 'Você marcou que não vai.' : 'Você ainda não respondeu.';
+    const msg = s0 === 'confirmado' ? '✔ Você está confirmado.' : s0 === 'espera' ? `⏳ Você está na lista de espera (${pos}º).${me.mensalista && r.kind === 'mensalista' ? ' Se abrir vaga, você entra automaticamente.' : me.mensalista ? ' Um administrador precisa liberar a sua vaga' + (me.status === 'inativo' ? ' (seu cadastro está inativo).' : ' (mensalidade em atraso).') : ' Avulsos são liberados por um administrador.'}` : s0 === 'fora' ? 'Você marcou que não vai.' : 'Você ainda não respondeu.';
     h += `<div class="phase" style="margin-top:12px">${msg}</div><div class="me">` +
       (s0 === 'confirmado' || s0 === 'espera' ? `<button class="no on" data-a="n:pno">${s0 === 'espera' ? 'Sair da espera' : 'Desistir'}</button>`
         : `<button class="yes on" data-a="n:pyes" ${locked || closed ? 'disabled' : ''}>✔ Vou jogar</button>${s0 === 'fora' ? '' : `<button class="no" data-a="n:pno" ${locked ? 'disabled' : ''}>Não vou</button>`}`) + `</div>` +
-      (!me.mensalista && !s0 ? '<small>Como avulso, você entra na lista de espera e um administrador libera a sua vaga.</small>' : '') +
+      (!me.mensalista && !s0 ? '<small>Como avulso, você entra na lista de espera e um administrador libera a sua vaga.</small>' : me.mensalista && me.status === 'inativo' && !s0 ? '<small>Seu cadastro está inativo: você entra na lista de espera e um administrador libera a sua vaga.</small>' : '') +
       (closed && s0 !== 'confirmado' && s0 !== 'espera' ? '<small>O prazo terminou. Para entrar agora, fale com um administrador.</small>' : '');
   }
   h += `</div>`;
@@ -349,7 +358,7 @@ function pelTab() {
   const after = now >= st;
   const row = (r, i, m0) => {
     const m = m0 || by(r.member_id), pos = (r && r.position) || m.position, open = adm && N.pa === m.id, falta = N.falP[N.pid + '|' + m.id];
-    const b = `${bd(pos)}${(r ? r.kind === 'avulso' : !m.mensalista) ? bd('avulso') : ''}${r && r.late_cancel ? bd('desistiu após o prazo', 'st-late') : ''}${adm && falta ? bd('faltou', 'st-late') : ''}${adm && N.fal[m.id] && !falta ? bd(N.fal[m.id] + (N.fal[m.id] > 1 ? ' faltas' : ' falta')) : ''}`;
+    const b = `${bd(pos)}${r && r.kind === 'avulso' && m.mensalista ? bd('aguarda liberação', 'st-wait') : (r ? r.kind === 'avulso' : !m.mensalista) ? bd('avulso') : ''}${r && r.late_cancel ? bd('desistiu após o prazo', 'st-late') : ''}${adm && falta ? bd('faltou', 'st-late') : ''}${adm && N.fal[m.id] && !falta ? bd(N.fal[m.id] + (N.fal[m.id] > 1 ? ' faltas' : ' falta')) : ''}`;
     const inner = `${i ? `<span class="num">${i}</span>` : ''}${avatar(m.profiles && m.profiles.photo_path, m.display_name)}<span class="sp"><b>${esc(m.display_name)}</b><span class="bdg">${b}</span></span>${adm ? '<span class="mut">⋯</span>' : ''}`;
     let out = adm ? `<button class="card prow" style="width:100%;text-align:left;font-weight:400" data-a="n:pa" data-id="${m.id}">${inner}</button>` : `<div class="card prow">${inner}</div>`;
     if (open) out += `<div class="apanel">${[['confirmado', 'Confirmar'], ['espera', 'Espera'], ['fora', 'Fora'], ['limpar', 'Sem resposta']].map(([k, l]) => `<button class="${r && r.status === k ? 'pri' : ''}" data-a="n:pset" data-id="${m.id}" data-v="${k}">${l}</button>`).join('')}
@@ -370,13 +379,179 @@ function pelTab() {
 }
 
 function grupoView() {
-  const g = N.g, adm = isAdm(), tabs = [['pel', '📅', 'Pelada'], ['jog', '👥', 'Jogadores'], ['est', '📊', 'Ranking']].concat(adm ? [['conv', '🔗', 'Convites'], ['cfg', '⚙️', 'Ajustes']] : []);
+  const g = N.g, adm = isAdm(), tabs = [['pel', '📅', 'Pelada'], ['jog', '👥', 'Jogadores'], ['est', '📊', 'Ranking']].concat(g && g.fin_enabled ? [['fin', '💰', 'Financeiro']] : [], adm ? [['conv', '🔗', 'Convites'], ['cfg', '⚙️', 'Ajustes']] : []);
+  const finDot = finMgr() && N.fin && N.fin.pay.some(p => p.status === 'pendente');
   if (!g) return head('Carregando…', 'home') + '<main><p class="mut">Carregando o grupo…</p></main>';
   const t = tabs.find(x => x[0] === N.tab) ? N.tab : 'pel';
   return `<header><button class="ib" data-a="n:home" aria-label="Voltar">‹</button>${crest(g.crest_path, g.name, 1)}<h1>${esc(g.name)}</h1><span class="badge" style="background:transparent;color:#cfd8d3;border-color:rgba(255,255,255,.25)">${esc(ROLE[myRole()] || '')}</span></header><main>` +
-    `<div class="tabs">${tabs.map(([k, i, l]) => `<button class="${t === k ? 'on' : ''}" data-a="n:tab" data-v="${k}"><span class="ti">${i}</span>${l}${(k === 'pel' && adm && N.nts.length) || (k === 'jog' && adm && N.mem.some(m => m.status === 'pendente')) ? ' •' : ''}</button>`).join('')}</div>` +
-    (t === 'conv' ? convTab() : t === 'cfg' ? cfgTab() : t === 'jog' ? jogTab() : t === 'est' ? estTab() : pelTab()) + '</main>';
+    `<div class="tabs">${tabs.map(([k, i, l]) => `<button class="${t === k ? 'on' : ''}" data-a="n:tab" data-v="${k}"><span class="ti">${i}</span>${l}${(k === 'pel' && adm && N.nts.length) || (k === 'jog' && adm && N.mem.some(m => m.status === 'pendente')) || (k === 'fin' && finDot) ? ' •' : ''}</button>`).join('')}</div>` +
+    (t === 'conv' ? convTab() : t === 'cfg' ? cfgTab() : t === 'fin' ? finTab() : t === 'jog' ? jogTab() : t === 'est' ? estTab() : pelTab()) + '</main>';
 }
+
+/* ================= Fase 2C: financeiro ================= */
+const brl = v => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
+const money = s => { const n = parseFloat(String(s == null ? '' : s).replace(/\s|R\$/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return Number.isFinite(n) ? Math.round(n * 100) / 100 : NaN; };
+const today = () => spParts(Date.now()).d;
+const dBR = d => d ? d.slice(8, 10) + '/' + d.slice(5, 7) : '';
+const KIND = {mensal: 'Mensalidade', avulso: 'Jogo avulso', aluguel: 'Goleiro de aluguel', campo: 'Campo', multa: 'Multa', outro: 'Outro'};
+N.fin = null; N.fx = null; N.fcf = null; N.fe = {};
+const finOn = () => !!(N.g && N.g.fin_enabled);
+const hasTreasurer = () => N.mem.some(m => m.role === 'tesoureiro' && m.status === 'ativo' && m.user_id);
+const finMgr = () => finOn() && (hasTreasurer() ? myRole() === 'tesoureiro' : myRole() === 'admin');
+const finView = () => finOn() && (myRole() === 'admin' || myRole() === 'tesoureiro');
+const left = c => Math.round((Number(c.amount) - Number(c.paid)) * 100) / 100;
+const late = c => c.status === 'aberta' && c.due_date < today();
+const myMember = () => N.mem.find(m => m.user_id === N.uid);
+const FINF = ['mensal', 'venc_day', 'gk_pays', 'gk_mensal', 'inactive_mode', 'inactive_avulso', 'avulso', 'aluguel', 'campo', 'campo_venc', 'late_fee_on', 'late_fee_kind', 'late_fee', 'cancel_fee_on', 'cancel_fee', 'pix_key', 'pix_name'];
+
+async function loadFin() {
+  if (!finOn()) { N.fin = null; return; }
+  const gid = N.gid;
+  try { await N.sb.rpc('fin_sync', {p_group: gid}); } catch (e) { /* segue com o que já existe */ }
+  const [c, ch, p, k] = await Promise.all([
+    N.sb.from('fin_config').select('*').eq('group_id', gid).maybeSingle(),
+    N.sb.from('fin_charges').select('*').eq('group_id', gid).order('due_date', {ascending: false}).limit(1000),
+    N.sb.from('fin_payments').select('*').eq('group_id', gid).order('created_at', {ascending: false}).limit(500),
+    N.sb.rpc('fin_cash', {p_group: gid})
+  ]);
+  if (c.error) throw c.error; if (ch.error) throw ch.error; if (p.error) throw p.error;
+  if (gid !== N.gid) return;
+  const cash = k && !k.error && k.data && k.data.length ? k.data[0] : null;
+  N.fin = {cfg: c.data || {}, ch: ch.data || [], pay: p.data || [], cash};
+  if (!N.fx) setFinCfg();
+}
+function setFinCfg() {
+  const c = (N.fin && N.fin.cfg) || {}, NUM = ['mensal', 'gk_mensal', 'avulso', 'aluguel', 'campo', 'late_fee', 'cancel_fee'];
+  N.fe = {}; FINF.forEach(k => N.fe[k] = NUM.includes(k) ? (Number(c[k]) ? Number(c[k]).toFixed(2).replace('.', ',') : '') : typeof c[k] === 'boolean' ? c[k] : c[k] == null ? '' : String(c[k]));
+  N.fe.inactive_mode = N.fe.inactive_mode || 'metade'; N.fe.late_fee_kind = N.fe.late_fee_kind || 'fixo';
+  N.fe0 = JSON.stringify(N.fe);
+}
+const memName = id => { const m = N.mem.find(x => x.id === id); return m ? m.display_name : 'Ex-jogador'; };
+// Total em aberto de cada jogador (para os marcadores em Jogadores)
+function debts() {
+  const o = {}; if (!N.fin || !finView()) return o;
+  N.fin.ch.forEach(c => { if (c.status !== 'aberta' || c.direction !== 'in' || !c.member_id) return; const x = o[c.member_id] || (o[c.member_id] = {v: 0, late: false}); x.v += left(c); if (late(c)) x.late = true; });
+  return o;
+}
+
+function chargeRow(c, mgr, own) {
+  const pend = N.fin.pay.find(p => p.charge_id === c.id && p.status === 'pendente');
+  const st = c.status === 'paga' ? bd('paga', 'st-ok') : c.status === 'cancelada' ? bd('cancelada') : pend ? bd('aguardando confirmação', 'st-wait') : late(c) ? bd('atrasada', 'st-late') : c.due_date === today() ? bd('vence hoje', 'st-late') : '';
+  const open = mgr && N.fx === c.id;
+  const who = own || !c.member_id && c.kind === 'campo' ? '' : `<b>${esc(memName(c.member_id))}</b> · `;
+  let h = `<div class="card frow${mgr && c.status === 'aberta' ? ' tap' : ''}" ${mgr && c.status === 'aberta' ? `data-a="n:finx" data-id="${c.id}" role="button" tabindex="0"` : ''}><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><span class="sp">${who}${esc(c.description)}<br><small>${c.direction === 'out' ? 'Pagar até' : 'Vence'} ${dBR(c.due_date)}${Number(c.paid) > 0 && c.status !== 'paga' ? ' · pago ' + brl(c.paid) : ''}${c.note ? ' · ' + esc(c.note) : ''}</small><span class="bdg">${st}</span></span><b class="${c.direction === 'out' ? 'neg' : ''}" style="white-space:nowrap">${brl(c.status === 'aberta' ? left(c) : c.amount)}</b></div>`;
+  if (own && c.status === 'aberta' && c.direction === 'in') h += pend ? `<small>Você informou ${brl(pend.amount)}. O ${hasTreasurer() ? 'tesoureiro' : 'administrador'} vai confirmar.</small>` : `<button class="pri" style="width:100%;margin-top:8px" data-a="n:finpaid" data-id="${c.id}">✔ Já paguei</button>`;
+  h += '</div>';
+  if (open) h += `<div class="apanel"><input type="text" inputmode="decimal" id="fx-v" style="width:110px" value="${esc(String(left(c).toFixed(2)).replace('.', ','))}" aria-label="Valor"><button class="pri" data-a="n:finreg" data-id="${c.id}">${c.direction === 'out' ? 'Registrar pagamento feito' : 'Registrar recebimento'}</button><button class="dng ${N.fcf === c.id ? 'on' : ''}" data-a="n:fincan" data-id="${c.id}">${N.fcf === c.id ? 'Confirmar cancelamento' : 'Cancelar cobrança'}</button></div>`;
+  return h;
+}
+
+function finTab() {
+  if (!N.fin) return '<p class="mut">Carregando o financeiro…</p>';
+  const F = N.fin, c = F.cfg, mgr = finMgr(), view = finView(), me = myMember();
+  let h = '';
+  if (view && !mgr) { const t = N.mem.find(m => m.role === 'tesoureiro' && m.status === 'ativo'); h += `<div class="note">💼 ${t ? esc(t.display_name) + ' é o tesoureiro e cuida dos lançamentos.' : 'O tesoureiro cuida dos lançamentos.'} Administradores só visualizam.</div>`; }
+  if (F.cash) h += `<div class="card fcash"><small>Saldo do caixa</small><div class="big2 ${Number(F.cash.saldo) < 0 ? 'neg' : ''}">${brl(F.cash.saldo)}</div>${view ? `<small>Entradas ${brl(F.cash.entradas)} · Saídas ${brl(F.cash.saidas)}</small>` : ''}</div>`;
+
+  // minhas cobranças
+  if (me) {
+    const mine = F.ch.filter(x => x.member_id === me.id && x.direction === 'in');
+    const open = mine.filter(x => x.status === 'aberta').sort((a, b) => a.due_date.localeCompare(b.due_date)), done = mine.filter(x => x.status !== 'aberta');
+    const tot = open.reduce((s, x) => s + left(x), 0);
+    h += `<h2>Minhas cobranças</h2>` + (open.length ? `<div class="note"><b>Em aberto: ${brl(tot)}</b><br>Pague pelo PIX do grupo e toque em "Já paguei". O valor só conta depois que o ${hasTreasurer() ? 'tesoureiro' : 'administrador'} confirmar.</div>` + open.map(x => chargeRow(x, false, true)).join('') : '<p class="mut">Nenhuma cobrança em aberto. 👍</p>');
+    if (done.length) h += `<details style="margin:8px 0"><summary><small>Histórico · ${done.length}</small></summary>${done.slice(0, 30).map(x => chargeRow(x, false, true)).join('')}</details>`;
+  }
+  if (c.pix_key) h += `<div class="card"><small>PIX do grupo${c.pix_name ? ' · ' + esc(c.pix_name) : ''}</small><div class="row" style="flex-wrap:nowrap;margin-top:4px"><b class="sp" style="word-break:break-all">${esc(c.pix_key)}</b><button data-a="n:fincopy">Copiar</button></div></div>`;
+  else if (me && !view) h += '<p class="mut"><small>O grupo ainda não cadastrou a chave PIX.</small></p>';
+  if (!view) return h;
+
+  // gestão
+  const pend = F.pay.filter(p => p.status === 'pendente');
+  if (pend.length) h += `<h2>Pagamentos para confirmar · ${pend.length}</h2>` + pend.map(p => `<div class="card warnbox"><div class="row" style="flex-wrap:nowrap"><span class="sp"><b>${esc(memName(p.member_id))}</b> · ${esc(p.description)}<br><small>Informado em ${fdt(p.created_at, {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}</small></span><b>${brl(p.amount)}</b></div>${mgr ? `<div class="row" style="margin-top:8px"><button class="pri sp" data-a="n:finok" data-id="${p.id}">Confirmar</button><button class="sp dng" data-a="n:finno" data-id="${p.id}">Não recebi</button></div>` : ''}</div>`).join('');
+
+  const open = F.ch.filter(x => x.status === 'aberta'), rin = open.filter(x => x.direction === 'in'), rout = open.filter(x => x.direction === 'out');
+  const totIn = rin.reduce((s, x) => s + left(x), 0), totOut = rout.reduce((s, x) => s + left(x), 0);
+  h += `<h2>A receber · ${brl(totIn)}</h2>`;
+  if (!rin.length) h += '<p class="mut">Ninguém devendo. 👏</p>';
+  else {
+    const by = {}; rin.forEach(x => (by[x.member_id || '-'] = by[x.member_id || '-'] || []).push(x));
+    h += Object.keys(by).sort((a, b) => memName(a).localeCompare(memName(b), 'pt-BR')).map(id => { const L = by[id].sort((a, b) => a.due_date.localeCompare(b.due_date)), t = L.reduce((s, x) => s + left(x), 0), lt = L.some(late);
+      return `<details class="fgrp" ${N.fo && N.fo[id] ? 'open' : ''} data-fgrp="${id}"><summary><span class="sp"><b>${esc(memName(id))}</b>${lt ? ' ' + bd('atrasado', 'st-late') : ''}</span><b>${brl(t)}</b></summary>${L.map(x => chargeRow(x, mgr)).join('')}</details>`; }).join('');
+  }
+  h += `<h2>A pagar · ${brl(totOut)}</h2>` + (rout.length ? rout.sort((a, b) => a.due_date.localeCompare(b.due_date)).map(x => chargeRow(x, mgr)).join('') : '<p class="mut">Nada a pagar.</p>');
+
+  if (mgr) h += `<h2>Lançar</h2><div class="card">
+    <div class="chips">${[['in', 'Entrada no caixa'], ['out', 'Despesa'], ['ch', 'Cobrar um jogador']].map(([k, l]) => `<button class="chip ${N.fe.lk === k ? 'on' : ''}" data-a="n:finlk" data-v="${k}">${l}</button>`).join('')}</div>
+    ${N.fe.lk ? `${N.fe.lk === 'ch' ? `<label for="fl-m">Jogador</label><select id="fl-m">${N.mem.filter(m => m.status !== 'pendente').sort((a, b) => a.display_name.localeCompare(b.display_name, 'pt-BR')).map(m => `<option value="${m.id}">${esc(m.display_name)}</option>`).join('')}</select>` : ''}
+    <label for="fl-d">Descrição</label><input type="text" id="fl-d" maxlength="160" placeholder="${N.fe.lk === 'out' ? 'Ex.: bola nova, coletes' : N.fe.lk === 'in' ? 'Ex.: patrocínio, sobra do churrasco' : 'Ex.: uniforme'}">
+    <div class="row"><div class="sp"><label for="fl-v">Valor (R$)</label><input type="text" id="fl-v" inputmode="decimal" placeholder="0,00"></div><div class="sp"><label for="fl-t">${N.fe.lk === 'ch' ? 'Vencimento' : 'Data'}</label><input type="date" id="fl-t" value="${today()}"></div></div>
+    <button class="pri" style="width:100%;margin-top:10px" data-a="n:finadd">Salvar lançamento</button>` : '<small>Mensalidades, jogos avulsos, goleiro de aluguel e campo são gerados sozinhos. Use aqui para o resto.</small>'}</div>`;
+
+  const ext = F.pay.filter(p => p.status === 'confirmado').sort((a, b) => b.pay_date.localeCompare(a.pay_date) || b.created_at.localeCompare(a.created_at));
+  h += `<details style="margin-top:14px"><summary><b>Extrato do caixa · ${ext.length}</b></summary>` + (ext.length ? ext.slice(0, 200).map(p => `<div class="card frow"><div class="row" style="flex-wrap:nowrap"><span class="sp">${p.member_id ? '<b>' + esc(memName(p.member_id)) + '</b> · ' : ''}${esc(p.description)}<br><small>${dBR(p.pay_date)}/${p.pay_date.slice(0, 4)}</small></span><b class="${p.direction === 'out' ? 'neg' : 'pos'}" style="white-space:nowrap">${p.direction === 'out' ? '−' : '+'} ${brl(p.amount)}</b>${mgr ? `<button class="ghost ${N.fcf === p.id ? 'dng on' : ''}" style="min-height:36px" data-a="n:finundo" data-id="${p.id}" aria-label="Desfazer">${N.fcf === p.id ? 'Desfazer?' : '↺'}</button>` : ''}</div></div>`).join('') : '<p class="mut">Nenhum lançamento ainda.</p>') + '</details>';
+
+  h += finCfgHtml(mgr);
+  return h;
+}
+
+function finCfgHtml(mgr) {
+  const e = N.fe, dis = mgr ? '' : 'disabled', dirty = mgr && N.fe0 !== JSON.stringify(Object.assign({}, e, {lk: undefined}));
+  const num = (k, l, ph) => `<div class="sp"><label for="fc-${k}">${l}</label><input type="text" id="fc-${k}" inputmode="decimal" placeholder="${ph || '0,00'}" value="${esc(e[k] || '')}" data-nd="fe.${k}" ${dis}></div>`;
+  const chk = (k, l, s) => `<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:12px"><input type="checkbox" ${e[k] ? 'checked' : ''} data-nd="fe.${k}" ${dis}><span><b>${l}</b>${s ? '<br><small>' + s + '</small>' : ''}</span></label>`;
+  const day = (k, l) => `<div class="sp"><label for="fc-${k}">${l}</label><select id="fc-${k}" data-nd="fe.${k}" ${dis}>${Array.from({length: 28}, (_, i) => `<option ${String(i + 1) === String(e[k]) ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></div>`;
+  return `<details style="margin-top:14px" ${N.fco ? 'open' : ''} data-fcfg="1"><summary><b>⚙️ Configurações do financeiro</b>${mgr ? '' : ' <small>(só o responsável altera)</small>'}</summary><div class="card">
+  <h3 style="margin-top:0">Mensalistas</h3><div class="row">${num('mensal', 'Mensalidade')}${day('venc_day', 'Vencimento (dia)')}</div>
+  ${chk('gk_pays', 'Goleiro mensalista paga mensalidade')}${e.gk_pays ? `<div class="row">${num('gk_mensal', 'Mensalidade do goleiro')}</div>` : ''}
+  <label>Mensalista inativo paga</label><div class="chips">${[['integral', 'Valor integral'], ['metade', 'Metade']].map(([k, l]) => `<button class="chip ${e.inactive_mode === k ? 'on' : ''}" data-a="n:finset" data-k="inactive_mode" data-v="${k}" ${dis}>${l}</button>`).join('')}</div>
+  ${e.inactive_mode === 'metade' ? chk('inactive_avulso', 'Cobrar o jogo avulso quando o inativo jogar') : ''}
+  <small>A cobrança do mês é gerada no dia 1º. Se o tipo ou a situação do jogador mudar antes do pagamento, o valor se ajusta sozinho; quem deixa de ser mensalista ou sai do grupo sem ter pago não fica devendo.</small>
+  <h3>Jogos</h3><div class="row">${num('avulso', 'Jogo avulso')}${num('aluguel', 'Goleiro de aluguel (saída)')}</div>
+  <small>Cobrados quando a pelada termina, só de quem estava confirmado e não faltou.</small>
+  <h3>Campo</h3><div class="row">${num('campo', 'Valor mensal (saída)')}${day('campo_venc', 'Pagar até (dia)')}</div>
+  <h3>Multas</h3>${chk('late_fee_on', 'Multa por atraso', 'Aplicada uma vez em mensalidades e jogos vencidos.')}
+  ${e.late_fee_on ? `<div class="row"><div class="sp"><label>Tipo</label><div class="chips">${[['fixo', 'Valor fixo'], ['pct', 'Porcentagem']].map(([k, l]) => `<button class="chip ${e.late_fee_kind === k ? 'on' : ''}" data-a="n:finset" data-k="late_fee_kind" data-v="${k}" ${dis}>${l}</button>`).join('')}</div></div>${num('late_fee', e.late_fee_kind === 'pct' ? 'Porcentagem (%)' : 'Valor', e.late_fee_kind === 'pct' ? '10' : '0,00')}</div>` : ''}
+  ${chk('cancel_fee_on', 'Multa por desistência depois do prazo', 'O tesoureiro pode cancelar a multa se a desistência for justificada.')}
+  ${e.cancel_fee_on ? `<div class="row">${num('cancel_fee', 'Valor da multa')}</div>` : ''}
+  <h3>PIX do grupo</h3><label for="fc-pix_key">Chave PIX</label><input type="text" id="fc-pix_key" maxlength="120" value="${esc(e.pix_key || '')}" data-nd="fe.pix_key" ${dis}>
+  <label for="fc-pix_name">Nome do recebedor</label><input type="text" id="fc-pix_name" maxlength="80" value="${esc(e.pix_name || '')}" data-nd="fe.pix_name" ${dis}>
+  ${mgr ? `<button class="${dirty ? 'pri' : ''}" style="width:100%;margin-top:14px" data-a="n:fincfg" ${dirty ? '' : 'disabled'}>${dirty ? 'Salvar configurações' : '✓ Salvo'}</button>` : ''}</div></details>`;
+}
+
+async function finAct(a, el) {
+  const d = el.dataset;
+  const rpc = async (fn, args, msg) => { const r = await N.sb.rpc(fn, args); if (r.error) throw r.error; N.fx = null; N.fcf = null; await loadFin(); if (msg) toast(msg); };
+  switch (a) {
+    case 'finx': N.fx = N.fx === d.id ? null : d.id; N.fcf = null; return draw();
+    case 'finpaid': return run(() => rpc('inform_payment', {p_charge: d.id}, 'Pagamento informado. Aguarde a confirmação.'));
+    case 'finok': return run(() => rpc('confirm_payment', {p_payment: d.id, p_ok: true}, 'Pagamento confirmado'));
+    case 'finno': return run(() => rpc('confirm_payment', {p_payment: d.id, p_ok: false}, 'Pagamento recusado. O jogador foi avisado.'));
+    case 'finreg': { const v = money(($('#fx-v') || {}).value); if (!(v > 0)) return toast('Digite o valor');
+      return run(() => rpc('register_payment', {p_charge: d.id, p_amount: v}, 'Pagamento registrado')); }
+    case 'fincan': if (N.fcf !== d.id) { N.fcf = d.id; return draw(); } return run(() => rpc('cancel_charge', {p_charge: d.id, p_note: null}, 'Cobrança cancelada'));
+    case 'finundo': if (N.fcf !== d.id) { N.fcf = d.id; return draw(); } return run(() => rpc('undo_payment', {p_payment: d.id}, 'Lançamento desfeito'));
+    case 'fincopy': return copyText(N.fin.cfg.pix_key);
+    case 'finlk': N.fe.lk = N.fe.lk === d.v ? null : d.v; return draw();
+    case 'finadd': { const v = money($('#fl-v').value), ds = ($('#fl-d').value || '').trim(), dt = $('#fl-t').value || null;
+      if (!ds) return toast('Digite a descrição'); if (!(v > 0)) return toast('Digite o valor');
+      if (N.fe.lk === 'ch') return run(async () => { await rpc('add_charge', {p_member: $('#fl-m').value, p_description: ds, p_amount: v, p_due: dt}, 'Cobrança criada'); N.fe.lk = null; });
+      return run(async () => { await rpc('add_entry', {p_group: N.gid, p_direction: N.fe.lk, p_amount: v, p_description: ds, p_date: dt}, 'Lançamento salvo'); N.fe.lk = null; }); }
+    case 'finset': N.fe[d.k] = d.v; return draw();
+    case 'fincfg': {
+      const e = N.fe, up = {}, bad = [];
+      ['mensal', 'gk_mensal', 'avulso', 'aluguel', 'campo', 'late_fee', 'cancel_fee'].forEach(k => { const v = String(e[k] || '').trim() === '' ? 0 : money(e[k]); if (!(v >= 0)) bad.push(k); up[k] = v; });
+      if (bad.length) return toast('Confira os valores digitados');
+      if (e.late_fee_kind === 'pct' && up.late_fee > 100) return toast('A porcentagem da multa vai até 100');
+      Object.assign(up, {venc_day: Number(e.venc_day) || 10, campo_venc: Number(e.campo_venc) || 5, gk_pays: !!e.gk_pays, inactive_mode: e.inactive_mode || 'metade', inactive_avulso: !!e.inactive_avulso,
+        late_fee_on: !!e.late_fee_on, late_fee_kind: e.late_fee_kind || 'fixo', cancel_fee_on: !!e.cancel_fee_on, pix_key: (e.pix_key || '').trim() || null, pix_name: (e.pix_name || '').trim() || null});
+      return run(async () => { const r = await N.sb.from('fin_config').update(up).eq('group_id', N.gid).select('group_id'); if (r.error) throw r.error; if (!r.data || !r.data.length) throw new Error('Só o responsável pelo financeiro pode alterar.');
+        N.fx = null; N.fin = null; await loadFin(); setFinCfg(); toast('Configurações salvas'); });
+    }
+    case 'finena': { const on = !N.g.fin_enabled;
+      if (!on && !N.fdcf) { N.fdcf = true; return draw(); } N.fdcf = false;
+      return run(async () => { const r = await N.sb.from('groups').update({fin_enabled: on}).eq('id', N.gid); if (r.error) throw r.error; N.fin = null; await loadGroup(); await loadGroups(); toast(on ? 'Financeiro ativado. Configure os valores na aba Financeiro.' : 'Financeiro desativado'); }); }
+  }
+}
+document.addEventListener('toggle', e => { const t = e.target && e.target.dataset; if (!t) return; if (t.fgrp) { N.fo = N.fo || {}; N.fo[t.fgrp] = e.target.open; } if (t.fcfg) N.fco = e.target.open; }, true);
 
 /* ---------------- início (dentro da tela inicial do app) ---------------- */
 function homeBlock() {
@@ -396,6 +571,7 @@ function homeBlock0() {
 
 /* ---------------- ações ---------------- */
 async function act(a, el) {
+  if (a.startsWith('fin')) return finAct(a, el);
   const d = el.dataset, f = N.f;
   if (a !== 'delacc') N.dcf = false;
   if (a !== 'gdel') N.gdcf = false;
@@ -463,8 +639,8 @@ async function act(a, el) {
     case 'gcreate': { const n = ($('#ng-n').value || '').trim(); if (n.length < 2) return toast('Digite o nome do grupo');
       return run(async () => { const r = await N.sb.rpc('create_group', {p_name: n, p_field_type: 'Society'}); if (r.error) throw r.error;
         await loadGroups(); N.gid = r.data; N.v = 'grupo'; N.tab = 'cfg'; await loadGroup(); setCfg(); toast('Grupo criado'); }); }
-    case 'open': N.gid = d.id; N.v = 'grupo'; N.tab = 'pel'; N.g = null; N.ed = null; N.pid = null; N.pform = null; N.pa = null; N.mid = null; N.sel = null; N.nt = null; N.parts = []; N.evs = {}; draw(); return run(async () => { await loadGroup(); setCfg(); subscribe(); });
-    case 'tab': N.tab = d.v; N.ed = null; N.pa = null; if (d.v === 'cfg') setCfg(); return draw();
+    case 'open': N.gid = d.id; N.v = 'grupo'; N.tab = 'pel'; N.g = null; N.fin = null; N.fx = null; N.fcf = null; N.fe = {}; N.fo = {}; N.fdcf = false; N.ed = null; N.pid = null; N.pform = null; N.pa = null; N.mid = null; N.sel = null; N.nt = null; N.parts = []; N.evs = {}; draw(); return run(async () => { await loadGroup(); setCfg(); subscribe(); });
+    case 'tab': N.tab = d.v; N.ed = null; N.pa = null; N.fx = null; N.fcf = null; if (d.v === 'cfg') setCfg(); if (d.v === 'fin') { draw(); return run(async () => { await loadFin(); setFinCfg(); }); } return draw();
     case 'pyes': return run(async () => {
       const r = await N.sb.rpc('set_presence', {p_pelada: N.pid, p_going: true}); if (r.error) throw r.error;
       await loadPres(); toast(r.data === 'confirmado' ? 'Presença confirmada' : 'Você entrou na lista de espera');
@@ -586,7 +762,7 @@ async function act(a, el) {
     case 'fnota': f.rating = Math.max(1, Math.min(5, (f.rating == null ? 3 : f.rating) + Number(d.d))); return draw();
     case 'memsave': return run(async () => {
       const m = N.mem.find(x => x.id === d.id), dn = (f.display_name || '').trim(); if (!dn) return toast('Digite o nome');
-      if (m.status === 'ativo' && f.status === 'inativo' && !N.inacf) { N.inacf = true; return toast('Toque em Salvar de novo para confirmar: ' + dn + ' ficará inativo' + (f.mensalista ? ' (só entra na pelada se um administrador incluir).' : ' e não poderá entrar nas peladas.')); }
+      if (m.status === 'ativo' && f.status === 'inativo' && !N.inacf) { N.inacf = true; const dv = debts()[m.id]; return toast('Toque em Salvar de novo para confirmar: ' + dn + ' ficará inativo' + (f.mensalista ? ' (só entra na pelada se um administrador incluir).' : ' e não poderá entrar nas peladas.') + (!f.mensalista && dv && dv.v > 0 ? ' Atenção: ele tem ' + brl(dv.v) + ' em aberto, e o débito continua.' : '')); }
       N.inacf = false;
       const up = {display_name: dn, position: f.position, mensalista: f.mensalista, aluguel: !f.mensalista && f.position === 'GK' && !!f.aluguel, status: f.status};
       if (m.user_id) up.role = f.role;
@@ -1399,7 +1575,7 @@ function pushCard() {
   const st = N.push.st;
   const txt = {ativo: '🔔 Ativadas neste aparelho.', inativo: 'Desativadas neste aparelho.', bloqueado: 'Bloqueadas nas configurações do navegador. Para liberar: toque no cadeado ao lado do endereço (ou nas configurações do app) → Notificações → Permitir.',
     'ios-instalar': 'No iPhone, as notificações só funcionam com o app instalado: Safari → Compartilhar → Adicionar à Tela de Início, e abra o DAZUM pelo ícone.', 'sem-suporte': 'Este navegador não aceita notificações. No Android, use o Chrome.', checando: 'Verificando…'}[st] || '';
-  return `<h2>Notificações</h2><div class="card"><small>Avisos de pedidos para entrar e desistências (administradores), aprovação no grupo, vaga confirmada e pelada cancelada.</small><p style="margin:8px 0 0">${txt}</p>
+  return `<h2>Notificações</h2><div class="card"><small>Avisos de pedidos para entrar e desistências (administradores), aprovação no grupo, vaga confirmada, pelada cancelada e financeiro (vencimento, atraso e pagamentos).</small><p style="margin:8px 0 0">${txt}</p>
   ${st === 'inativo' ? '<button class="pri" style="width:100%;margin-top:10px" data-a="n:pushon">🔔 Ativar notificações</button>' : st === 'ativo' ? '<button style="width:100%;margin-top:10px" data-a="n:pushoff">Desativar neste aparelho</button>' : ''}</div>`;
 }
 
@@ -1418,7 +1594,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '2B.3.1',
+  ver: '2C',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,
@@ -1426,7 +1602,9 @@ window.NV = {
 };
 
 const keep = t => { const k = t.dataset && t.dataset.nd; if (!k) return; const v = t.type === 'checkbox' ? t.checked : t.value;
-  if (k.startsWith('pf.')) N.pf[k.slice(3)] = v; else if (k.startsWith('ee.')) N.ee[k.slice(3)] = v; else if (k.startsWith('rf.')) N.rf[k.slice(3)] = v; else N.f[k] = v;
+  if (k.startsWith('pf.')) N.pf[k.slice(3)] = v; else if (k.startsWith('ee.')) N.ee[k.slice(3)] = v; else if (k.startsWith('rf.')) N.rf[k.slice(3)] = v;
+  else if (k.startsWith('fe.')) { N.fe[k.slice(3)] = v; if (t.type === 'checkbox' || t.tagName === 'SELECT') draw(); else { const b = document.querySelector('[data-a="n:fincfg"]'), dt = N.fe0 !== JSON.stringify(Object.assign({}, N.fe, {lk: undefined})); if (b) { b.disabled = !dt; b.classList.toggle('pri', dt); b.textContent = dt ? 'Salvar configurações' : '✓ Salvo'; } } return; }
+  else N.f[k] = v;
   updSave(); if (k === 'ee.member_id' || k === 'ee.kind') draw(); };
 document.addEventListener('input', e => keep(e.target));
 document.addEventListener('change', e => {
@@ -1449,7 +1627,7 @@ function init() {
   pushCheck().then(() => { if (N.uid) draw(); });
   if (!window.supabase || !window.supabase.createClient) { N.off = true; N.gate = null; draw(); return; }
   N.sb = window.supabase.createClient(SB_URL, SB_KEY, {auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce'}});
-  N.skip = localStorage.getItem('dazum-skip') === '1';
+  N.skip = false; localStorage.removeItem('dazum-skip');   // uso sem conta foi descontinuado
   let cur = null;
   N.sb.auth.onAuthStateChange((ev, s) => {
     setTimeout(async () => {

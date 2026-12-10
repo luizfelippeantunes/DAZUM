@@ -109,9 +109,9 @@ const hdr=(t,back)=>`<header>${back?'<button class="ib" data-a="back" aria-label
 function homeView(){
  return `<main><div class="hero"><img src="${LOGO}" alt="DAZUM" width="96" height="96"><h1>DAZUM</h1><p>Sua pelada organizada</p></div>
  ${resumeCard()}${window.NV?NV.home():''}
- <h2>${window.NV&&NV.uid()?'Peladas neste aparelho':'Meus grupos'}</h2>${window.NV&&NV.uid()?'<small>Até a próxima etapa, presença, sorteio, partidas e financeiro continuam aqui, salvos neste aparelho.</small>':''}
+ ${window.NV&&NV.uid()?'':`<h2>Meus grupos</h2>
  ${D.groups.length?D.groups.map(g=>`<button class="card gc" style="width:100%" data-a="open" data-g="${g.id}"><span class="av">${esc((g.name.trim()[0]||'?').toUpperCase())}</span><span class="sp"><b>${esc(g.name)}</b><br><small>${esc(g.tipo)} · ${g.players.length} jogadores</small></span><span class="mut">›</span></button>`).join(''):'<p class="mut">Nenhum grupo ainda. Crie o primeiro para começar.</p>'}
- <button class="${window.NV&&NV.uid()?'':'pri'}" style="width:100%;margin-top:8px" data-a="new">${window.NV&&NV.uid()?'Criar pelada neste aparelho':'Criar grupo'}</button>${bkHtml()}<p style="text-align:center;margin-top:24px"><small><a href="termos.html" target="_blank">Termos de Uso</a> · <a href="privacidade.html" target="_blank">Política de Privacidade</a><br>DAZUM · versão ${window.NV?NV.ver:'1'}</small></p></main>`;
+ <button class="pri" style="width:100%;margin-top:8px" data-a="new">Criar grupo</button>${bkHtml()}`}<p style="text-align:center;margin-top:24px"><small><a href="termos.html" target="_blank">Termos de Uso</a> · <a href="privacidade.html" target="_blank">Política de Privacidade</a><br>DAZUM · versão ${window.NV?NV.ver:'1'}</small></p></main>`;
 }
 const posSel=id=>`<select id="${id}" style="width:auto" aria-label="Posição">${POS.map(x=>`<option>${x}</option>`).join('')}</select>`;
 const addRow=(a,l)=>`<div class="row"><input type="text" id="pn" class="sp" placeholder="${l}" aria-label="${l}">${posSel('pp')}<label style="margin:0"><input type="checkbox" id="pm" checked> Mensalista</label><button class="pri" data-a="${a}">Adicionar</button></div>`;
