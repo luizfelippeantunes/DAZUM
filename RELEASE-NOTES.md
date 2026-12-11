@@ -3,7 +3,7 @@
 Documento oficial de funções e versões do app. **Atualizado a cada nova versão**: a parte 1 sempre descreve o app como ele está hoje, e a parte 2 ganha uma entrada nova no topo.
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 
-**Versão atual: 2C.4 (10/12/2026)**
+**Versão atual: 2C.5 (11/12/2026)**
 
 ---
 
@@ -11,7 +11,7 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 
 ### Conta e perfil
 - Entrada com Google ou com email e senha.
-- Perfil com foto, nome, apelido, posição (GK, ZAG, MEI, ATA) e WhatsApp, que só os administradores e os tesoureiros dos seus grupos veem.
+- Perfil com foto, nome, apelido, posição (sugestão usada ao entrar num grupo) e WhatsApp, que só os administradores e os tesoureiros dos seus grupos veem.
 - Apelido diferente em cada grupo.
 - Notificações no celular, com escolha dos tipos de aviso por função (administrador, tesoureiro e jogador).
 - Excluir a conta a qualquer momento; as estatísticas ficam no grupo como "jogador sem conta".
@@ -19,11 +19,15 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 ### Grupos e papéis
 - Entrada no grupo por link de convite, com aprovação de um administrador.
 - Papéis: Jogador, Tesoureiro (quando o financeiro está ativado) e Administrador.
-- Escudo, nome e tipo do grupo: Society, Campo ou Futsal (com desenho de quadra e o termo "quadra").
+- Escudo, nome e tipo do grupo: Society, Campo ou Futsal. O campinho muda conforme o tipo: grama sintética preta ou verde no Society (o grupo escolhe; preta por padrão), grama natural no Campo e quadra no Futsal (que também usa o termo "quadra").
+- Posições de acordo com o tipo do grupo: Futsal (GK, FIXO, ALA, PIVÔ), Society (GK, ZAG, ALA, MEI, ATA) e Campo (GK, LAT, ZAG, VOL, MEI, ATA). Ao trocar o tipo, o app converte as posições e mostra quem mudou.
 - Jogadores organizados em Mensalistas, Avulsos, Goleiros de aluguel e Inativos.
 - Foto do jogador no grupo definida pelo administrador (ex.: com o uniforme do time), inclusive para quem ainda não tem conta; ela continua depois que o jogador cria a conta.
 
 ### Lista de presença
+- Uma pelada em andamento por vez: criada automaticamente pela agenda do grupo ou à mão pelo administrador (inclusive com data passada, para registrar um jogo que já aconteceu).
+- O administrador encerra a pelada depois de registrar pelo menos uma partida; se esquecer, o app encerra sozinho quando chega a hora de abrir a lista da próxima.
+- Sua resposta em destaque (DENTRO, LISTA DE ESPERA, FORA ou SEM RESPOSTA), com a opção de mudar logo abaixo.
 - Agenda do grupo com abertura e prazo da lista, vagas de linha e de goleiro.
 - Mensalista em dia entra direto; avulso fica na espera até um administrador liberar a vaga.
 - Lista de espera que anda sozinha para mensalistas, desistências (com aviso quando é depois do prazo) e faltas.
@@ -31,18 +35,20 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 - Peladas extras, edição e cancelamento com motivo.
 
 ### Sorteio e times
+- Aba Sorteio, que aparece enquanto há pelada em andamento: o início das partidas fica em destaque no topo, e logo abaixo vêm o sorteio e os times.
+- Os times só aparecem para os jogadores depois que o administrador toca em "Publicar times"; quem está confirmado recebe um aviso.
 - Sorteio pelo administrador, equilibrando posições e notas e evitando repetir os mesmos times.
 - Um goleiro por time: com 1 goleiro confirmado o sorteio pede outro; com 2, sorteia 2 times, ou 3 times com os goleiros fixos (um em cada lado, defendendo quem estiver jogando); com 3, sorteia 3 times.
-- Times desenhados no campo ou na quadra, organizados por posição (goleiro, zagueiros, meio-campistas e atacantes), com fotos, selo da posição, número da troca e banco.
+- Times desenhados no campo ou na quadra, organizados por posição conforme o tipo do grupo (ex.: no Campo, laterais e zagueiros na mesma linha, com os laterais nas pontas), com fotos, selo da posição, número da troca e banco.
 - Trocas de jogadores entre times; sem ordem de trocas, o administrador também escolhe quem começa no mesmo time.
-- Imagem dos times e lista em texto para compartilhar no WhatsApp.
+- Imagem dos times para compartilhar ou baixar, e lista em texto para o WhatsApp.
 
 ### Partida ao vivo
 - Placar, gols, assistências e trocas, funcionando mesmo sem internet.
 - Cronômetro com alarme de fim de tempo e aviso de quem sai e quem entra.
 - Acompanhamento ao vivo por quem não está registrando.
 - Rodízio com 3 times: quem ganha fica e o terceiro entra; cada partida acaba pelo tempo ou por número de gols, com regra de desempate e sorteio pelo app quando não há como desempatar. O app mostra o time na espera, avisa quem sai e já prepara a próxima partida.
-- Correção de lances, partidas lançadas depois e amistosos que não contam no ranking.
+- Correção e inclusão de lances depois do jogo, e amistosos que não contam no ranking.
 
 ### Ranking e estatísticas
 - Pontos, artilharia, assistências, assiduidade e goleiros, por mês e por ano.
@@ -60,6 +66,29 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 ---
 
 ## 2. Histórico de versões
+
+### 2C.5 · 11/12/2026
+**Novidades**
+- Nova aba Sorteio: o botão de iniciar a partida fica em destaque no topo e só é liberado depois do sorteio. O sorteio e os times ficam logo abaixo.
+- Botão "Publicar times": até lá, só os administradores veem os times; ao publicar, todos veem e quem está confirmado recebe um aviso.
+- Botão "Baixar imagem" dos times, além de compartilhar.
+- Botão "Encerrar pelada", que aparece depois da primeira partida registrada. Pelada sem jogo continua sendo cancelada ou excluída em "Editar esta pelada".
+- Posições de acordo com o tipo do grupo: Futsal (GK, FIXO, ALA, PIVÔ), Society (GK, ZAG, ALA, MEI, ATA) e Campo (GK, LAT, ZAG, VOL, MEI, ATA).
+- Gramado do campinho conforme o tipo: no Society, grama sintética preta (padrão) ou verde, à escolha do grupo em Ajustes; no Campo, aparência de grama natural, com faixas de corte. Vale no app e na imagem dos times.
+
+**Melhorias**
+- Na pelada, a sua resposta aparece em destaque (DENTRO, LISTA DE ESPERA, FORA ou SEM RESPOSTA), com os botões para mudar logo abaixo.
+- "Pelada realizada" só aparece depois que pelo menos uma partida foi encerrada; antes disso, aparece "Hora do jogo".
+- Pelada encerrada mostra o resumo das partidas.
+- Novo tipo de aviso para escolher no Perfil: "Times publicados".
+- Campinho organizado pelas posições de cada tipo: no Futsal, fixo, alas e pivô; no Society, zagueiros, alas e meias, atacantes; no Campo, laterais e zagueiros na mesma linha (laterais nas pontas), volantes e meias, atacantes.
+
+**Mudanças**
+- Só uma pelada fica em andamento por vez. Para criar outra, encerre a atual; se ninguém encerrar, o app encerra sozinho quando chega a hora de abrir a lista da próxima.
+- "Lançar partida já jogada" saiu: para registrar um jogo que já aconteceu, crie uma pelada com a data passada e use a partida ao vivo normalmente; as partidas ficam com a data da pelada.
+- Pelada encerrada não aceita mais mudanças na lista (dá para reabrir em "Editar esta pelada").
+- Ao trocar o tipo do grupo, as posições são convertidas automaticamente (ex.: do Society para o Futsal, ZAG vira FIXO, MEI vira ALA e ATA vira PIVÔ), e o app mostra a lista de quem mudou. Grupos que já são de Futsal ou Campo têm as posições convertidas na atualização.
+- A posição do perfil vira só uma sugestão: ao entrar num grupo, ela é convertida para as posições daquele tipo.
 
 ### 2C.4 · 10/12/2026
 **Novidades**
