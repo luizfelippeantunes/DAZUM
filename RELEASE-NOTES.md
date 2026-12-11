@@ -3,7 +3,7 @@
 Documento oficial de funções e versões do app. **Atualizado a cada nova versão**: a parte 1 sempre descreve o app como ele está hoje, e a parte 2 ganha uma entrada nova no topo.
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 
-**Versão atual: 2C.3 (10/12/2026)**
+**Versão atual: 2C.4 (10/12/2026)**
 
 ---
 
@@ -27,12 +27,12 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 - Agenda do grupo com abertura e prazo da lista, vagas de linha e de goleiro.
 - Mensalista em dia entra direto; avulso fica na espera até um administrador liberar a vaga.
 - Lista de espera que anda sozinha para mensalistas, desistências (com aviso quando é depois do prazo) e faltas.
-- Administrador adiciona um avulso direto na pelada (nome, posição e nota), que já fica cadastrado no grupo.
+- Administrador adiciona um avulso direto na pelada (nome, posição e nota de 0,5 em 0,5), que já fica cadastrado no grupo.
 - Peladas extras, edição e cancelamento com motivo.
 
 ### Sorteio e times
 - Sorteio pelo administrador, equilibrando posições e notas e evitando repetir os mesmos times.
-- Um goleiro por time: com 1 goleiro confirmado o sorteio pede outro; com 2, sorteia 2 times; com 3, sorteia 3 times.
+- Um goleiro por time: com 1 goleiro confirmado o sorteio pede outro; com 2, sorteia 2 times, ou 3 times com os goleiros fixos (um em cada lado, defendendo quem estiver jogando); com 3, sorteia 3 times.
 - Times desenhados no campo ou na quadra, organizados por posição (goleiro, zagueiros, meio-campistas e atacantes), com fotos, selo da posição, número da troca e banco.
 - Trocas de jogadores entre times; sem ordem de trocas, o administrador também escolhe quem começa no mesmo time.
 - Imagem dos times e lista em texto para compartilhar no WhatsApp.
@@ -41,6 +41,7 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 - Placar, gols, assistências e trocas, funcionando mesmo sem internet.
 - Cronômetro com alarme de fim de tempo e aviso de quem sai e quem entra.
 - Acompanhamento ao vivo por quem não está registrando.
+- Rodízio com 3 times: quem ganha fica e o terceiro entra; cada partida acaba pelo tempo ou por número de gols, com regra de desempate e sorteio pelo app quando não há como desempatar. O app mostra o time na espera, avisa quem sai e já prepara a próxima partida.
 - Correção de lances, partidas lançadas depois e amistosos que não contam no ranking.
 
 ### Ranking e estatísticas
@@ -59,6 +60,19 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 ---
 
 ## 2. Histórico de versões
+
+### 2C.4 · 10/12/2026
+**Novidades**
+- Rodízio com 3 times: antes de começar, escolha a duração de cada partida, se também acaba com um número de gols, a regra de empate ("fica quem acabou de entrar" ou "fica quem marcou primeiro") e o primeiro jogo.
+- No ao vivo, o time na espera aparece embaixo. Ao fim de cada partida, o app mostra o placar, quem sai e a próxima partida, que já fica pronta com o cronômetro zerado.
+- Empate sem como desempatar (ex.: primeiro jogo 0 × 0): botão para o app sortear quem sai.
+- 3 times com só 2 goleiros: os goleiros ficam fixos, um em cada lado, e defendem o time que estiver jogando ali.
+
+**Melhorias**
+- A nota do avulso adicionado direto na pelada vai de 0,5 em 0,5, igual à tela de Jogadores.
+
+**Mudanças**
+- Com 2 goleiros confirmados, o sorteio aceita 2 times (um goleiro em cada) ou 3 times (goleiros fixos).
 
 ### 2C.3 · 10/12/2026
 **Novidades**

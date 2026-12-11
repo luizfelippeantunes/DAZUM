@@ -381,7 +381,7 @@ function pelTab() {
     <small>Entra confirmado nesta pelada e fica cadastrado em Jogadores como avulso.</small>
     <label for="av-n">Nome ou apelido</label><input type="text" id="av-n" maxlength="40" placeholder="Ex.: Primo do João">
     <div class="row" style="margin-top:8px"><div class="sp"><label for="av-p" style="margin-top:0">Posição</label><select id="av-p">${POSN.map(o => `<option ${o === 'MEI' ? 'selected' : ''}>${o}</option>`).join('')}</select></div>
-    <div class="sp"><label for="av-r" style="margin-top:0">Nota</label><select id="av-r">${[1, 2, 3, 4, 5].map(v => `<option ${v === 3 ? 'selected' : ''}>${v}</option>`).join('')}</select></div></div>
+    <div class="sp"><label for="av-r" style="margin-top:0">Nota</label><select id="av-r">${[1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map(v => `<option value="${v}" ${v === 3 ? 'selected' : ''}>${String(v).replace('.', ',')}</option>`).join('')}</select></div></div>
     <button class="pri" style="width:100%;margin-top:10px" data-a="n:avadd">Adicionar e confirmar</button></div></details>`;
   if (adm && conf.length) h += sorteioHtml(p);
   h += teamsHtml(p, adm);
@@ -742,12 +742,17 @@ async function act(a, el) {
     case 'tdraw': { const p = N.pel.find(x => x.id === N.pid), G = gkRule(p); if (G.msg) return toast(G.msg);
       const nt0 = N.nt || (p.teams ? p.teams.length : 2), nt = G.teams.includes(nt0) ? nt0 : G.teams[0], pl = confPlayers(p), arr = Object.values(pl);
       if (arr.length < nt * 2) return toast('Confirme pelo menos ' + nt * 2 + ' jogadores');
-      const o = opts(), T = sortear(arr, nt, o.hist), C = (p.colors && p.colors.length >= nt ? p.colors : defColors()).slice(0, nt).map(c => ({n: c.n, c: c.c}));
-      N.sel = null; return run(async () => { await saveTeams(p, T, C, o.ordem ? T.map(t => ordenar(t, pl, o.linha)) : null); toast('Times sorteados'); }); }
+      const fix = nt === 3 && G.g === 2 ? arr.filter(x => x.pos === 'GK').map(x => x.id) : null, arr2 = fix ? arr.filter(x => x.pos !== 'GK') : arr;
+      const o = opts(), T = sortear(arr2, nt, o.hist), C = (p.colors && p.colors.length >= nt ? p.colors : defColors()).slice(0, nt).map(c => ({n: c.n, c: c.c}));
+      N.sel = null; return run(async () => { await saveTeams(p, T, C, o.ordem ? T.map(t => ordenar(t, pl, o.linha)) : null, fix); toast(fix ? 'Times sorteados, com os 2 goleiros fixos' : 'Times sorteados'); }); }
     case 'treord': { const p = N.pel.find(x => x.id === N.pid), o = opts(), pl = plMap(p.teams); return run(async () => { await saveTeams(p, p.teams, p.colors, p.teams.map(t => ordenar(t, pl, o.linha))); toast('Trocas reordenadas'); }); }
     case 'tshare': return shareTeams(N.pel.find(x => x.id === N.pid));
     case 'tcopy': return copyText(teamList(N.pel.find(x => x.id === N.pid)));
     case 'lstart': { const p = N.pel.find(x => x.id === N.pid); return startLive(p, Number(d.i), Number(d.j)); }
+    case 'rdstart': return startRod(N.pel.find(x => x.id === N.pid));
+    case 'rdtie': rodCfg().tie = d.v; return draw();
+    case 'rdfirst': rodCfg().first = d.v; return draw();
+    case 'rdraw': case 'rback': case 'rnext': case 'rstop': return rodAct(a, d);
     case 'lresume': return goLive();
     case 'astop': return alarmOff();
     case 'pushon': return pushOn();
@@ -1082,12 +1087,15 @@ function confPlayers(p) {
   N.pres.filter(r => r.status === 'confirmado').forEach(r => { const m = N.mem.find(x => x.id === r.member_id); if (m) out[m.id] = {id: m.id, nota: N.rat[m.id] || 3, pos: r.position || m.position, mensal: r.kind === 'mensalista'}; });
   return out;
 }
-async function saveTeams(p, teams, colors, ordem) {
-  const r = await N.sb.from('peladas').update({teams, colors, ordem}).eq('id', p.id); if (r.error) throw r.error;
-  Object.assign(p, {teams, colors, ordem});
+async function saveTeams(p, teams, colors, ordem, fixed) {
+  const up = {teams, colors, ordem}; if (fixed !== undefined) up.fixed_gk = fixed && fixed.length ? fixed : null;
+  const r = await N.sb.from('peladas').update(up).eq('id', p.id); if (r.error) throw r.error;
+  Object.assign(p, up);
 }
+const fixedGk = p => (p && p.teams && p.teams.length === 3 && p.fixed_gk && p.fixed_gk.length === 2) ? p.fixed_gk : null;
 function teamList(p) {
   const o = opts(), L = ['*' + N.g.name + '*', whenLong(p.starts_at)];
+  if (fixedGk(p)) L.push('🧤 Goleiros fixos: ' + nameOf(p.fixed_gk[0]) + ' e ' + nameOf(p.fixed_gk[1]));
   p.teams.forEach((t, i) => {
     const c = (p.colors || [])[i] || {n: 'Time ' + (i + 1)}, gks = t.filter(id => posOf(id) === 'GK'), ln = t.filter(id => posOf(id) !== 'GK');
     const ord = o.ordem && p.ordem && p.ordem[i] ? [...p.ordem[i].filter(id => ln.includes(id)), ...ln.filter(id => !p.ordem[i].includes(id))] : ln.sort((a, b) => nameOf(a).localeCompare(nameOf(b), 'pt-BR'));
@@ -1169,14 +1177,14 @@ function fieldHtml(p, adm) {
 function teamsHtml(p, adm) {
   if (!p.teams) return '';
   setTimeout(() => prepImg(p), 50);
-  return `<h2>Times${adm ? '' : ' sorteados'}</h2>${adm ? `<small>Toque em um jogador e depois em outro de outro time para trocá-los.${opts().ordem ? '' : ' No mesmo time, toque num titular e num reserva para escolher quem começa.'}</small>` : ''}` + fieldHtml(p, adm) + teamsHtmlRest(p, adm);
+  return `<h2>Times${adm ? '' : ' sorteados'}</h2>${adm ? `<small>Toque em um jogador e depois em outro de outro time para trocá-los.${opts().ordem ? '' : ' No mesmo time, toque num titular e num reserva para escolher quem começa.'}</small>` : ''}` + (fixedGk(p) ? `<div class="note">🧤 <b>Goleiros fixos:</b> ${esc(nameOf(p.fixed_gk[0]))} (lado 1) e ${esc(nameOf(p.fixed_gk[1]))} (lado 2). Ficam no gol e defendem o time que estiver jogando daquele lado.</div>` : '') + fieldHtml(p, adm) + teamsHtmlRest(p, adm);
 }
 function teamsHtmlRest(p, adm) {
   const o = opts(); let h = '';
   h += `<div class="row" style="margin:8px 0"><button class="sp pri" data-a="n:tshare">📤 Compartilhar imagem + lista</button><button class="sp" data-a="n:tcopy">📋 Copiar lista</button></div>${adm && o.ordem ? '<button style="width:100%" data-a="n:treord">Reordenar trocas</button>' : ''}`;
   if (adm) {
     const pairs = []; for (let i = 0; i < p.teams.length; i++) for (let j = i + 1; j < p.teams.length; j++) pairs.push([i, j]);
-    h += `<h2>Iniciar partida</h2>` + pairs.map(([i, j]) => `<button class="pri" style="width:100%;margin:4px 0" data-a="n:lstart" data-i="${i}" data-j="${j}">▶ ${esc(p.colors[i].n)} × ${esc(p.colors[j].n)}</button>`).join('') +
+    h += `<h2>Iniciar partida</h2>` + (p.teams.length === 3 ? rodSetup(p, pairs) : pairs.map(([i, j]) => `<button class="pri" style="width:100%;margin:4px 0" data-a="n:lstart" data-i="${i}" data-j="${j}">▶ ${esc(p.colors[i].n)} × ${esc(p.colors[j].n)}</button>`).join('')) +
       (N.rf ? retroForm(p) : `<button style="width:100%;margin:4px 0" data-a="n:rnew">📝 Lançar partida já jogada</button>`);
   }
   return h;
@@ -1265,7 +1273,7 @@ async function shareTeams(p) {
 function gkRule(p) {
   const g = Object.values(confPlayers(p)).filter(x => x.pos === 'GK').length;
   if (g === 1) return {g, teams: [], msg: 'Só 1 goleiro confirmado. Para sortear, confirme mais um goleiro (dá para adicionar um avulso ou um goleiro de aluguel).'};
-  if (g === 2) return {g, teams: [2]};
+  if (g === 2) return {g, teams: [2, 3], fix: true};
   if (g === 3) return {g, teams: [3]};
   if (g > 3) return {g, teams: [], msg: g + ' goleiros confirmados. O sorteio aceita 2 ou 3 times, um goleiro em cada. Mude a posição de algum goleiro nesta pelada para jogar na linha.'};
   return {g, teams: [2, 3]};
@@ -1273,17 +1281,17 @@ function gkRule(p) {
 function sorteioHtml(p) {
   const conf = N.pres.filter(r => r.status === 'confirmado').length, G = gkRule(p), nt0 = N.nt || (p.teams ? p.teams.length : 2), nt = G.teams.includes(nt0) ? nt0 : (G.teams[0] || nt0);
   if (G.msg) return `<h2>Sorteio de times</h2><div class="note">🧤 ${esc(G.msg)}</div>`;
-  return `<h2>Sorteio de times</h2><div class="row"><label for="ntsel" style="margin:0">Times</label><select id="ntsel" style="width:auto" data-np="nt" ${G.teams.length < 2 ? 'disabled' : ''}>${G.teams.map(v => `<option value="${v}" ${nt === v ? 'selected' : ''}>${v}</option>`).join('')}</select><button class="pri sp" data-a="n:tdraw" ${conf < nt * 2 ? 'disabled' : ''}>${p.teams ? 'Sortear de novo' : 'Sortear times'}</button></div>${G.g >= 2 ? `<small>${G.g} goleiros confirmados: ${G.g} times, um goleiro em cada.</small><br>` : ''}
+  return `<h2>Sorteio de times</h2><div class="row"><label for="ntsel" style="margin:0">Times</label><select id="ntsel" style="width:auto" data-np="nt" ${G.teams.length < 2 ? 'disabled' : ''}>${G.teams.map(v => `<option value="${v}" ${nt === v ? 'selected' : ''}>${v}</option>`).join('')}</select><button class="pri sp" data-a="n:tdraw" ${conf < nt * 2 ? 'disabled' : ''}>${p.teams ? 'Sortear de novo' : 'Sortear times'}</button></div>${G.g === 2 ? `<small>2 goleiros confirmados: com 2 times, um em cada; com 3 times, os goleiros ficam fixos, um em cada lado, e defendem quem estiver jogando.</small><br>` : G.g === 3 ? '<small>3 goleiros confirmados: 3 times, um goleiro em cada.</small><br>' : ''}
   <small>Usa os confirmados. Equilibra por posição e nota, espalha os avulsos${opts().hist ? ' e evita repetir os times dos últimos jogos' : ''}. Opções em Ajustes.</small>`;
 }
 
 /* ---------- partida ao vivo (aparelho que registra) ---------- */
 function startLive(p, i, j) {
   if (N.live && N.live.status !== 'fim') { toast('Já existe uma partida em andamento neste aparelho'); return goLive(); }
-  const info = {nm: {}, ps: {}, ord: {}}, o = opts();
-  [...p.teams[i], ...p.teams[j]].forEach(id => { info.nm[id] = nameOf(id); info.ps[id] = posOf(id); });
+  const info = {nm: {}, ps: {}, ord: {}}, o = opts(), fx = fixedGk(p);
+  [...p.teams[i], ...p.teams[j], ...(fx || [])].forEach(id => { info.nm[id] = nameOf(id); info.ps[id] = posOf(id); });
   if (o.ordem && p.ordem) [i, j].forEach(t => (p.ordem[t] || []).forEach((id, k) => info.ord[id] = k + 1));
-  N.live = {linha: o.ordem && p.ordem ? (o.linha || 6) : null, id: uuid4(), gid: N.gid, gname: N.g.name, pid: p.id, a: p.teams[i].slice(), b: p.teams[j].slice(), na: p.colors[i].n, nb: p.colors[j].n, ca: hex6(p.colors[i].c), cb: hex6(p.colors[j].c),
+  N.live = {linha: o.ordem && p.ordem ? (o.linha || 6) : null, id: uuid4(), gid: N.gid, gname: N.g.name, pid: p.id, a: p.teams[i].concat(fx ? [fx[0]] : []), b: p.teams[j].concat(fx ? [fx[1]] : []), na: p.colors[i].n, nb: p.colors[j].n, ca: hex6(p.colors[i].c), cb: hex6(p.colors[j].c),
     mode: N.g.record_mode || 'completo', counts: true, alarm: N.g.alarm_minutes || null, start: null, ev: [], step: null, cf: false, lastAlarm: 0, info};
   saveLive(); pushQ({t: 'm', row: liveRow()}); goLive();
 }
@@ -1311,8 +1319,9 @@ function beep() {
 setInterval(() => {
   const L = N.live;
   if (L && L.start) {
-    const el = document.getElementById('lclock'); if (el) el.textContent = fmtT(Date.now() - L.start);
-    if (L.alarm) { const k = Math.floor((Date.now() - L.start) / (L.alarm * 60000)); if (k > (L.lastAlarm || 0)) { L.lastAlarm = k; saveLive(); alarmOn(k * L.alarm, trocaMsg(L, k)); } }
+    const el = document.getElementById('lclock'); if (el) el.textContent = fmtT((L.endAt || Date.now()) - L.start);
+    if (L.rod && !L.rod.end && !L.rod.noTime && Date.now() - L.start >= L.rod.mins * 60000) rodEnd('tempo');
+    if (L.alarm && !L.rod) { const k = Math.floor((Date.now() - L.start) / (L.alarm * 60000)); if (k > (L.lastAlarm || 0)) { L.lastAlarm = k; saveLive(); alarmOn(k * L.alarm, trocaMsg(L, k)); } }
   }
   document.querySelectorAll('[data-since]').forEach(e => { e.textContent = fmtT(Date.now() - Number(e.dataset.since)); });
 }, 500);
@@ -1348,7 +1357,7 @@ function liveView() {
   const sty = c => `--tc:${c};background:${c};color:${ink(c)}`;
   const gkOf = ids => ids.filter(id => L.info.ps[id] === 'GK');
   let h = `<header><button class="ib" data-a="n:lexit" aria-label="Sair">‹</button><h1>Ao vivo · ${esc(L.gname || '')}</h1></header><main class="wide">
-  <div class="clock"><b id="lclock">${on ? fmtT(Date.now() - L.start) : '00:00'}</b>${on ? `<small>${L.alarm ? '⏰ alarme a cada ' + L.alarm + ' min · ' : ''}${L.counts ? 'conta para o ranking' : 'amistoso: não conta para o ranking'}</small>` : ''}</div>`;
+  <div class="clock"><b id="lclock">${on ? fmtT((L.endAt || Date.now()) - L.start) : '00:00'}</b>${on ? `<small>${L.rod ? '🔄 partida ' + L.rod.num + ' do rodízio · ' : ''}${L.alarm ? '⏰ alarme a cada ' + L.alarm + ' min · ' : ''}${L.counts ? 'conta para o ranking' : 'amistoso: não conta para o ranking'}</small>` : ''}</div>`;
   if (!on) h += `<div class="card"><label for="lmode" style="margin-top:0">Registro desta partida</label><select id="lmode" data-np="lmode">${Object.keys(MODE).map(k => `<option value="${k}" ${L.mode === k ? 'selected' : ''}>${MODE[k]}</option>`).join('')}</select>
     <label style="display:flex;gap:10px;align-items:center;font-weight:400;margin-top:12px"><input type="checkbox" data-np="lcounts" ${L.counts ? 'checked' : ''}> Conta para o ranking <small>(desmarque para amistoso ou jogo festivo)</small></label>
     <button class="pri big" style="width:100%;margin-top:12px" data-a="n:lgo">▶ INICIAR PARTIDA</button></div>`;
@@ -1359,13 +1368,14 @@ function liveView() {
     const side = (ids, c, n) => { const g = gkOf(ids); return `<div><h3 style="margin-top:0">🧤 ${esc(n)}</h3>${g.length ? `<div class="grid">${g.map(id => `<button class="gk" style="${sty(c)}" data-a="n:ldef" data-p="${id}" ${on ? '' : 'disabled'}>${esc(nm(id))}<span>${L.ev.filter(e => e.kind === 'def' && e.member_id === id).length}</span></button>`).join('')}</div>` : '<small>Sem goleiro neste time.</small>'}</div>`; };
     h += `<h3>Defesas (toque no goleiro)</h3><div class="cols">${side(L.a, L.ca, L.na)}${side(L.b, L.cb, L.nb)}</div>`;
   }
-  h += trocasHtml(L);
+  h += L.rod ? rodWaitHtml(L) : trocasHtml(L);
   const fake = {started_at: L.start, name_a: L.na, name_b: L.nb};
   h += `<h3>Lances${L.ev.length ? ' · ' + L.ev.length : ''}</h3><small>Toque em um lance para corrigir.</small><div class="log${L.ev.length > 10 ? ' scr' : ''}" data-ks="lv">${L.ev.length ? [...L.ev].reverse().map(e => `<div><button class="ghost" style="width:100%;text-align:left;min-height:36px;padding:4px 6px;border:0;font-weight:400" data-a="n:eedit" data-c="live" data-id="${e.id}">${evLine(e, fake, nm)} <span class="mut">✎</span></button></div>`).join('') : '<small>Nenhum lance registrado.</small>'}</div>
   <div class="note" id="syncst">${syncTxt()}</div>
-  <div class="row" style="margin-top:10px"><button class="sp" data-a="n:lundo" ${L.ev.length ? '' : 'disabled'}>↶ Desfazer último</button><button class="sp ${L.cf ? 'pri' : ''}" data-a="n:lend">${L.cf ? (on ? 'Toque de novo para encerrar' : 'Toque de novo para cancelar') : (on ? 'Encerrar partida' : 'Cancelar partida')}</button></div>
+  <div class="row" style="margin-top:10px"><button class="sp" data-a="n:lundo" ${L.ev.length ? '' : 'disabled'}>↶ Desfazer último</button><button class="sp ${L.cf ? 'pri' : ''}" data-a="n:lend">${L.rod && on ? 'Encerrar esta partida' : L.cf ? (on ? 'Toque de novo para encerrar' : 'Toque de novo para cancelar') : (on ? 'Encerrar partida' : 'Cancelar partida')}</button></div>
   <button class="ghost" style="width:100%;margin-top:8px" data-a="n:lexit">Sair e continuar depois</button><small>Tudo fica salvo neste aparelho, mesmo se fechar o app, atualizar a página ou ficar sem internet.</small></main>`;
   if (N.ee && N.ee.ctx === 'live') h += `<div class="ov"><div class="box">${eeForm()}</div></div>`;
+  if (L.rod && L.rod.end && !N.ee) h += rodOverlay(L);
   if (N.alarm) h += `<div class="ov" style="z-index:40"><div class="box" style="text-align:center"><div style="font-size:64px;line-height:1">⏰</div><h2 style="margin:8px 0">${N.alarm.min} minutos de jogo</h2>${N.alarm.msg ? `<div class="card" style="text-align:left;white-space:pre-line;font-weight:700">${esc(N.alarm.msg)}</div>` : ''}<button class="pri big" style="width:100%;margin-top:10px" data-a="n:astop">Parar alarme</button></div></div>`;
   if (L.step) {
     const k = L.step.k, sp = L.step.p, teams = k === 'ast' ? [L.a.includes(sp) ? 'a' : 'b'] : ['a', 'b'];
@@ -1378,7 +1388,8 @@ function liveView() {
 }
 function liveAct(a, d) {
   const L = N.live; if (!L) return;
-  const add = e => { e.id = uuid4(); e.at = e.at || new Date().toISOString(); L.ev.push(e); L.cf = false; saveLive(); pushQ({t: 'e', row: evRow(e)}); };
+  const add = e => { e.id = uuid4(); e.at = e.at || new Date().toISOString(); L.ev.push(e); L.cf = false; saveLive(); pushQ({t: 'e', row: evRow(e)});
+    if (L.rod && L.rod.goals && (e.kind === 'gol' || e.kind === 'gc') && Math.max(...score(L.ev)) >= L.rod.goals) setTimeout(() => rodEnd('gols'), 0); };
   switch (a) {
     case 'lgo': if (!L.start) { L.start = Date.now(); L.lastAlarm = 0; saveLive(); pushQ({t: 'm', row: liveRow()}); try { N.ac = N.ac || new (window.AudioContext || window.webkitAudioContext)(); N.ac.resume(); } catch (e) {} keepAwake(); } break;
     case 'lgoal': add({kind: 'gol', side: d.s}); break;
@@ -1393,6 +1404,7 @@ function liveAct(a, d) {
     case 'ldef': add({kind: 'def', side: L.a.includes(d.p) ? 'a' : 'b', member_id: d.p}); break;
     case 'lundo': { const e = L.ev.pop(); if (e) { pushQ({t: 'de', id: e.id}); saveLive(); toast('Último lance desfeito'); } L.cf = false; break; }
     case 'lend':
+      if (L.rod && L.start) { rodEnd('manual'); return; }
       if (!L.cf) { L.cf = true; break; }
       if (!L.start) { pushQ({t: 'dm', id: L.id}); N.live = null; saveLive(); toast('Partida cancelada'); return leaveLive(false, L.gid); }
       pushQ({t: 'm', row: liveRow({status: 'encerrada', ended_at: new Date().toISOString()})});
@@ -1407,6 +1419,85 @@ function leaveLive(ended, g) {
   const gid = g || (N.live && N.live.gid) || N.gid;
   N.v = 'grupo'; N.gid = gid; N.tab = ended ? 'est' : 'pel'; N.mid = null; N.g = null; draw();
   run(async () => { await flush(); await loadGroups(); await loadGroup(); setCfg(); subscribe(); });
+}
+
+
+/* ================= 2C.4: rodízio com 3 times ================= */
+N.rc = null;
+const rodCfg = () => N.rc || (N.rc = {mins: N.g && N.g.alarm_minutes || 10, gon: true, goals: 2, tie: 'novo', first: '0-1'});
+function rodSetup(p, pairs) {
+  const c = rodCfg(), nmT = i => esc(p.colors[i].n);
+  return `<div class="card" data-sc="rod"><b>🔄 Rodízio com 3 times</b><br><small>Começam dois times; quem ganha fica e o terceiro entra. Cada partida é registrada separada.</small>
+  <label for="rd-m">Duração de cada partida</label><div class="row" style="flex-wrap:nowrap"><input type="number" id="rd-m" min="1" max="90" style="width:90px" value="${c.mins}" data-np="rdm"><span>minutos</span></div>
+  <label style="display:flex;gap:10px;align-items:center;font-weight:400;margin-top:10px"><input type="checkbox" data-np="rdgon" ${c.gon ? 'checked' : ''}> Também termina com <input type="number" min="1" max="20" style="width:64px;margin:0 4px" value="${c.goals}" data-np="rdg" aria-label="Gols para terminar"> gols</label>
+  <label>Se empatar</label><div class="chips">${[['novo', 'Fica quem acabou de entrar'], ['primeiro', 'Fica quem marcou primeiro']].map(([k, l]) => `<button class="chip ${c.tie === k ? 'on' : ''}" data-a="n:rdtie" data-v="${k}">${l}</button>`).join('')}</div>
+  <small>Sem como aplicar a regra (ex.: primeiro jogo, ou 0 × 0), o app sorteia quem sai.</small>
+  <label>Primeiro jogo</label><div class="chips">${pairs.map(([i, j]) => `<button class="chip ${c.first === i + '-' + j ? 'on' : ''}" data-a="n:rdfirst" data-v="${i}-${j}">${nmT(i)} × ${nmT(j)}</button>`).join('')}</div>
+  <button class="pri big" style="width:100%;margin-top:12px" data-a="n:rdstart">▶ Começar rodízio</button></div>
+  <details style="margin-top:6px"><summary><small>Partida avulsa entre dois times (sem rodízio)</small></summary>${pairs.map(([i, j]) => `<button style="width:100%;margin:4px 0" data-a="n:lstart" data-i="${i}" data-j="${j}">▶ ${nmT(i)} × ${nmT(j)}</button>`).join('')}</details>`;
+}
+// monta a partida de um confronto do rodízio
+function rodMatch(base, R) {
+  const [i, j] = R.cur, side = (k, s) => R.t[k].concat(R.gk ? [R.gk[s]] : []);
+  return Object.assign({}, base, {id: uuid4(), a: side(i, 0), b: side(j, 1), na: R.n[i], nb: R.n[j], ca: R.c[i], cb: R.c[j], start: null, ev: [], step: null, cf: false, lastAlarm: 0, endAt: null, rod: R});
+}
+function startRod(p) {
+  if (N.live && N.live.status !== 'fim') { toast('Já existe uma partida em andamento neste aparelho'); return goLive(); }
+  const c = rodCfg(), [i, j] = c.first.split('-').map(Number), k = [0, 1, 2].find(x => x !== i && x !== j), fx = fixedGk(p);
+  const info = {nm: {}, ps: {}, ord: {}};
+  [...p.teams.flat(), ...(fx || [])].forEach(id => { info.nm[id] = nameOf(id); info.ps[id] = posOf(id); });
+  const R = {t: p.teams.map(t => t.slice()), n: p.colors.map(x => x.n), c: p.colors.map(x => hex6(x.c)), cur: [i, j], wait: k, lastIn: null, num: 1,
+    mins: Math.max(1, Number(c.mins) || 10), goals: c.gon ? Math.max(1, Number(c.goals) || 2) : 0, tie: c.tie, gk: fx, end: null};
+  const base = {linha: null, gid: N.gid, gname: N.g.name, pid: p.id, mode: N.g.record_mode || 'completo', counts: true, alarm: null, info};
+  N.live = rodMatch(base, R); saveLive(); pushQ({t: 'm', row: liveRow()}); goLive();
+}
+// fim de um confronto: decide quem sai
+function rodEnd(why) {
+  const L = N.live, R = L && L.rod; if (!R || R.end) return;
+  const [sa, sb] = score(L.ev), [i, j] = R.cur; let out = null, how = '';
+  if (sa !== sb) { out = sa > sb ? j : i; how = 'Perdeu'; }
+  else {
+    const first = L.ev.find(e => e.kind === 'gol' || e.kind === 'gc');
+    if (R.tie === 'novo' && R.lastIn != null && R.cur.includes(R.lastIn)) { out = R.cur.find(x => x !== R.lastIn); how = 'Empate: fica quem acabou de entrar'; }
+    else if (first) { out = first.side === 'a' ? j : i; how = 'Empate: fica quem marcou primeiro'; }
+  }
+  R.end = {why, sa, sb, out, how}; L.endAt = Date.now(); L.cf = false; saveLive(); beep(); draw();
+}
+function rodOverlay(L) {
+  const R = L.rod, E = R.end, nT = k => esc(R.n[k]);
+  const motivo = E.why === 'tempo' ? '⏱️ Acabou o tempo' : E.why === 'gols' ? '⚽ Chegou a ' + R.goals + ' gols' : '🏁 Partida encerrada';
+  let h = `<div class="ov" style="z-index:45"><div class="box" style="text-align:center"><h2 style="margin:4px 0">${motivo}</h2><div class="mhead" style="margin:10px 0"><div class="sc" style="--tc:${L.ca};background:${L.ca};color:${ink(L.ca)}"><small>${esc(L.na)}</small><strong>${E.sa}</strong></div><div class="x">×</div><div class="sc" style="--tc:${L.cb};background:${L.cb};color:${ink(L.cb)}"><small>${esc(L.nb)}</small><strong>${E.sb}</strong></div></div>`;
+  if (E.out == null) h += `<p><b>Empate sem critério para desempatar.</b><br><small>O app sorteia quem sai.</small></p><button class="pri big" style="width:100%" data-a="n:rdraw">🎲 Sortear quem sai</button>`;
+  else { const stay = R.cur.find(x => x !== E.out);
+    h += `<div class="card" style="text-align:left"><b>Sai: ${nT(E.out)}</b><br><small>${esc(E.how)}</small><br><b>Próxima partida: ${nT(stay)} × ${nT(R.wait)}</b></div><button class="pri big" style="width:100%" data-a="n:rnext">▶ Preparar a próxima partida</button>`; }
+  h += `<div class="row" style="margin-top:8px"><button class="sp" data-a="n:rback">Voltar para esta partida</button><button class="sp ${L.rcf ? 'pri' : ''}" data-a="n:rstop">${L.rcf ? 'Toque de novo para encerrar' : 'Encerrar o rodízio'}</button></div></div></div>`;
+  return h;
+}
+function rodWaitHtml(L) {
+  const R = L.rod, k = R.wait, nm = id => L.info.nm[id] || nameOf(id);
+  return `<h3>Na espera</h3><div class="card team" style="--tc:${R.c[k]}"><b>${esc(R.n[k])}</b> <small>· partida ${R.num} do rodízio${R.goals ? ' · até ' + R.mins + ' min ou ' + R.goals + ' gols' : ' · ' + R.mins + ' min'}</small><div><small>${R.t[k].map(id => esc(nm(id))).join(' · ')}</small></div></div>
+  ${R.gk ? `<small>🧤 Goleiros fixos: ${esc(nm(R.gk[0]))} (lado ${esc(L.na)}) e ${esc(nm(R.gk[1]))} (lado ${esc(L.nb)}).</small>` : ''}`;
+}
+function rodAct(a, d) {
+  const L = N.live, R = L && L.rod; if (!R) return;
+  switch (a) {
+    case 'rdraw': if (R.end && R.end.out == null) { R.end.out = R.cur[Math.random() < .5 ? 0 : 1]; R.end.how = 'Empate: saiu no sorteio'; } break;
+    case 'rback': if (R.end && R.end.why === 'tempo') R.noTime = true; R.end = null; L.endAt = null; L.rcf = false; break;   // voltou depois do tempo: encerra pelo botão
+    case 'rnext': {
+      if (!R.end || R.end.out == null) break;
+      const out = R.end.out, stay = R.cur.find(x => x !== out), inn = R.wait, cur = R.cur.map(x => x === out ? inn : x);   // quem entra ocupa o lado de quem saiu
+      pushQ({t: 'm', row: liveRow({status: 'encerrada', ended_at: new Date(L.endAt || Date.now()).toISOString()})});
+      const base = {linha: null, gid: L.gid, gname: L.gname, pid: L.pid, mode: L.mode, counts: L.counts, alarm: null, info: L.info};
+      const R2 = Object.assign({}, R, {cur, wait: out, lastIn: inn, num: R.num + 1, end: null, noTime: false});
+      N.live = rodMatch(base, R2); saveLive(); pushQ({t: 'm', row: liveRow()});
+      toast('Partida ' + R2.num + ': ' + R.n[cur[0]] + ' × ' + R.n[cur[1]]); return draw(); }
+    case 'rstop': {
+      if (!L.rcf) { L.rcf = true; break; }
+      if (L.start) pushQ({t: 'm', row: liveRow({status: 'encerrada', ended_at: new Date(L.endAt || Date.now()).toISOString()})}); else pushQ({t: 'dm', id: L.id});
+      toast('Rodízio encerrado: ' + R.num + (R.num > 1 ? ' partidas' : ' partida')); N.live = null; saveLive(); try { N.wl && N.wl.release(); } catch (e) {}
+      return leaveLive(true, L.gid); }
+  }
+  saveLive(); draw();
 }
 
 /* ---------- acompanhamento ao vivo (quem não está registrando) ---------- */
@@ -1728,7 +1819,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '2C.3',
+  ver: '2C.4',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,
@@ -1750,6 +1841,9 @@ document.addEventListener('change', e => {
   if (t.dataset && t.dataset.np === 'fmes') { N.fmes = t.value; N.fx = null; draw(); }
   if (t.dataset && t.dataset.np === 'pmf') { N.pmf = t.value; N.plim = 5; draw(); }
   if (t.dataset && t.dataset.np === 'rkp') { if (N.rk === 'mes') N.rm = t.value; else N.ry = t.value; draw(); }
+  if (t.dataset && t.dataset.np === 'rdm') rodCfg().mins = Number(t.value) || 10;
+  if (t.dataset && t.dataset.np === 'rdg') rodCfg().goals = Number(t.value) || 2;
+  if (t.dataset && t.dataset.np === 'rdgon') rodCfg().gon = t.checked;
   if (t.dataset && t.dataset.np === 'lmode' && N.live && !N.live.start) { N.live.mode = t.value; saveLive(); pushQ({t: 'm', row: liveRow()}); draw(); }
   if (t.dataset && t.dataset.np === 'lcounts' && N.live) { N.live.counts = t.checked; saveLive(); pushQ({t: 'm', row: liveRow()}); }
   if (t.dataset && t.dataset.np === 'tcor') { const p = N.pel.find(x => x.id === N.pid), C = p.colors.map(c => Object.assign({}, c)); C[Number(t.dataset.t)] = {n: 'Personalizado', c: t.value}; run(() => saveTeams(p, p.teams, C, p.ordem)); }
