@@ -3,7 +3,7 @@
 Documento oficial de funções e versões do app. **Atualizado a cada nova versão**: a parte 1 sempre descreve o app como ele está hoje, e a parte 2 ganha uma entrada nova no topo.
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 
-**Versão atual: 2C.5 (11/12/2026)**
+**Versão atual: 2C.6 (11/12/2026)**
 
 ---
 
@@ -11,9 +11,10 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 
 ### Conta e perfil
 - Entrada com Google ou com email e senha.
-- Perfil com foto, nome, apelido, posição (sugestão usada ao entrar num grupo) e WhatsApp, que só os administradores e os tesoureiros dos seus grupos veem.
+- Perfil com foto, nome, apelido, posição (sugestão usada ao entrar num grupo), WhatsApp (só os administradores e os tesoureiros dos seus grupos veem) e data de nascimento (opcional; os colegas veem só o dia e o mês).
+- No mês do aniversário, aparece 🎂 com o dia ao lado do nome do jogador (ex.: "LiPe 🎂 21/12") nas listas, no campinho, na partida ao vivo e no ranking.
 - Apelido diferente em cada grupo.
-- Notificações no celular, com escolha dos tipos de aviso por função (administrador, tesoureiro e jogador).
+- Notificações no celular, com escolha dos tipos de aviso por função (administrador, tesoureiro e jogador), incluindo o aviso de aniversário dos colegas de grupo, no dia.
 - Excluir a conta a qualquer momento; as estatísticas ficam no grupo como "jogador sem conta".
 
 ### Grupos e papéis
@@ -25,8 +26,9 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 - Foto do jogador no grupo definida pelo administrador (ex.: com o uniforme do time), inclusive para quem ainda não tem conta; ela continua depois que o jogador cria a conta.
 
 ### Lista de presença
-- Uma pelada em andamento por vez: criada automaticamente pela agenda do grupo ou à mão pelo administrador (inclusive com data passada, para registrar um jogo que já aconteceu).
-- O administrador encerra a pelada depois de registrar pelo menos uma partida; se esquecer, o app encerra sozinho quando chega a hora de abrir a lista da próxima.
+- Uma pelada em andamento por vez: criada automaticamente pela agenda do grupo na hora em que a lista abre, ou à mão pelo administrador (inclusive com data passada, para registrar um jogo que já aconteceu).
+- Enquanto a lista da próxima não abre, a aba Pelada mostra a data do próximo jogo e quando a lista abre.
+- O administrador encerra a pelada depois de registrar pelo menos uma partida; se esquecer, o app encerra sozinho quando chega a hora de abrir a lista da próxima. Pelada marcada à mão que ainda não aconteceu nunca é encerrada sozinha.
 - Sua resposta em destaque (DENTRO, LISTA DE ESPERA, FORA ou SEM RESPOSTA), com a opção de mudar logo abaixo.
 - Agenda do grupo com abertura e prazo da lista, vagas de linha e de goleiro.
 - Mensalista em dia entra direto; avulso fica na espera até um administrador liberar a vaga.
@@ -66,6 +68,18 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 ---
 
 ## 2. Histórico de versões
+
+### 2C.6 · 11/12/2026
+**Novidades**
+- Data de nascimento no perfil (opcional). Os colegas de grupo veem só o dia e o mês; o ano não aparece para ninguém.
+- No mês do aniversário, aparece 🎂 com o dia ao lado do nome do jogador em todas as telas (ex.: "LiPe 🎂 21/12").
+- Aviso de aniversário no dia, às 9h, para todos do grupo: um aviso para cada aniversariante. Dá para desligar no Perfil ("Aniversários dos colegas de grupo"). Quem faz aniversário em 29/02 é lembrado em 28/02 nos anos que não são bissextos.
+
+**Mudanças**
+- A pelada automática agora é criada só na hora em que a lista abre (antes ela aparecia com dias de antecedência). Até lá, a pelada anterior continua disponível, e a aba Pelada mostra quando a próxima lista abre.
+- O app confere a agenda a cada 10 minutos, então a lista abre na hora certa mesmo que ninguém esteja com o app aberto.
+- Na atualização, peladas automáticas criadas antes da hora e ainda sem nenhuma resposta são removidas; elas voltam sozinhas quando a lista abrir.
+- Pelada marcada à mão que ainda não aconteceu nunca é encerrada sozinha.
 
 ### 2C.5 · 11/12/2026
 **Novidades**

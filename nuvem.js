@@ -50,6 +50,7 @@ st.textContent = `.avi{width:44px;height:44px;border-radius:50%;object-fit:cover
 .gbtn-g{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fff;color:#1f1f1f;border:1px solid #dadce0;font-weight:700}
 .note{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:10px 0;color:var(--mut);font-size:14px}.err{color:var(--b);font-weight:600}
 .mrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font-weight:400;padding:10px 12px}.mrow .sp b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bday{font-size:.82em;font-weight:700;color:#f59e0b;white-space:nowrap;margin-left:4px}.fpn .bday{display:block;margin:0;font-size:10px}
 .bdg{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}.lnk{word-break:break-all;font-size:13px;color:var(--mut)}
 .wa{color:var(--pri);font-weight:700;text-decoration:none;font-size:14px}
 .tabs .ti{position:relative}[data-sc]{scroll-margin:90px 0 24px}[data-sc]:focus{outline:none}
@@ -95,16 +96,17 @@ async function shrink(file, max, square, type) {
 /* ---------------- carregamento ---------------- */
 async function afterLogin(user) {
   N.uid = user.id;
-  const [p, c, o] = await Promise.all([
+  const [p, c, o, b] = await Promise.all([
     N.sb.from('profiles').select('*').eq('id', N.uid).maybeSingle(),
     N.sb.from('profile_contacts').select('whatsapp').eq('user_id', N.uid).maybeSingle(),
-    N.sb.from('app_admins').select('user_id').eq('user_id', N.uid).maybeSingle()
+    N.sb.from('app_admins').select('user_id').eq('user_id', N.uid).maybeSingle(),
+    N.sb.from('profile_birthdays').select('birth_date').eq('user_id', N.uid).maybeSingle()
   ]);
   if (p.error) throw p.error;
-  N.me = p.data; N.wa = (c.data && c.data.whatsapp) || ''; N.owner = !!o.data;
+  N.me = p.data; N.wa = (c.data && c.data.whatsapp) || ''; N.owner = !!o.data; N.birth = (b && b.data && b.data.birth_date) || '';
   const done = N.me && N.me.full_name && N.me.nickname && N.me.terms_accepted_at;
   N.gate = done ? null : 'cadastro';
-  if (!done) N.f = {full_name: N.me ? N.me.full_name : '', nickname: N.me ? N.me.nickname : '', position: (N.me && N.me.position) || 'MEI', whatsapp: N.wa, terms: false};
+  if (!done) N.f = {full_name: N.me ? N.me.full_name : '', nickname: N.me ? N.me.nickname : '', position: (N.me && N.me.position) || 'MEI', whatsapp: N.wa, birth: N.birth, terms: false};
   await loadGroups();
   const code = localStorage.getItem('dazum-convite');
   if (code && done) await openInvite(code);
@@ -138,9 +140,14 @@ async function loadGroup() {
   if (c && c.data) c.data.forEach(x => { if (x.whatsapp) N.cont[x.user_id] = x.whatsapp; });
   if (r && r.data) r.data.forEach(x => N.rat[x.member_id] = Number(x.rating));
   if (i && i.data) N.inv = i.data;
+  await loadBdays();
   await loadPeladas();
   await loadPartidas();
   await loadFin();
+}
+async function loadBdays() {
+  N.bd = {};
+  try { const r = await N.sb.rpc('group_birthdays', {p_group: N.gid}); (r.data || []).forEach(x => N.bd[x.member_id] = [x.dia, x.mes]); } catch (e) { /* sem aniversários */ }
 }
 async function loadPeladas() {
   const gid = N.gid;
@@ -148,6 +155,8 @@ async function loadPeladas() {
   const r = await N.sb.from('peladas').select('*').eq('group_id', gid).order('starts_at', {ascending: false}).limit(15);
   if (r.error) throw r.error;
   N.pel = (r.data || []).sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
+  N.nxt = null;
+  if (N.g && N.g.auto_pelada && !N.pel.some(x => x.status === 'ativa')) { try { const q = await N.sb.rpc('next_pelada_info', {p_group: gid}); if (q.data && q.data[0] && q.data[0].opens_at) N.nxt = q.data[0]; } catch (e) { /* sem previsão */ } }
   if (!N.pel.find(x => x.id === N.pid)) {
     const lim = Date.now() - 6 * 3600e3, ab = N.pel.find(x => x.status === 'ativa'), up = N.pel.find(x => new Date(x.starts_at).getTime() > lim);
     N.pid = ab ? ab.id : up ? up.id : (N.pel.length ? N.pel[N.pel.length - 1].id : null);
@@ -222,6 +231,7 @@ function profileForm(first) {
   <label for="pf-a">Apelido (como aparece nos times)</label><input type="text" id="pf-a" maxlength="40" value="${esc(f.nickname || '')}" data-nd="nickname">
   <label>Posição</label><div class="chips">${POSP.map(p => `<button class="chip ${f.position === p ? 'on' : ''}" data-a="n:fpos" data-v="${p}">${p}</button>`).join('')}</div>
   <label for="pf-w">WhatsApp</label><input type="text" id="pf-w" inputmode="tel" maxlength="20" placeholder="(48) 99999-0000" value="${esc(f.whatsapp || '')}" data-nd="whatsapp"><small>Só administradores e tesoureiros dos seus grupos veem.</small>
+  <label for="pf-b">Data de nascimento (opcional)</label><input type="date" id="pf-b" min="1900-01-01" max="${new Date().toISOString().slice(0, 10)}" value="${esc(f.birth || '')}" data-nd="birth"><small>Os colegas de grupo veem só o dia e o mês: no mês do seu aniversário aparece 🎂 ao lado do seu nome. O ano não aparece para ninguém.</small>
   ${first ? `<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:16px"><input type="checkbox" ${f.terms ? 'checked' : ''} data-nd="terms"> <span>Li e aceito os <a href="termos.html" target="_blank">Termos de Uso</a> e a <a href="privacidade.html" target="_blank">Política de Privacidade</a>.</span></label>` : ''}
   ${first ? '<button class="pri" style="width:100%;margin-top:14px" data-a="n:saveprof">Concluir cadastro</button>' : saveBtn('perfil', 'Salvar perfil', 'saveprof')}`;
 }
@@ -276,7 +286,7 @@ function jogTab() {
   const rowOf = m => {
     if (N.ed === m.id) return memberEdit(m);
     const wa = m.user_id && canWa && N.cont[m.user_id];
-    const inner = `${avatar(memPhoto(m), m.display_name)}<span class="sp"><b>${esc(m.display_name)}</b><span class="bdg">${bd(m.position)}${bd(m.mensalista ? 'mensalista' : m.aluguel ? 'aluguel' : 'avulso')}${m.role !== 'jogador' ? bd(ROLE[m.role], 'st-ok') : ''}${m.user_id ? '' : bd('sem conta')}${m.status === 'inativo' ? bd('inativo', 'st-late') : ''}${adm && N.rat[m.id] != null ? bd('nota ' + String(N.rat[m.id]).replace('.', ',')) : ''}${adm && N.fal[m.id] ? bd(N.fal[m.id] + (N.fal[m.id] > 1 ? ' faltas' : ' falta'), 'st-late') : ''}${dv[m.id] && dv[m.id].v > 0 ? bd('💰 ' + brl(dv[m.id].v) + (dv[m.id].late ? ' atrasado' : ' em aberto'), dv[m.id].late ? 'st-late' : 'st-wait') : ''}</span>${wa ? `<a class="wa" href="${esc(waLink(wa))}" target="_blank" rel="noopener">WhatsApp ${esc(wa)}</a>` : ''}</span>${adm ? '<span class="mut">✎</span>' : ''}`;
+    const inner = `${avatar(memPhoto(m), m.display_name)}<span class="sp"><b>${esc(m.display_name)}${bdTag(m.id)}</b><span class="bdg">${bd(m.position)}${bd(m.mensalista ? 'mensalista' : m.aluguel ? 'aluguel' : 'avulso')}${m.role !== 'jogador' ? bd(ROLE[m.role], 'st-ok') : ''}${m.user_id ? '' : bd('sem conta')}${m.status === 'inativo' ? bd('inativo', 'st-late') : ''}${adm && N.rat[m.id] != null ? bd('nota ' + String(N.rat[m.id]).replace('.', ',')) : ''}${adm && N.fal[m.id] ? bd(N.fal[m.id] + (N.fal[m.id] > 1 ? ' faltas' : ' falta'), 'st-late') : ''}${dv[m.id] && dv[m.id].v > 0 ? bd('💰 ' + brl(dv[m.id].v) + (dv[m.id].late ? ' atrasado' : ' em aberto'), dv[m.id].late ? 'st-late' : 'st-wait') : ''}</span>${wa ? `<a class="wa" href="${esc(waLink(wa))}" target="_blank" rel="noopener">WhatsApp ${esc(wa)}</a>` : ''}</span>${adm ? '<span class="mut">✎</span>' : ''}`;
     return adm ? `<button class="card mrow" data-a="n:memedit" data-id="${m.id}">${inner}</button>` : `<div class="card mrow">${inner}</div>`;
   };
   h += `<h2>Jogadores · ${ativo.length} ativos</h2>` + grps.filter(g => g[2].length).map(([k, l, L]) => `<details data-grp="${k}" ${N.jo[k] ? 'open' : ''} style="margin:10px 0"><summary><b>${l} · ${L.length}</b></summary>${L.map(rowOf).join('')}</details>`).join('');
@@ -346,6 +356,7 @@ function pelTab() {
   h += liveCards();
   if (N.pel.length > 1) h += `<div class="row" style="margin:6px 0"><label for="psel" style="margin:0">Pelada</label><select id="psel" class="sp" data-np="sel">${N.pel.map(x => `<option value="${x.id}" ${x.id === N.pid ? 'selected' : ''}>${esc(whenShort(x.starts_at))}</option>`).join('')}</select></div>`;
   const anyOpen = N.pel.some(x => x.status === 'ativa');
+  if (!anyOpen && N.nxt) h += `<div class="card"><b>📅 Próxima pelada: ${esc(whenShort(N.nxt.starts_at))}</b><br><small>A lista abre ${esc(whenShort(N.nxt.opens_at))}. A pelada aparece aqui nessa hora.</small></div>`;
   if (adm) h += N.pform ? pelForm() : `<div class="row" style="margin:6px 0">${anyOpen ? '' : '<button class="sp" data-a="n:pformnew">＋ Nova pelada</button>'}${p ? '<button class="sp" data-a="n:pformedit">✎ Editar esta pelada</button>' : ''}</div>${anyOpen && !N.pform ? '<small>Só uma pelada fica em andamento por vez. Para criar outra (inclusive com data passada), encerre a atual.</small>' : ''}`;
   if (!p) return h + `<div class="note">Nenhuma pelada marcada. ${adm ? 'Crie uma pelada acima ou configure a agenda semanal em Configurações para o app criar sozinho.' : 'Aguarde um administrador marcar a próxima.'}</div>`;
 
@@ -386,7 +397,7 @@ function pelTab() {
   const row = (r, i, m0) => {
     const m = m0 || by(r.member_id), pos = (r && r.position) || m.position, open = adm && N.pa === m.id, falta = N.falP[N.pid + '|' + m.id];
     const b = `${bd(pos)}${r && r.kind === 'avulso' && m.mensalista ? bd('aguarda liberação', 'st-wait') : (r ? r.kind === 'avulso' : !m.mensalista) ? bd('avulso') : ''}${r && r.late_cancel ? bd('desistiu após o prazo', 'st-late') : ''}${adm && falta ? bd('faltou', 'st-late') : ''}${adm && N.fal[m.id] && !falta ? bd(N.fal[m.id] + (N.fal[m.id] > 1 ? ' faltas' : ' falta')) : ''}`;
-    const inner = `${i ? `<span class="num">${i}</span>` : ''}${avatar(memPhoto(m), m.display_name)}<span class="sp"><b>${esc(m.display_name)}</b><span class="bdg">${b}</span></span>${adm ? '<span class="mut">⋯</span>' : ''}`;
+    const inner = `${i ? `<span class="num">${i}</span>` : ''}${avatar(memPhoto(m), m.display_name)}<span class="sp"><b>${esc(m.display_name)}${bdTag(m.id)}</b><span class="bdg">${b}</span></span>${adm ? '<span class="mut">⋯</span>' : ''}`;
     let out = adm ? `<button class="card prow" style="width:100%;text-align:left;font-weight:400" data-a="n:pa" data-id="${m.id}">${inner}</button>` : `<div class="card prow">${inner}</div>`;
     if (open) out += `<div class="apanel" data-sc="pa-${m.id}">${[['confirmado', 'Confirmar'], ['espera', 'Espera'], ['fora', 'Fora'], ['limpar', 'Sem resposta']].map(([k, l]) => `<button class="${r && r.status === k ? 'pri' : ''}" data-a="n:pset" data-id="${m.id}" data-v="${k}">${l}</button>`).join('')}
       ${r ? `<select data-np="pos" data-id="${m.id}" aria-label="Posição nesta pelada">${posList().map(o => `<option ${pos === o ? 'selected' : ''}>${o}</option>`).join('')}</select>` : ''}
@@ -669,12 +680,15 @@ async function act(a, el) {
       const fn = (f.full_name || '').trim(), nk = (f.nickname || '').trim(), wa = (f.whatsapp || '').trim();
       if (!fn || !nk) return toast('Preencha nome completo e apelido');
       if (wa && !/^[0-9+() -]{8,20}$/.test(wa)) return toast('WhatsApp inválido. Use só números, espaços, parênteses, + e -');
+      const bt = (f.birth || '').trim();
+      if (bt && (!/^\d{4}-\d{2}-\d{2}$/.test(bt) || bt < '1900-01-01' || bt > new Date().toISOString().slice(0, 10))) return toast('Data de nascimento inválida');
       const first = N.gate === 'cadastro';
       if (first && !f.terms) return toast('Aceite os Termos de Uso e a Política de Privacidade');
       const up = {full_name: fn, nickname: nk, position: f.position};
       if (first) up.terms_accepted_at = new Date().toISOString();
       const r = await N.sb.from('profiles').update(up).eq('id', N.uid).select().single(); if (r.error) throw r.error;
       const c = await N.sb.from('profile_contacts').update({whatsapp: wa || null}).eq('user_id', N.uid); if (c.error) throw c.error;
+      if (bt !== (N.birth || '')) { const q = bt ? await N.sb.from('profile_birthdays').upsert({user_id: N.uid, birth_date: bt}) : await N.sb.from('profile_birthdays').delete().eq('user_id', N.uid); if (q.error) throw q.error; N.birth = bt; if (N.gid) await loadBdays(); }
       N.me = r.data; N.wa = wa; f.whatsapp = wa; markSaved('perfil'); toast(first ? 'Cadastro concluído' : 'Perfil salvo');
       if (first) { N.gate = null; const code = localStorage.getItem('dazum-convite'); if (code) await openInvite(code); }
     });
@@ -689,7 +703,7 @@ async function act(a, el) {
       await N.sb.auth.signOut(); toast('Conta excluída');
     });
     case 'home': unsubscribe(); N.v = null; N.g = null; N.ed = null; N.pid = null; N.pform = null; N.pa = null; N.warn = false; localStorage.removeItem('dazum-convite'); V.v = 'home'; return run(loadGroups);
-    case 'perfil': pushCheck().then(draw); N.v = 'perfil'; N.f = {full_name: N.me.full_name, nickname: N.me.nickname, position: N.me.position, whatsapp: N.wa || ''}; markSaved('perfil'); return draw();
+    case 'perfil': pushCheck().then(draw); N.v = 'perfil'; N.f = {full_name: N.me.full_name, nickname: N.me.nickname, position: N.me.position, whatsapp: N.wa || '', birth: N.birth || ''}; markSaved('perfil'); return draw();
     case 'join': return run(async () => {
       const r = await N.sb.rpc('join_group', {p_code: N.invCode}); if (r.error) throw r.error;
       localStorage.removeItem('dazum-convite'); await loadGroups(); toast('Pedido enviado. Aguarde a aprovação.');
@@ -831,7 +845,7 @@ async function act(a, el) {
       if (up.auto_pelada && up.game_weekday == null) return toast('Defina o dia e o horário do jogo para criar automaticamente');
       return run(async () => {
         const r = await N.sb.from('groups').update(up).eq('id', N.gid); if (r.error) throw r.error;
-        await loadGroup(); setCfg(); toast(up.auto_pelada && N.pel.length ? 'Agenda salva. A próxima pelada já está na aba Pelada.' : 'Agenda salva');
+        await loadGroup(); setCfg(); toast(!up.auto_pelada ? 'Agenda salva' : N.nxt ? 'Agenda salva. A próxima pelada aparece na aba Pelada quando a lista abrir.' : 'Agenda salva. A pelada está na aba Pelada.');
       }); }
     case 'gname': { const v = (($('#gn-' + d.id) || {}).value || '').trim(); if (!v) return toast('Digite o apelido');
       return run(async () => { const r = await N.sb.rpc('set_my_group_name', {p_group: d.id, p_name: v}); if (r.error) throw r.error; await loadGroups(); toast('Apelido salvo'); }); }
@@ -907,7 +921,7 @@ async function act(a, el) {
   }
 }
 const FORMS = {grupo: ['name', 'field_type', 'turf', 'ranking_open', 'cash_visible'], agenda: ['gw', 'gt', 'ow', 'ot', 'cw', 'ct', 'll', 'gl', 'auto'],
-  partida: ['rm', 'al', 'dc0', 'dc1', 'dc2', 'oh', 'oo', 'ol'], perfil: ['full_name', 'nickname', 'position', 'whatsapp']};
+  partida: ['rm', 'al', 'dc0', 'dc1', 'dc2', 'oh', 'oo', 'ol'], perfil: ['full_name', 'nickname', 'position', 'whatsapp', 'birth']};
 N.sv = {};
 const snap = k => JSON.stringify(FORMS[k].map(x => N.f[x] == null ? '' : String(N.f[x])));
 const isDirty = k => N.sv[k] !== snap(k);
@@ -1050,6 +1064,9 @@ function unsubscribe2() { if (N.rt2c) { try { N.sb.removeChannel(N.rt2c); } catc
 
 /* ---------- placar a partir dos lances ---------- */
 const score = evs => { let a = 0, b = 0; (evs || []).forEach(e => { if (e.kind !== 'def') { if (e.side === 'a') a++; else b++; } }); return [a, b]; };
+const bdTag = id => { const b = N.bd && N.bd[id]; if (!b) return '';
+  const now = new Date(new Date().toLocaleString('en-US', {timeZone: 'America/Sao_Paulo'}));
+  return b[1] === now.getMonth() + 1 ? `<span class="bday" title="Aniversário">🎂 ${String(b[0]).padStart(2, '0')}/${String(b[1]).padStart(2, '0')}</span>` : ''; };
 const nameOf = (id, p) => { const m = N.mem.find(x => x.id === id); return m ? m.display_name : (p && p.info && p.info.nm && p.info.nm[id]) || '?'; };
 const presPos = id => { const r = N.pres.find(x => x.member_id === id); return r && r.position; };
 const posOf = (id, p) => (p && p.info && p.info.ps && p.info.ps[id]) || presPos(id) || (N.mem.find(x => x.id === id) || {}).position;
@@ -1198,7 +1215,7 @@ function fieldSvg(H, quadra) {
 function fieldHtml(p, adm) {
   const o = opts(), T = p.teams;
   const pl = (id, c, num, sm) => { const ph = photoOf(id), sel = adm && N.sel === id, tag = adm ? 'button' : 'div';
-    return `<${tag} class="fp${sm ? ' sm' : ''}${sel ? ' sel' : ''}" ${adm ? `data-a="n:tsel" data-id="${id}"` : ''} style="--tc:${c}"><span class="fpi"><img src="${esc(ph || SIL)}" alt="" onerror="this.src='${SIL}'"><b class="fpos">${esc(posOf(id) || defPos())}</b>${num ? `<i style="background:${c};color:${ink(c)}" aria-label="troca ${num}">${num}</i>` : ''}</span><span class="fpn">${esc(nameOf(id))}</span></${tag}>`; };
+    return `<${tag} class="fp${sm ? ' sm' : ''}${sel ? ' sel' : ''}" ${adm ? `data-a="n:tsel" data-id="${id}"` : ''} style="--tc:${c}"><span class="fpi"><img src="${esc(ph || SIL)}" alt="" onerror="this.src='${SIL}'"><b class="fpos">${esc(posOf(id) || defPos())}</b>${num ? `<i style="background:${c};color:${ink(c)}" aria-label="troca ${num}">${num}</i>` : ''}</span><span class="fpn">${esc(nameOf(id))}${bdTag(id)}</span></${tag}>`; };
   const head = i => { const c = (p.colors || [])[i] || COLORS[i], t = T[i], avg = t.length ? (t.reduce((s, id) => s + (N.rat[id] || 3), 0) / t.length).toFixed(1).replace('.', ',') : '–';
     return `<div class="fh" style="--tc:${hex6(c.c)}"><span class="fdot" style="background:${hex6(c.c)}"></span><b>Time ${esc(c.n)}</b> <small>${t.length} jogadores${adm ? ' · nota média ' + avg : ''}</small>
     ${adm ? `<div class="row" style="margin:6px 0 2px;gap:6px">${COLORS.map((cc, k) => `<button class="sw ${c.c === cc.c ? 'on' : ''}" style="background:${cc.c}" data-a="n:tcor" data-t="${i}" data-k="${k}" aria-label="Cor ${cc.n}"></button>`).join('')}<input type="color" class="swc" data-np="tcor" data-t="${i}" value="${hex6(c.c)}" aria-label="Outra cor">${N.sel && !t.includes(N.sel) ? `<button class="pc" data-a="n:tmove" data-t="${i}">+ Mover para cá</button>` : ''}</div>` : ''}</div>`; };
@@ -1452,7 +1469,7 @@ function liveView() {
   if (L.step) {
     const k = L.step.k, sp = L.step.p, teams = k === 'ast' ? [L.a.includes(sp) ? 'a' : 'b'] : ['a', 'b'];
     const colm = s => { let ids = [...(s === 'a' ? L.a : L.b)].sort((x, y) => nm(x).localeCompare(nm(y), 'pt-BR')); if (k === 'ast') ids = ids.filter(id => id !== sp); const c = s === 'a' ? L.ca : L.cb;
-      return `<div><div class="th" style="${sty(c)}">Time ${esc(s === 'a' ? L.na : L.nb)}</div><div class="grid">${ids.map(id => `<button class="pl" style="${sty(c)}" data-a="n:lpick" data-p="${id}">${esc(nm(id))}</button>`).join('')}</div></div>`; };
+      return `<div><div class="th" style="${sty(c)}">Time ${esc(s === 'a' ? L.na : L.nb)}</div><div class="grid">${ids.map(id => `<button class="pl" style="${sty(c)}" data-a="n:lpick" data-p="${id}">${esc(nm(id))}${bdTag(id)}</button>`).join('')}</div></div>`; };
     const tt = k === 'gol' ? 'Quem fez o gol?' : k === 'gc' ? 'Quem fez o gol contra?' : `Quem deu a assistência para o gol de ${esc(nm(sp))}?`;
     h += `<div class="ov"><div class="box bw"><h2 style="margin-top:0">${tt}</h2>${k === 'ast' ? '<button class="pl" style="width:100%;margin-bottom:10px" data-a="n:lpick" data-p="">Sem assistência</button>' : ''}<div class="${teams.length > 1 ? 'cols' : ''}">${teams.map(colm).join('')}</div><button class="ghost" style="width:100%;margin-top:12px" data-a="n:lcancel">Cancelar</button></div></div>`;
   }
@@ -1547,7 +1564,7 @@ function rodOverlay(L) {
 }
 function rodWaitHtml(L) {
   const R = L.rod, k = R.wait, nm = id => L.info.nm[id] || nameOf(id);
-  return `<h3>Na espera</h3><div class="card team" style="--tc:${R.c[k]}"><b>${esc(R.n[k])}</b> <small>· partida ${R.num} do rodízio${R.goals ? ' · até ' + R.mins + ' min ou ' + R.goals + ' gols' : ' · ' + R.mins + ' min'}</small><div><small>${R.t[k].map(id => esc(nm(id))).join(' · ')}</small></div></div>
+  return `<h3>Na espera</h3><div class="card team" style="--tc:${R.c[k]}"><b>${esc(R.n[k])}</b> <small>· partida ${R.num} do rodízio${R.goals ? ' · até ' + R.mins + ' min ou ' + R.goals + ' gols' : ' · ' + R.mins + ' min'}</small><div><small>${R.t[k].map(id => esc(nm(id)) + bdTag(id)).join(' · ')}</small></div></div>
   ${R.gk ? `<small>🧤 Goleiros fixos: ${esc(nm(R.gk[0]))} (lado ${esc(L.na)}) e ${esc(nm(R.gk[1]))} (lado ${esc(L.nb)}).</small>` : ''}`;
 }
 function rodAct(a, d) {
@@ -1680,7 +1697,7 @@ function matchDetail(p) {
   const adm = isAdm(), evs = N.evs[p.id] || [], [sa, sb] = score(evs), S = tally(evs), mode = p.mode;
   const head = mode === 'placar' ? ['Jogador', 'GS'] : mode === 'gols' ? ['Jogador', '⚽', 'GS'] : ['Jogador', '⚽', '🅰️', '🧤', 'GS'];
   const blk = (ids, nm, col, ga) => `<div class="card team" style="--tc:${col}"><b>Time ${esc(nm)}</b><table><tr>${head.map(x => `<th>${x}</th>`).join('')}</tr>${[...ids].sort((x, y) => (posOf(x, p) === 'GK' ? -1 : 0) - (posOf(y, p) === 'GK' ? -1 : 0) || nameOf(x, p).localeCompare(nameOf(y, p), 'pt-BR')).map(id => { const s = S[id] || {g: 0, a: 0, d: 0};
-    const cells = mode === 'placar' ? [] : mode === 'gols' ? [s.g] : [s.g, s.a, s.d]; return `<tr><td>${esc(nameOf(id, p))}</td>${cells.map(c => `<td>${c}</td>`).join('')}<td>${posOf(id, p) === 'GK' ? ga : '–'}</td></tr>`; }).join('')}</table></div>`;
+    const cells = mode === 'placar' ? [] : mode === 'gols' ? [s.g] : [s.g, s.a, s.d]; return `<tr><td>${esc(nameOf(id, p))}${bdTag(id)}</td>${cells.map(c => `<td>${c}</td>`).join('')}<td>${posOf(id, p) === 'GK' ? ga : '–'}</td></tr>`; }).join('')}</table></div>`;
   const when = p.started_at || p.created_at, dur = p.started_at && p.ended_at ? fmtT(new Date(p.ended_at) - new Date(p.started_at)) : '';
   return `<button class="ghost" data-a="n:mback">‹ Voltar</button><h2>${esc(p.name_a)} ${sa} × ${sb} ${esc(p.name_b)}</h2><small>${esc(whenShort(when))}${dur ? ' · duração ' + dur : ''} · ${p.counts ? 'conta para o ranking' : 'amistoso (não conta para o ranking)'}</small>
   ${blk(p.team_a, p.name_a, p.color_a, sb)}${blk(p.team_b, p.name_b, p.color_b, sa)}
@@ -1721,7 +1738,7 @@ function estTab() {
   const sgf = n => (n > 0 ? '+' : '') + n, f2 = n => n.toFixed(2).replace('.', ','), nm_ = (a, b) => a.n.localeCompare(b.n, 'pt-BR');
   const hasG = PP.some(p => p.mode !== 'placar'), hasA = PP.some(p => p.mode === 'completo');
   const mine = r => !open && !adm ? r.filter(x => me && x[0] === me.id) : r;
-  const tbl = (head, rows) => { rows = mine(rows); return rows.length ? `<div style="overflow-x:auto"><table><tr>${open || adm ? '<th>#</th>' : ''}<th>Jogador</th>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${open || adm ? `<td>${r.rank}</td>` : ''}<td>${esc(r[1])}</td>${r.slice(2).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>` : '<p class="mut">Você não aparece neste ranking no período.</p>'; };
+  const tbl = (head, rows) => { rows = mine(rows); return rows.length ? `<div style="overflow-x:auto"><table><tr>${open || adm ? '<th>#</th>' : ''}<th>Jogador</th>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${open || adm ? `<td>${r.rank}</td>` : ''}<td>${esc(r[1])}${bdTag(r[0])}</td>${r.slice(2).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>` : '<p class="mut">Você não aparece neste ranking no período.</p>'; };
   const rows = (arr, f) => arr.map((s, i) => { const r = [s.id, s.n, ...f(s)]; r.rank = i + 1; return r; });
   const none = t => `<p class="mut">${t}</p>`;
   const lnA = Object.values(R.ln), gkA = Object.values(R.gk), AA = Object.values(A);
@@ -1859,7 +1876,7 @@ window.addEventListener('popstate', () => {
 // Tipos de notificação, por função no grupo
 const PUSHK = [['Administrador', [['pedido', 'Pedidos para entrar no grupo'], ['aviso', 'Avisos da pelada (ex.: desistência depois do prazo)']]],
   ['Tesoureiro', [['pag_informado', 'Pagamento informado por um jogador', 'Administradores também recebem quando o grupo não tem tesoureiro.']]],
-  ['Jogador', [['vaga', 'Vaga confirmada na pelada'], ['times', 'Times publicados'], ['cancelada', 'Pelada cancelada'], ['cobranca', 'Cobranças (nova cobrança, vence hoje, atrasada e multas)'], ['pag_resultado', 'Pagamento confirmado ou recusado'], ['entrada', 'Aprovação ao entrar num grupo']]]];
+  ['Jogador', [['vaga', 'Vaga confirmada na pelada'], ['times', 'Times publicados'], ['aniversario', 'Aniversários dos colegas de grupo (no dia)'], ['cancelada', 'Pelada cancelada'], ['cobranca', 'Cobranças (nova cobrança, vence hoje, atrasada e multas)'], ['pag_resultado', 'Pagamento confirmado ou recusado'], ['entrada', 'Aprovação ao entrar num grupo']]]];
 function pushPrefs() {
   const off = (N.me && N.me.push_off) || [];
   return `<details style="margin-top:12px" ${dk('npref', false)}><summary><b>Escolher quais avisos receber</b></summary><small>Vale para todos os seus aparelhos e grupos. Cada aviso só chega para quem tem a função correspondente no grupo.</small>
@@ -1893,7 +1910,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '2C.5',
+  ver: '2C.6',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,
