@@ -50,6 +50,10 @@ st.textContent = `.avi{width:44px;height:44px;border-radius:50%;object-fit:cover
 .gbtn-g{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fff;color:#1f1f1f;border:1px solid #dadce0;font-weight:700}
 .note{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:10px 0;color:var(--mut);font-size:14px}.err{color:var(--b);font-weight:600}
 .mrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font-weight:400;padding:10px 12px}.mrow .sp b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.afo{display:block;margin:6px auto 0;font-size:14px;color:var(--mut,#64748b)}.afp{margin-top:8px;color:var(--tx,#111)}.afp small{color:inherit!important;letter-spacing:0!important;font-weight:600!important;margin-bottom:4px}.afp .chip{margin:3px}
+.altr{display:flex;gap:10px;margin-top:6px}.alt{flex:1;min-width:0;border:3px solid var(--tc);border-radius:14px;overflow:hidden;background:var(--card)}.altn{font-weight:800;padding:6px 8px}.alo{padding:8px;color:#dc2626}.alo small{display:block;font-weight:800;letter-spacing:.06em;color:#dc2626}.alo b{display:block;font-size:22px;line-height:1.2;word-break:break-word}
+.swb{width:100%;margin-top:8px;font-weight:700;border:none}.swp{margin-top:8px;padding:8px;border:1px dashed var(--bd);border-radius:12px}.lnk{background:none;border:none;padding:0;color:var(--b);text-decoration:underline;font-size:inherit;min-height:0}
+.pmatch{display:flex;align-items:center;gap:8px;width:100%;text-align:left;margin:6px 0 0;padding:10px 12px}
 .bday{font-size:.82em;font-weight:700;color:#f59e0b;white-space:nowrap;margin-left:4px}.fpn .bday{display:block;margin:0;font-size:10px}
 .bdg{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}.lnk{word-break:break-all;font-size:13px;color:var(--mut)}
 .wa{color:var(--pri);font-weight:700;text-decoration:none;font-size:14px}
@@ -164,11 +168,12 @@ async function loadPeladas() {
   await loadPres();
   if (isAdm()) {
     const [f, n] = await Promise.all([
-      N.sb.from('pelada_faltas').select('pelada_id,member_id').eq('group_id', gid),
+      N.sb.rpc('absence_report', {p_group: gid}),
       N.sb.from('admin_notices').select('*').eq('group_id', gid).eq('seen', false).order('created_at', {ascending: false})
     ]);
-    N.fal = {}; N.falP = {};
-    (f.data || []).forEach(x => { N.fal[x.member_id] = (N.fal[x.member_id] || 0) + 1; N.falP[x.pelada_id + '|' + x.member_id] = 1; });
+    N.fal = {}; N.falP = {}; N.abs = f.data || [];
+    const yr = spParts(Date.now()).d.slice(0, 4);
+    N.abs.filter(x => x.kind === 'falta').forEach(x => { N.falP[x.pelada_id + '|' + x.member_id] = 1; if (spParts(x.starts_at).d.slice(0, 4) === yr) N.fal[x.member_id] = (N.fal[x.member_id] || 0) + 1; });
     N.nts = n.data || [];
   }
 }
@@ -255,10 +260,14 @@ function conviteView() {
     : `<div class="note">Este convite é inválido ou expirou. Peça um link novo ao administrador do grupo.</div><button class="pri" style="width:100%" data-a="n:home">Ir para o início</button>`}</main>`;
 }
 
+const absLine = id => { const A = (N.abs || []).filter(x => x.member_id === id); if (!A.length) return '';
+  const fm = k => A.filter(x => x.kind === k).map(x => spDay(x.starts_at).split('-').reverse().join('/')).join(', ');
+  const f = fm('falta'), d = fm('desistencia');
+  return `<div class="note" style="margin:0 0 8px">${f ? '🚩 Faltas: ' + f : ''}${f && d ? '<br>' : ''}${d ? '↩ Desistências depois do prazo: ' + d : ''}</div>`; };
 function memberEdit(m) {
   const f = N.f, r = N.rat[m.id];
   return `<div class="card" data-sc="me-${m.id}"><div class="row" style="flex-wrap:nowrap;margin-bottom:6px">${avatar(memPhoto(m), m.display_name, 1)}<div class="sp"><label class="pc" style="display:inline-flex;align-items:center;cursor:pointer;margin:0;font-weight:600;border:1px solid var(--bd);background:var(--card);min-height:40px">📷 ${m.photo_path ? 'Trocar foto' : 'Adicionar foto'}<input type="file" accept="image/*" data-nf="mphoto:${m.id}" style="display:none"></label>${m.photo_path ? ` <button class="ghost" style="min-height:40px" data-a="n:mphdel" data-id="${m.id}">Remover</button>` : ''}<br><small>${m.photo_path ? 'Foto definida pelo grupo: aparece no lugar da foto do perfil.' : m.user_id ? 'Hoje aparece a foto do perfil. Uma foto do grupo fica no lugar dela.' : 'Jogador sem conta. A foto continua mesmo depois de ligar a uma conta.'}</small></div></div>
-  <label for="me-n" style="margin-top:0">Nome no grupo</label><input type="text" id="me-n" maxlength="40" value="${esc(f.display_name)}" data-nd="display_name">
+  ${absLine(m.id)}<label for="me-n" style="margin-top:0">Nome no grupo</label><input type="text" id="me-n" maxlength="40" value="${esc(f.display_name)}" data-nd="display_name">
   <div class="row" style="margin-top:10px"><label style="margin:0" for="me-p">Posição</label><select id="me-p" style="width:auto" data-nd="position">${posList().map(p => `<option ${f.position === p ? 'selected' : ''}>${p}</option>`).join('')}</select>
   <label style="margin:0" for="me-r">Papel</label><select id="me-r" style="width:auto" data-nd="role" ${m.user_id ? '' : 'disabled'}>${Object.keys(ROLE).filter(k => k !== 'tesoureiro' || finOn() || f.role === k).map(k => `<option value="${k}" ${f.role === k ? 'selected' : ''}>${ROLE[k]}</option>`).join('')}</select></div>
   ${m.user_id ? '' : '<small>Jogador sem conta: o papel só pode mudar depois que ele criar a conta.</small>'}
@@ -286,7 +295,7 @@ function jogTab() {
   const rowOf = m => {
     if (N.ed === m.id) return memberEdit(m);
     const wa = m.user_id && canWa && N.cont[m.user_id];
-    const inner = `${avatar(memPhoto(m), m.display_name)}<span class="sp"><b>${esc(m.display_name)}${bdTag(m.id)}</b><span class="bdg">${bd(m.position)}${bd(m.mensalista ? 'mensalista' : m.aluguel ? 'aluguel' : 'avulso')}${m.role !== 'jogador' ? bd(ROLE[m.role], 'st-ok') : ''}${m.user_id ? '' : bd('sem conta')}${m.status === 'inativo' ? bd('inativo', 'st-late') : ''}${adm && N.rat[m.id] != null ? bd('nota ' + String(N.rat[m.id]).replace('.', ',')) : ''}${adm && N.fal[m.id] ? bd(N.fal[m.id] + (N.fal[m.id] > 1 ? ' faltas' : ' falta'), 'st-late') : ''}${dv[m.id] && dv[m.id].v > 0 ? bd('💰 ' + brl(dv[m.id].v) + (dv[m.id].late ? ' atrasado' : ' em aberto'), dv[m.id].late ? 'st-late' : 'st-wait') : ''}</span>${wa ? `<a class="wa" href="${esc(waLink(wa))}" target="_blank" rel="noopener">WhatsApp ${esc(wa)}</a>` : ''}</span>${adm ? '<span class="mut">✎</span>' : ''}`;
+    const inner = `${avatar(memPhoto(m), m.display_name)}<span class="sp"><b>${esc(m.display_name)}${bdTag(m.id)}</b><span class="bdg">${bd(m.position)}${bd(m.mensalista ? 'mensalista' : m.aluguel ? 'aluguel' : 'avulso')}${m.role !== 'jogador' ? bd(ROLE[m.role], 'st-ok') : ''}${m.user_id ? '' : bd('sem conta')}${m.status === 'inativo' ? bd('inativo', 'st-late') : ''}${adm && N.rat[m.id] != null ? bd('nota ' + String(N.rat[m.id]).replace('.', ',')) : ''}${adm && N.fal[m.id] ? bd(N.fal[m.id] + (N.fal[m.id] > 1 ? ' faltas' : ' falta') + ' no ano', 'st-late') : ''}${dv[m.id] && dv[m.id].v > 0 ? bd('💰 ' + brl(dv[m.id].v) + (dv[m.id].late ? ' atrasado' : ' em aberto'), dv[m.id].late ? 'st-late' : 'st-wait') : ''}</span>${wa ? `<a class="wa" href="${esc(waLink(wa))}" target="_blank" rel="noopener">WhatsApp ${esc(wa)}</a>` : ''}</span>${adm ? '<span class="mut">✎</span>' : ''}`;
     return adm ? `<button class="card mrow" data-a="n:memedit" data-id="${m.id}">${inner}</button>` : `<div class="card mrow">${inner}</div>`;
   };
   h += `<h2>Jogadores · ${ativo.length} ativos</h2>` + grps.filter(g => g[2].length).map(([k, l, L]) => `<details data-grp="${k}" ${N.jo[k] ? 'open' : ''} style="margin:10px 0"><summary><b>${l} · ${L.length}</b></summary>${L.map(rowOf).join('')}</details>`).join('');
@@ -357,15 +366,15 @@ function pelTab() {
   if (N.pel.length > 1) h += `<div class="row" style="margin:6px 0"><label for="psel" style="margin:0">Pelada</label><select id="psel" class="sp" data-np="sel">${N.pel.map(x => `<option value="${x.id}" ${x.id === N.pid ? 'selected' : ''}>${esc(whenShort(x.starts_at))}</option>`).join('')}</select></div>`;
   const anyOpen = N.pel.some(x => x.status === 'ativa');
   if (!anyOpen && N.nxt) h += `<div class="card"><b>📅 Próxima pelada: ${esc(whenShort(N.nxt.starts_at))}</b><br><small>A lista abre ${esc(whenShort(N.nxt.opens_at))}. A pelada aparece aqui nessa hora.</small></div>`;
-  if (adm) h += N.pform ? pelForm() : `<div class="row" style="margin:6px 0">${anyOpen ? '' : '<button class="sp" data-a="n:pformnew">＋ Nova pelada</button>'}${p ? '<button class="sp" data-a="n:pformedit">✎ Editar esta pelada</button>' : ''}</div>${anyOpen && !N.pform ? '<small>Só uma pelada fica em andamento por vez. Para criar outra (inclusive com data passada), encerre a atual.</small>' : ''}`;
+  if (adm) h += N.pform ? pelForm() : `<div class="row" style="margin:6px 0">${anyOpen ? '' : '<button class="sp" data-a="n:pformnew">＋ Nova pelada</button>'}${p && p.status !== 'encerrada' ? '<button class="sp" data-a="n:pformedit">✎ Editar esta pelada</button>' : ''}</div>${anyOpen && !N.pform ? '<small>Só uma pelada fica em andamento por vez. Para criar outra (inclusive com data passada), encerre a atual.</small>' : ''}`;
   if (!p) return h + `<div class="note">Nenhuma pelada marcada. ${adm ? 'Crie uma pelada acima ou configure a agenda semanal em Configurações para o app criar sozinho.' : 'Aguarde um administrador marcar a próxima.'}</div>`;
 
   if (p.status === 'cancelada') return h + `<div class="card" style="border-left:6px solid var(--b)"><div class="big2">${esc(whenLong(p.starts_at))}</div><div class="phase">❌ Pelada cancelada${p.cancel_reason ? ' · ' + esc(p.cancel_reason) : ''}</div>${adm ? '<small>Para reativar, toque em Editar esta pelada.</small>' : ''}</div>`;
   const st = new Date(p.starts_at).getTime(), op = new Date(p.opens_at).getTime(), cl = new Date(p.closes_at).getTime();
   const played = N.parts.filter(x => x.pelada_id === p.id && x.status === 'encerrada');
   if (p.status === 'encerrada') return h + `<div class="card pcard"><div class="big2">${esc(whenLong(p.starts_at))}</div><small>${esc(N.g.field_type)}</small><div class="phase">✅ Pelada encerrada${p.auto_closed ? ' <small>(automaticamente)</small>' : ''}</div>
-    ${played.length ? played.sort((a, b) => new Date(a.started_at) - new Date(b.started_at)).map(x => { const [a, b] = score(N.evs[x.id]); return `<div class="row" style="margin-top:6px"><span class="sp">${esc(x.name_a)} <b>${a} × ${b}</b> ${esc(x.name_b)}</span>${x.counts ? '' : bd('amistoso')}</div>`; }).join('') : '<small>Nenhuma partida registrada.</small>'}
-    <small style="display:block;margin-top:8px">Os detalhes das partidas ficam no Ranking.</small></div>`;
+    ${played.length ? played.sort((a, b) => new Date(a.started_at) - new Date(b.started_at)).map(x => { const [a, b] = score(N.evs[x.id]); return `<button class="card pmatch" data-a="n:pmdet" data-id="${x.id}"><span class="sp"><span style="color:${x.color_a}">●</span> ${esc(x.name_a)} <b>${a} × ${b}</b> ${esc(x.name_b)} <span style="color:${x.color_b}">●</span></span>${x.counts ? '' : bd('amistoso')}<span aria-hidden="true">›</span></button>`; }).join('') : '<small>Nenhuma partida registrada.</small>'}
+    ${played.length ? `<small style="display:block;margin-top:8px">Toque numa partida para ver os lances${adm ? ' e editar' : ''}.</small>` : ''}</div>`;
   const phase = now < op ? `🔒 A lista abre ${whenShort(p.opens_at)} (em ${until(p.opens_at)})` : now <= cl ? `✅ Lista aberta · confirmações até ${whenShort(p.closes_at)}` : now < st ? `⏰ Prazo de confirmação encerrado` : played.length ? `🏁 Pelada realizada · ${played.length} ${played.length > 1 ? 'partidas' : 'partida'}` : `⚽ Hora do jogo`;
   const by = id => N.mem.find(m => m.id === id) || {display_name: '?', position: 'MEI'};
   const conf = N.pres.filter(r => r.status === 'confirmado').sort((a, b) => new Date(a.queued_at) - new Date(b.queued_at));
@@ -453,16 +462,18 @@ async function loadFin() {
   if (!finOn()) { N.fin = null; return; }
   const gid = N.gid;
   try { await N.sb.rpc('fin_sync', {p_group: gid}); } catch (e) { /* segue com o que já existe */ }
-  const [c, ch, p, k] = await Promise.all([
+  const [c, ch, p, k, ex, mx] = await Promise.all([
     N.sb.from('fin_config').select('*').eq('group_id', gid).maybeSingle(),
     N.sb.from('fin_charges').select('*').eq('group_id', gid).order('due_date', {ascending: false}).limit(1000),
     N.sb.from('fin_payments').select('*').eq('group_id', gid).order('created_at', {ascending: false}).limit(500),
-    N.sb.rpc('fin_cash', {p_group: gid})
+    N.sb.rpc('fin_cash', {p_group: gid}),
+    finView() ? N.sb.from('fin_exemptions').select('*').eq('group_id', gid).order('start_month', {ascending: false}) : Promise.resolve({data: []}),
+    N.sb.rpc('fin_my_exemptions', {p_group: gid})
   ]);
   if (c.error) throw c.error; if (ch.error) throw ch.error; if (p.error) throw p.error;
   if (gid !== N.gid) return;
   const cash = k && !k.error && k.data && k.data.length ? k.data[0] : null;
-  N.fin = {cfg: c.data || {}, ch: ch.data || [], pay: p.data || [], cash};
+  N.fin = {cfg: c.data || {}, ch: ch.data || [], pay: p.data || [], cash, ex: (ex && ex.data) || [], myex: (mx && mx.data) || []};
   if (!N.fx) setFinCfg();
 }
 function setFinCfg() {
@@ -491,6 +502,25 @@ function chargeRow(c, mgr, own) {
   return h;
 }
 
+const mmY = k => k ? k.slice(5, 7) + '/' + k.slice(0, 4) : '';
+// Isenção de mensalidade: período e motivo (só tesoureiros e administradores veem)
+function exemptHtml(mgr) {
+  const E = (N.fin && N.fin.ex) || [], cur = today().slice(0, 7);
+  const act = E.filter(x => !x.end_month || x.end_month >= cur), old = E.filter(x => x.end_month && x.end_month < cur);
+  const row = x => `<div class="card"><div class="row" style="flex-wrap:nowrap"><span class="sp"><b>${esc(memName(x.member_id))}</b> ${x.start_month > cur ? bd('a partir de ' + mmY(x.start_month), 'st-wait') : bd('isento', 'st-ok')}<br><small>${mmY(x.start_month)} até ${x.end_month ? mmY(x.end_month) : 'sem data para acabar'} · ${esc(x.reason)}</small></span></div>
+    ${mgr && (!x.end_month || x.end_month >= cur) ? `<div class="row" style="margin-top:6px">${x.start_month <= cur && x.end_month !== cur ? `<button class="sp" data-a="n:exend" data-id="${x.id}">Encerrar neste mês</button>` : ''}<button class="sp dng" data-a="n:exdel" data-id="${x.id}">Excluir</button></div>` : ''}</div>`;
+  const mens = N.mem.filter(m => m.mensalista && ['ativo', 'inativo'].includes(m.status)).sort((a, b) => a.display_name.localeCompare(b.display_name, 'pt-BR'));
+  return `<details style="margin-top:14px" ${dk('fex', act.length > 0)}><summary><b>🎽 Isenções de mensalidade${act.length ? ' · ' + act.length : ''}</b></summary>
+    <small>Mensalista isento não recebe a mensalidade nos meses do período (ex.: quem lava o uniforme). O motivo só aparece para tesoureiros e administradores; o jogador vê apenas que está isento.</small>
+    ${act.length ? act.map(row).join('') : '<p class="mut">Nenhuma isenção valendo.</p>'}
+    ${old.length ? `<details style="margin:8px 0"><summary><small>Encerradas · ${old.length}</small></summary>${old.map(row).join('')}</details>` : ''}
+    ${mgr ? `<div class="card"><b>Nova isenção</b>
+      <label for="ex-m">Jogador</label><select id="ex-m"><option value="">Escolha o mensalista…</option>${mens.map(m => `<option value="${m.id}">${esc(m.display_name)}</option>`).join('')}</select>
+      <div class="row"><span class="sp"><label for="ex-s">De (mês)</label><input type="month" id="ex-s" value="${cur}"></span><span class="sp"><label for="ex-e">Até (opcional)</label><input type="month" id="ex-e"></span></div>
+      <label for="ex-r">Motivo</label><input type="text" id="ex-r" maxlength="160" placeholder="Ex.: lava o uniforme">
+      <button class="pri" style="width:100%;margin-top:10px" data-a="n:exadd">Salvar isenção</button>
+      <small>Mensalidades já pagas não mudam. As que estão em aberto no período são canceladas.</small></div>` : ''}</details>`;
+}
 function finTab() {
   if (!N.fin) return '<p class="mut">Carregando o financeiro…</p>';
   const F = N.fin, c = F.cfg, mgr = finMgr(), view = finView(), me = myMember();
@@ -503,6 +533,8 @@ function finTab() {
     const mine = F.ch.filter(x => x.member_id === me.id && x.direction === 'in');
     const open = mine.filter(x => x.status === 'aberta').sort((a, b) => a.due_date.localeCompare(b.due_date)), done = mine.filter(x => x.status !== 'aberta');
     const tot = open.reduce((s, x) => s + left(x), 0);
+    const curM = today().slice(0, 7), myx = (F.myex || []).filter(x => !x.end_month || x.end_month >= curM);
+    if (myx.length) h += myx.map(x => `<div class="note">🎽 Você está isento da mensalidade ${x.start_month > curM ? 'a partir de ' + mmY(x.start_month) : 'desde ' + mmY(x.start_month)}${x.end_month ? ' até ' + mmY(x.end_month) : ', sem data para acabar'}.</div>`).join('');
     h += `<h2>Minhas cobranças</h2>` + (open.length ? `<div class="note"><b>Em aberto: ${brl(tot)}</b><br>Pague pelo PIX do grupo e toque em "Já paguei". O valor só conta depois que o ${hasTreasurer() ? 'tesoureiro' : 'administrador'} confirmar.</div>` + open.map(x => chargeRow(x, false, true)).join('') : '<p class="mut">Nenhuma cobrança em aberto. 👍</p>');
     if (done.length) h += `<details style="margin:8px 0"><summary><small>Histórico · ${done.length}</small></summary>${done.slice(0, 30).map(x => chargeRow(x, false, true)).join('')}</details>`;
   }
@@ -535,6 +567,8 @@ function finTab() {
       h += Object.keys(by).sort((a, b) => memName(a).localeCompare(memName(b), 'pt-BR')).map(id => { const L = by[id].sort((a, b) => a.due_date.localeCompare(b.due_date)), ab = L.filter(x => x.status === 'aberta'), t = sum(ab, left), lt = ab.some(late), all = devAll[id] || 0;
         return `<details class="fgrp" ${dk('fg-' + fm + id, false)}><summary><span class="sp"><b>${esc(memName(id))}</b> ${ab.length ? (lt ? bd('atrasado', 'st-late') : bd('em aberto', 'st-wait')) : bd('pago', 'st-ok')}${all > t + 0.001 ? '<br><small>Total em aberto: ' + brl(all) + '</small>' : ''}</span><b>${brl(ab.length ? t : sum(L, x => Number(x.amount)))}</b></summary>${L.map(x => chargeRow(x, mgr)).join('')}</details>`; }).join('');
     }
+    const isM = (F.ex || []).filter(x => x.start_month <= fm && (!x.end_month || x.end_month >= fm));
+    if (isM.length) h += `<p><small>🎽 Isentos da mensalidade neste mês: ${isM.map(x => esc(memName(x.member_id))).join(', ')}</small></p>`;
     h += `<h2>A pagar · ${mlab(fm).split(' ')[0]}</h2>` + (cout.length ? cout.sort((a, b) => a.due_date.localeCompare(b.due_date)).map(x => chargeRow(x, mgr)).join('') : '<p class="mut">Nada a pagar neste mês.</p>');
   } else {
     const open = F.ch.filter(x => x.status === 'aberta'), rin = open.filter(x => x.direction === 'in'), rout = open.filter(x => x.direction === 'out');
@@ -549,6 +583,7 @@ function finTab() {
     h += `<h2>A pagar · ${brl(totOut)}</h2>` + (rout.length ? rout.sort((a, b) => a.due_date.localeCompare(b.due_date)).map(x => chargeRow(x, mgr)).join('') : '<p class="mut">Nada a pagar.</p>');
   }
 
+  h += exemptHtml(mgr);
   if (mgr) h += `<h2>Lançar</h2><div class="card">
     <div class="chips">${[['in', 'Entrada no caixa'], ['out', 'Despesa'], ['ch', 'Cobrar um jogador']].map(([k, l]) => `<button class="chip ${N.fe.lk === k ? 'on' : ''}" data-a="n:finlk" data-v="${k}">${l}</button>`).join('')}</div>
     ${N.fe.lk ? `<div data-sc="fl-${N.fe.lk}"></div>${N.fe.lk === 'ch' ? `<label for="fl-m">Jogador</label><select id="fl-m">${N.mem.filter(m => m.status !== 'pendente').sort((a, b) => a.display_name.localeCompare(b.display_name, 'pt-BR')).map(m => `<option value="${m.id}">${esc(m.display_name)}</option>`).join('')}</select>` : ''}
@@ -799,11 +834,37 @@ async function act(a, el) {
     case 'rdfirst': rodCfg().first = d.v; return draw();
     case 'rdraw': case 'rback': case 'rnext': case 'rstop': return rodAct(a, d);
     case 'lresume': return goLive();
-    case 'astop': return alarmOff();
+    case 'astop': N.afix = null; return alarmOff();
+    case 'afo': { const x = (N.alarm && Array.isArray(N.alarm.msg) ? N.alarm.msg : []).find(m => m.side === d.v); if (!x) return;
+      clearInterval(N.alarmT); N.alarmT = null; try { navigator.vibrate && navigator.vibrate(0); } catch (e) {}
+      N.afix = {side: d.v, planned: x.ids.length === 1 ? x.ids[0] : null}; return draw(); }
+    case 'afp': N.afix = Object.assign({}, N.afix, {planned: d.id}); return draw();
+    case 'afx': N.afix = null; return draw();
+    case 'afr': { const L = N.live, F = N.afix; if (!L || !F || !F.planned || !N.alarm) return;
+      const k = Math.round(N.alarm.min / L.alarm);
+      L.subs = (L.subs || []).concat([{fix: true, ak: k, planned: F.planned, out: d.id, at: Date.now()}]);
+      const x = N.alarm.msg.find(m => m.side === F.side); if (x) { x.ids = x.ids.map(id => id === F.planned ? d.id : id); x.out = x.ids.map(id => L.info.nm[id] || nameOf(id)); }
+      N.afix = null; saveLive(); toast('Corrigido: saiu ' + (L.info.nm[d.id] || nameOf(d.id)) + '; ' + (L.info.nm[F.planned] || nameOf(F.planned)) + ' continua em campo'); return draw(); }
     case 'pushon': return pushOn();
     case 'pushoff': return pushOff();
     case 'pushlater': localStorage.setItem('dazum-push-ask', 'depois'); return draw();
     case 'lgo': case 'lgoal': case 'lstep': case 'lcancel': case 'lpick': case 'ldef': case 'lundo': case 'lend': case 'lexit': return liveAct(a, d);
+    case 'exadd': { const v = id => (($('#' + id) || {}).value || '').trim(), m = v('ex-m'), st = v('ex-s'), en = v('ex-e'), rs = v('ex-r');
+      if (!m) return toast('Escolha o jogador'); if (!/^\d{4}-\d{2}$/.test(st)) return toast('Escolha o mês de início'); if (en && en < st) return toast('O fim não pode ser antes do início'); if (!rs) return toast('Escreva o motivo');
+      return run(async () => { const r = await N.sb.from('fin_exemptions').insert({group_id: N.gid, member_id: m, start_month: st, end_month: en || null, reason: rs, created_by: N.uid}); if (r.error) throw r.error; await loadFin(); toast('Isenção salva'); }); }
+    case 'exend': return run(async () => { const r = await N.sb.from('fin_exemptions').update({end_month: today().slice(0, 7)}).eq('id', d.id); if (r.error) throw r.error; await loadFin(); toast('Isenção encerrada neste mês'); });
+    case 'exdel': if (N.exdcf !== d.id) { N.exdcf = d.id; return toast('Toque de novo em Excluir para confirmar'); } N.exdcf = null;
+      return run(async () => { const r = await N.sb.from('fin_exemptions').delete().eq('id', d.id); if (r.error) throw r.error; await loadFin(); toast('Isenção excluída. As mensalidades voltam a ser cobradas.'); });
+    case 'sws': N.lsw = {side: d.v}; return draw();
+    case 'swx': N.lsw = null; return draw();
+    case 'swo': N.lsw = Object.assign({}, N.lsw, {out: d.id}); return draw();
+    case 'swi': { const L = N.live; if (!L || !N.lsw || !N.lsw.out) return; L.subs = (L.subs || []).concat([{sk: alarmK(L), out: N.lsw.out, inn: d.id, inj: !!N.lsw.inj, at: Date.now()}]);
+      L.info = Object.assign({}, L.info, {inj: injOf(L)}); injSave(L); const o = L.info.nm[N.lsw.out] || nameOf(N.lsw.out); N.lsw = null; saveLive(); pushQ({t: 'm', row: liveRow()}); toast('Troca registrada: sai ' + o + ', entra ' + (L.info.nm[d.id] || nameOf(d.id))); return draw(); }
+    case 'swback': { const L = N.live; if (!L) return;
+      if ((L.info.injPre || []).includes(d.id)) { const sd = (L.info.injSide || {})[d.id] || 'a'; L.info = Object.assign({}, L.info, {injPre: L.info.injPre.filter(x => x !== d.id), late: (L.info.late || []).concat([d.id])}); if (!L[sd].includes(d.id)) L[sd] = L[sd].concat([d.id]); }
+      else L.subs = (L.subs || []).concat([{sk: alarmK(L), back: d.id, at: Date.now()}]);
+      L.info = Object.assign({}, L.info, {inj: injOf(L)}); injSave(L); saveLive(); pushQ({t: 'm', row: liveRow()}); toast((L.info.nm[d.id] || nameOf(d.id)) + ' voltou para o banco'); return draw(); }
+    case 'pmdet': N.tab = 'est'; N.mid = d.id; N.mdcf = false; N.ee = null; navSync(); window.scrollTo(0, 0); return draw();
     case 'mdet': N.mid = d.id; N.mdcf = false; N.ee = null; window.scrollTo(0, 0); return draw();
     case 'eedit': return eeOpen(d.c, d.id || null);
     case 'eex': N.ee = null; return draw();
@@ -1377,7 +1438,9 @@ function startLive(p, i, j) {
   const info = {nm: {}, ps: {}, ord: {}}, o = opts(), fx = fixedGk(p);
   [...p.teams[i], ...p.teams[j], ...(fx || [])].forEach(id => { info.nm[id] = nameOf(id); info.ps[id] = posOf(id); });
   if (o.ordem && p.ordem) [i, j].forEach(t => (p.ordem[t] || []).forEach((id, k) => info.ord[id] = k + 1));
-  N.live = {linha: o.ordem && p.ordem ? (o.linha || 6) : null, id: uuid4(), gid: N.gid, gname: N.g.name, pid: p.id, a: p.teams[i].concat(fx ? [fx[0]] : []), b: p.teams[j].concat(fx ? [fx[1]] : []), na: p.colors[i].n, nb: p.colors[j].n, ca: hex6(p.colors[i].c), cb: hex6(p.colors[j].c),
+  const inj = injPel(p.id).filter(id => p.teams[i].includes(id) || p.teams[j].includes(id));
+  if (inj.length) { info.injPre = inj; info.inj = inj.slice(); info.injSide = {}; inj.forEach(id => info.injSide[id] = p.teams[i].includes(id) ? 'a' : 'b'); }
+  N.live = {linha: o.ordem && p.ordem ? (o.linha || 6) : null, id: uuid4(), gid: N.gid, gname: N.g.name, pid: p.id, a: p.teams[i].filter(id => !inj.includes(id)).concat(fx ? [fx[0]] : []), b: p.teams[j].filter(id => !inj.includes(id)).concat(fx ? [fx[1]] : []), na: p.colors[i].n, nb: p.colors[j].n, ca: hex6(p.colors[i].c), cb: hex6(p.colors[j].c),
     mode: N.g.record_mode || 'completo', counts: true, alarm: N.g.alarm_minutes || null, start: null, ev: [], step: null, cf: false, lastAlarm: 0, info, shift: shiftOf(p)};
   saveLive(); pushQ({t: 'm', row: liveRow()}); goLive();
 }
@@ -1415,30 +1478,73 @@ setInterval(() => {
   document.querySelectorAll('[data-since]').forEach(e => { e.textContent = fmtT(Date.now() - Number(e.dataset.since)); });
 }, 500);
 
+// Fila das trocas: sai quem está em campo há mais tempo, entra quem está fora há mais tempo.
+// Trocas antecipadas (L.subs) e machucados entram na conta; sem elas, a sequência é a mesma da ordem do sorteio.
 function rotation(team, L, k) {
   const ln = team.filter(id => L.info.ps[id] !== 'GK'), num = ln.filter(id => L.info.ord[id]).sort((a, b) => L.info.ord[a] - L.info.ord[b]);
-  const all = [...num, ...ln.filter(id => !L.info.ord[id])], n = L.linha || 6, B = Math.max(0, all.length - n);
+  const pre = L.info.injPre || [], late = L.info.late || [];
+  const base = [...num, ...ln.filter(id => !L.info.ord[id])].filter(id => !pre.includes(id));
+  const all = base.filter(id => !late.includes(id)).concat(base.filter(id => late.includes(id))), n = L.linha || 6;
   let field = all.slice(0, n), bench = all.slice(n);
-  const step = () => { const out = field.splice(0, B), inn = bench.splice(0, B); field.push(...inn); bench.push(...out); };
-  for (let i = 0; i < k && B; i++) step();
-  return {field, bench, B, next: B ? {out: field.slice(0, B), inn: bench.slice(0, B)} : null};
+  const inj = [], subs = (L.subs || []).filter(x => team.includes(x.out || x.back));
+  const man = i => subs.filter(x => x.sk === i && !x.fix).forEach(x => {
+    if (x.back) { const j = inj.indexOf(x.back); if (j >= 0) { inj.splice(j, 1); bench.push(x.back); } return; }
+    if (!field.includes(x.out) || !bench.includes(x.inn)) return;
+    field = field.filter(id => id !== x.out); bench = bench.filter(id => id !== x.inn); field.push(x.inn);
+    if (x.inj) inj.push(x.out); else bench.push(x.out); });
+  const step = () => { const B = Math.min(bench.length, field.length); if (!B) return; const out = field.splice(0, B), inn = bench.splice(0, B); field.push(...inn); bench.push(...out); };
+  // "Saiu outro?" no alarme: quem saiu de verdade vai para o banco no lugar do previsto, que continua em campo como o próximo a sair
+  const fix = i => subs.filter(x => x.fix && x.ak === i).forEach(x => { const a = field.indexOf(x.out), b = bench.indexOf(x.planned); if (a < 0 || b < 0) return; field[a] = x.planned; bench[b] = x.out; field.splice(field.indexOf(x.planned), 1); field.unshift(x.planned); });
+  for (let i = 0; i < k; i++) { man(i); step(); fix(i + 1); }
+  man(k);
+  const B = Math.min(bench.length, field.length);
+  return {field, bench, inj, B, next: B ? {out: field.slice(0, B), inn: bench.slice(0, B)} : null};
 }
+const alarmK = L => L.start && L.alarm ? Math.floor(((L.endAt || Date.now()) - L.start) / (L.alarm * 60000)) : 0;
+const injOf = L => [...rotation(L.a, L, alarmK(L)).inj, ...rotation(L.b, L, alarmK(L)).inj, ...(L.info.injPre || [])];
+// machucados da pelada: guardados no aparelho e na partida (info.inj); vale o registro mais recente
+const IKEY = 'dazum_inj';
+const injSave = L => { try { const m = JSON.parse(localStorage.getItem(IKEY) || '{}'); m[L.pid] = {ids: injOf(L), t: Date.now()}; localStorage.setItem(IKEY, JSON.stringify(m)); } catch (e) {} };
+const injPel = pid => { let loc = null; try { loc = JSON.parse(localStorage.getItem(IKEY) || '{}')[pid] || null; } catch (e) {}
+  const last = N.parts.filter(x => x.pelada_id === pid && x.info && x.info.inj).sort((a, b) => new Date(b.started_at || b.created_at) - new Date(a.started_at || a.created_at))[0];
+  const lt = last ? new Date(last.started_at || last.created_at).getTime() : 0;
+  return loc && loc.t >= lt ? loc.ids : last ? last.info.inj : []; };
 function trocasHtml(L) {
   if (!L.linha || !Object.keys(L.info.ord || {}).length) return '';
   const nm = id => L.info.nm[id] || nameOf(id), n = id => (L.info.ord[id] ? L.info.ord[id] + '. ' : '') + nm(id);
-  const k = L.start && L.alarm ? Math.floor((Date.now() - L.start) / (L.alarm * 60000)) : 0;
-  const nextAt = L.alarm ? (k + 1) * L.alarm : null;
-  const box = (ids, nmT, c) => { const r = rotation(ids, L, k), gk = ids.filter(id => L.info.ps[id] === 'GK');
+  const k = alarmK(L), act = L.start && !L.endAt;
+  const nextAt = L.alarm ? (k + 1) * L.alarm : null, W = N.lsw || {};
+  const box = (side, ids, nmT, c) => { const r = rotation(ids, L, k), gk = ids.filter(id => L.info.ps[id] === 'GK'), sty = `--tc:${c};background:${c};color:${ink(c)}`;
+    let sw = '';
+    if (act && W.side === side) {
+      sw = !W.out ? `<div class="swp"><b>Quem saiu?</b><div class="chips">${r.field.map(id => `<button class="chip" data-a="n:swo" data-id="${id}">${esc(nm(id))}</button>`).join('')}</div>`
+        : `<div class="swp"><b>Saiu: ${esc(nm(W.out))}. Quem entrou?</b><div class="chips">${r.bench.map(id => `<button class="chip" data-a="n:swi" data-id="${id}">${esc(nm(id))}</button>`).join('')}</div>
+          <label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-top:8px"><input type="checkbox" data-np="swinj" ${W.inj ? 'checked' : ''}> 🤕 Saiu machucado <small>(não volta mais nesta pelada)</small></label>`;
+      sw += `<button style="width:100%;margin-top:8px" data-a="n:swx">Cancelar</button></div>`;
+    } else if (act && r.bench.length) sw = `<button class="swb" style="${sty}" data-a="n:sws" data-v="${side}">🔁 Troca · ${esc(nmT)}</button>`;
     return `<div class="card team" style="--tc:${c}"><b>${esc(nmT)}</b>${gk.length ? `<div><small>🧤 ${gk.map(id => esc(nm(id))).join(', ')}</small></div>` : ''}
     <div style="margin-top:6px"><small><b>Em ${cq()}:</b> ${r.field.map(id => esc(n(id))).join(' · ')}</small></div>
     ${r.bench.length ? `<div><small><b>Banco:</b> ${r.bench.map(id => esc(n(id))).join(' · ')}</small></div>` : ''}
-    ${r.next && nextAt ? `<div style="margin-top:6px"><b>Troca aos ${nextAt}:00</b><br><small>${r.next.out.length > 1 ? 'Saem' : 'Sai'} ${r.next.out.map(id => esc(n(id))).join(', ')} · ${r.next.inn.length > 1 ? 'entram' : 'entra'} ${r.next.inn.map(id => esc(n(id))).join(', ')}</small></div>` : ''}</div>`; };
-  return `<h3>Ordem de trocas</h3><div class="cols">${box(L.a, L.na, L.ca)}${box(L.b, L.nb, L.cb)}</div>`;
+    ${r.inj.length ? `<div><small><b>🤕 Machucado:</b> ${r.inj.map(id => `${esc(nm(id))} <button class="lnk" data-a="n:swback" data-id="${id}">voltou a jogar</button>`).join(' · ')}</small></div>` : ''}
+    ${r.next && nextAt && act ? `<div style="margin-top:6px"><b>Troca aos ${nextAt}:00</b><br><small>${r.next.out.length > 1 ? 'Saem' : 'Sai'} ${r.next.out.map(id => esc(nm(id))).join(', ')}</small></div>` : ''}${sw}</div>`; };
+  const pre = L.info.injPre || [];
+  return `<h3>Ordem de trocas</h3><div class="cols">${box('a', L.a, L.na, L.ca)}${box('b', L.b, L.nb, L.cb)}</div>${pre.length ? `<p><small>🤕 Fora desta partida (machucado antes): ${pre.map(id => `${esc(nm(id))} <button class="lnk" data-a="n:swback" data-id="${id}">voltou a jogar</button>`).join(' · ')}</small></p>` : ''}`;
+}
+// "Saiu outro?": corrigir no próprio aviso quem saiu de verdade
+function altFix(x) {
+  const L = N.live, F = N.afix; if (!L || !x.side || !x.ids) return '';
+  const nm = id => L.info.nm[id] || nameOf(id);
+  if (!F || F.side !== x.side) return `<button class="lnk afo" data-a="n:afo" data-v="${x.side}">Saiu outro?</button>`;
+  if (!F.planned) return `<div class="afp"><small>Quem ficou em campo?</small>${x.ids.map(id => `<button class="chip" data-a="n:afp" data-id="${id}">${esc(nm(id))}</button>`).join('')}<button class="lnk" data-a="n:afx">cancelar</button></div>`;
+  const k = Math.round(N.alarm.min / L.alarm), team = x.side === 'a' ? L.a : L.b;
+  const cand = rotation(team, L, k).field.filter(id => !x.inn.includes(id));
+  return `<div class="afp"><small>Quem saiu no lugar de ${esc(nm(F.planned))}?</small>${cand.map(id => `<button class="chip" data-a="n:afr" data-id="${id}">${esc(nm(id))}</button>`).join('')}<button class="lnk" data-a="n:afx">cancelar</button></div>`;
 }
 function trocaMsg(L, k) {
-  if (!L.linha || !Object.keys(L.info.ord || {}).length) return '';
-  const nm = id => (L.info.ord[id] ? L.info.ord[id] + '. ' : '') + (L.info.nm[id] || nameOf(id));
-  return [[L.a, L.na], [L.b, L.nb]].map(([ids, t]) => { const r = rotation(ids, L, k - 1); return r.next ? `${t}: ${r.next.out.length > 1 ? 'saem' : 'sai'} ${r.next.out.map(nm).join(', ')} · ${r.next.inn.length > 1 ? 'entram' : 'entra'} ${r.next.inn.map(nm).join(', ')}` : ''; }).filter(Boolean).join('\n');
+  if (!L.linha || !Object.keys(L.info.ord || {}).length) return null;
+  const nm = id => L.info.nm[id] || nameOf(id);
+  const T = [['a', L.a, L.na, L.ca], ['b', L.b, L.nb, L.cb]].map(([side, ids, t, c]) => { const r = rotation(ids, L, k - 1); return r.next ? {side, t, c, ids: r.next.out.slice(), inn: r.next.inn.slice(), out: r.next.out.map(nm)} : null; }).filter(Boolean);
+  return T.length ? T : null;
 }
 function liveView() {
   const L = N.live; if (!L) return null;
@@ -1465,7 +1571,7 @@ function liveView() {
   <button class="ghost" style="width:100%;margin-top:8px" data-a="n:lexit">Sair e continuar depois</button><small>Tudo fica salvo neste aparelho, mesmo se fechar o app, atualizar a página ou ficar sem internet.</small></main>`;
   if (N.ee && N.ee.ctx === 'live') h += `<div class="ov"><div class="box">${eeForm()}</div></div>`;
   if (L.rod && L.rod.end && !N.ee) h += rodOverlay(L);
-  if (N.alarm) h += `<div class="ov" style="z-index:40"><div class="box" style="text-align:center"><div style="font-size:64px;line-height:1">⏰</div><h2 style="margin:8px 0">${N.alarm.min} minutos de jogo</h2>${N.alarm.msg ? `<div class="card" style="text-align:left;white-space:pre-line;font-weight:700">${esc(N.alarm.msg)}</div>` : ''}<button class="pri big" style="width:100%;margin-top:10px" data-a="n:astop">Parar alarme</button></div></div>`;
+  if (N.alarm) h += `<div class="ov" style="z-index:40"><div class="box" style="text-align:center"><div style="font-size:64px;line-height:1">⏰</div><h2 style="margin:8px 0">${N.alarm.min} ${N.alarm.min === 1 ? 'minuto' : 'minutos'} de jogo</h2>${Array.isArray(N.alarm.msg) ? `<div class="altr">${N.alarm.msg.map(x => `<div class="alt" style="--tc:${x.c}"><div class="altn" style="background:${x.c};color:${ink(x.c)}">${esc(x.t)}</div><div class="alo"><small>${x.out.length > 1 ? 'SAEM' : 'SAI'}</small>${x.out.map(n => `<b>${esc(n)}</b>`).join('')}${altFix(x)}</div></div>`).join('')}</div>` : ''}<button class="pri big" style="width:100%;margin-top:10px" data-a="n:astop">Parar alarme</button></div></div>`;
   if (L.step) {
     const k = L.step.k, sp = L.step.p, teams = k === 'ast' ? [L.a.includes(sp) ? 'a' : 'b'] : ['a', 'b'];
     const colm = s => { let ids = [...(s === 'a' ? L.a : L.b)].sort((x, y) => nm(x).localeCompare(nm(y), 'pt-BR')); if (k === 'ast') ids = ids.filter(id => id !== sp); const c = s === 'a' ? L.ca : L.cb;
@@ -1535,7 +1641,7 @@ function startRod(p) {
   const c = rodCfg(), [i, j] = c.first.split('-').map(Number), k = [0, 1, 2].find(x => x !== i && x !== j), fx = fixedGk(p);
   const info = {nm: {}, ps: {}, ord: {}};
   [...p.teams.flat(), ...(fx || [])].forEach(id => { info.nm[id] = nameOf(id); info.ps[id] = posOf(id); });
-  const R = {t: p.teams.map(t => t.slice()), n: p.colors.map(x => x.n), c: p.colors.map(x => hex6(x.c)), cur: [i, j], wait: k, lastIn: null, num: 1,
+  const injR = injPel(p.id), R = {t: p.teams.map(t => t.filter(id => !injR.includes(id))), n: p.colors.map(x => x.n), c: p.colors.map(x => hex6(x.c)), cur: [i, j], wait: k, lastIn: null, num: 1,
     mins: Math.max(1, Number(c.mins) || 10), goals: c.gon ? Math.max(1, Number(c.goals) || 2) : 0, tie: c.tie, gk: fx, end: null};
   const base = {linha: null, gid: N.gid, gname: N.g.name, pid: p.id, mode: N.g.record_mode || 'completo', counts: true, alarm: null, info, shift: shiftOf(p)};
   N.live = rodMatch(base, R); saveLive(); pushQ({t: 'm', row: liveRow()}); goLive();
@@ -1715,7 +1821,25 @@ function matchText(p) {
     L.push(t + (e.kind === 'gol' ? '⚽ ' + (e.member_id ? nameOf(e.member_id, p) : p[e.side === 'a' ? 'name_a' : 'name_b']) + (e.assist_id ? ' (assist. ' + nameOf(e.assist_id, p) + ')' : '') : e.kind === 'gc' ? '↩️ ' + nameOf(e.member_id, p) + ' (gol contra)' : '🧤 ' + nameOf(e.member_id, p) + ' (defesa)')); }); }
   return L.join('\n');
 }
-function estTab() {
+function estTab() { const h = estTab0(); return isAdm() && !N.mid ? h + absBoard() : h; }
+// Quadro de faltas e desistências depois do prazo (só administradores)
+function absBoard() {
+  const A = N.abs || [], yNow = spDay(Date.now()).slice(0, 4);
+  const yrs = [...new Set(A.map(x => spDay(x.starts_at).slice(0, 4)).concat([yNow]))].sort().reverse();
+  const ay = yrs.includes(N.ay) ? N.ay : yNow, am = N.am || '';
+  const rows = A.filter(x => { const d = spDay(x.starts_at); return d.slice(0, 4) === ay && (!am || d.slice(5, 7) === am); });
+  const per = {};
+  rows.forEach(x => { const r = per[x.member_id] || (per[x.member_id] = {id: x.member_id, f: [], d: []}); r[x.kind === 'falta' ? 'f' : 'd'].push(x.starts_at); });
+  const L = Object.values(per).sort((a, b) => (b.f.length + b.d.length) - (a.f.length + a.d.length) || b.f.length - a.f.length || nameOf(a.id).localeCompare(nameOf(b.id), 'pt-BR'));
+  const dts = a => a.sort().map(t => spDay(t).slice(8, 10) + '/' + spDay(t).slice(5, 7)).join(', ');
+  const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  return `<details class="absb" style="margin-top:18px" ${dk('absb', false)}><summary><b>🚩 Faltas e desistências</b> <small>(só administradores)</small></summary>
+    <div class="row" style="margin:8px 0"><select data-np="absy" aria-label="Ano" style="width:auto">${yrs.map(y => `<option ${y === ay ? 'selected' : ''}>${y}</option>`).join('')}</select>
+    <select data-np="absm" aria-label="Mês" class="sp"><option value="">Ano inteiro</option>${MES.map((m, i) => { const v = String(i + 1).padStart(2, '0'); return `<option value="${v}" ${v === am ? 'selected' : ''}>${m}</option>`; }).join('')}</select></div>
+    ${L.length ? `<div style="overflow-x:auto"><table><tr><th>Jogador</th><th>Faltas</th><th>Desistências</th></tr>${L.map(r => `<tr><td><b>${esc(nameOf(r.id))}</b>${r.f.length ? `<br><small>Faltas: ${dts(r.f)}</small>` : ''}${r.d.length ? `<br><small>Desistências: ${dts(r.d)}</small>` : ''}</td><td>${r.f.length}</td><td>${r.d.length}</td></tr>`).join('')}</table></div>` : '<p class="mut">Nenhuma falta ou desistência neste período.</p>'}
+    <small>Falta: estava confirmado e não foi (marcada pelo administrador). Desistência: saiu da lista depois do prazo. A etiqueta em Jogadores conta só as faltas do ano.</small></details>`;
+}
+function estTab0() {
   const adm = isAdm();
   if (N.mid) { const p = N.parts.find(x => x.id === N.mid); if (p) return matchDetail(p); N.mid = null; }
   const done = N.parts.filter(p => p.status === 'encerrada');
@@ -1910,7 +2034,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '2C.6',
+  ver: '2C.7',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,
@@ -1931,6 +2055,9 @@ document.addEventListener('change', e => {
   if (t.dataset && t.dataset.np === 'pushk') { const k = t.dataset.k, on = t.checked; run(() => setPushPref(k, on)); }
   if (t.dataset && t.dataset.np === 'fmes') { N.fmes = t.value; N.fx = null; draw(); }
   if (t.dataset && t.dataset.np === 'pmf') { N.pmf = t.value; N.plim = 5; draw(); }
+  if (t.dataset && t.dataset.np === 'swinj') { N.lsw = Object.assign({}, N.lsw, {inj: t.checked}); return; }
+  if (t.dataset && t.dataset.np === 'absy') { N.ay = t.value; draw(); }
+  if (t.dataset && t.dataset.np === 'absm') { N.am = t.value; draw(); }
   if (t.dataset && t.dataset.np === 'rkp') { if (N.rk === 'mes') N.rm = t.value; else N.ry = t.value; draw(); }
   if (t.dataset && t.dataset.np === 'rdm') rodCfg().mins = Number(t.value) || 10;
   if (t.dataset && t.dataset.np === 'rdg') rodCfg().goals = Number(t.value) || 2;

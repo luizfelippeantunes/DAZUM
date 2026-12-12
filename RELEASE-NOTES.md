@@ -3,7 +3,7 @@
 Documento oficial de funções e versões do app. **Atualizado a cada nova versão**: a parte 1 sempre descreve o app como ele está hoje, e a parte 2 ganha uma entrada nova no topo.
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 
-**Versão atual: 2C.6 (11/12/2026)**
+**Versão atual: 2C.7 (11/12/2026)**
 
 ---
 
@@ -23,18 +23,19 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 - Escudo, nome e tipo do grupo: Society, Campo ou Futsal. O campinho muda conforme o tipo: grama sintética preta ou verde no Society (o grupo escolhe; preta por padrão), grama natural no Campo e quadra no Futsal (que também usa o termo "quadra").
 - Posições de acordo com o tipo do grupo: Futsal (GK, FIXO, ALA, PIVÔ), Society (GK, ZAG, ALA, MEI, ATA) e Campo (GK, LAT, ZAG, VOL, MEI, ATA). Ao trocar o tipo, o app converte as posições e mostra quem mudou.
 - Jogadores organizados em Mensalistas, Avulsos, Goleiros de aluguel e Inativos.
+- Para os administradores: etiqueta com as faltas do ano ao lado do nome, as datas de faltas e desistências na edição do jogador, e o quadro "Faltas e desistências" no Ranking, com filtro por mês e ano e histórico de todos os anos.
 - Foto do jogador no grupo definida pelo administrador (ex.: com o uniforme do time), inclusive para quem ainda não tem conta; ela continua depois que o jogador cria a conta.
 
 ### Lista de presença
 - Uma pelada em andamento por vez: criada automaticamente pela agenda do grupo na hora em que a lista abre, ou à mão pelo administrador (inclusive com data passada, para registrar um jogo que já aconteceu).
 - Enquanto a lista da próxima não abre, a aba Pelada mostra a data do próximo jogo e quando a lista abre.
-- O administrador encerra a pelada depois de registrar pelo menos uma partida; se esquecer, o app encerra sozinho quando chega a hora de abrir a lista da próxima. Pelada marcada à mão que ainda não aconteceu nunca é encerrada sozinha.
+- O administrador encerra a pelada depois de registrar pelo menos uma partida; se esquecer, o app encerra sozinho quando chega a hora de abrir a lista da próxima. Pelada marcada à mão só é encerrada sozinha 4 horas depois do horário marcado, e nunca durante uma partida ao vivo.
 - Sua resposta em destaque (DENTRO, LISTA DE ESPERA, FORA ou SEM RESPOSTA), com a opção de mudar logo abaixo.
 - Agenda do grupo com abertura e prazo da lista, vagas de linha e de goleiro.
 - Mensalista em dia entra direto; avulso fica na espera até um administrador liberar a vaga.
 - Lista de espera que anda sozinha para mensalistas, desistências (com aviso quando é depois do prazo) e faltas.
 - Administrador adiciona um avulso direto na pelada (nome, posição e nota de 0,5 em 0,5), que já fica cadastrado no grupo.
-- Peladas extras, edição e cancelamento com motivo.
+- Peladas extras, edição e cancelamento com motivo. Pelada encerrada não tem mais edição: mostra o resultado de cada partida, com link para os lances (o administrador corrige por lá).
 
 ### Sorteio e times
 - Aba Sorteio, que aparece enquanto há pelada em andamento: o início das partidas fica em destaque no topo, e logo abaixo vêm o sorteio e os times.
@@ -47,7 +48,8 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 
 ### Partida ao vivo
 - Placar, gols, assistências e trocas, funcionando mesmo sem internet.
-- Cronômetro com alarme de fim de tempo e aviso de quem sai e quem entra.
+- Cronômetro com alarme: um quadro na cor de cada time, com quem sai. Se na hora sair outro jogador, "Saiu outro?" no próprio aviso corrige, e quem ficou em campo continua como o próximo a sair.
+- Troca antecipada (lesão, cansaço): botão "Troca" em cada time que tem banco; a fila das próximas trocas se ajusta a quem realmente está em campo. Quem sai machucado não volta mais naquela pelada (dá para marcar que voltou a jogar).
 - Acompanhamento ao vivo por quem não está registrando.
 - Rodízio com 3 times: quem ganha fica e o terceiro entra; cada partida acaba pelo tempo ou por número de gols, com regra de desempate e sorteio pelo app quando não há como desempatar. O app mostra o time na espera, avisa quem sai e já prepara a próxima partida.
 - Correção e inclusão de lances depois do jogo, e amistosos que não contam no ranking.
@@ -59,6 +61,7 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 
 ### Financeiro (opcional por grupo)
 - Mensalidades, jogos avulsos, goleiro de aluguel e campo gerados sozinhos.
+- Isenção de mensalidade por período, com motivo que só tesoureiros e administradores veem (ex.: quem lava o uniforme).
 - "Já paguei" pelo PIX do grupo, com botão para copiar a chave e confirmação do tesoureiro.
 - Caixa do grupo com entradas, despesas e extrato; os jogadores veem o saldo se o grupo permitir.
 - Acompanhamento por mês e situação de cada jogador.
@@ -68,6 +71,31 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 ---
 
 ## 2. Histórico de versões
+
+### 2C.7 · 11/12/2026
+**Novidades**
+- Troca antecipada no ao vivo: botão "🔁 Troca" embaixo de cada time (só aparece quando o time tem alguém no banco). Toque em quem saiu e em quem entrou. A ordem do sorteio continua a mesma, mas as próximas trocas passam a seguir quem realmente está em campo: sai quem está jogando há mais tempo e entra quem está fora há mais tempo.
+- "Saiu outro?" no aviso do alarme: quando, na hora da troca, sai um jogador diferente do previsto (ex.: alguém cansado pede para sair), toque em "Saiu outro?" e escolha quem saiu de verdade. Quem estava previsto continua em campo como o próximo a sair.
+- "Saiu machucado": o jogador sai da fila e não aparece mais nas partidas seguintes daquela pelada. Se ele voltar, toque em "voltou a jogar".
+- Quadro "Faltas e desistências" no Ranking, só para administradores: quem faltou e quem desistiu depois do prazo, com as datas, filtro por mês e ano e histórico de todos os anos. As datas também aparecem na edição de cada jogador.
+- Isenção de mensalidade no Financeiro: escolha o mensalista, o período (com ou sem data para acabar) e o motivo. Nos meses do período ele não recebe a mensalidade, e as que estiverem em aberto são canceladas. O motivo só aparece para tesoureiros e administradores; o jogador vê apenas que está isento.
+
+**Melhorias**
+- Alarme das trocas: um quadro na cor de cada time, só com quem sai (em vermelho), sem o número da ordem.
+- Pelada encerrada mostra cada partida com link para os lances; o administrador edita por lá.
+- A etiqueta de faltas em Jogadores conta só as faltas do ano.
+
+**Mudanças**
+- Pelada encerrada não tem mais o botão "Editar esta pelada" (nem a opção de reabrir). Correções são feitas nas partidas.
+
+**Correções**
+- O alarme mostrava "1 minutos de jogo".
+
+### 2C.6.1 · 11/12/2026
+**Melhorias**
+- Pelada marcada à mão só é encerrada sozinha 4 horas depois do horário marcado (antes eram 2 horas), igual à pelada da agenda.
+- Nenhuma pelada é encerrada sozinha enquanto houver uma partida ao vivo nela.
+- Ajuste só no banco de dados: o app continua mostrando "versão 2C.6" no rodapé.
 
 ### 2C.6 · 11/12/2026
 **Novidades**
