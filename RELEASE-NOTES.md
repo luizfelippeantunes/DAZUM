@@ -3,7 +3,7 @@
 Documento oficial de funções e versões do app. **Atualizado a cada nova versão**: a parte 1 sempre descreve o app como ele está hoje, e a parte 2 ganha uma entrada nova no topo.
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 
-**Versão atual: 2C.9.1 (14/12/2026)**
+**Versão atual: 2C.10 (14/12/2026)**
 
 ---
 
@@ -36,6 +36,7 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 - Lista de espera que anda sozinha para mensalistas, desistências (com aviso quando é depois do prazo) e faltas.
 - Administrador adiciona um avulso direto na pelada (nome, posição e nota de 0,5 em 0,5), que já fica cadastrado no grupo.
 - Peladas extras, edição e cancelamento com motivo. Pelada encerrada não tem mais edição: mostra o resultado de cada partida, com link para os lances (o administrador corrige por lá).
+- A aba Pelada mostra sempre a pelada atual: a que está em andamento ou, se não houver, a última encerrada com o resultado. As anteriores ficam em "Peladas anteriores", lá embaixo, só para consulta.
 
 ### Sorteio e times
 - Aba Sorteio, que aparece enquanto há pelada em andamento: o início das partidas fica em destaque no topo, e logo abaixo vêm o sorteio e os times.
@@ -52,7 +53,7 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 - Embaixo do placar, só a próxima troca de cada time (quem sai e quando); a ordem completa fica em "Ver ordem".
 - Troca antecipada (lesão, cansaço): botão "Troca" em cada time que tem banco, que abre uma janela para escolher quem saiu (e quem entrou, se houver mais de um no banco); a fila das próximas trocas se ajusta a quem realmente está em campo. Quem sai machucado não volta mais naquela pelada (dá para marcar que voltou a jogar).
 - Acompanhamento ao vivo por quem não está registrando.
-- Rodízio com 3 times: quem ganha fica e o terceiro entra; cada partida acaba pelo tempo ou por número de gols, com regra de desempate e sorteio pelo app quando não há como desempatar. O app mostra o time na espera, avisa quem sai e já prepara a próxima partida.
+- Rodízio com 3 times: quem ganha fica e o terceiro entra; cada partida acaba pelo tempo ou por número de gols, com regra de desempate e sorteio pelo app quando não há como desempatar. O app mostra o time na espera, avisa quem sai e já prepara a próxima partida. Ao encerrar o rodízio, aparece o resumo com a classificação (pontos, vitórias, empates, derrotas e gols) e o campeão.
 - Correção e inclusão de lances depois do jogo, e amistosos que não contam no ranking.
 
 ### Ranking e estatísticas
@@ -67,12 +68,26 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 - Caixa do grupo com entradas, despesas e extrato; os jogadores veem o saldo se o grupo permitir.
 - Acompanhamento por mês, com os jogadores separados em Mensalistas, Avulsos e Outros, e filtro Em aberto / Quitados / Todos. Em "Tudo em aberto", quem deve mais de um mês aparece com o número de meses.
 - Multas opcionais: por atraso, por desistência depois do prazo e por falta (só mensalistas).
+- Mensalidade que vence antes da pelada: o mensalista vê um alerta ao confirmar; se no dia do jogo ainda estiver em aberto, ele recebe um aviso, os administradores recebem a lista e a etiqueta "mensalidade atrasada" aparece na lista da pelada (ninguém sai da lista automaticamente).
 - Pagamento antecipado do avulso (opcional por grupo): a cobrança do jogo é gerada quando o administrador libera a vaga, e a vaga só fica garantida com o pagamento confirmado.
 - Avisos de vencimento, de atraso e de pagamento confirmado.
 
 ---
 
 ## 2. Histórico de versões
+
+### 2C.10 · 14/12/2026
+**Novidades**
+- Resumo do rodízio com 3 times: ao encerrar, aparece a classificação de cada time (pontos, jogos, vitórias, empates, derrotas e gols) e o campeão. Vitória vale 3 pontos e empate 1; o desempate é por vitórias, saldo de gols e gols marcados. Embaixo, a lista das partidas com os placares.
+- Mensalidade que vence antes da pelada (vale a data do vencimento e a data da pelada, não a abertura da lista):
+  - quem confirma antes do vencimento vê o alerta "Sua mensalidade vence em DD/MM, antes da pelada", com o botão "Pagar agora";
+  - se no dia da pelada a mensalidade ainda estiver em aberto, às 8h o jogador recebe um aviso para pagar antes do jogo, e os administradores recebem a lista dos confirmados nessa situação;
+  - na lista da pelada, administradores e tesoureiros veem a etiqueta "mensalidade atrasada" ao lado do nome;
+  - ninguém sai da lista sozinho: o administrador decide caso a caso.
+
+**Mudanças**
+- A aba Pelada não tem mais o seletor de peladas. Ela mostra sempre a pelada atual: a que está em andamento ou, se não houver, a última encerrada com o resultado (junto com o aviso de quando a próxima lista abre).
+- As peladas antigas ficam em "📜 Peladas anteriores", recolhido lá embaixo. Tocar numa delas abre só para consulta (lista e partidas, sem edição), com o botão "Voltar para a pelada atual". Correções de partidas continuam pelo histórico no Ranking.
 
 ### 2C.9.1 · 14/12/2026
 **Melhorias**
