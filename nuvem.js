@@ -50,6 +50,7 @@ st.textContent = `.avi{width:44px;height:44px;border-radius:50%;object-fit:cover
 .gbtn-g{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fff;color:#1f1f1f;border:1px solid #dadce0;font-weight:700}
 .note{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:10px 0;color:var(--mut);font-size:14px}.err{color:var(--b);font-weight:600}
 .mrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font-weight:400;padding:10px 12px}.mrow .sp b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.libb{display:block;width:100%;margin:-4px 0 8px;padding:8px;border:1px dashed #16a34a;background:transparent;color:#16a34a;font-weight:700;border-radius:12px}
 .nxo{color:#dc2626;font-weight:700}
 .fgh{font-size:14px;margin:14px 0 6px;display:flex;justify-content:space-between;color:var(--mut)}
 .afo{display:block;margin:6px auto 0;font-size:14px;color:var(--mut,#64748b)}.afp{margin-top:8px;color:var(--tx,#111)}.afp small{color:inherit!important;letter-spacing:0!important;font-weight:600!important;margin-bottom:4px}.afp .chip{margin:3px}
@@ -408,9 +409,11 @@ function pelTab() {
   const after = now >= st;
   const row = (r, i, m0) => {
     const m = m0 || by(r.member_id), pos = (r && r.position) || m.position, open = adm && N.pa === m.id, falta = N.falP[N.pid + '|' + m.id];
-    const b = `${bd(pos)}${r && r.kind === 'avulso' && m.mensalista ? bd('aguarda liberação', 'st-wait') : (r ? r.kind === 'avulso' : !m.mensalista) ? bd('avulso') : ''}${r && r.status === 'confirmado' && r.hold_until ? bd('reservado · paga até ' + hhmm(r.hold_until), 'st-wait') : ''}${r && r.late_cancel ? bd('desistiu após o prazo', 'st-late') : ''}${adm && falta ? bd('faltou', 'st-late') : ''}${adm && N.fal[m.id] && !falta ? bd(N.fal[m.id] + (N.fal[m.id] > 1 ? ' faltas' : ' falta')) : ''}`;
+    const b = `${bd(pos)}${r && r.kind === 'avulso' && m.mensalista ? (r.status === 'espera' ? bd('aguarda liberação', 'st-wait') : r.status === 'confirmado' ? bd('liberado', 'st-ok') : '') : (r ? r.kind === 'avulso' : !m.mensalista) ? bd('avulso') : ''}${r && r.status === 'confirmado' && r.hold_until ? bd('reservado · paga até ' + hhmm(r.hold_until), 'st-wait') : ''}${r && r.late_cancel ? bd('desistiu após o prazo', 'st-late') : ''}${adm && falta ? bd('faltou', 'st-late') : ''}${adm && N.fal[m.id] && !falta ? bd(N.fal[m.id] + (N.fal[m.id] > 1 ? ' faltas' : ' falta')) : ''}`;
     const inner = `${i ? `<span class="num">${i}</span>` : ''}${avatar(memPhoto(m), m.display_name)}<span class="sp"><b>${esc(m.display_name)}${bdTag(m.id)}</b><span class="bdg">${b}</span></span>${adm ? '<span class="mut">⋯</span>' : ''}`;
     let out = adm ? `<button class="card prow" style="width:100%;text-align:left;font-weight:400" data-a="n:pa" data-id="${m.id}">${inner}</button>` : `<div class="card prow">${inner}</div>`;
+    // atalho para o administrador liberar quem está na espera aguardando liberação (avulso, mensalista atrasado ou inativo)
+    if (adm && !open && r && r.status === 'espera' && r.kind === 'avulso' && p.status === 'ativa') out += `<button class="libb" data-a="n:pset" data-id="${m.id}" data-v="confirmado">✔ Liberar vaga de ${esc(m.display_name)}</button>`;
     if (open) out += `<div class="apanel" data-sc="pa-${m.id}">${[['confirmado', 'Confirmar'], ['espera', 'Espera'], ['fora', 'Fora'], ['limpar', 'Sem resposta']].map(([k, l]) => `<button class="${r && r.status === k ? 'pri' : ''}" data-a="n:pset" data-id="${m.id}" data-v="${k}">${l}</button>`).join('')}
       ${r ? `<select data-np="pos" data-id="${m.id}" aria-label="Posição nesta pelada">${posList().map(o => `<option ${pos === o ? 'selected' : ''}>${o}</option>`).join('')}</select>` : ''}
       ${after && r && r.status === 'confirmado' && !N.parts.some(x => x.pelada_id === N.pid) ? `<button class="${falta ? 'dng on' : 'dng'}" data-a="n:pfalta" data-id="${m.id}">${falta ? 'Faltou ✓' : 'Marcar falta'}</button>` : ''}</div>`;
@@ -782,6 +785,7 @@ async function act(a, el) {
     case 'pset': return run(async () => {
       const r = await N.sb.rpc('admin_presence', {p_pelada: N.pid, p_member: d.id, p_status: d.v, p_position: null}); if (r.error) throw r.error;
       N.pa = null; await loadPres();
+      if (d.v === 'confirmado') { const x = N.pres.find(y => y.member_id === d.id); if (x && x.status === 'confirmado') toast(x.hold_until ? 'Vaga reservada: aguardando pagamento até ' + hhmm(x.hold_until) : 'Vaga liberada: ' + memName(d.id) + ' está dentro'); }
     });
     case 'pfalta': return run(async () => {
       const on = !N.falP[N.pid + '|' + d.id];
@@ -2078,7 +2082,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '2C.9',
+  ver: '2C.9.1',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,

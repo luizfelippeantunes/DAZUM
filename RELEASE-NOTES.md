@@ -3,7 +3,7 @@
 Documento oficial de funções e versões do app. **Atualizado a cada nova versão**: a parte 1 sempre descreve o app como ele está hoje, e a parte 2 ganha uma entrada nova no topo.
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 
-**Versão atual: 2C.9 (14/12/2026)**
+**Versão atual: 2C.9.1 (14/12/2026)**
 
 ---
 
@@ -32,7 +32,7 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 - O administrador encerra a pelada depois de registrar pelo menos uma partida; se esquecer, o app encerra sozinho quando chega a hora de abrir a lista da próxima. Pelada marcada à mão só é encerrada sozinha 4 horas depois do horário marcado, e nunca durante uma partida ao vivo.
 - Sua resposta em destaque (DENTRO, LISTA DE ESPERA, FORA ou SEM RESPOSTA), com a opção de mudar logo abaixo.
 - Agenda do grupo com abertura e prazo da lista, vagas de linha e de goleiro.
-- Mensalista em dia entra direto; avulso fica na espera até um administrador liberar a vaga. Nos grupos com pagamento antecipado, o avulso liberado fica "Reservado · aguardando pagamento" por 1 hora e só entra de vez (e no sorteio) quando o pagamento é confirmado.
+- Mensalista em dia entra direto; avulso (e mensalista atrasado ou inativo) fica na espera até um administrador liberar a vaga, pelo botão "✔ Liberar vaga" logo abaixo do nome. Nos grupos com pagamento antecipado, o avulso liberado fica "Reservado · aguardando pagamento" por 1 hora e só entra de vez (e no sorteio) quando o pagamento é confirmado.
 - Lista de espera que anda sozinha para mensalistas, desistências (com aviso quando é depois do prazo) e faltas.
 - Administrador adiciona um avulso direto na pelada (nome, posição e nota de 0,5 em 0,5), que já fica cadastrado no grupo.
 - Peladas extras, edição e cancelamento com motivo. Pelada encerrada não tem mais edição: mostra o resultado de cada partida, com link para os lances (o administrador corrige por lá).
@@ -73,6 +73,14 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 ---
 
 ## 2. Histórico de versões
+
+### 2C.9.1 · 14/12/2026
+**Melhorias**
+- Na lista de espera, quem aguarda liberação (avulso, mensalista atrasado ou inativo) tem o botão "✔ Liberar vaga" logo abaixo do nome, só para administradores. Antes, a liberação ficava escondida no menu ⋯ do jogador (opção Confirmar), que continua funcionando. Serve também para liberar quem combinou o pagamento com o tesoureiro.
+- Ao liberar, o app avisa se a vaga ficou garantida ou reservada aguardando pagamento.
+
+**Correções**
+- Mensalista atrasado já liberado continuava com a etiqueta "aguarda liberação" na lista de confirmados. Agora aparece "liberado".
 
 ### 2C.9 · 14/12/2026
 **Novidades**
