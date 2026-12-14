@@ -389,7 +389,7 @@ function pelTab0() {
   const played = N.parts.filter(x => x.pelada_id === p.id && x.status === 'encerrada');
   if (p.status === 'encerrada') return h + `<div class="card pcard"><div class="big2">${esc(whenLong(p.starts_at))}</div><small>${esc(N.g.field_type)}</small><div class="phase">✅ Pelada encerrada${p.auto_closed ? ' <small>(automaticamente)</small>' : ''}</div>
     ${played.length ? played.sort((a, b) => new Date(a.started_at) - new Date(b.started_at)).map(x => { const [a, b] = score(N.evs[x.id]); return `<button class="card pmatch" data-a="n:pmdet" data-id="${x.id}"><span class="sp"><span style="color:${x.color_a}">●</span> ${esc(x.name_a)} <b>${a} × ${b}</b> ${esc(x.name_b)} <span style="color:${x.color_b}">●</span></span>${x.counts ? '' : bd('amistoso')}<span aria-hidden="true">›</span></button>`; }).join('') : '<small>Nenhuma partida registrada.</small>'}
-    ${played.length ? `<small style="display:block;margin-top:8px">Toque numa partida para ver os lances${adm ? ' e editar' : ''}.</small>` : ''}</div>`;
+    ${played.length ? `<small style="display:block;margin-top:8px">Toque numa partida para ver os lances${adm ? ' e editar' : ''}.</small>` : ''}${rodBtns(p.id)}</div>`;
   const phase = now < op ? `🔒 A lista abre ${whenShort(p.opens_at)} (em ${until(p.opens_at)})` : now <= cl ? `✅ Lista aberta · confirmações até ${whenShort(p.closes_at)}` : now < st ? `⏰ Prazo de confirmação encerrado` : played.length ? `🏁 Pelada realizada · ${played.length} ${played.length > 1 ? 'partidas' : 'partida'}` : `⚽ Hora do jogo`;
   const by = id => N.mem.find(m => m.id === id) || {display_name: '?', position: 'MEI'};
   const conf = N.pres.filter(r => r.status === 'confirmado').sort((a, b) => new Date(a.queued_at) - new Date(b.queued_at));
@@ -445,6 +445,7 @@ function pelTab0() {
     <div class="sp"><label for="av-r" style="margin-top:0">Nota</label><select id="av-r">${[1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map(v => `<option value="${v}" ${v === 3 ? 'selected' : ''}>${String(v).replace('.', ',')}</option>`).join('')}</select></div></div>
     <button class="pri" style="width:100%;margin-top:10px" data-a="n:avadd">Adicionar e confirmar</button></div></details>`;
   if (p.teams && (adm || p.teams_published)) h += `<button class="card gbtn" data-a="n:tab" data-v="sor"><span class="sp"><b>🎲 ${p.teams_published ? 'Times sorteados' : 'Times sorteados (ainda não publicados)'}</b><br><small>${adm ? 'Sorteio, publicação e início das partidas na aba Sorteio.' : 'Veja os times na aba Sorteio.'}</small></span><span class="mut">›</span></button>`;
+  if (!N.live || N.live.pid !== p.id || !N.live.rod) h += rodBtns(p.id);
   if (adm && played.length) h += `<button class="${N.pecf ? 'dng on' : ''}" style="width:100%;margin-top:12px" data-a="n:pend">${N.pecf ? 'Toque de novo para encerrar a pelada' : '🏁 Encerrar pelada'}</button><small>Encerre depois de registrar todas as partidas. A lista fecha e a próxima pelada pode ser criada.</small>`;
   else if (adm && after && p.status === 'ativa') h += '<small style="display:block;margin-top:12px">O botão "Encerrar pelada" aparece depois da primeira partida registrada. Sem jogo, use Editar esta pelada para cancelar ou excluir.</small>';
   if (adm && after) h += `<p><small>Faltas: marque no histórico da partida (aba Ranking → partida → Faltas). As faltas ficam no histórico do jogador (só administradores veem) e não geram cobrança de avulso${N.fin && N.fin.cfg && N.fin.cfg.absence_fee_on ? '; para mensalistas, geram a multa por falta' : ''}.</small></p>`;
@@ -889,6 +890,9 @@ async function act(a, el) {
     case 'hist': N.ro = true; N.pid = d.id; N.pa = null; N.pform = null; window.scrollTo(0, 0); return run(loadPres);
     case 'histx': N.ro = false; N.pid = curPelId(); N.pa = null; window.scrollTo(0, 0); return run(loadPres);
     case 'rsumx': N.rsum = null; return draw();
+    case 'rsumsh': if (N.rsum) rodShare(N.rsum, false); return;
+    case 'rsumdl': if (N.rsum) rodShare(N.rsum, true); return;
+    case 'rsumo': { const S = rodsOf(N.pid)[+d.v]; if (S) { N.rsum = S; draw(); } return; }
     case 'fview': N.fview = d.v; return draw();
     case 'exadd': { const v = id => (($('#' + id) || {}).value || '').trim(), m = v('ex-m'), st = v('ex-s'), en = v('ex-e'), rs = v('ex-r');
       if (!m) return toast('Escolha o jogador'); if (!/^\d{4}-\d{2}$/.test(st)) return toast('Escolha o mês de início'); if (en && en < st) return toast('O fim não pode ser antes do início'); if (!rs) return toast('Escreva o motivo');
@@ -1706,7 +1710,7 @@ function rodMatch(base, R) {
 function startRod(p) {
   if (N.live && N.live.status !== 'fim') { toast('Já existe uma partida em andamento neste aparelho'); return goLive(); }
   const c = rodCfg(), [i, j] = c.first.split('-').map(Number), k = [0, 1, 2].find(x => x !== i && x !== j), fx = fixedGk(p);
-  const info = {nm: {}, ps: {}, ord: {}};
+  const info = {nm: {}, ps: {}, ord: {}, rod: uuid4()};
   [...p.teams.flat(), ...(fx || [])].forEach(id => { info.nm[id] = nameOf(id); info.ps[id] = posOf(id); });
   const injR = injPel(p.id), R = {t: p.teams.map(t => t.filter(id => !injR.includes(id))), n: p.colors.map(x => x.n), c: p.colors.map(x => hex6(x.c)), cur: [i, j], wait: k, lastIn: null, num: 1,
     mins: Math.max(1, Number(c.mins) || 10), goals: c.gon ? Math.max(1, Number(c.goals) || 2) : 0, tie: c.tie, gk: fx, end: null};
@@ -1741,6 +1745,53 @@ function rodWaitHtml(L) {
   ${R.gk ? `<small>🧤 Goleiros fixos: ${esc(nm(R.gk[0]))} (lado ${esc(L.na)}) e ${esc(nm(R.gk[1]))} (lado ${esc(L.nb)}).</small>` : ''}`;
 }
 // Resumo do rodízio: classificação (3 pontos por vitória, 1 por empate) e campeão
+// Rodízios de uma pelada, montados a partir das partidas salvas (ficam registrados para sempre).
+// Partidas marcadas com info.rod formam cada rodízio; peladas antigas sem a marca: todas as partidas, se houver 3 ou mais times.
+function rodsOf(pid) {
+  const P = N.parts.filter(x => x.pelada_id === pid && x.status === 'encerrada' && x.counts !== false).sort((a, b) => new Date(a.started_at) - new Date(b.started_at));
+  const by = {}; P.forEach(x => { const k = x.info && x.info.rod; if (k) (by[k] = by[k] || []).push(x); });
+  let G = Object.values(by);
+  if (!G.length && new Set(P.flatMap(x => [x.name_a, x.name_b])).size >= 3) G = [P];
+  return G.map(L => { const n = [], c = [], ix = (nm, cl) => { let k = n.indexOf(nm); if (k < 0) { n.push(nm); c.push(cl); k = n.length - 1; } return k; };
+    const res = L.map(x => { const [ga, gb] = score(N.evs[x.id]); return {i: ix(x.name_a, x.color_a), j: ix(x.name_b, x.color_b), ga, gb}; });
+    return n.length >= 3 ? {n, c, res, pid} : null; }).filter(Boolean);
+}
+function rodChampion(S) { const T = rodTable(S); const top = T.filter(x => x.p === T[0].p && x.v === T[0].v && x.sg === T[0].sg && x.gp === T[0].gp); return top; }
+function rodBtns(pid) { return rodsOf(pid).map((S, k) => { const top = rodChampion(S);
+  return `<button class="card pmatch" data-a="n:rsumo" data-v="${k}"><span class="sp">🏆 <b>Rodízio${rodsOf(pid).length > 1 ? ' ' + (k + 1) : ''}: ${top.length === 1 ? 'campeão ' + esc(top[0].n) : 'empate no topo'}</b><br><small>${S.res.length} partidas · toque para ver a classificação</small></span><span aria-hidden="true">›</span></button>`; }).join(''); }
+// Imagem do resumo do rodízio (para baixar ou compartilhar)
+async function drawRodSum(S) {
+  const T = rodTable(S), top = rodChampion(S), W = 1080, rowH = 74, H = 420 + T.length * rowH + 60 + S.res.length * 44 + 90;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  g.fillStyle = '#0f172a'; g.fillRect(0, 0, W, H);
+  const pl = N.pel.find(x => x.id === S.pid);
+  g.textAlign = 'center'; g.fillStyle = '#94a3b8'; g.font = '600 34px Inter, system-ui, sans-serif';
+  g.fillText(((N.g && N.g.name) || 'DAZUM') + (pl ? ' · ' + whenShort(pl.starts_at) : ''), W / 2, 70);
+  g.font = '110px system-ui'; g.fillText('🏆', W / 2, 200);
+  g.fillStyle = '#fbbf24'; g.font = '800 58px Inter, system-ui, sans-serif';
+  g.fillText(top.length === 1 ? 'Campeão: ' + top[0].n : 'Empate: ' + top.map(x => x.n).join(' e '), W / 2, 290);
+  g.fillStyle = '#94a3b8'; g.font = '500 30px Inter, system-ui, sans-serif'; g.fillText('Rodízio · ' + S.res.length + ' partidas', W / 2, 340);
+  const cols = [[80, 'left', ''], [150, 'left', 'Time'], [560, 'center', 'P'], [640, 'center', 'J'], [720, 'center', 'V'], [800, 'center', 'E'], [880, 'center', 'D'], [1030, 'right', 'Gols']];
+  let y = 400; g.font = '700 28px Inter, system-ui, sans-serif'; g.fillStyle = '#64748b'; cols.forEach(([x, a, t]) => { g.textAlign = a; g.fillText(t, x, y); });
+  T.forEach((x, i) => { y += rowH; if (top.includes(x)) { g.fillStyle = 'rgba(251,191,36,.15)'; g.fillRect(50, y - 50, W - 100, rowH - 6); }
+    g.fillStyle = x.c; g.beginPath(); g.arc(165, y - 12, 16, 0, 7); g.fill();
+    g.fillStyle = '#f8fafc'; g.font = '700 36px Inter, system-ui, sans-serif'; g.textAlign = 'left'; g.fillText((i + 1) + 'º', 80, y); g.fillText(x.n, 196, y);
+    g.textAlign = 'center'; g.font = '800 38px Inter, system-ui, sans-serif'; g.fillText(String(x.p), 560, y); g.font = '500 36px Inter, system-ui, sans-serif';
+    [[640, x.j], [720, x.v], [800, x.e], [880, x.d]].forEach(([cx, v]) => g.fillText(String(v), cx, y)); g.textAlign = 'right'; g.fillText(x.gp + ':' + x.gc, 1030, y); });
+  y += 80; g.textAlign = 'left'; g.fillStyle = '#94a3b8'; g.font = '700 30px Inter, system-ui, sans-serif'; g.fillText('Partidas', 80, y);
+  g.font = '500 30px Inter, system-ui, sans-serif'; g.fillStyle = '#e2e8f0';
+  S.res.forEach((r, k) => { y += 44; g.fillText((k + 1) + '. ' + S.n[r.i] + '  ' + r.ga + ' × ' + r.gb + '  ' + S.n[r.j], 80, y); });
+  g.textAlign = 'center'; g.fillStyle = '#475569'; g.font = '500 26px Inter, system-ui, sans-serif'; g.fillText('Vitória 3 pts · empate 1 · DAZUM', W / 2, H - 36);
+  return await new Promise(r => cv.toBlob(r, 'image/png'));
+}
+const rodText = S => { const T = rodTable(S), top = rodChampion(S); return `🏆 ${top.length === 1 ? 'Campeão: ' + top[0].n : 'Empate no topo: ' + top.map(x => x.n).join(' e ')}\n` + T.map((x, i) => `${i + 1}º ${x.n} · ${x.p} pts (${x.v}V ${x.e}E ${x.d}D, gols ${x.gp}:${x.gc})`).join('\n'); };
+async function rodShare(S, down) {
+  let blob; try { blob = await drawRodSum(S); } catch (e) { return toast('Não foi possível gerar a imagem'); }
+  const pl = N.pel.find(x => x.id === S.pid), file = new File([blob], 'rodizio-' + (pl ? spParts(pl.starts_at).d : 'pelada') + '.png', {type: 'image/png'});
+  if (!down && navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file], text: rodText(S)}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  if (!down) copyText(rodText(S)); toast(down ? 'Imagem baixada' : 'Imagem baixada. A classificação foi copiada para colar no WhatsApp.');
+}
 function rodTable(S) {
   const T = S.n.map((n, k) => ({k, n, c: S.c[k], j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0}));
   S.res.forEach(r => { const A = T[r.i], B = T[r.j]; A.j++; B.j++; A.gp += r.ga; A.gc += r.gb; B.gp += r.gb; B.gc += r.ga;
@@ -1758,7 +1809,9 @@ function rodSumHtml() {
     ${T.map((x, i) => `<tr${top.includes(x) ? ' class="win"' : ''}><td>${i + 1}º</td><td style="text-align:left"><span style="color:${x.c}">●</span> ${esc(x.n)}</td><td><b>${x.p}</b></td><td>${x.j}</td><td>${x.v}</td><td>${x.e}</td><td>${x.d}</td><td>${x.gp}:${x.gc}</td></tr>`).join('')}</table></div>
     <details style="text-align:left;margin-top:10px"><summary><small>Partidas</small></summary>${S.res.map((r, k) => `<div><small>${k + 1}. ${esc(S.n[r.i])} <b>${r.ga} × ${r.gb}</b> ${esc(S.n[r.j])}</small></div>`).join('')}</details>
     <small style="display:block;margin-top:8px">Vitória vale 3 pontos e empate 1. Desempate: vitórias, saldo de gols e gols marcados.</small>
-    <button class="pri" style="width:100%;margin-top:12px" data-a="n:rsumx">Fechar</button></div></div>`;
+    <div class="row" style="margin-top:12px"><button class="sp" data-a="n:rsumsh">📤 Compartilhar</button><button class="sp" data-a="n:rsumdl">⬇️ Baixar imagem</button></div>
+    <small style="display:block;margin-top:6px">A classificação fica guardada na pelada: dá para abrir de novo depois.</small>
+    <button class="pri" style="width:100%;margin-top:10px" data-a="n:rsumx">Fechar</button></div></div>`;
 }
 function rodAct(a, d) {
   const L = N.live, R = L && L.rod; if (!R) return;
@@ -1776,7 +1829,7 @@ function rodAct(a, d) {
     case 'rstop': {
       if (!L.rcf) { L.rcf = true; break; }
       if (L.start) pushQ({t: 'm', row: liveRow({status: 'encerrada', ended_at: lnow(L.endAt)})}); else pushQ({t: 'dm', id: L.id});
-      { const sc1 = score(L.ev), res = (R.res || []).concat(L.start ? [{i: R.cur[0], j: R.cur[1], ga: sc1[0], gb: sc1[1]}] : []); if (res.length) N.rsum = {n: R.n.slice(), c: R.c.slice(), res}; }
+      { const sc1 = score(L.ev), res = (R.res || []).concat(L.start ? [{i: R.cur[0], j: R.cur[1], ga: sc1[0], gb: sc1[1]}] : []); if (res.length) N.rsum = {n: R.n.slice(), c: R.c.slice(), res, pid: L.pid}; }
       toast('Rodízio encerrado: ' + R.num + (R.num > 1 ? ' partidas' : ' partida')); N.live = null; saveLive(); try { N.wl && N.wl.release(); } catch (e) {}
       return leaveLive(true, L.gid); }
   }
@@ -2127,7 +2180,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '2C.10',
+  ver: '1.14.0',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,

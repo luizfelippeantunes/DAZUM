@@ -2,8 +2,9 @@
 
 Documento oficial de funções e versões do app. **Atualizado a cada nova versão**: a parte 1 sempre descreve o app como ele está hoje, e a parte 2 ganha uma entrada nova no topo.
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
+Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = este app na nuvem, 2 = futuro app nas lojas), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 2C.10 (14/12/2026)**
+**Versão atual: 1.14.0 (14/12/2026)**
 
 ---
 
@@ -53,7 +54,7 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 - Embaixo do placar, só a próxima troca de cada time (quem sai e quando); a ordem completa fica em "Ver ordem".
 - Troca antecipada (lesão, cansaço): botão "Troca" em cada time que tem banco, que abre uma janela para escolher quem saiu (e quem entrou, se houver mais de um no banco); a fila das próximas trocas se ajusta a quem realmente está em campo. Quem sai machucado não volta mais naquela pelada (dá para marcar que voltou a jogar).
 - Acompanhamento ao vivo por quem não está registrando.
-- Rodízio com 3 times: quem ganha fica e o terceiro entra; cada partida acaba pelo tempo ou por número de gols, com regra de desempate e sorteio pelo app quando não há como desempatar. O app mostra o time na espera, avisa quem sai e já prepara a próxima partida. Ao encerrar o rodízio, aparece o resumo com a classificação (pontos, vitórias, empates, derrotas e gols) e o campeão.
+- Rodízio com 3 times: quem ganha fica e o terceiro entra; cada partida acaba pelo tempo ou por número de gols, com regra de desempate e sorteio pelo app quando não há como desempatar. O app mostra o time na espera, avisa quem sai e já prepara a próxima partida. Ao encerrar o rodízio, aparece o resumo com a classificação (pontos, vitórias, empates, derrotas e gols) e o campeão, com imagem para compartilhar ou baixar. A classificação fica guardada na pelada e pode ser aberta de novo.
 - Correção e inclusão de lances depois do jogo, e amistosos que não contam no ranking.
 
 ### Ranking e estatísticas
@@ -76,7 +77,15 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 
 ## 2. Histórico de versões
 
-### 2C.10 · 14/12/2026
+### 1.14.0 · 14/12/2026
+**Novidades**
+- Resumo do rodízio com botões "📤 Compartilhar" e "⬇️ Baixar imagem": a imagem traz o campeão, a classificação e as partidas; ao compartilhar, a classificação também vai em texto.
+- A classificação do rodízio fica guardada na pelada: na aba Pelada (em andamento ou encerrada, e também em "Peladas anteriores") aparece "🏆 Rodízio: campeão …"; tocando, o resumo abre de novo. Vale também para peladas com 3 times jogadas antes desta versão.
+
+**Mudanças**
+- Nova numeração das versões (MAJOR.MINOR.PATCH). Esta é a 1.14.0; a anterior, 2C.10, passa a ser a 1.13.0. O histórico abaixo mostra os dois números.
+
+### 1.13.0 (2C.10) · 14/12/2026
 **Novidades**
 - Resumo do rodízio com 3 times: ao encerrar, aparece a classificação de cada time (pontos, jogos, vitórias, empates, derrotas e gols) e o campeão. Vitória vale 3 pontos e empate 1; o desempate é por vitórias, saldo de gols e gols marcados. Embaixo, a lista das partidas com os placares.
 - Mensalidade que vence antes da pelada (vale a data do vencimento e a data da pelada, não a abertura da lista):
@@ -89,7 +98,7 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 - A aba Pelada não tem mais o seletor de peladas. Ela mostra sempre a pelada atual: a que está em andamento ou, se não houver, a última encerrada com o resultado (junto com o aviso de quando a próxima lista abre).
 - As peladas antigas ficam em "📜 Peladas anteriores", recolhido lá embaixo. Tocar numa delas abre só para consulta (lista e partidas, sem edição), com o botão "Voltar para a pelada atual". Correções de partidas continuam pelo histórico no Ranking.
 
-### 2C.9.1 · 14/12/2026
+### 1.12.1 (2C.9.1) · 14/12/2026
 **Melhorias**
 - Na lista de espera, quem aguarda liberação (avulso, mensalista atrasado ou inativo) tem o botão "✔ Liberar vaga" logo abaixo do nome, só para administradores. Antes, a liberação ficava escondida no menu ⋯ do jogador (opção Confirmar), que continua funcionando. Serve também para liberar quem combinou o pagamento com o tesoureiro.
 - Ao liberar, o app avisa se a vaga ficou garantida ou reservada aguardando pagamento.
@@ -97,7 +106,7 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 **Correções**
 - Mensalista atrasado já liberado continuava com a etiqueta "aguarda liberação" na lista de confirmados. Agora aparece "liberado".
 
-### 2C.9 · 14/12/2026
+### 1.12.0 (2C.9) · 14/12/2026
 **Novidades**
 - Multa por falta, só para mensalistas (Financeiro → Configurações → Multas). É lançada quando um administrador marca a falta e sai se a falta for desmarcada. O tesoureiro pode cancelar se a falta for justificada.
 - Pagamento antecipado do avulso (Financeiro → Configurações → Jogos, desligado por padrão). O avulso continua na espera até um administrador liberar. Ao ser liberado:
@@ -109,7 +118,7 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
   - enquanto estiver reservado, ele fica fora do sorteio;
   - se pagar e faltar, o pagamento fica com o grupo.
 
-### 2C.8 · 14/12/2026
+### 1.11.0 (2C.8) · 14/12/2026
 **Melhorias**
 - Alarme de trocas aceita minutos e segundos (ex.: 8:30). Em Ajustes → Partida, escreva "8" para 8 minutos ou "8:30" para 8 minutos e meio.
 - Ao vivo mais limpo: embaixo do placar fica só a próxima troca de cada time (quem sai e o horário). A ordem completa abre no botão "Ver ordem" de cada time.
@@ -119,7 +128,7 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 **Correções**
 - No celular, com todas as abas, a última ("Ajustes") ficava cortada. Agora, quando as abas não cabem, a barra desliza para o lado (com um esmaecido na ponta indicando que tem mais) e a aba aberta fica sempre visível.
 
-### 2C.7 · 11/12/2026
+### 1.10.0 (2C.7) · 11/12/2026
 **Novidades**
 - Troca antecipada no ao vivo: botão "🔁 Troca" embaixo de cada time (só aparece quando o time tem alguém no banco). Toque em quem saiu e em quem entrou. A ordem do sorteio continua a mesma, mas as próximas trocas passam a seguir quem realmente está em campo: sai quem está jogando há mais tempo e entra quem está fora há mais tempo.
 - "Saiu outro?" no aviso do alarme: quando, na hora da troca, sai um jogador diferente do previsto (ex.: alguém cansado pede para sair), toque em "Saiu outro?" e escolha quem saiu de verdade. Quem estava previsto continua em campo como o próximo a sair.
@@ -138,13 +147,13 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 **Correções**
 - O alarme mostrava "1 minutos de jogo".
 
-### 2C.6.1 · 11/12/2026
+### 1.9.1 (2C.6.1) · 11/12/2026
 **Melhorias**
 - Pelada marcada à mão só é encerrada sozinha 4 horas depois do horário marcado (antes eram 2 horas), igual à pelada da agenda.
 - Nenhuma pelada é encerrada sozinha enquanto houver uma partida ao vivo nela.
 - Ajuste só no banco de dados: o app continua mostrando "versão 2C.6" no rodapé.
 
-### 2C.6 · 11/12/2026
+### 1.9.0 (2C.6) · 11/12/2026
 **Novidades**
 - Data de nascimento no perfil (opcional). Os colegas de grupo veem só o dia e o mês; o ano não aparece para ninguém.
 - No mês do aniversário, aparece 🎂 com o dia ao lado do nome do jogador em todas as telas (ex.: "LiPe 🎂 21/12").
@@ -156,7 +165,7 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 - Na atualização, peladas automáticas criadas antes da hora e ainda sem nenhuma resposta são removidas; elas voltam sozinhas quando a lista abrir.
 - Pelada marcada à mão que ainda não aconteceu nunca é encerrada sozinha.
 
-### 2C.5 · 11/12/2026
+### 1.8.0 (2C.5) · 11/12/2026
 **Novidades**
 - Nova aba Sorteio: o botão de iniciar a partida fica em destaque no topo e só é liberado depois do sorteio. O sorteio e os times ficam logo abaixo.
 - Botão "Publicar times": até lá, só os administradores veem os times; ao publicar, todos veem e quem está confirmado recebe um aviso.
@@ -179,7 +188,7 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 - Ao trocar o tipo do grupo, as posições são convertidas automaticamente (ex.: do Society para o Futsal, ZAG vira FIXO, MEI vira ALA e ATA vira PIVÔ), e o app mostra a lista de quem mudou. Grupos que já são de Futsal ou Campo têm as posições convertidas na atualização.
 - A posição do perfil vira só uma sugestão: ao entrar num grupo, ela é convertida para as posições daquele tipo.
 
-### 2C.4 · 10/12/2026
+### 1.7.0 (2C.4) · 10/12/2026
 **Novidades**
 - Rodízio com 3 times: antes de começar, escolha a duração de cada partida, se também acaba com um número de gols, a regra de empate ("fica quem acabou de entrar" ou "fica quem marcou primeiro") e o primeiro jogo.
 - No ao vivo, o time na espera aparece embaixo. Ao fim de cada partida, o app mostra o placar, quem sai e a próxima partida, que já fica pronta com o cronômetro zerado.
@@ -192,7 +201,7 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 **Mudanças**
 - Com 2 goleiros confirmados, o sorteio aceita 2 times (um goleiro em cada) ou 3 times (goleiros fixos).
 
-### 2C.3 · 10/12/2026
+### 1.6.0 (2C.3) · 10/12/2026
 **Novidades**
 - Adicionar avulso direto na pelada, só com nome, posição e nota (padrão 3); ele entra confirmado e fica cadastrado como avulso.
 - Administrador define a foto do jogador no grupo, inclusive para quem não tem conta; essa foto fica no lugar da foto do perfil.
@@ -211,7 +220,7 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 - Tocar em dois jogadores do mesmo time não reorganiza mais as trocas; o app avisa para escolher jogadores de times diferentes.
 - O sorteio não coloca mais dois goleiros no mesmo time.
 
-### 2C.2 · 10/12/2026
+### 1.5.0 (2C.2) · 10/12/2026
 **Novidades**
 - Escolha dos tipos de notificação no Perfil, separados por função.
 - Financeiro com filtro por mês: resumo, situação de cada jogador, contas a pagar e extrato do mês.
@@ -228,11 +237,11 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 **Correções**
 - A lista de mensalistas inativos na pelada não fecha mais ao tocar num jogador.
 
-### 2C.1 · 10/12/2026
+### 1.4.1 (2C.1) · 10/12/2026
 **Melhorias**
 - As abas do grupo mostram em vermelho o número de pendências.
 
-### 2C · 10/12/2026
+### 1.4.0 (2C) · 10/12/2026
 **Novidades**
 - Financeiro do grupo, opcional: mensalidades, avulsos, goleiro de aluguel, campo e caixa.
 - "Já paguei" com PIX do grupo e confirmação do tesoureiro.
@@ -243,18 +252,18 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 - Quem está com pagamento atrasado ou inativo fica na espera até a liberação de um administrador.
 - O app passa a funcionar só com conta; foram retirados o uso sem conta, as peladas salvas no aparelho, o backup e as importações do app antigo.
 
-### 2B.3
+### 1.3.0 (2B.3)
 **Novidades**
 - Notificações no celular.
 
-### 2B
+### 1.2.0 (2B)
 **Novidades**
 - Sorteio, campinho com imagem para compartilhar, partida ao vivo sem internet, ranking e estatísticas.
 
-### 2A
+### 1.1.0 (2A)
 **Novidades**
 - Agenda e lista de presença com espera, desistências e faltas.
 
-### 1
+### 1.0.0 (1)
 **Novidades**
 - Contas, perfil, grupos, convites e papéis.
