@@ -50,6 +50,8 @@ st.textContent = `.avi{width:44px;height:44px;border-radius:50%;object-fit:cover
 .gbtn-g{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fff;color:#1f1f1f;border:1px solid #dadce0;font-weight:700}
 .note{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:10px 0;color:var(--mut);font-size:14px}.err{color:var(--b);font-weight:600}
 .mrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font-weight:400;padding:10px 12px}.mrow .sp b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nxo{color:#dc2626;font-weight:700}
+.fgh{font-size:14px;margin:14px 0 6px;display:flex;justify-content:space-between;color:var(--mut)}
 .afo{display:block;margin:6px auto 0;font-size:14px;color:var(--mut,#64748b)}.afp{margin-top:8px;color:var(--tx,#111)}.afp small{color:inherit!important;letter-spacing:0!important;font-weight:600!important;margin-bottom:4px}.afp .chip{margin:3px}
 .altr{display:flex;gap:10px;margin-top:6px}.alt{flex:1;min-width:0;border:3px solid var(--tc);border-radius:14px;overflow:hidden;background:var(--card)}.altn{font-weight:800;padding:6px 8px}.alo{padding:8px;color:#dc2626}.alo small{display:block;font-weight:800;letter-spacing:.06em;color:#dc2626}.alo b{display:block;font-size:22px;line-height:1.2;word-break:break-word}
 .swb{width:100%;margin-top:8px;font-weight:700;border:none}.swp{margin-top:8px;padding:8px;border:1px dashed var(--bd);border-radius:12px}.lnk{background:none;border:none;padding:0;color:var(--b);text-decoration:underline;font-size:inherit;min-height:0}
@@ -57,7 +59,7 @@ st.textContent = `.avi{width:44px;height:44px;border-radius:50%;object-fit:cover
 .bday{font-size:.82em;font-weight:700;color:#f59e0b;white-space:nowrap;margin-left:4px}.fpn .bday{display:block;margin:0;font-size:10px}
 .bdg{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}.lnk{word-break:break-all;font-size:13px;color:var(--mut)}
 .wa{color:var(--pri);font-weight:700;text-decoration:none;font-size:14px}
-.tabs .ti{position:relative}[data-sc]{scroll-margin:90px 0 24px}[data-sc]:focus{outline:none}
+.tabs button{min-width:0;overflow:hidden}.tabs .tl{white-space:nowrap;max-width:100%}.tabs.t6 button,.tabs.t7 button{font-size:11px;padding:7px 1px}.tabs.t7 .ti{font-size:17px}.tabs.tsc{overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent)}.tabs.tsc::-webkit-scrollbar{display:none}.tabs.tsc button{flex:0 0 auto;min-width:58px;padding:7px 8px;overflow:visible}.tabs .ti{position:relative}[data-sc]{scroll-margin:90px 0 24px}[data-sc]:focus{outline:none}
 .log.scr{max-height:390px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--bd);border-radius:12px;padding:0 10px;background:var(--card)}
 .field.tall{aspect-ratio:9/16}.field.tall .fpi{width:44px;height:44px}.field.tall .fp{gap:8px}.field.halfonly.tall{aspect-ratio:9/8}.field.quadra,.field.tf-quadra{background:linear-gradient(180deg,#2b6cb0,#245d99)}
 .field.tf-preto{background:repeating-linear-gradient(180deg,#232625 0 10%,#1c1f1e 10% 20%)}
@@ -335,7 +337,7 @@ function cfgTab() {
   <h2>Partida e sorteio</h2><div class="card">
   <label for="rm-m" style="margin-top:0">Registro das partidas</label><select id="rm-m" data-nd="rm">${Object.keys(MODE).map(k => `<option value="${k}" ${f.rm === k ? 'selected' : ''}>${MODE[k]}</option>`).join('')}</select>
   <small>Só placar: cronômetro e um botão de gol por time. As estatísticas seguem o modo (sem artilharia e garçom no "só placar"). Dá para trocar numa partida específica antes de iniciar.</small>
-  <label for="rm-al">Alarme a cada (minutos)</label><input type="text" id="rm-al" inputmode="numeric" placeholder="sem alarme" value="${esc(f.al == null ? '' : f.al)}" data-nd="al"><small>Toca um aviso sonoro (e vibra no Android) a cada intervalo, até encerrar a partida. No iPhone, deixe o aparelho fora do modo silencioso.</small>
+  <label for="rm-al">Alarme a cada (minutos ou minutos:segundos)</label><input type="text" id="rm-al" inputmode="decimal" placeholder="ex.: 8 ou 8:30 (vazio = sem alarme)" value="${esc(f.al == null ? '' : f.al)}" data-nd="al"><small>Toca um aviso sonoro (e vibra no Android) a cada intervalo, até encerrar a partida. No iPhone, deixe o aparelho fora do modo silencioso.</small>
   <label>Cores padrão dos times</label><div class="row">${[0, 1, 2].map(i => `<div class="sp"><small>Time ${i + 1}</small><select data-nd="dc${i}" aria-label="Cor do time ${i + 1}">${COLORS.map((c, k) => `<option value="${k}" ${String(f['dc' + i]) === String(k) ? 'selected' : ''}>${c.n}</option>`).join('')}</select></div>`).join('')}</div>
   <label style="display:flex;gap:10px;align-items:center;font-weight:400;margin-top:12px"><input type="checkbox" ${f.oh ? 'checked' : ''} data-nd="oh"> Evitar repetir os times dos últimos 5 jogos</label>
   <label style="display:flex;gap:10px;align-items:center;font-weight:400;margin-top:8px"><input type="checkbox" ${f.oo ? 'checked' : ''} data-nd="oo"> Numerar a ordem de trocas</label>
@@ -392,8 +394,9 @@ function pelTab() {
   if (me && now < st + 6 * 3600e3) {
     const r = N.pres.find(x => x.member_id === me.id), s0 = r ? r.status : null, locked = now < op && !adm, closed = now > cl && !adm;
     const pos = esp.findIndex(x => x.member_id === me.id) + 1;
-    const S = s0 === 'confirmado' ? ['DENTRO', 'in', '✔'] : s0 === 'espera' ? ['LISTA DE ESPERA', 'wait', '⏳'] : s0 === 'fora' ? ['FORA', 'out', '✖'] : ['SEM RESPOSTA', 'none', '•'];
-    const det = s0 === 'confirmado' ? 'Sua vaga está garantida.' : s0 === 'espera' ? `Você é o ${pos}º da espera.${me.mensalista && r.kind === 'mensalista' ? ' Se abrir vaga, você entra automaticamente.' : me.mensalista ? ' Um administrador precisa liberar a sua vaga' + (me.status === 'inativo' ? ' (seu cadastro está inativo).' : ' (mensalidade em atraso).') : ' Avulsos são liberados por um administrador.'}` : s0 === 'fora' ? 'Você avisou que não vai.' : 'Você ainda não respondeu.';
+    const hold = s0 === 'confirmado' && r.hold_until, chP = hold && N.fin ? N.fin.ch.find(x => x.member_id === me.id && x.ref === 'jogo:' + p.id) : null, payP = chP && N.fin.pay.some(x => x.charge_id === chP.id && x.status === 'pendente');
+    const S = hold ? ['RESERVADO', 'wait', '💰'] : s0 === 'confirmado' ? ['DENTRO', 'in', '✔'] : s0 === 'espera' ? ['LISTA DE ESPERA', 'wait', '⏳'] : s0 === 'fora' ? ['FORA', 'out', '✖'] : ['SEM RESPOSTA', 'none', '•'];
+    const det = hold ? (payP ? 'Pagamento informado. A vaga fica garantida quando o tesoureiro confirmar.' : `Pague ${chP ? brl(Number(chP.amount) - Number(chP.paid || 0)) : 'o jogo'} pelo PIX do grupo até ${hhmm(r.hold_until)} e toque em "Já paguei" no Financeiro. Sem pagamento, a vaga é liberada.`) + (payP ? '' : ` <button class="pri" style="margin-top:8px;width:100%" data-a="n:tab" data-v="fin">💰 Pagar agora</button>`) : s0 === 'confirmado' ? 'Sua vaga está garantida.' : s0 === 'espera' ? `Você é o ${pos}º da espera.${me.mensalista && r.kind === 'mensalista' ? ' Se abrir vaga, você entra automaticamente.' : me.mensalista ? ' Um administrador precisa liberar a sua vaga' + (me.status === 'inativo' ? ' (seu cadastro está inativo).' : ' (mensalidade em atraso).') : ' Avulsos são liberados por um administrador.'}` : s0 === 'fora' ? 'Você avisou que não vai.' : 'Você ainda não respondeu.';
     h += `<div class="mystat ${S[1]}"><small>Sua resposta</small><b>${S[2]} ${S[0]}</b><span>${det}</span></div><div class="me2"><small>Mudar resposta:</small>` +
       (s0 === 'confirmado' || s0 === 'espera' ? `<button class="dng" data-a="n:pno">${s0 === 'espera' ? 'Sair da espera' : 'Não vou mais'}</button>`
         : `<button data-a="n:pyes" ${locked || closed ? 'disabled' : ''}>✔ Vou jogar</button>${s0 === 'fora' ? '' : `<button data-a="n:pno" ${locked ? 'disabled' : ''}>✖ Não vou</button>`}`) + `</div>` +
@@ -405,7 +408,7 @@ function pelTab() {
   const after = now >= st;
   const row = (r, i, m0) => {
     const m = m0 || by(r.member_id), pos = (r && r.position) || m.position, open = adm && N.pa === m.id, falta = N.falP[N.pid + '|' + m.id];
-    const b = `${bd(pos)}${r && r.kind === 'avulso' && m.mensalista ? bd('aguarda liberação', 'st-wait') : (r ? r.kind === 'avulso' : !m.mensalista) ? bd('avulso') : ''}${r && r.late_cancel ? bd('desistiu após o prazo', 'st-late') : ''}${adm && falta ? bd('faltou', 'st-late') : ''}${adm && N.fal[m.id] && !falta ? bd(N.fal[m.id] + (N.fal[m.id] > 1 ? ' faltas' : ' falta')) : ''}`;
+    const b = `${bd(pos)}${r && r.kind === 'avulso' && m.mensalista ? bd('aguarda liberação', 'st-wait') : (r ? r.kind === 'avulso' : !m.mensalista) ? bd('avulso') : ''}${r && r.status === 'confirmado' && r.hold_until ? bd('reservado · paga até ' + hhmm(r.hold_until), 'st-wait') : ''}${r && r.late_cancel ? bd('desistiu após o prazo', 'st-late') : ''}${adm && falta ? bd('faltou', 'st-late') : ''}${adm && N.fal[m.id] && !falta ? bd(N.fal[m.id] + (N.fal[m.id] > 1 ? ' faltas' : ' falta')) : ''}`;
     const inner = `${i ? `<span class="num">${i}</span>` : ''}${avatar(memPhoto(m), m.display_name)}<span class="sp"><b>${esc(m.display_name)}${bdTag(m.id)}</b><span class="bdg">${b}</span></span>${adm ? '<span class="mut">⋯</span>' : ''}`;
     let out = adm ? `<button class="card prow" style="width:100%;text-align:left;font-weight:400" data-a="n:pa" data-id="${m.id}">${inner}</button>` : `<div class="card prow">${inner}</div>`;
     if (open) out += `<div class="apanel" data-sc="pa-${m.id}">${[['confirmado', 'Confirmar'], ['espera', 'Espera'], ['fora', 'Fora'], ['limpar', 'Sem resposta']].map(([k, l]) => `<button class="${r && r.status === k ? 'pri' : ''}" data-a="n:pset" data-id="${m.id}" data-v="${k}">${l}</button>`).join('')}
@@ -427,7 +430,7 @@ function pelTab() {
   if (p.teams && (adm || p.teams_published)) h += `<button class="card gbtn" data-a="n:tab" data-v="sor"><span class="sp"><b>🎲 ${p.teams_published ? 'Times sorteados' : 'Times sorteados (ainda não publicados)'}</b><br><small>${adm ? 'Sorteio, publicação e início das partidas na aba Sorteio.' : 'Veja os times na aba Sorteio.'}</small></span><span class="mut">›</span></button>`;
   if (adm && played.length) h += `<button class="${N.pecf ? 'dng on' : ''}" style="width:100%;margin-top:12px" data-a="n:pend">${N.pecf ? 'Toque de novo para encerrar a pelada' : '🏁 Encerrar pelada'}</button><small>Encerre depois de registrar todas as partidas. A lista fecha e a próxima pelada pode ser criada.</small>`;
   else if (adm && after && p.status === 'ativa') h += '<small style="display:block;margin-top:12px">O botão "Encerrar pelada" aparece depois da primeira partida registrada. Sem jogo, use Editar esta pelada para cancelar ou excluir.</small>';
-  if (adm && after) h += `<p><small>Faltas: marque no histórico da partida (aba Ranking → partida → Faltas). As faltas ficam no histórico do jogador (só administradores veem) e não geram cobrança de avulso.</small></p>`;
+  if (adm && after) h += `<p><small>Faltas: marque no histórico da partida (aba Ranking → partida → Faltas). As faltas ficam no histórico do jogador (só administradores veem) e não geram cobrança de avulso${N.fin && N.fin.cfg && N.fin.cfg.absence_fee_on ? '; para mensalistas, geram a multa por falta' : ''}.</small></p>`;
   if (N.warn) h += `<div class="ov"><div class="box"><h2 style="margin-top:0">Desistir depois do prazo?</h2><p>O prazo de confirmação desta pelada já terminou. A desistência agora pode gerar punição, conforme as regras do grupo.</p><p><b>Antes de confirmar, avise alguém da diretoria.</b> Os administradores serão notificados da sua desistência.</p><div class="row"><button class="sp" data-a="n:warnx">Voltar</button><button class="sp dng on" data-a="n:pnook">Confirmar desistência</button></div></div></div>`;
   return h;
 }
@@ -438,7 +441,7 @@ function grupoView() {
   if (!g) return head('Carregando…', 'home') + '<main><p class="mut">Carregando o grupo…</p></main>';
   const t = tabs.find(x => x[0] === N.tab) ? N.tab : 'pel';
   return `<header><button class="ib" data-a="n:home" aria-label="Voltar">‹</button>${crest(g.crest_path, g.name, 1)}<h1>${esc(g.name)}</h1><span class="badge" style="background:transparent;color:#cfd8d3;border-color:rgba(255,255,255,.25)">${esc(ROLE[myRole()] || '')}</span></header><main>` +
-    `<div class="tabs">${tabs.map(([k, i, l]) => `<button class="${t === k ? 'on' : ''}" data-a="n:tab" data-v="${k}"><span class="ti">${i}${cnt[k] ? `<b class="tcnt">${cnt[k] > 99 ? '99+' : cnt[k]}</b>` : ''}</span>${l}</button>`).join('')}</div>` +
+    `<div class="tabs t${tabs.length}">${tabs.map(([k, i, l]) => `<button class="${t === k ? 'on' : ''}" data-a="n:tab" data-v="${k}"><span class="ti">${i}${cnt[k] ? `<b class="tcnt">${cnt[k] > 99 ? '99+' : cnt[k]}</b>` : ''}</span><span class="tl">${l}</span></button>`).join('')}</div>` +
     (t === 'conv' ? convTab() : t === 'cfg' ? cfgTab() : t === 'fin' ? finTab() : t === 'jog' ? jogTab() : t === 'est' ? estTab() : t === 'sor' ? sorTab() : pelTab()) + '</main>';
 }
 
@@ -456,7 +459,7 @@ const finView = () => finOn() && (myRole() === 'admin' || myRole() === 'tesourei
 const left = c => Math.round((Number(c.amount) - Number(c.paid)) * 100) / 100;
 const late = c => c.status === 'aberta' && c.due_date < today();
 const myMember = () => N.mem.find(m => m.user_id === N.uid);
-const FINF = ['mensal', 'venc_day', 'gk_pays', 'gk_mensal', 'inactive_mode', 'inactive_avulso', 'avulso', 'aluguel', 'campo', 'campo_venc', 'late_fee_on', 'late_fee_kind', 'late_fee', 'cancel_fee_on', 'cancel_fee', 'pix_key', 'pix_name'];
+const FINF = ['mensal', 'venc_day', 'gk_pays', 'gk_mensal', 'inactive_mode', 'inactive_avulso', 'avulso', 'aluguel', 'campo', 'campo_venc', 'late_fee_on', 'late_fee_kind', 'late_fee', 'cancel_fee_on', 'cancel_fee', 'absence_fee_on', 'absence_fee', 'avulso_prepay', 'pix_key', 'pix_name'];
 
 async function loadFin() {
   if (!finOn()) { N.fin = null; return; }
@@ -477,7 +480,7 @@ async function loadFin() {
   if (!N.fx) setFinCfg();
 }
 function setFinCfg() {
-  const c = (N.fin && N.fin.cfg) || {}, NUM = ['mensal', 'gk_mensal', 'avulso', 'aluguel', 'campo', 'late_fee', 'cancel_fee'];
+  const c = (N.fin && N.fin.cfg) || {}, NUM = ['mensal', 'gk_mensal', 'avulso', 'aluguel', 'campo', 'late_fee', 'cancel_fee', 'absence_fee'];
   N.fe = {}; FINF.forEach(k => N.fe[k] = NUM.includes(k) ? (Number(c[k]) ? Number(c[k]).toFixed(2).replace('.', ',') : '') : typeof c[k] === 'boolean' ? c[k] : c[k] == null ? '' : String(c[k]));
   N.fe.inactive_mode = N.fe.inactive_mode || 'metade'; N.fe.late_fee_kind = N.fe.late_fee_kind || 'fixo';
   N.fe0 = JSON.stringify(N.fe);
@@ -502,6 +505,13 @@ function chargeRow(c, mgr, own) {
   return h;
 }
 
+// Lista do financeiro separada em Mensalistas, Avulsos e Outros (ex-jogadores, goleiro de aluguel)
+function finGroups(P, cmp, row, val) {
+  const kindOf = id => { const m = N.mem.find(x => x.id === id); return !m || !['ativo', 'inativo'].includes(m.status) ? 'o' : m.mensalista ? 'm' : m.aluguel ? 'o' : 'a'; };
+  return [['m', 'Mensalistas'], ['a', 'Avulsos'], ['o', 'Outros']].map(([k, l]) => { const G = P.filter(x => kindOf(x.id) === k).sort(cmp); if (!G.length) return '';
+    const tot = G.reduce((s, x) => s + val(x), 0);
+    return `<h3 class="fgh">${l} · ${G.length}${tot > 0.001 ? ` <span class="neg">${brl(tot)}</span>` : ''}</h3>${G.map(row).join('')}`; }).join('');
+}
 const mmY = k => k ? k.slice(5, 7) + '/' + k.slice(0, 4) : '';
 // Isenção de mensalidade: período e motivo (só tesoureiros e administradores veem)
 function exemptHtml(mgr) {
@@ -564,8 +574,12 @@ function finTab() {
     if (!cin.length) h += '<p class="mut">Nenhuma cobrança de jogador neste mês.</p>';
     else {
       const by = {}; cin.forEach(x => (by[x.member_id || '-'] = by[x.member_id || '-'] || []).push(x));
-      h += Object.keys(by).sort((a, b) => memName(a).localeCompare(memName(b), 'pt-BR')).map(id => { const L = by[id].sort((a, b) => a.due_date.localeCompare(b.due_date)), ab = L.filter(x => x.status === 'aberta'), t = sum(ab, left), lt = ab.some(late), all = devAll[id] || 0;
-        return `<details class="fgrp" ${dk('fg-' + fm + id, false)}><summary><span class="sp"><b>${esc(memName(id))}</b> ${ab.length ? (lt ? bd('atrasado', 'st-late') : bd('em aberto', 'st-wait')) : bd('pago', 'st-ok')}${all > t + 0.001 ? '<br><small>Total em aberto: ' + brl(all) + '</small>' : ''}</span><b>${brl(ab.length ? t : sum(L, x => Number(x.amount)))}</b></summary>${L.map(x => chargeRow(x, mgr)).join('')}</details>`; }).join('');
+      const P = Object.keys(by).map(id => { const L = by[id].sort((a, b) => a.due_date.localeCompare(b.due_date)), ab = L.filter(x => x.status === 'aberta'); return {id, L, ab, t: sum(ab, left), lt: ab.some(late), all: devAll[id] || 0}; });
+      const fv = N.fview || 'aberto', nOpen = P.filter(x => x.ab.length).length, nPaid = P.length - nOpen;
+      h += `<div class="chips" style="margin:4px 0 8px">${[['aberto', 'Em aberto · ' + nOpen], ['quitado', 'Quitados · ' + nPaid], ['todos', 'Todos · ' + P.length]].map(([k, l]) => `<button class="chip ${fv === k ? 'on' : ''}" data-a="n:fview" data-v="${k}">${l}</button>`).join('')}</div>`;
+      const vis = P.filter(x => fv === 'todos' || (fv === 'aberto' ? x.ab.length : !x.ab.length));
+      const row = ({id, L, ab, t, lt, all}) => { return `<details class="fgrp" ${dk('fg-' + fm + id, false)}><summary><span class="sp"><b>${esc(memName(id))}</b> ${ab.length ? (lt ? bd('atrasado', 'st-late') : bd('em aberto', 'st-wait')) : bd('pago', 'st-ok')}${all > t + 0.001 ? '<br><small>Total em aberto: ' + brl(all) + '</small>' : ''}</span><b>${brl(ab.length ? t : sum(L, x => Number(x.amount)))}</b></summary>${L.map(x => chargeRow(x, mgr)).join('')}</details>`; ; };
+      h += vis.length ? finGroups(vis, (x, y) => (y.lt - x.lt) || memName(x.id).localeCompare(memName(y.id), 'pt-BR'), row, x => x.t) : `<p class="mut">${fv === 'aberto' ? 'Ninguém em aberto neste mês. 👏' : 'Ninguém quitou neste mês ainda.'}</p>`;
     }
     const isM = (F.ex || []).filter(x => x.start_month <= fm && (!x.end_month || x.end_month >= fm));
     if (isM.length) h += `<p><small>🎽 Isentos da mensalidade neste mês: ${isM.map(x => esc(memName(x.member_id))).join(', ')}</small></p>`;
@@ -577,8 +591,9 @@ function finTab() {
     if (!rin.length) h += '<p class="mut">Ninguém devendo. 👏</p>';
     else {
       const by = {}; rin.forEach(x => (by[x.member_id || '-'] = by[x.member_id || '-'] || []).push(x));
-      h += Object.keys(by).sort((a, b) => memName(a).localeCompare(memName(b), 'pt-BR')).map(id => { const L = by[id].sort((a, b) => a.due_date.localeCompare(b.due_date)), t = L.reduce((s, x) => s + left(x), 0), lt = L.some(late);
-        return `<details class="fgrp" ${dk('fg-all' + id, false)}><summary><span class="sp"><b>${esc(memName(id))}</b>${lt ? ' ' + bd('atrasado', 'st-late') : ''}</span><b>${brl(t)}</b></summary>${L.map(x => chargeRow(x, mgr)).join('')}</details>`; }).join('');
+      const P = Object.keys(by).map(id => { const L = by[id].sort((a, b) => a.due_date.localeCompare(b.due_date)); return {id, L, t: L.reduce((s, x) => s + left(x), 0), lt: L.some(late)}; });
+      h += finGroups(P, (x, y) => (y.lt - x.lt) || (y.t - x.t), ({id, L, t, lt}) => { const ms = new Set(L.map(x => (x.due_date || '').slice(0, 7))).size;
+        return `<details class="fgrp" ${dk('fg-all' + id, false)}><summary><span class="sp"><b>${esc(memName(id))}</b>${lt ? ' ' + bd('atrasado', 'st-late') : ''}${ms > 1 ? `<br><small>${ms} meses em aberto</small>` : ''}</span><b>${brl(t)}</b></summary>${L.map(x => chargeRow(x, mgr)).join('')}</details>`; }, x => x.t);
     }
     h += `<h2>A pagar · ${brl(totOut)}</h2>` + (rout.length ? rout.sort((a, b) => a.due_date.localeCompare(b.due_date)).map(x => chargeRow(x, mgr)).join('') : '<p class="mut">Nada a pagar.</p>');
   }
@@ -610,12 +625,15 @@ function finCfgHtml(mgr) {
   ${e.inactive_mode === 'metade' ? chk('inactive_avulso', 'Cobrar o jogo avulso quando o inativo jogar') : ''}
   <small>A cobrança do mês é gerada no dia 1º. Se o tipo ou a situação do jogador mudar antes do pagamento, o valor se ajusta sozinho; quem deixa de ser mensalista ou sai do grupo sem ter pago não fica devendo.</small>
   <h3>Jogos</h3><div class="row">${num('avulso', 'Jogo avulso')}${num('aluguel', 'Goleiro de aluguel (saída)')}</div>
-  <small>Cobrados quando a pelada termina, só de quem estava confirmado e não faltou.</small>
+  ${chk('avulso_prepay', 'Avulso paga antes do jogo', 'Quando um administrador libera o avulso da lista de espera, a cobrança do jogo é gerada na hora e ele fica "Reservado · aguardando pagamento". A vaga só fica garantida quando o pagamento é confirmado. Sem pagamento confirmado nem "Já paguei" em 1 hora, a vaga é liberada.')}
+  <small>${e.avulso_prepay ? 'Pelada com data passada continua sendo cobrada depois do jogo.' : 'Cobrados quando a pelada termina, só de quem estava confirmado e não faltou.'} Se o avulso pagar e faltar, o pagamento fica com o grupo.</small>
   <h3>Campo</h3><div class="row">${num('campo', 'Valor mensal (saída)')}${day('campo_venc', 'Pagar até (dia)')}</div>
   <h3>Multas</h3>${chk('late_fee_on', 'Multa por atraso', 'Aplicada uma vez em mensalidades e jogos vencidos.')}
   ${e.late_fee_on ? `<div class="row"><div class="sp"><label>Tipo</label><div class="chips">${[['fixo', 'Valor fixo'], ['pct', 'Porcentagem']].map(([k, l]) => `<button class="chip ${e.late_fee_kind === k ? 'on' : ''}" data-a="n:finset" data-k="late_fee_kind" data-v="${k}" ${dis}>${l}</button>`).join('')}</div></div>${num('late_fee', e.late_fee_kind === 'pct' ? 'Porcentagem (%)' : 'Valor', e.late_fee_kind === 'pct' ? '10' : '0,00')}</div>` : ''}
   ${chk('cancel_fee_on', 'Multa por desistência depois do prazo', 'O tesoureiro pode cancelar a multa se a desistência for justificada.')}
   ${e.cancel_fee_on ? `<div class="row">${num('cancel_fee', 'Valor da multa')}</div>` : ''}
+  ${chk('absence_fee_on', 'Multa por falta (só mensalistas)', 'Lançada quando um administrador marca a falta do mensalista na partida; sai se a falta for desmarcada. O tesoureiro pode cancelar se for justificada.')}
+  ${e.absence_fee_on ? `<div class="row">${num('absence_fee', 'Valor da multa por falta')}</div>` : ''}
   <h3>PIX do grupo</h3><label for="fc-pix_key">Chave PIX</label><input type="text" id="fc-pix_key" maxlength="120" value="${esc(e.pix_key || '')}" data-nd="fe.pix_key" ${dis}>
   <label for="fc-pix_name">Nome do recebedor</label><input type="text" id="fc-pix_name" maxlength="80" value="${esc(e.pix_name || '')}" data-nd="fe.pix_name" ${dis}>
   ${mgr ? `<button class="${dirty ? 'pri' : ''}" style="width:100%;margin-top:14px" data-a="n:fincfg" ${dirty ? '' : 'disabled'}>${dirty ? 'Salvar configurações' : '✓ Salvo'}</button>` : ''}</div></details>`;
@@ -642,11 +660,11 @@ async function finAct(a, el) {
     case 'finset': N.fe[d.k] = d.v; return draw();
     case 'fincfg': {
       const e = N.fe, up = {}, bad = [];
-      ['mensal', 'gk_mensal', 'avulso', 'aluguel', 'campo', 'late_fee', 'cancel_fee'].forEach(k => { const v = String(e[k] || '').trim() === '' ? 0 : money(e[k]); if (!(v >= 0)) bad.push(k); up[k] = v; });
+      ['mensal', 'gk_mensal', 'avulso', 'aluguel', 'campo', 'late_fee', 'cancel_fee', 'absence_fee'].forEach(k => { const v = String(e[k] || '').trim() === '' ? 0 : money(e[k]); if (!(v >= 0)) bad.push(k); up[k] = v; });
       if (bad.length) return toast('Confira os valores digitados');
       if (e.late_fee_kind === 'pct' && up.late_fee > 100) return toast('A porcentagem da multa vai até 100');
       Object.assign(up, {venc_day: Number(e.venc_day) || 10, campo_venc: Number(e.campo_venc) || 5, gk_pays: !!e.gk_pays, inactive_mode: e.inactive_mode || 'metade', inactive_avulso: !!e.inactive_avulso,
-        late_fee_on: !!e.late_fee_on, late_fee_kind: e.late_fee_kind || 'fixo', cancel_fee_on: !!e.cancel_fee_on, pix_key: (e.pix_key || '').trim() || null, pix_name: (e.pix_name || '').trim() || null});
+        late_fee_on: !!e.late_fee_on, late_fee_kind: e.late_fee_kind || 'fixo', cancel_fee_on: !!e.cancel_fee_on, absence_fee_on: !!e.absence_fee_on, avulso_prepay: !!e.avulso_prepay, pix_key: (e.pix_key || '').trim() || null, pix_name: (e.pix_name || '').trim() || null});
       return run(async () => { const r = await N.sb.from('fin_config').update(up).eq('group_id', N.gid).select('group_id'); if (r.error) throw r.error; if (!r.data || !r.data.length) throw new Error('Só o responsável pelo financeiro pode alterar.');
         N.fx = null; N.fin = null; await loadFin(); setFinCfg(); toast('Configurações salvas'); });
     }
@@ -849,6 +867,7 @@ async function act(a, el) {
     case 'pushoff': return pushOff();
     case 'pushlater': localStorage.setItem('dazum-push-ask', 'depois'); return draw();
     case 'lgo': case 'lgoal': case 'lstep': case 'lcancel': case 'lpick': case 'ldef': case 'lundo': case 'lend': case 'lexit': return liveAct(a, d);
+    case 'fview': N.fview = d.v; return draw();
     case 'exadd': { const v = id => (($('#' + id) || {}).value || '').trim(), m = v('ex-m'), st = v('ex-s'), en = v('ex-e'), rs = v('ex-r');
       if (!m) return toast('Escolha o jogador'); if (!/^\d{4}-\d{2}$/.test(st)) return toast('Escolha o mês de início'); if (en && en < st) return toast('O fim não pode ser antes do início'); if (!rs) return toast('Escreva o motivo');
       return run(async () => { const r = await N.sb.from('fin_exemptions').insert({group_id: N.gid, member_id: m, start_month: st, end_month: en || null, reason: rs, created_by: N.uid}); if (r.error) throw r.error; await loadFin(); toast('Isenção salva'); }); }
@@ -858,8 +877,12 @@ async function act(a, el) {
     case 'sws': N.lsw = {side: d.v}; return draw();
     case 'swx': N.lsw = null; return draw();
     case 'swo': N.lsw = Object.assign({}, N.lsw, {out: d.id}); return draw();
-    case 'swi': { const L = N.live; if (!L || !N.lsw || !N.lsw.out) return; L.subs = (L.subs || []).concat([{sk: alarmK(L), out: N.lsw.out, inn: d.id, inj: !!N.lsw.inj, at: Date.now()}]);
-      L.info = Object.assign({}, L.info, {inj: injOf(L)}); injSave(L); const o = L.info.nm[N.lsw.out] || nameOf(N.lsw.out); N.lsw = null; saveLive(); pushQ({t: 'm', row: liveRow()}); toast('Troca registrada: sai ' + o + ', entra ' + (L.info.nm[d.id] || nameOf(d.id))); return draw(); }
+    case 'swin': N.lsw = Object.assign({}, N.lsw, {inn: d.id}); return draw();
+    case 'ordv': N.ordv = d.v; return draw();
+    case 'ordx': N.ordv = null; return draw();
+    case 'swok': { const L = N.live; if (!L || !N.lsw || !N.lsw.out) return; const r = rotation(N.lsw.side === 'a' ? L.a : L.b, L, alarmK(L)); const innId = N.lsw.inn && r.bench.includes(N.lsw.inn) ? N.lsw.inn : r.bench[0]; if (!innId) return;
+      L.subs = (L.subs || []).concat([{sk: alarmK(L), out: N.lsw.out, inn: innId, inj: !!N.lsw.inj, at: Date.now()}]);
+      L.info = Object.assign({}, L.info, {inj: injOf(L)}); injSave(L); const o = L.info.nm[N.lsw.out] || nameOf(N.lsw.out); N.lsw = null; saveLive(); pushQ({t: 'm', row: liveRow()}); toast('Troca registrada: sai ' + o + ', entra ' + (L.info.nm[innId] || nameOf(innId))); return draw(); }
     case 'swback': { const L = N.live; if (!L) return;
       if ((L.info.injPre || []).includes(d.id)) { const sd = (L.info.injSide || {})[d.id] || 'a'; L.info = Object.assign({}, L.info, {injPre: L.info.injPre.filter(x => x !== d.id), late: (L.info.late || []).concat([d.id])}); if (!L[sd].includes(d.id)) L[sd] = L[sd].concat([d.id]); }
       else L.subs = (L.subs || []).concat([{sk: alarmK(L), back: d.id, at: Date.now()}]);
@@ -892,10 +915,12 @@ async function act(a, el) {
     case 'reveal': if (!N.rvcf) { N.rvcf = true; return draw(); } N.rvcf = false; return run(async () => { const r = await N.sb.from('groups').update({ranking_open: true}).eq('id', N.gid); if (r.error) throw r.error; N.g.ranking_open = true; setCfg(); toast('🏆 Ranking revelado para todos'); });
     case 'pcancel': { const why = (N.pf.cr || '').trim(); return run(async () => { const r = await N.sb.from('peladas').update({status: 'cancelada', cancel_reason: why || null}).eq('id', N.pid); if (r.error) throw r.error; N.pform = null; await loadPeladas(); toast('Pelada cancelada'); }); }
     case 'preact': return run(async () => { const r = await N.sb.from('peladas').update({status: 'ativa', cancel_reason: null}).eq('id', N.pid); if (r.error) throw r.error; N.pform = null; await loadPeladas(); toast('Pelada reativada'); });
-    case 'jsave': { const f2 = N.f, al = f2.al === '' || f2.al == null ? null : intOrNull(f2.al, 1), ol = intOrNull(f2.ol, 2);
-      if (f2.al !== '' && f2.al != null && (al == null || al > 90)) return toast('Alarme: use de 1 a 90 minutos, ou deixe em branco');
+    case 'jsave': { const f2 = N.f, ol = intOrNull(f2.ol, 2), at = String(f2.al == null ? '' : f2.al).trim().replace(',', ':').replace('.', ':');
+      let asec = null; if (at) { const mm = /^(\d{1,2})(?::([0-5]?\d))?$/.exec(at); if (mm) asec = Number(mm[1]) * 60 + Number(mm[2] || 0); }
+      if (at && (asec == null || asec < 30 || asec > 5400)) return toast('Alarme: use minutos (ex.: 8) ou minutos:segundos (ex.: 8:30), de 0:30 a 90:00, ou deixe em branco');
+      const al = asec == null ? null : Math.min(90, Math.max(1, Math.round(asec / 60)));
       const dc = [0, 1, 2].map(i => COLORS[Number(f2['dc' + i]) || 0]); if (new Set(dc.map(c => c.c)).size < 3) return toast('Escolha cores diferentes para os times');
-      const up = {record_mode: f2.rm, alarm_minutes: al, draw_opts: {hist: !!f2.oh, ordem: !!f2.oo, linha: Math.min(11, ol || 6)}, default_colors: dc.map(c => ({n: c.n, c: c.c}))};
+      const up = {record_mode: f2.rm, alarm_minutes: al, alarm_seconds: asec, draw_opts: {hist: !!f2.oh, ordem: !!f2.oo, linha: Math.min(11, ol || 6)}, default_colors: dc.map(c => ({n: c.n, c: c.c}))};
       return run(async () => { const r = await N.sb.from('groups').update(up).eq('id', N.gid); if (r.error) throw r.error; Object.assign(N.g, up); setCfg(); toast('Ajustes da partida salvos'); }); }
     case 'agsave': { const f2 = N.f, wd = v => v === '' || v == null ? null : Number(v), tm = v => v ? v : null;
       const up = {game_weekday: wd(f2.gw), game_time: tm(f2.gt), open_weekday: wd(f2.ow), open_time: tm(f2.ot), close_weekday: wd(f2.cw), close_time: tm(f2.ct),
@@ -995,7 +1020,7 @@ function setCfg() {
   N.f = {name: g.name, field_type: g.field_type, turf: (g.draw_opts && g.draw_opts.turf) === 'verde' ? 'verde' : 'preto', ranking_open: g.ranking_open, cash_visible: g.cash_visible,
     gw: w(g.game_weekday), gt: t(g.game_time), ow: w(g.open_weekday), ot: t(g.open_time), cw: w(g.close_weekday), ct: t(g.close_time),
     ll: g.line_limit, gl: g.gk_limit, auto: g.auto_pelada,
-    rm: g.record_mode || 'completo', al: g.alarm_minutes, oh: opts().hist, oo: opts().ordem, ol: opts().linha};
+    rm: g.record_mode || 'completo', al: g.alarm_seconds ? (g.alarm_seconds % 60 ? mmss(g.alarm_seconds / 60) : String(g.alarm_seconds / 60)) : g.alarm_minutes, oh: opts().hist, oo: opts().ordem, ol: opts().linha};
   defColors().forEach((c, i) => { const k = COLORS.findIndex(x => x.c === c.c); N.f['dc' + i] = k < 0 ? 0 : k; });
   markSaved('grupo', 'agenda', 'partida');
 }
@@ -1197,9 +1222,12 @@ function plMap(T) {
     out[id] = {id, nota: N.rat[id] || 3, pos: r.position || m.position || defPos(), mensal: r.kind ? r.kind === 'mensalista' : m.mensalista !== false}; });
   return out;
 }
+// confirmado de verdade: reservado aguardando pagamento ainda não entra no sorteio
+const inGame = r => r.status === 'confirmado' && !r.hold_until;
+const hhmm = t => new Date(t).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo'});
 function confPlayers(p) {
   const out = {};
-  N.pres.filter(r => r.status === 'confirmado').forEach(r => { const m = N.mem.find(x => x.id === r.member_id); if (m) out[m.id] = {id: m.id, nota: N.rat[m.id] || 3, pos: r.position || m.position, mensal: r.kind === 'mensalista'}; });
+  N.pres.filter(inGame).forEach(r => { const m = N.mem.find(x => x.id === r.member_id); if (m) out[m.id] = {id: m.id, nota: N.rat[m.id] || 3, pos: r.position || m.position, mensal: r.kind === 'mensalista'}; });
   return out;
 }
 async function saveTeams(p, teams, colors, ordem, fixed) {
@@ -1317,10 +1345,12 @@ const openPel = () => N.pel.find(x => x.id === N.pid && x.status === 'ativa') ||
 function sorTab() {
   const adm = isAdm(), p = openPel();
   if (!p) return '<div class="note">Nenhuma pelada em andamento.</div>';
-  let h = liveCards() + `<div class="card pcard"><div class="big2">${esc(whenLong(p.starts_at))}</div><small>${N.pres.filter(r => r.status === 'confirmado').length} confirmados</small></div>`;
+  let h = liveCards() + `<div class="card pcard"><div class="big2">${esc(whenLong(p.starts_at))}</div><small>${N.pres.filter(inGame).length} confirmados</small></div>`;
+  const held = N.pres.filter(r => r.status === 'confirmado' && r.hold_until);
+  if (held.length) h += `<div class="note">💰 ${held.map(r => esc(memName(r.member_id))).join(', ')} ${held.length > 1 ? 'estão reservados' : 'está reservado'} aguardando pagamento e ${held.length > 1 ? 'ficam' : 'fica'} fora do sorteio até o pagamento ser confirmado.</div>`;
   if (!adm) return h + (p.teams && p.teams_published ? teamsHtml(p, false) : '<div class="note">Os times ainda não foram publicados.</div>');
   h += startHtml(p);
-  if (N.pres.some(r => r.status === 'confirmado')) h += sorteioHtml(p); else h += '<div class="note">Ninguém confirmado ainda para sortear.</div>';
+  if (N.pres.some(inGame)) h += sorteioHtml(p); else h += '<div class="note">Ninguém confirmado ainda para sortear.</div>';
   return h + publishHtml(p) + teamsHtml(p, true);
 }
 const imgCache = {};
@@ -1426,7 +1456,7 @@ function gkRule(p) {
   return {g, teams: [2, 3]};
 }
 function sorteioHtml(p) {
-  const conf = N.pres.filter(r => r.status === 'confirmado').length, G = gkRule(p), nt0 = N.nt || (p.teams ? p.teams.length : 2), nt = G.teams.includes(nt0) ? nt0 : (G.teams[0] || nt0);
+  const conf = N.pres.filter(inGame).length, G = gkRule(p), nt0 = N.nt || (p.teams ? p.teams.length : 2), nt = G.teams.includes(nt0) ? nt0 : (G.teams[0] || nt0);
   if (G.msg) return `<h2>Sorteio de times</h2><div class="note">🧤 ${esc(G.msg)}</div>`;
   return `<h2>Sorteio de times</h2><div class="row"><label for="ntsel" style="margin:0">Times</label><select id="ntsel" style="width:auto" data-np="nt" ${G.teams.length < 2 ? 'disabled' : ''}>${G.teams.map(v => `<option value="${v}" ${nt === v ? 'selected' : ''}>${v}</option>`).join('')}</select><button class="pri sp" data-a="n:tdraw" ${conf < nt * 2 ? 'disabled' : ''}>${p.teams ? 'Sortear de novo' : 'Sortear times'}</button></div>${G.g === 2 ? `<small>2 goleiros confirmados: com 2 times, um em cada; com 3 times, os goleiros ficam fixos, um em cada lado, e defendem quem estiver jogando.</small><br>` : G.g === 3 ? '<small>3 goleiros confirmados: 3 times, um goleiro em cada.</small><br>' : ''}
   <small>Usa os confirmados. Equilibra por posição e nota, espalha os avulsos${opts().hist ? ' e evita repetir os times dos últimos jogos' : ''}. Opções em Ajustes.</small>`;
@@ -1441,7 +1471,7 @@ function startLive(p, i, j) {
   const inj = injPel(p.id).filter(id => p.teams[i].includes(id) || p.teams[j].includes(id));
   if (inj.length) { info.injPre = inj; info.inj = inj.slice(); info.injSide = {}; inj.forEach(id => info.injSide[id] = p.teams[i].includes(id) ? 'a' : 'b'); }
   N.live = {linha: o.ordem && p.ordem ? (o.linha || 6) : null, id: uuid4(), gid: N.gid, gname: N.g.name, pid: p.id, a: p.teams[i].filter(id => !inj.includes(id)).concat(fx ? [fx[0]] : []), b: p.teams[j].filter(id => !inj.includes(id)).concat(fx ? [fx[1]] : []), na: p.colors[i].n, nb: p.colors[j].n, ca: hex6(p.colors[i].c), cb: hex6(p.colors[j].c),
-    mode: N.g.record_mode || 'completo', counts: true, alarm: N.g.alarm_minutes || null, start: null, ev: [], step: null, cf: false, lastAlarm: 0, info, shift: shiftOf(p)};
+    mode: N.g.record_mode || 'completo', counts: true, alarm: N.g.alarm_seconds ? N.g.alarm_seconds / 60 : (N.g.alarm_minutes || null), start: null, ev: [], step: null, cf: false, lastAlarm: 0, info, shift: shiftOf(p)};
   saveLive(); pushQ({t: 'm', row: liveRow()}); goLive();
 }
 // pelada de data passada: os horários da partida ficam no dia da pelada
@@ -1509,26 +1539,37 @@ const injPel = pid => { let loc = null; try { loc = JSON.parse(localStorage.getI
   const last = N.parts.filter(x => x.pelada_id === pid && x.info && x.info.inj).sort((a, b) => new Date(b.started_at || b.created_at) - new Date(a.started_at || a.created_at))[0];
   const lt = last ? new Date(last.started_at || last.created_at).getTime() : 0;
   return loc && loc.t >= lt ? loc.ids : last ? last.info.inj : []; };
+// tempo em minutos (pode ter fração) → "8:30"
+const mmss = m => { const t = Math.round(m * 60); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+const minTxt = m => Math.abs(m - Math.round(m)) < 1e-9 ? m + (m === 1 ? ' minuto' : ' minutos') : mmss(m);
 function trocasHtml(L) {
   if (!L.linha || !Object.keys(L.info.ord || {}).length) return '';
-  const nm = id => L.info.nm[id] || nameOf(id), n = id => (L.info.ord[id] ? L.info.ord[id] + '. ' : '') + nm(id);
-  const k = alarmK(L), act = L.start && !L.endAt;
-  const nextAt = L.alarm ? (k + 1) * L.alarm : null, W = N.lsw || {};
-  const box = (side, ids, nmT, c) => { const r = rotation(ids, L, k), gk = ids.filter(id => L.info.ps[id] === 'GK'), sty = `--tc:${c};background:${c};color:${ink(c)}`;
-    let sw = '';
-    if (act && W.side === side) {
-      sw = !W.out ? `<div class="swp"><b>Quem saiu?</b><div class="chips">${r.field.map(id => `<button class="chip" data-a="n:swo" data-id="${id}">${esc(nm(id))}</button>`).join('')}</div>`
-        : `<div class="swp"><b>Saiu: ${esc(nm(W.out))}. Quem entrou?</b><div class="chips">${r.bench.map(id => `<button class="chip" data-a="n:swi" data-id="${id}">${esc(nm(id))}</button>`).join('')}</div>
-          <label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-top:8px"><input type="checkbox" data-np="swinj" ${W.inj ? 'checked' : ''}> 🤕 Saiu machucado <small>(não volta mais nesta pelada)</small></label>`;
-      sw += `<button style="width:100%;margin-top:8px" data-a="n:swx">Cancelar</button></div>`;
-    } else if (act && r.bench.length) sw = `<button class="swb" style="${sty}" data-a="n:sws" data-v="${side}">🔁 Troca · ${esc(nmT)}</button>`;
-    return `<div class="card team" style="--tc:${c}"><b>${esc(nmT)}</b>${gk.length ? `<div><small>🧤 ${gk.map(id => esc(nm(id))).join(', ')}</small></div>` : ''}
-    <div style="margin-top:6px"><small><b>Em ${cq()}:</b> ${r.field.map(id => esc(n(id))).join(' · ')}</small></div>
-    ${r.bench.length ? `<div><small><b>Banco:</b> ${r.bench.map(id => esc(n(id))).join(' · ')}</small></div>` : ''}
-    ${r.inj.length ? `<div><small><b>🤕 Machucado:</b> ${r.inj.map(id => `${esc(nm(id))} <button class="lnk" data-a="n:swback" data-id="${id}">voltou a jogar</button>`).join(' · ')}</small></div>` : ''}
-    ${r.next && nextAt && act ? `<div style="margin-top:6px"><b>Troca aos ${nextAt}:00</b><br><small>${r.next.out.length > 1 ? 'Saem' : 'Sai'} ${r.next.out.map(id => esc(nm(id))).join(', ')}</small></div>` : ''}${sw}</div>`; };
+  const nm = id => L.info.nm[id] || nameOf(id);
+  const k = alarmK(L), act = L.start && !L.endAt, nextAt = L.alarm ? (k + 1) * L.alarm : null;
+  const box = (side, ids, nmT, c) => { const r = rotation(ids, L, k), sty = `--tc:${c};background:${c};color:${ink(c)}`;
+    return `<div class="card team" style="--tc:${c}"><b>${esc(nmT)}</b>
+    ${r.next ? `<div style="margin-top:4px">${nextAt && act ? `<small>Troca aos ${mmss(nextAt)}</small><br>` : ''}<span class="nxo">${r.next.out.length > 1 ? 'Saem' : 'Sai'} ${r.next.out.map(id => esc(nm(id))).join(', ')}</span></div>` : '<div><small>Sem banco</small></div>'}
+    ${r.inj.length ? `<div><small>🤕 ${r.inj.map(id => `${esc(nm(id))} <button class="lnk" data-a="n:swback" data-id="${id}">voltou</button>`).join(' · ')}</small></div>` : ''}
+    <div class="row" style="margin-top:8px;gap:6px">${act && r.bench.length ? `<button class="swb sp" style="${sty}" data-a="n:sws" data-v="${side}">🔁 Troca</button>` : ''}<button class="sp" data-a="n:ordv" data-v="${side}">Ver ordem</button></div></div>`; };
   const pre = L.info.injPre || [];
-  return `<h3>Ordem de trocas</h3><div class="cols">${box('a', L.a, L.na, L.ca)}${box('b', L.b, L.nb, L.cb)}</div>${pre.length ? `<p><small>🤕 Fora desta partida (machucado antes): ${pre.map(id => `${esc(nm(id))} <button class="lnk" data-a="n:swback" data-id="${id}">voltou a jogar</button>`).join(' · ')}</small></p>` : ''}`;
+  let h = `<h3>Trocas</h3><div class="cols">${box('a', L.a, L.na, L.ca)}${box('b', L.b, L.nb, L.cb)}</div>${pre.length ? `<p><small>🤕 Fora desta partida (machucado antes): ${pre.map(id => `${esc(nm(id))} <button class="lnk" data-a="n:swback" data-id="${id}">voltou a jogar</button>`).join(' · ')}</small></p>` : ''}`;
+  // pop-up "Ver ordem"
+  if (N.ordv) { const side = N.ordv, ids = side === 'a' ? L.a : L.b, c = side === 'a' ? L.ca : L.cb, r = rotation(ids, L, k), gk = ids.filter(id => L.info.ps[id] === 'GK');
+    const n = id => (L.info.ord[id] ? L.info.ord[id] + '. ' : '') + nm(id);
+    h += `<div class="ov" style="z-index:35"><div class="box" style="max-width:420px"><div class="th" style="background:${c};color:${ink(c)};border-radius:10px;padding:8px 10px;font-weight:800">${esc(side === 'a' ? L.na : L.nb)} · ordem das trocas</div>
+      ${gk.length ? `<p><small>🧤 ${gk.map(id => esc(nm(id))).join(', ')}</small></p>` : ''}
+      <p><b>Em ${cq()}</b><br>${r.field.map(id => esc(n(id))).join('<br>')}</p>${r.bench.length ? `<p><b>Banco</b> <small>(entra primeiro quem está fora há mais tempo)</small><br>${r.bench.map(id => esc(n(id))).join('<br>')}</p>` : ''}
+      ${r.inj.length ? `<p><b>🤕 Machucado</b><br>${r.inj.map(id => esc(nm(id))).join('<br>')}</p>` : ''}<small>O número é a ordem do sorteio. Sai primeiro quem está em ${cq()} há mais tempo.</small>
+      <button class="pri" style="width:100%;margin-top:12px" data-a="n:ordx">Fechar</button></div></div>`; }
+  // pop-up da troca
+  const W = N.lsw; if (W && act) { const side = W.side, ids = side === 'a' ? L.a : L.b, c = side === 'a' ? L.ca : L.cb, r = rotation(ids, L, k);
+    const inn = W.inn && r.bench.includes(W.inn) ? W.inn : r.bench[0];
+    h += `<div class="ov" style="z-index:35"><div class="box" style="max-width:420px"><div class="th" style="background:${c};color:${ink(c)};border-radius:10px;padding:8px 10px;font-weight:800">🔁 Troca · ${esc(side === 'a' ? L.na : L.nb)}</div>
+      <p style="margin:12px 0 6px"><b>Quem saiu?</b></p><div class="chips">${r.field.map(id => `<button class="chip ${W.out === id ? 'on' : ''}" data-a="n:swo" data-id="${id}">${esc(nm(id))}</button>`).join('')}</div>
+      ${r.bench.length > 1 ? `<p style="margin:12px 0 6px"><b>Quem entrou?</b></p><div class="chips">${r.bench.map(id => `<button class="chip ${inn === id ? 'on' : ''}" data-a="n:swin" data-id="${id}">${esc(nm(id))}</button>`).join('')}</div>` : `<p style="margin:12px 0 0"><small>Entra: <b>${esc(nm(inn))}</b></small></p>`}
+      <label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-top:12px"><input type="checkbox" data-np="swinj" ${W.inj ? 'checked' : ''}> 🤕 Saiu machucado <small>(não volta mais nesta pelada)</small></label>
+      <div class="row" style="margin-top:14px"><button class="sp" data-a="n:swx">Cancelar</button><button class="sp pri" data-a="n:swok" ${W.out ? '' : 'disabled'}>Confirmar</button></div></div></div>`; }
+  return h;
 }
 // "Saiu outro?": corrigir no próprio aviso quem saiu de verdade
 function altFix(x) {
@@ -1552,7 +1593,7 @@ function liveView() {
   const sty = c => `--tc:${c};background:${c};color:${ink(c)}`;
   const gkOf = ids => ids.filter(id => L.info.ps[id] === 'GK');
   let h = `<header><button class="ib" data-a="n:lexit" aria-label="Sair">‹</button><h1>Ao vivo · ${esc(L.gname || '')}</h1></header><main class="wide">
-  <div class="clock"><b id="lclock">${on ? fmtT((L.endAt || Date.now()) - L.start) : '00:00'}</b>${on ? `<small>${L.rod ? '🔄 partida ' + L.rod.num + ' do rodízio · ' : ''}${L.alarm ? '⏰ alarme a cada ' + L.alarm + ' min · ' : ''}${L.counts ? 'conta para o ranking' : 'amistoso: não conta para o ranking'}</small>` : ''}</div>`;
+  <div class="clock"><b id="lclock">${on ? fmtT((L.endAt || Date.now()) - L.start) : '00:00'}</b>${on ? `<small>${L.rod ? '🔄 partida ' + L.rod.num + ' do rodízio · ' : ''}${L.alarm ? '⏰ alarme a cada ' + mmss(L.alarm) + ' · ' : ''}${L.counts ? 'conta para o ranking' : 'amistoso: não conta para o ranking'}</small>` : ''}</div>`;
   if (!on) h += `<div class="card"><label for="lmode" style="margin-top:0">Registro desta partida</label><select id="lmode" data-np="lmode">${Object.keys(MODE).map(k => `<option value="${k}" ${L.mode === k ? 'selected' : ''}>${MODE[k]}</option>`).join('')}</select>
     <label style="display:flex;gap:10px;align-items:center;font-weight:400;margin-top:12px"><input type="checkbox" data-np="lcounts" ${L.counts ? 'checked' : ''}> Conta para o ranking <small>(desmarque para amistoso ou jogo festivo)</small></label>
     <button class="pri big" style="width:100%;margin-top:12px" data-a="n:lgo">▶ INICIAR PARTIDA</button></div>`;
@@ -1571,7 +1612,7 @@ function liveView() {
   <button class="ghost" style="width:100%;margin-top:8px" data-a="n:lexit">Sair e continuar depois</button><small>Tudo fica salvo neste aparelho, mesmo se fechar o app, atualizar a página ou ficar sem internet.</small></main>`;
   if (N.ee && N.ee.ctx === 'live') h += `<div class="ov"><div class="box">${eeForm()}</div></div>`;
   if (L.rod && L.rod.end && !N.ee) h += rodOverlay(L);
-  if (N.alarm) h += `<div class="ov" style="z-index:40"><div class="box" style="text-align:center"><div style="font-size:64px;line-height:1">⏰</div><h2 style="margin:8px 0">${N.alarm.min} ${N.alarm.min === 1 ? 'minuto' : 'minutos'} de jogo</h2>${Array.isArray(N.alarm.msg) ? `<div class="altr">${N.alarm.msg.map(x => `<div class="alt" style="--tc:${x.c}"><div class="altn" style="background:${x.c};color:${ink(x.c)}">${esc(x.t)}</div><div class="alo"><small>${x.out.length > 1 ? 'SAEM' : 'SAI'}</small>${x.out.map(n => `<b>${esc(n)}</b>`).join('')}${altFix(x)}</div></div>`).join('')}</div>` : ''}<button class="pri big" style="width:100%;margin-top:10px" data-a="n:astop">Parar alarme</button></div></div>`;
+  if (N.alarm) h += `<div class="ov" style="z-index:40"><div class="box" style="text-align:center"><div style="font-size:64px;line-height:1">⏰</div><h2 style="margin:8px 0">${minTxt(N.alarm.min)} de jogo</h2>${Array.isArray(N.alarm.msg) ? `<div class="altr">${N.alarm.msg.map(x => `<div class="alt" style="--tc:${x.c}"><div class="altn" style="background:${x.c};color:${ink(x.c)}">${esc(x.t)}</div><div class="alo"><small>${x.out.length > 1 ? 'SAEM' : 'SAI'}</small>${x.out.map(n => `<b>${esc(n)}</b>`).join('')}${altFix(x)}</div></div>`).join('')}</div>` : ''}<button class="pri big" style="width:100%;margin-top:10px" data-a="n:astop">Parar alarme</button></div></div>`;
   if (L.step) {
     const k = L.step.k, sp = L.step.p, teams = k === 'ast' ? [L.a.includes(sp) ? 'a' : 'b'] : ['a', 'b'];
     const colm = s => { let ids = [...(s === 'a' ? L.a : L.b)].sort((x, y) => nm(x).localeCompare(nm(y), 'pt-BR')); if (k === 'ast') ids = ids.filter(id => id !== sp); const c = s === 'a' ? L.ca : L.cb;
@@ -1956,9 +1997,12 @@ document.addEventListener('toggle', e => { const t = e.target; if (t && t.datase
 // Antes/depois de redesenhar: mantém a rolagem das listas e leva a tela até o que acabou de abrir
 function preDraw() {
   const ks = {}; document.querySelectorAll('[data-ks]').forEach(e => ks[e.dataset.ks] = e.scrollTop);
-  return {ks, sc: new Set([...document.querySelectorAll('[data-sc]')].map(e => e.dataset.sc))};
+  const tb = document.querySelector('.tabs');
+  return {ks, tabsL: tb ? tb.scrollLeft : 0, sc: new Set([...document.querySelectorAll('[data-sc]')].map(e => e.dataset.sc))};
 }
 function postDraw(st) {
+  // abas: se não couberem na tela, a barra rola para o lado e a aba aberta fica visível
+  const tb = document.querySelector('.tabs'); if (tb) { tb.classList.remove('tsc'); if (tb.scrollWidth > tb.clientWidth + 2 || [...tb.children].some(b => b.scrollWidth > b.clientWidth + 1)) { tb.classList.add('tsc'); const on = tb.querySelector('.on'); if (on) { tb.scrollLeft = st.tabsL || 0; const r = on.offsetLeft + on.offsetWidth - tb.clientWidth; if (on.offsetLeft < tb.scrollLeft || r > tb.scrollLeft) tb.scrollLeft = Math.max(0, r > 0 ? r + 24 : 0); } } }
   document.querySelectorAll('[data-ks]').forEach(e => { const v = st.ks[e.dataset.ks]; if (v != null) e.scrollTop = v; else if (e.dataset.ksEnd) e.scrollTop = e.scrollHeight; });
   const nw = [...document.querySelectorAll('[data-sc]')].find(e => !st.sc.has(e.dataset.sc));
   if (nw) requestAnimationFrame(() => {
@@ -1977,7 +2021,7 @@ function navLevel() {
 N.hist = false;
 function navSync() { try { if (navLevel() > 0 && !N.hist) { history.pushState({dz: 1}, ''); N.hist = true; } } catch (e) {} }
 function goBack() {
-  if (N.v === 'live') { if (N.ee) { N.ee = null; return draw(); } return leaveLive(); }
+  if (N.v === 'live') { if (N.ee) { N.ee = null; return draw(); } if (N.lsw || N.ordv) { N.lsw = null; N.ordv = null; return draw(); } return leaveLive(); }
   if (N.ee) { N.ee = null; return draw(); }
   if (N.ed) { N.ed = null; N.inacf = false; return draw(); }
   if (N.pa) { N.pa = null; return draw(); }
@@ -2034,7 +2078,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '2C.7',
+  ver: '2C.9',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,

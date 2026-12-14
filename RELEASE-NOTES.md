@@ -3,7 +3,7 @@
 Documento oficial de funções e versões do app. **Atualizado a cada nova versão**: a parte 1 sempre descreve o app como ele está hoje, e a parte 2 ganha uma entrada nova no topo.
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 
-**Versão atual: 2C.7 (11/12/2026)**
+**Versão atual: 2C.9 (14/12/2026)**
 
 ---
 
@@ -32,7 +32,7 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 - O administrador encerra a pelada depois de registrar pelo menos uma partida; se esquecer, o app encerra sozinho quando chega a hora de abrir a lista da próxima. Pelada marcada à mão só é encerrada sozinha 4 horas depois do horário marcado, e nunca durante uma partida ao vivo.
 - Sua resposta em destaque (DENTRO, LISTA DE ESPERA, FORA ou SEM RESPOSTA), com a opção de mudar logo abaixo.
 - Agenda do grupo com abertura e prazo da lista, vagas de linha e de goleiro.
-- Mensalista em dia entra direto; avulso fica na espera até um administrador liberar a vaga.
+- Mensalista em dia entra direto; avulso fica na espera até um administrador liberar a vaga. Nos grupos com pagamento antecipado, o avulso liberado fica "Reservado · aguardando pagamento" por 1 hora e só entra de vez (e no sorteio) quando o pagamento é confirmado.
 - Lista de espera que anda sozinha para mensalistas, desistências (com aviso quando é depois do prazo) e faltas.
 - Administrador adiciona um avulso direto na pelada (nome, posição e nota de 0,5 em 0,5), que já fica cadastrado no grupo.
 - Peladas extras, edição e cancelamento com motivo. Pelada encerrada não tem mais edição: mostra o resultado de cada partida, com link para os lances (o administrador corrige por lá).
@@ -48,8 +48,9 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 
 ### Partida ao vivo
 - Placar, gols, assistências e trocas, funcionando mesmo sem internet.
-- Cronômetro com alarme: um quadro na cor de cada time, com quem sai. Se na hora sair outro jogador, "Saiu outro?" no próprio aviso corrige, e quem ficou em campo continua como o próximo a sair.
-- Troca antecipada (lesão, cansaço): botão "Troca" em cada time que tem banco; a fila das próximas trocas se ajusta a quem realmente está em campo. Quem sai machucado não volta mais naquela pelada (dá para marcar que voltou a jogar).
+- Cronômetro com alarme em minutos ou minutos e segundos (ex.: 8:30): um quadro na cor de cada time, com quem sai. Se na hora sair outro jogador, "Saiu outro?" no próprio aviso corrige, e quem ficou em campo continua como o próximo a sair.
+- Embaixo do placar, só a próxima troca de cada time (quem sai e quando); a ordem completa fica em "Ver ordem".
+- Troca antecipada (lesão, cansaço): botão "Troca" em cada time que tem banco, que abre uma janela para escolher quem saiu (e quem entrou, se houver mais de um no banco); a fila das próximas trocas se ajusta a quem realmente está em campo. Quem sai machucado não volta mais naquela pelada (dá para marcar que voltou a jogar).
 - Acompanhamento ao vivo por quem não está registrando.
 - Rodízio com 3 times: quem ganha fica e o terceiro entra; cada partida acaba pelo tempo ou por número de gols, com regra de desempate e sorteio pelo app quando não há como desempatar. O app mostra o time na espera, avisa quem sai e já prepara a próxima partida.
 - Correção e inclusão de lances depois do jogo, e amistosos que não contam no ranking.
@@ -64,13 +65,36 @@ A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 - Isenção de mensalidade por período, com motivo que só tesoureiros e administradores veem (ex.: quem lava o uniforme).
 - "Já paguei" pelo PIX do grupo, com botão para copiar a chave e confirmação do tesoureiro.
 - Caixa do grupo com entradas, despesas e extrato; os jogadores veem o saldo se o grupo permitir.
-- Acompanhamento por mês e situação de cada jogador.
-- Multas opcionais, por atraso e por desistência depois do prazo.
+- Acompanhamento por mês, com os jogadores separados em Mensalistas, Avulsos e Outros, e filtro Em aberto / Quitados / Todos. Em "Tudo em aberto", quem deve mais de um mês aparece com o número de meses.
+- Multas opcionais: por atraso, por desistência depois do prazo e por falta (só mensalistas).
+- Pagamento antecipado do avulso (opcional por grupo): a cobrança do jogo é gerada quando o administrador libera a vaga, e a vaga só fica garantida com o pagamento confirmado.
 - Avisos de vencimento, de atraso e de pagamento confirmado.
 
 ---
 
 ## 2. Histórico de versões
+
+### 2C.9 · 14/12/2026
+**Novidades**
+- Multa por falta, só para mensalistas (Financeiro → Configurações → Multas). É lançada quando um administrador marca a falta e sai se a falta for desmarcada. O tesoureiro pode cancelar se a falta for justificada.
+- Pagamento antecipado do avulso (Financeiro → Configurações → Jogos, desligado por padrão). O avulso continua na espera até um administrador liberar. Ao ser liberado:
+  - a cobrança do jogo é gerada na hora e ele fica "Reservado · aguardando pagamento", com o horário limite (1 hora);
+  - ele recebe um aviso com o valor e o prazo, e o botão "Pagar agora" leva ao Financeiro;
+  - a vaga fica garantida (DENTRO) quando o tesoureiro confirma o pagamento; o tesoureiro também pode registrar o pagamento antes do "Já paguei";
+  - se ele tocar em "Já paguei" dentro do prazo, a reserva espera a confirmação do tesoureiro, mesmo depois de 1 hora;
+  - sem pagamento confirmado nem "Já paguei" em 1 hora, a vaga é liberada, a cobrança é cancelada e os administradores recebem um aviso;
+  - enquanto estiver reservado, ele fica fora do sorteio;
+  - se pagar e faltar, o pagamento fica com o grupo.
+
+### 2C.8 · 14/12/2026
+**Melhorias**
+- Alarme de trocas aceita minutos e segundos (ex.: 8:30). Em Ajustes → Partida, escreva "8" para 8 minutos ou "8:30" para 8 minutos e meio.
+- Ao vivo mais limpo: embaixo do placar fica só a próxima troca de cada time (quem sai e o horário). A ordem completa abre no botão "Ver ordem" de cada time.
+- O botão "Troca" abre uma janela com quem está em campo: escolha quem saiu, marque "Saiu machucado" se for o caso e confirme. Com mais de um no banco, dá para escolher quem entrou (já vem marcado quem está fora há mais tempo).
+- Financeiro: a lista de jogadores do mês fica separada em Mensalistas, Avulsos e Outros, com o total em aberto de cada grupo, e com o filtro Em aberto (padrão) / Quitados / Todos. Atrasados aparecem primeiro. Em "Tudo em aberto", quem deve mais de um mês mostra quantos meses.
+
+**Correções**
+- No celular, com todas as abas, a última ("Ajustes") ficava cortada. Agora, quando as abas não cabem, a barra desliza para o lado (com um esmaecido na ponta indicando que tem mais) e a aba aberta fica sempre visível.
 
 ### 2C.7 · 11/12/2026
 **Novidades**
