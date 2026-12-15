@@ -241,7 +241,10 @@ function matchView(){
  return h;
 }
 function render(){
- const app=$('#app'),nv=window.NV&&NV.view();
+ const app=$('#app');
+ // enquanto o app novo (nuvem.js) não carrega, mostra só a tela de abertura (nada do protótipo antigo)
+ if(!window.NV){app.innerHTML=`<main><div class="hero"><img src="icon-192.png" alt="DAZUM" width="96" height="96"><h1>DAZUM</h1><p>Carregando…</p></div></main>`;return}
+ const nv=NV.view();
  if(nv){app.innerHTML=nv+(V.out?outView():'');if(focus){const e=$('#'+focus);e&&e.focus();focus=null}return}
  app.innerHTML=(V.v==='match'&&D.match?matchView():V.v==='create'?createView():V.v==='group'&&G()?groupView():homeView())+(V.out?outView():'')+(V.rst?rstView():'');
  if(focus){const e=$('#'+focus);e&&e.focus();focus=null}
@@ -571,7 +574,7 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset,g=G();
  else if(d.in==='nt'){if(lk(g)){toast('Encerre a partida em andamento primeiro');render();return}g.pelada.nt=Number(t.value);g.pelada.times=null;save();render()}});
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.in==='cor'){const g=G();g.pelada.cores[Number(d.t)]={n:'Personalizado',c:t.value};save();render()}else if(d.in==='file'){const f=t.files[0];if(f)f.text().then(prep);t.value=''}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='rn'){const b=document.querySelector('[data-a="rensave"]');b&&b.click()}if(e.key==='Enter'&&e.target.id==='pn'){const b=document.querySelector('[data-a="addp"],[data-a="addgp"]');b&&b.click()}});
-D.groups.forEach(g=>{syncAuto(g);syncFin(g)});
+// (rotinas automáticas do protótipo antigo desligadas: o app usa só os dados da nuvem)
 setInterval(()=>{const m=D.match,e=$('#clock');if(m&&m.start&&e&&V.v==='match')e.textContent=fmtT(Date.now()-m.start)},500);
 render();
 </script>

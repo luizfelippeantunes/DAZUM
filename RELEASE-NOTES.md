@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = este app na nuvem, 2 = futuro app nas lojas), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 1.14.0 (14/12/2026)**
+**Versão atual: 1.14.1 (15/12/2026)**
 
 ---
 
@@ -76,6 +76,11 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 1.14.1 · 15/12/2026
+**Correções**
+- Ao abrir o app, aparecia por um instante a tela do protótipo antigo (com os grupos e o backup salvos no aparelho) antes de carregar o app novo. Agora aparece só a tela de abertura "DAZUM · Carregando…".
+- As rotinas automáticas do protótipo antigo, que ainda rodavam escondidas no aparelho (ex.: aviso "Lista de quinta-feira aberta automaticamente"), foram desligadas.
 
 ### 1.14.0 · 14/12/2026
 **Novidades**

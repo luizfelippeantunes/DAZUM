@@ -2180,7 +2180,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '1.14.0',
+  ver: '1.14.1',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,
