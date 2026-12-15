@@ -51,6 +51,7 @@ st.textContent = `.avi{width:44px;height:44px;border-radius:50%;object-fit:cover
 .note{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:10px 0;color:var(--mut);font-size:14px}.err{color:var(--b);font-weight:600}
 .mrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font-weight:400;padding:10px 12px}.mrow .sp b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rtab{width:100%;border-collapse:collapse;font-size:14px}.rtab td,.rtab th{padding:6px 4px;text-align:center;border-bottom:1px solid var(--bd)}.rtab tr.win td{font-weight:800;background:rgba(245,158,11,.12)}
+.evdot{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:7px;vertical-align:-1px;box-shadow:0 0 0 1.5px rgba(0,0,0,.35);font-style:normal}
 .libb{display:block;width:100%;margin:-4px 0 8px;padding:8px;border:1px dashed #16a34a;background:transparent;color:#16a34a;font-weight:700;border-radius:12px}
 .nxo{color:#dc2626;font-weight:700}
 .fgh{font-size:14px;margin:14px 0 6px;display:flex;justify-content:space-between;color:var(--mut)}
@@ -160,9 +161,14 @@ async function loadBdays() {
 async function loadPeladas() {
   const gid = N.gid;
   try { await N.sb.rpc('ensure_next_pelada', {p_group: gid}); } catch (e) { /* segue sem a automática */ }
-  const r = await N.sb.from('peladas').select('*').eq('group_id', gid).order('starts_at', {ascending: false}).limit(15);
+  const [r, ix] = await Promise.all([
+    N.sb.from('peladas').select('*').eq('group_id', gid).order('starts_at', {ascending: false}).limit(15),
+    fetchAll(() => N.sb.from('peladas').select('id,starts_at,status').eq('group_id', gid).order('starts_at', {ascending: false})).catch(() => null)
+  ]);
   if (r.error) throw r.error;
   N.pel = (r.data || []).sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
+  N.pidx = ix || N.pel.slice().reverse();
+  if (N.ro && N.pid && !N.pel.find(x => x.id === N.pid)) await pelRow(N.pid);
   N.nxt = null;
   if (N.g && N.g.auto_pelada && !N.pel.some(x => x.status === 'ativa')) { try { const q = await N.sb.rpc('next_pelada_info', {p_group: gid}); if (q.data && q.data[0] && q.data[0].opens_at) N.nxt = q.data[0]; } catch (e) { /* sem previsão */ } }
   if (!N.ro || !N.pel.find(x => x.id === N.pid)) { N.ro = false; N.pid = curPelId(); }
@@ -177,6 +183,14 @@ async function loadPeladas() {
     N.abs.filter(x => x.kind === 'falta').forEach(x => { N.falP[x.pelada_id + '|' + x.member_id] = 1; if (spParts(x.starts_at).d.slice(0, 4) === yr) N.fal[x.member_id] = (N.fal[x.member_id] || 0) + 1; });
     N.nts = n.data || [];
   }
+}
+// busca uma pelada antiga (fora das 15 mais recentes) para consulta
+async function pelRow(id) {
+  if (N.pel.find(x => x.id === id)) return true;
+  const r = await N.sb.from('peladas').select('*').eq('id', id).single();
+  if (r.error || !r.data) return false;
+  N.pel = N.pel.concat([r.data]).sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
+  return true;
 }
 async function loadPres() {
   if (!N.pid) { N.pres = []; return; }
@@ -365,11 +379,31 @@ function pelTab() {
   return pelTab0() + pelHist();
 }
 // Peladas anteriores: recolhido, só para consulta
+// 1.15.0: filtro por ano e mês (todas as peladas do grupo, pelo índice N.pidx)
+const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 function pelHist() {
-  const cur = curPelId(), L = N.pel.filter(x => x.id !== cur && x.id !== N.pid).slice().reverse();
+  const cur = curPelId(), L = (N.pidx || N.pel.slice().reverse()).filter(x => x.id !== cur && x.id !== N.pid).map(x => Object.assign({}, x, {d: spParts(new Date(x.starts_at).getTime()).d}));
   if (!L.length) return '';
-  return `<details style="margin-top:16px" ${dk('phist', false)}><summary><b>📜 Peladas anteriores · ${L.length}</b></summary>${L.map(x => { const n = N.parts.filter(y => y.pelada_id === x.id && y.status === 'encerrada').length;
+  const anos = [...new Set(L.map(x => x.d.slice(0, 4)))].sort().reverse();
+  const y = anos.includes(N.hy) ? N.hy : anos[0], LY = L.filter(x => x.d.startsWith(y));
+  const meses = [...new Set(LY.map(x => x.d.slice(5, 7)))].sort().reverse();
+  const m = meses.includes(N.hm) ? N.hm : '', LM = m ? LY.filter(x => x.d.slice(5, 7) === m) : LY;
+  const cnt = (a, k) => a.filter(x => x.d.slice(5, 7) === k).length;
+  return `<details style="margin-top:16px" ${dk('phist', false)}><summary><b>📜 Peladas anteriores · ${L.length}</b></summary>
+    <div class="row" style="margin:8px 0;flex-wrap:nowrap"><div class="sp"><label for="ph-y" style="margin-top:0">Ano</label><select id="ph-y" data-np="phy">${anos.map(a => `<option value="${a}" ${a === y ? 'selected' : ''}>${a} (${L.filter(x => x.d.startsWith(a)).length})</option>`).join('')}</select></div>
+    <div class="sp"><label for="ph-m" style="margin-top:0">Mês</label><select id="ph-m" data-np="phm"><option value="" ${m ? '' : 'selected'}>Todos os meses (${LY.length})</option>${meses.map(k => `<option value="${k}" ${k === m ? 'selected' : ''}>${MESES[Number(k) - 1]} (${cnt(LY, k)})</option>`).join('')}</select></div></div>
+    ${LM.map(x => { const n = N.parts.filter(z => z.pelada_id === x.id && z.status === 'encerrada').length;
     return `<button class="card pmatch" data-a="n:hist" data-id="${x.id}"><span class="sp"><b>${esc(whenShort(x.starts_at))}</b><br><small>${x.status === 'cancelada' ? '❌ Cancelada' : x.status === 'ativa' ? 'Em andamento' : '✅ Encerrada'}${x.status !== 'cancelada' ? ' · ' + n + (n === 1 ? ' partida' : ' partidas') : ''}</small></span><span aria-hidden="true">›</span></button>`; }).join('')}</details>`;
+}
+// 1.15.0: convidados automaticamente = todos os mensalistas (com ou sem conta) e avulsos com conta no app; goleiros de aluguel e avulsos sem conta entram pelo administrador
+const invited = m => m.mensalista || (!!m.user_id && !m.aluguel);
+function addRegHtml(answered, p) {
+  const L = N.mem.filter(m => m.status === 'ativo' && !invited(m) && !answered.has(m.id));
+  if (!L.length) return '';
+  const az = (a, b) => a.display_name.localeCompare(b.display_name, 'pt-BR');
+  const G = [['Goleiros de aluguel', L.filter(m => !m.mensalista && m.aluguel)], ['Avulsos sem conta no app', L.filter(m => !m.mensalista && !m.aluguel).sort((a, b) => (b.position === 'GK') - (a.position === 'GK') || az(a, b))]];
+  return `<details style="margin-top:14px" ${dk('addreg', false)}><summary><b>＋ Adicionar jogador cadastrado · ${L.length}</b> <small>(goleiros de aluguel e avulsos sem conta)</small></summary><div data-sc="addreg"><small style="display:block;margin:6px 0">Eles não aparecem em "Ainda não responderam". Toque em Adicionar para colocar na lista desta pelada.</small>` +
+    G.filter(g => g[1].length).map(([t, M]) => `<div class="seg">${t} · ${M.length}</div>` + M.sort(t.startsWith('Goleiros') ? az : () => 0).map(m => `<div class="card prow">${avatar(memPhoto(m), m.display_name)}<span class="sp"><b>${esc(m.display_name)}${bdTag(m.id)}</b><span class="bdg">${bd(m.position)}${m.user_id ? '' : bd('sem conta')}</span></span><button class="pri" style="min-height:36px" data-a="n:pset" data-id="${m.id}" data-v="confirmado">＋ Adicionar</button></div>`).join('')).join('') + '</div></details>';
 }
 function pelTab0() {
   const adm = isAdm() && !N.ro, p = N.pel.find(x => x.id === N.pid), now = Date.now();
@@ -397,7 +431,7 @@ function pelTab0() {
   const esp = N.pres.filter(r => r.status === 'espera').sort((a, b) => (a.kind === 'avulso') - (b.kind === 'avulso') || new Date(a.queued_at) - new Date(b.queued_at));
   const fora = N.pres.filter(r => r.status === 'fora');
   const answered = new Set(N.pres.map(r => r.member_id));
-  const semResp = N.mem.filter(m => m.status === 'ativo' && !answered.has(m.id)).sort((a, b) => (b.mensalista - a.mensalista) || a.display_name.localeCompare(b.display_name, 'pt-BR'));
+  const semResp = N.mem.filter(m => m.status === 'ativo' && invited(m) && !answered.has(m.id)).sort((a, b) => (b.mensalista - a.mensalista) || a.display_name.localeCompare(b.display_name, 'pt-BR'));
   const lim = (n, l) => l == null ? `${n}` : `${n}/${l}`;
 
   h += `<div class="card pcard"><div class="big2">${esc(whenLong(p.starts_at))}</div><small>${esc(N.g.field_type)}</small><div class="phase">${phase}</div>
@@ -409,10 +443,12 @@ function pelTab0() {
     const pos = esp.findIndex(x => x.member_id === me.id) + 1;
     const hold = s0 === 'confirmado' && r.hold_until, chP = hold && N.fin ? N.fin.ch.find(x => x.member_id === me.id && x.ref === 'jogo:' + p.id) : null, payP = chP && N.fin.pay.some(x => x.charge_id === chP.id && x.status === 'pendente');
     const S = hold ? ['RESERVADO', 'wait', '💰'] : s0 === 'confirmado' ? ['DENTRO', 'in', '✔'] : s0 === 'espera' ? ['LISTA DE ESPERA', 'wait', '⏳'] : s0 === 'fora' ? ['FORA', 'out', '✖'] : ['SEM RESPOSTA', 'none', '•'];
-    const det = hold ? (payP ? 'Pagamento informado. A vaga fica garantida quando o tesoureiro confirmar.' : `Pague ${chP ? brl(Number(chP.amount) - Number(chP.paid || 0)) : 'o jogo'} pelo PIX do grupo até ${hhmm(r.hold_until)} e toque em "Já paguei" no Financeiro. Sem pagamento, a vaga é liberada.`) + (payP ? '' : ` <button class="pri" style="margin-top:8px;width:100%" data-a="n:tab" data-v="fin">💰 Pagar agora</button>`) : s0 === 'confirmado' ? 'Sua vaga está garantida.' : s0 === 'espera' ? `Você é o ${pos}º da espera.${me.mensalista && r.kind === 'mensalista' ? ' Se abrir vaga, você entra automaticamente.' : me.mensalista ? ' Um administrador precisa liberar a sua vaga' + (me.status === 'inativo' ? ' (seu cadastro está inativo).' : ' (mensalidade em atraso).') : ' Avulsos são liberados por um administrador.'}` : s0 === 'fora' ? 'Você avisou que não vai.' : 'Você ainda não respondeu.';
+    const aluW = me.aluguel && !me.mensalista && !adm && s0 !== 'confirmado' && s0 !== 'espera';
+    const det = aluW ? (s0 === 'fora' ? 'Você avisou que não vai. ' : '') + 'Goleiro de aluguel é chamado pelo administrador. Para jogar nesta pelada, fale com um administrador.' : hold ? (payP ? 'Pagamento informado. A vaga fica garantida quando o tesoureiro confirmar.' : `Pague ${chP ? brl(Number(chP.amount) - Number(chP.paid || 0)) : 'o jogo'} pelo PIX do grupo até ${hhmm(r.hold_until)} e toque em "Já paguei" no Financeiro. Sem pagamento, a vaga é liberada.`) + (payP ? '' : ` <button class="pri" style="margin-top:8px;width:100%" data-a="n:tab" data-v="fin">💰 Pagar agora</button>`) : s0 === 'confirmado' ? 'Sua vaga está garantida.' : s0 === 'espera' ? `Você é o ${pos}º da espera.${me.mensalista && r.kind === 'mensalista' ? ' Se abrir vaga, você entra automaticamente.' : me.mensalista ? ' Um administrador precisa liberar a sua vaga' + (me.status === 'inativo' ? ' (seu cadastro está inativo).' : ' (mensalidade em atraso).') : ' Avulsos são liberados por um administrador.'}` : s0 === 'fora' ? 'Você avisou que não vai.' : 'Você ainda não respondeu.';
     const mb = me.mensalista && (s0 === 'confirmado' || s0 === 'espera') ? mensBefore(me.id, p) : null, mlate = mb && mb.due_date < today();
     const mnote = !mb ? '' : `<div class="note" style="margin-top:8px;${mlate ? 'border-color:#dc2626;color:#dc2626' : ''}">${mlate ? `⚠️ Sua mensalidade venceu em ${dm(mb.due_date)} e ainda está em aberto. Pague antes do jogo; os administradores podem rever a sua vaga.` : `💰 Sua mensalidade vence em ${dm(mb.due_date)}, antes da pelada (${dm(spDay(p.starts_at))}). Se não pagar até lá, a sua vaga pode ser revista.`} <button class="pri" style="margin-top:8px;width:100%" data-a="n:tab" data-v="fin">💰 Pagar agora</button></div>`;
-    h += `<div class="mystat ${S[1]}"><small>Sua resposta</small><b>${S[2]} ${S[0]}</b><span>${det}</span></div>${mnote}<div class="me2"><small>Mudar resposta:</small>` +
+    if (aluW) h += `<div class="mystat ${S[1]}"><small>Sua resposta</small><b>${s0 === 'fora' ? S[2] + ' ' + S[0] : '🧤 AGUARDANDO CHAMADA'}</b><span>${det}</span></div>`;
+    else h += `<div class="mystat ${S[1]}"><small>Sua resposta</small><b>${S[2]} ${S[0]}</b><span>${det}</span></div>${mnote}<div class="me2"><small>Mudar resposta:</small>` +
       (s0 === 'confirmado' || s0 === 'espera' ? `<button class="dng" data-a="n:pno">${s0 === 'espera' ? 'Sair da espera' : 'Não vou mais'}</button>`
         : `<button data-a="n:pyes" ${locked || closed ? 'disabled' : ''}>✔ Vou jogar</button>${s0 === 'fora' ? '' : `<button data-a="n:pno" ${locked ? 'disabled' : ''}>✖ Não vou</button>`}`) + `</div>` +
       (!me.mensalista && !s0 ? '<small>Como avulso, você entra na lista de espera e um administrador libera a sua vaga.</small>' : me.mensalista && me.status === 'inativo' && !s0 ? '<small>Seu cadastro está inativo: você entra na lista de espera e um administrador libera a sua vaga.</small>' : '') +
@@ -438,7 +474,8 @@ function pelTab0() {
   const inaM = adm ? N.mem.filter(m => m.status === 'inativo' && m.mensalista && !answered.has(m.id)).sort((a, b) => a.display_name.localeCompare(b.display_name, 'pt-BR')) : [];
   if (inaM.length) h += `<details style="margin-top:14px" ${dk('inaM', false)}><summary><b>Mensalistas inativos · ${inaM.length}</b> <small>(só entram se você incluir)</small></summary>${inaM.map(m => row(null, 0, m)).join('')}</details>`;
   if (semResp.length) h += `<details style="margin-top:14px" ${dk('semResp', adm)}><summary><b>Ainda não responderam · ${semResp.length}</b></summary>${semResp.map(m => row(null, 0, m)).join('')}</details>`;
-  if (adm && p.status !== 'cancelada') h += `<details style="margin-top:14px" ${dk('addav', false)}><summary><b>＋ Adicionar avulso</b> <small>(sem cadastro prévio)</small></summary><div class="card" data-sc="addav">
+  if (adm && p.status === 'ativa') h += addRegHtml(answered, p);
+  if (adm && p.status !== 'cancelada') h += `<details style="margin-top:14px" ${dk('addav', false)}><summary><b>＋ Adicionar avulso novo</b> <small>(ainda sem cadastro no grupo)</small></summary><div class="card" data-sc="addav">
     <small>Entra confirmado nesta pelada e fica cadastrado em Jogadores como avulso.</small>
     <label for="av-n">Nome ou apelido</label><input type="text" id="av-n" maxlength="40" placeholder="Ex.: Primo do João">
     <div class="row" style="margin-top:8px"><div class="sp"><label for="av-p" style="margin-top:0">Posição</label><select id="av-p">${posList().map(o => `<option ${o === defPos() ? 'selected' : ''}>${o}</option>`).join('')}</select></div>
@@ -782,7 +819,7 @@ async function act(a, el) {
     case 'gcreate': { const n = ($('#ng-n').value || '').trim(); if (n.length < 2) return toast('Digite o nome do grupo');
       return run(async () => { const r = await N.sb.rpc('create_group', {p_name: n, p_field_type: 'Society'}); if (r.error) throw r.error;
         await loadGroups(); N.gid = r.data; N.v = 'grupo'; N.tab = 'cfg'; await loadGroup(); setCfg(); toast('Grupo criado'); }); }
-    case 'open': N.ro = false; N.gid = d.id; N.v = 'grupo'; N.tab = 'pel'; N.g = null; N.fin = null; N.fx = null; N.fcf = null; N.fe = {}; N.fdcf = false; N.dk = {}; N.fmes = undefined; N.pmf = ''; N.pam = false; N.plim = 5; N.ed = null; N.pid = null; N.pform = null; N.pa = null; N.mid = null; N.sel = null; N.nt = null; N.parts = []; N.evs = {}; draw(); return run(async () => { await loadGroup(); setCfg(); subscribe(); });
+    case 'open': N.ro = false; N.hy = ''; N.hm = ''; N.gid = d.id; N.v = 'grupo'; N.tab = 'pel'; N.g = null; N.fin = null; N.fx = null; N.fcf = null; N.fe = {}; N.fdcf = false; N.dk = {}; N.fmes = undefined; N.pmf = ''; N.pam = false; N.plim = 5; N.ed = null; N.pid = null; N.pform = null; N.pa = null; N.mid = null; N.sel = null; N.nt = null; N.parts = []; N.evs = {}; draw(); return run(async () => { await loadGroup(); setCfg(); subscribe(); });
     case 'tab': if (N.ro) { N.ro = false; const c0 = curPelId(); if (c0 && c0 !== N.pid) { N.pid = c0; run(loadPres); } } N.tab = d.v; N.ed = null; N.pa = null; N.fx = null; N.fcf = null; N.pecf = false; if (d.v === 'sor') { const op2 = openPel(); if (op2) N.pid = op2.id; } if (d.v === 'cfg') setCfg(); if (d.v === 'fin') { draw(); return run(async () => { await loadFin(); setFinCfg(); }); } return draw();
     case 'pyes': return run(async () => {
       const r = await N.sb.rpc('set_presence', {p_pelada: N.pid, p_going: true}); if (r.error) throw r.error;
@@ -887,7 +924,7 @@ async function act(a, el) {
     case 'pushoff': return pushOff();
     case 'pushlater': localStorage.setItem('dazum-push-ask', 'depois'); return draw();
     case 'lgo': case 'lgoal': case 'lstep': case 'lcancel': case 'lpick': case 'ldef': case 'lundo': case 'lend': case 'lexit': return liveAct(a, d);
-    case 'hist': N.ro = true; N.pid = d.id; N.pa = null; N.pform = null; window.scrollTo(0, 0); return run(loadPres);
+    case 'hist': return run(async () => { if (!(await pelRow(d.id))) throw new Error('Não foi possível abrir esta pelada.'); N.ro = true; N.pid = d.id; N.pa = null; N.pform = null; window.scrollTo(0, 0); await loadPres(); });
     case 'histx': N.ro = false; N.pid = curPelId(); N.pa = null; window.scrollTo(0, 0); return run(loadPres);
     case 'rsumx': N.rsum = null; return draw();
     case 'rsumsh': if (N.rsum) rodShare(N.rsum, false); return;
@@ -1185,9 +1222,11 @@ const posOf = (id, p) => (p && p.info && p.info.ps && p.info.ps[id]) || presPos(
 function evLine(e, p, nm) {
   const n = id => esc(nm ? nm(id) : nameOf(id, p)), t = p && p.started_at ? `<b>${fmtT(new Date(e.at) - new Date(p.started_at))}</b> · ` : '';
   const team = e.side === 'a' ? (p.name_a || p.na) : (p.name_b || p.nb);
-  if (e.kind === 'gol') return `<small>${t}</small>⚽ ${e.member_id ? n(e.member_id) : 'Gol do ' + esc(team)}${e.assist_id ? ` <small>(assist. ${n(e.assist_id)})</small>` : ''}`;
-  if (e.kind === 'gc') return `<small>${t}</small>↩️ ${e.member_id ? n(e.member_id) + ' <small>gol contra</small>' : 'Gol contra'}`;
-  return `<small>${t}</small>🧤 ${n(e.member_id)} <small>defesa</small>`;
+  // 1.15.0: bolinha na cor do time do lance (gol: quem marcou; gol contra: quem ganhou o gol; defesa: time do goleiro)
+  const col = e.side === 'a' ? (p.color_a || p.ca) : (p.color_b || p.cb), dot = col ? `<i class="evdot" style="background:${esc(col)}" title="${esc(team || '')}" aria-label="${esc(team || '')}"></i>` : '';
+  if (e.kind === 'gol') return `${dot}<small>${t}</small>⚽ ${e.member_id ? n(e.member_id) : 'Gol do ' + esc(team)}${e.assist_id ? ` <small>(assist. ${n(e.assist_id)})</small>` : ''}`;
+  if (e.kind === 'gc') return `${dot}<small>${t}</small>↩️ ${e.member_id ? n(e.member_id) + ' <small>gol contra</small>' : 'Gol contra'}`;
+  return `${dot}<small>${t}</small>🧤 ${n(e.member_id)} <small>defesa</small>`;
 }
 
 /* ---------- sorteio (mesmo algoritmo do app atual) ---------- */
@@ -1201,9 +1240,13 @@ function lastNums() {
   N.parts.forEach(p => { const o = p.info && p.info.ord; if (!o) return; const d = spDay(p.started_at || p.created_at); days[d] = Object.assign(days[d] || {}, o); });
   return Object.keys(days).sort().reverse().slice(0, 3).map(d => days[d]);
 }
+// algum time com banco (mais jogadores de linha que o número em campo)? Só então a ordem de trocas faz sentido
+const hasBench = p => { const pl = plMap(p.teams || []), n = opts().linha || 6; return (p.teams || []).some(t => t.filter(id => pl[id] && pl[id].pos !== 'GK').length > n); };
 function ordenar(team, pl, linha) {
   const hist = lastNums(), ln = team.filter(id => pl[id].pos !== 'GK'), men = ln.filter(id => pl[id].mensal), av = ln.filter(id => !pl[id].mensal);
-  const Nn = ln.length, B = Math.max(0, Nn - (linha || 6)), blk = n => B > 1 ? Math.floor((n - 1) / B) : -n;
+  const Nn = ln.length, B = Math.max(0, Nn - (linha || 6));
+  if (B === 0) return null;   // 1.15.0: time sem banco não precisa de ordem de trocas
+  const blk = n => B > 1 ? Math.floor((n - 1) / B) : -n;
   const cost = ord => { let c = 0; const seen = {};
     ord.forEach((id, i) => { const n = i + 1, k = blk(n) + '|' + pl[id].pos; if (B > 1 && seen[k]) c += 100; seen[k] = 1;
       [6, 4, 2].forEach((w, j) => { const h = hist[j], pn = h && h[id]; if (!pn) return; if (pn === n) c += w; if (B > 0 && pn <= B && n <= B) c += w * 0.5; }); });
@@ -1261,6 +1304,7 @@ function confPlayers(p) {
   return out;
 }
 async function saveTeams(p, teams, colors, ordem, fixed) {
+  if (ordem && !ordem.some(x => x && x.length)) ordem = null;   // nenhum time com banco: sem ordem
   const up = {teams, colors, ordem}; if (fixed !== undefined) up.fixed_gk = fixed && fixed.length ? fixed : null;
   const r = await N.sb.from('peladas').update(up).eq('id', p.id); if (r.error) throw r.error;
   Object.assign(p, up);
@@ -1272,7 +1316,7 @@ function teamList(p) {
   p.teams.forEach((t, i) => {
     const c = (p.colors || [])[i] || {n: 'Time ' + (i + 1)}, gks = t.filter(id => posOf(id) === 'GK'), ln = t.filter(id => posOf(id) !== 'GK');
     const ord = o.ordem && p.ordem && p.ordem[i] ? [...p.ordem[i].filter(id => ln.includes(id)), ...ln.filter(id => !p.ordem[i].includes(id))] : ln.sort((a, b) => nameOf(a).localeCompare(nameOf(b), 'pt-BR'));
-    L.push('', '*Time ' + c.n + '*'); gks.forEach(id => L.push(nameOf(id) + ' (GK)')); ord.forEach((id, k) => L.push((o.ordem && p.ordem ? (k + 1) + '. ' : '') + nameOf(id)));
+    L.push('', '*Time ' + c.n + '*'); gks.forEach(id => L.push(nameOf(id) + ' (GK)')); ord.forEach((id, k) => L.push((o.ordem && p.ordem && p.ordem[i] ? (k + 1) + '. ' : '') + nameOf(id)));
   });
   return L.join('\n');
 }
@@ -1355,7 +1399,7 @@ function teamsHtml(p, adm) {
 }
 function teamsHtmlRest(p, adm) {
   const o = opts(); let h = '';
-  h += `<div class="row" style="margin:8px 0"><button class="sp pri" data-a="n:tshare">📤 Compartilhar</button><button class="sp" data-a="n:tdown">⬇ Baixar imagem</button><button class="sp" data-a="n:tcopy">📋 Copiar lista</button></div>${adm && o.ordem ? '<button style="width:100%" data-a="n:treord">Reordenar trocas</button>' : ''}`;
+  h += `<div class="row" style="margin:8px 0"><button class="sp pri" data-a="n:tshare">📤 Compartilhar</button><button class="sp" data-a="n:tdown">⬇ Baixar imagem</button><button class="sp" data-a="n:tcopy">📋 Copiar lista</button></div>${adm && o.ordem && hasBench(p) ? '<button style="width:100%" data-a="n:treord">Reordenar trocas</button>' : ''}`;
   return h;
 }
 // início das partidas (topo da aba Sorteio)
@@ -1635,7 +1679,7 @@ function liveView() {
     h += `<h3>Defesas (toque no goleiro)</h3><div class="cols">${side(L.a, L.ca, L.na)}${side(L.b, L.cb, L.nb)}</div>`;
   }
   h += L.rod ? rodWaitHtml(L) : trocasHtml(L);
-  const fake = {started_at: L.start, name_a: L.na, name_b: L.nb};
+  const fake = {started_at: L.start, name_a: L.na, name_b: L.nb, color_a: L.ca, color_b: L.cb};
   h += `<h3>Lances${L.ev.length ? ' · ' + L.ev.length : ''}</h3><small>Toque em um lance para corrigir.</small><div class="log${L.ev.length > 10 ? ' scr' : ''}" data-ks="lv">${L.ev.length ? [...L.ev].reverse().map(e => `<div><button class="ghost" style="width:100%;text-align:left;min-height:36px;padding:4px 6px;border:0;font-weight:400" data-a="n:eedit" data-c="live" data-id="${e.id}">${evLine(e, fake, nm)} <span class="mut">✎</span></button></div>`).join('') : '<small>Nenhum lance registrado.</small>'}</div>
   <div class="note" id="syncst">${syncTxt()}</div>
   <div class="row" style="margin-top:10px"><button class="sp" data-a="n:lundo" ${L.ev.length ? '' : 'disabled'}>↶ Desfazer último</button><button class="sp ${L.cf ? 'pri' : ''}" data-a="n:lend">${L.rod && on ? 'Encerrar esta partida' : L.cf ? (on ? 'Toque de novo para encerrar' : 'Toque de novo para cancelar') : (on ? 'Encerrar partida' : 'Cancelar partida')}</button></div>
@@ -2180,7 +2224,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '1.14.1',
+  ver: '1.15.0',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,
@@ -2197,6 +2241,8 @@ document.addEventListener('change', e => {
   const t = e.target; keep(t);
   if (t.dataset && t.dataset.nf) { onFile(t.dataset.nf, t.files[0]); t.value = ''; }
   if (t.dataset && t.dataset.np === 'sel') { N.pid = t.value; N.pform = null; N.pa = null; run(loadPres); }
+  if (t.dataset && t.dataset.np === 'phy') { N.hy = t.value; N.hm = ''; draw(); }
+  if (t.dataset && t.dataset.np === 'phm') { N.hm = t.value; draw(); }
   if (t.dataset && t.dataset.np === 'nt') { N.nt = Number(t.value); draw(); }
   if (t.dataset && t.dataset.np === 'pushk') { const k = t.dataset.k, on = t.checked; run(() => setPushPref(k, on)); }
   if (t.dataset && t.dataset.np === 'fmes') { N.fmes = t.value; N.fx = null; draw(); }

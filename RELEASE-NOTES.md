@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = este app na nuvem, 2 = futuro app nas lojas), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 1.14.1 (15/12/2026)**
+**Versão atual: 1.15.0 (15/12/2026)**
 
 ---
 
@@ -33,11 +33,12 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - O administrador encerra a pelada depois de registrar pelo menos uma partida; se esquecer, o app encerra sozinho quando chega a hora de abrir a lista da próxima. Pelada marcada à mão só é encerrada sozinha 4 horas depois do horário marcado, e nunca durante uma partida ao vivo.
 - Sua resposta em destaque (DENTRO, LISTA DE ESPERA, FORA ou SEM RESPOSTA), com a opção de mudar logo abaixo.
 - Agenda do grupo com abertura e prazo da lista, vagas de linha e de goleiro.
+- Quem é chamado automaticamente: todos os mensalistas (com ou sem conta no app) e os avulsos com conta (aparecem em "Ainda não responderam"). Goleiros de aluguel e avulsos sem conta entram pelo administrador, em "＋ Adicionar jogador cadastrado"; goleiro de aluguel não se coloca na lista sozinho.
 - Mensalista em dia entra direto; avulso (e mensalista atrasado ou inativo) fica na espera até um administrador liberar a vaga, pelo botão "✔ Liberar vaga" logo abaixo do nome. Nos grupos com pagamento antecipado, o avulso liberado fica "Reservado · aguardando pagamento" por 1 hora e só entra de vez (e no sorteio) quando o pagamento é confirmado.
 - Lista de espera que anda sozinha para mensalistas, desistências (com aviso quando é depois do prazo) e faltas.
-- Administrador adiciona um avulso direto na pelada (nome, posição e nota de 0,5 em 0,5), que já fica cadastrado no grupo.
+- Administrador adiciona um avulso novo direto na pelada (nome, posição e nota de 0,5 em 0,5), que já fica cadastrado no grupo.
 - Peladas extras, edição e cancelamento com motivo. Pelada encerrada não tem mais edição: mostra o resultado de cada partida, com link para os lances (o administrador corrige por lá).
-- A aba Pelada mostra sempre a pelada atual: a que está em andamento ou, se não houver, a última encerrada com o resultado. As anteriores ficam em "Peladas anteriores", lá embaixo, só para consulta.
+- A aba Pelada mostra sempre a pelada atual: a que está em andamento ou, se não houver, a última encerrada com o resultado. As anteriores ficam em "Peladas anteriores", lá embaixo, só para consulta, com filtro por ano e mês.
 
 ### Sorteio e times
 - Aba Sorteio, que aparece enquanto há pelada em andamento: o início das partidas fica em destaque no topo, e logo abaixo vêm o sorteio e os times.
@@ -45,6 +46,7 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Sorteio pelo administrador, equilibrando posições e notas e evitando repetir os mesmos times.
 - Um goleiro por time: com 1 goleiro confirmado o sorteio pede outro; com 2, sorteia 2 times, ou 3 times com os goleiros fixos (um em cada lado, defendendo quem estiver jogando); com 3, sorteia 3 times.
 - Times desenhados no campo ou na quadra, organizados por posição conforme o tipo do grupo (ex.: no Campo, laterais e zagueiros na mesma linha, com os laterais nas pontas), com fotos, selo da posição, número da troca e banco.
+- Ordem de trocas (numeração) só nos times que têm banco: time que fica sem reserva não recebe números, na lista nem na imagem.
 - Trocas de jogadores entre times; sem ordem de trocas, o administrador também escolhe quem começa no mesmo time.
 - Imagem dos times para compartilhar ou baixar, e lista em texto para o WhatsApp.
 
@@ -55,6 +57,7 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Troca antecipada (lesão, cansaço): botão "Troca" em cada time que tem banco, que abre uma janela para escolher quem saiu (e quem entrou, se houver mais de um no banco); a fila das próximas trocas se ajusta a quem realmente está em campo. Quem sai machucado não volta mais naquela pelada (dá para marcar que voltou a jogar).
 - Acompanhamento ao vivo por quem não está registrando.
 - Rodízio com 3 times: quem ganha fica e o terceiro entra; cada partida acaba pelo tempo ou por número de gols, com regra de desempate e sorteio pelo app quando não há como desempatar. O app mostra o time na espera, avisa quem sai e já prepara a próxima partida. Ao encerrar o rodízio, aparece o resumo com a classificação (pontos, vitórias, empates, derrotas e gols) e o campeão, com imagem para compartilhar ou baixar. A classificação fica guardada na pelada e pode ser aberta de novo.
+- Lista de lances com uma bolinha na cor do time de cada lance (no gol contra, a cor do time que ganhou o gol; na defesa, a do time do goleiro).
 - Correção e inclusão de lances depois do jogo, e amistosos que não contam no ranking.
 
 ### Ranking e estatísticas
@@ -76,6 +79,18 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 1.15.0 · 15/12/2026
+**Mudanças**
+- "Ainda não responderam" mostra só quem é chamado para toda pelada: todos os mensalistas (com ou sem conta no app) e os avulsos com conta. Assim o número mostra exatamente quantos do grupo ainda faltam responder.
+- Goleiros de aluguel e avulsos sem conta não aparecem mais nessa lista. O administrador coloca na pelada pelo novo "＋ Adicionar jogador cadastrado", separado em Goleiros de aluguel e Avulsos sem conta.
+- Goleiro de aluguel com conta não consegue mais se colocar na lista sozinho: o app mostra "Aguardando chamada". Se o administrador o colocar, ele pode avisar que não vai.
+- "＋ Adicionar avulso" passou a se chamar "＋ Adicionar avulso novo" (para quem ainda não tem cadastro no grupo).
+
+**Melhorias**
+- Lances com a cor do time: na lista de lances (ao vivo, no detalhe da partida e no acompanhamento), cada lance tem uma bolinha na cor do time. Gol: time de quem marcou. Gol contra: time que ganhou o gol (o placar que aumentou). Defesa: time do goleiro.
+- Ordem de trocas só quando há banco: se o grupo usa a ordem de trocas, mas o sorteio deixa um time sem reserva (ex.: 3 times de 6 com 18 confirmados), esse time não recebe a numeração, nem na tela, nem na lista em texto, nem na imagem. Vale para 2 ou 3 times. Se nenhum time tiver banco, o botão "Reordenar trocas" também some.
+- "Peladas anteriores" mostra todas as peladas do grupo, com filtro por ano e mês (com a quantidade de peladas em cada um).
 
 ### 1.14.1 · 15/12/2026
 **Correções**
