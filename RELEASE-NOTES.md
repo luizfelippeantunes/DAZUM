@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = este app na nuvem, 2 = futuro app nas lojas), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 1.15.0 (15/12/2026)**
+**Versão atual: 1.16.0 (17/12/2026)**
 
 ---
 
@@ -51,13 +51,14 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Imagem dos times para compartilhar ou baixar, e lista em texto para o WhatsApp.
 
 ### Partida ao vivo
-- Placar, gols, assistências e trocas, funcionando mesmo sem internet.
+- Placar, gols, assistências, defesas difíceis dos goleiros e trocas, funcionando mesmo sem internet.
 - Cronômetro com alarme em minutos ou minutos e segundos (ex.: 8:30): um quadro na cor de cada time, com quem sai. Se na hora sair outro jogador, "Saiu outro?" no próprio aviso corrige, e quem ficou em campo continua como o próximo a sair.
 - Embaixo do placar, só a próxima troca de cada time (quem sai e quando); a ordem completa fica em "Ver ordem".
 - Troca antecipada (lesão, cansaço): botão "Troca" em cada time que tem banco, que abre uma janela para escolher quem saiu (e quem entrou, se houver mais de um no banco); a fila das próximas trocas se ajusta a quem realmente está em campo. Quem sai machucado não volta mais naquela pelada (dá para marcar que voltou a jogar).
 - Acompanhamento ao vivo por quem não está registrando.
 - Rodízio com 3 times: quem ganha fica e o terceiro entra; cada partida acaba pelo tempo ou por número de gols, com regra de desempate e sorteio pelo app quando não há como desempatar. O app mostra o time na espera, avisa quem sai e já prepara a próxima partida. Ao encerrar o rodízio, aparece o resumo com a classificação (pontos, vitórias, empates, derrotas e gols) e o campeão, com imagem para compartilhar ou baixar. A classificação fica guardada na pelada e pode ser aberta de novo.
-- Lista de lances com uma bolinha na cor do time de cada lance (no gol contra, a cor do time que ganhou o gol; na defesa, a do time do goleiro).
+- Lista de lances com o horário de cada lance (para achar o replay) e o tempo de jogo entre parênteses, e uma bolinha na cor do time (no gol contra, a cor do time que ganhou o gol; na defesa, a do time do goleiro).
+- Compartilhar a partida: imagem com placar, gols com horário, defesas difíceis e a tabela de cada time, mais um resumo curto em texto para o WhatsApp.
 - Correção e inclusão de lances depois do jogo, e amistosos que não contam no ranking.
 
 ### Ranking e estatísticas
@@ -79,6 +80,15 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 1.16.0 · 17/12/2026
+**Novidades**
+- Compartilhar a partida ficou mais curto: em vez da lista com todos os lances, vai uma imagem com o placar, os gols com o horário, as defesas difíceis e a tabela de cada time (gols, assistências, defesas e gols sofridos). Junto vai um texto curto para o WhatsApp, só com o placar, os gols com horário e as defesas somadas por goleiro. Também dá para só baixar a imagem ou só copiar o texto.
+
+**Melhorias**
+- Os lances mostram o horário em que aconteceram (ex.: 21:43), que ajuda a achar o replay no site, e o tempo de jogo entre parênteses (ex.: 21:43 (03:12)).
+- No ao vivo, "Defesas" passou a se chamar "Defesas difíceis": a ideia é registrar só as defesas importantes dos goleiros. Nos lances aparece "defesa difícil".
+- Na tabela da partida, a coluna de defesas mostra "–" para os jogadores de linha, como já acontecia com os gols sofridos.
 
 ### 1.15.0 · 15/12/2026
 **Mudanças**

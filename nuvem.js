@@ -970,7 +970,9 @@ async function act(a, el) {
     case 'mback': N.mid = null; N.mdcf = false; return draw();
     case 'pam': N.pam = !N.pam; N.plim = 5; return draw();
     case 'pmore': N.plim = (N.plim || 5) + 10; return draw();
-    case 'mshare': return shareText(matchText(N.parts.find(x => x.id === d.id)));
+    case 'mshare': return matchShare(N.parts.find(x => x.id === d.id), false);
+    case 'mdl': return matchShare(N.parts.find(x => x.id === d.id), true);
+    case 'mcopy': return copyText(matchText(N.parts.find(x => x.id === d.id)));
     case 'mcount': { const p = N.parts.find(x => x.id === d.id); return run(async () => { const r = await N.sb.from('partidas').update({counts: !p.counts}).eq('id', p.id); if (r.error) throw r.error; p.counts = !p.counts; toast(p.counts ? 'A partida volta a contar para o ranking' : 'Partida marcada como amistoso'); }); }
     case 'mdel': if (!N.mdcf) { N.mdcf = true; return draw(); } N.mdcf = false; return run(async () => { const r = await N.sb.from('partidas').delete().eq('id', d.id); if (r.error) throw r.error; N.mid = null; await loadPartidas(); toast('Partida excluída'); });
     case 'rk': N.rk = d.v; return draw();
@@ -1220,13 +1222,14 @@ const nameOf = (id, p) => { const m = N.mem.find(x => x.id === id); return m ? m
 const presPos = id => { const r = N.pres.find(x => x.member_id === id); return r && r.position; };
 const posOf = (id, p) => (p && p.info && p.info.ps && p.info.ps[id]) || presPos(id) || (N.mem.find(x => x.id === id) || {}).position;
 function evLine(e, p, nm) {
-  const n = id => esc(nm ? nm(id) : nameOf(id, p)), t = p && p.started_at ? `<b>${fmtT(new Date(e.at) - new Date(p.started_at))}</b> · ` : '';
+  // 1.16.0: horário do lance (para achar o replay) + tempo de jogo entre parênteses
+  const n = id => esc(nm ? nm(id) : nameOf(id, p)), t = e.at ? `<b>${hhmm(e.at)}</b>${p && p.started_at ? ` <span class="mut">(${fmtT(new Date(e.at) - new Date(p.started_at))})</span>` : ''} · ` : '';
   const team = e.side === 'a' ? (p.name_a || p.na) : (p.name_b || p.nb);
   // 1.15.0: bolinha na cor do time do lance (gol: quem marcou; gol contra: quem ganhou o gol; defesa: time do goleiro)
   const col = e.side === 'a' ? (p.color_a || p.ca) : (p.color_b || p.cb), dot = col ? `<i class="evdot" style="background:${esc(col)}" title="${esc(team || '')}" aria-label="${esc(team || '')}"></i>` : '';
   if (e.kind === 'gol') return `${dot}<small>${t}</small>⚽ ${e.member_id ? n(e.member_id) : 'Gol do ' + esc(team)}${e.assist_id ? ` <small>(assist. ${n(e.assist_id)})</small>` : ''}`;
   if (e.kind === 'gc') return `${dot}<small>${t}</small>↩️ ${e.member_id ? n(e.member_id) + ' <small>gol contra</small>' : 'Gol contra'}`;
-  return `${dot}<small>${t}</small>🧤 ${n(e.member_id)} <small>defesa</small>`;
+  return `${dot}<small>${t}</small>🧤 ${n(e.member_id)} <small>defesa difícil</small>`;
 }
 
 /* ---------- sorteio (mesmo algoritmo do app atual) ---------- */
@@ -1676,7 +1679,7 @@ function liveView() {
   else h += `<div class="g2"><button class="big goal" data-a="n:lstep" data-k="gol" ${on ? '' : 'disabled'}>⚽ GOL</button><button class="big" data-a="n:lstep" data-k="gc" ${on ? '' : 'disabled'}>↩️ Gol contra</button></div>`;
   if (L.mode === 'completo') {
     const side = (ids, c, n) => { const g = gkOf(ids); return `<div><h3 style="margin-top:0">🧤 ${esc(n)}</h3>${g.length ? `<div class="grid">${g.map(id => `<button class="gk" style="${sty(c)}" data-a="n:ldef" data-p="${id}" ${on ? '' : 'disabled'}>${esc(nm(id))}<span>${L.ev.filter(e => e.kind === 'def' && e.member_id === id).length}</span></button>`).join('')}</div>` : '<small>Sem goleiro neste time.</small>'}</div>`; };
-    h += `<h3>Defesas (toque no goleiro)</h3><div class="cols">${side(L.a, L.ca, L.na)}${side(L.b, L.cb, L.nb)}</div>`;
+    h += `<h3>Defesas difíceis <small style="font-weight:400">(toque no goleiro só nas defesas importantes)</small></h3><div class="cols">${side(L.a, L.ca, L.na)}${side(L.b, L.cb, L.nb)}</div>`;
   }
   h += L.rod ? rodWaitHtml(L) : trocasHtml(L);
   const fake = {started_at: L.start, name_a: L.na, name_b: L.nb, color_a: L.ca, color_b: L.cb};
@@ -1988,7 +1991,7 @@ function matchDetail(p) {
   const adm = isAdm(), evs = N.evs[p.id] || [], [sa, sb] = score(evs), S = tally(evs), mode = p.mode;
   const head = mode === 'placar' ? ['Jogador', 'GS'] : mode === 'gols' ? ['Jogador', '⚽', 'GS'] : ['Jogador', '⚽', '🅰️', '🧤', 'GS'];
   const blk = (ids, nm, col, ga) => `<div class="card team" style="--tc:${col}"><b>Time ${esc(nm)}</b><table><tr>${head.map(x => `<th>${x}</th>`).join('')}</tr>${[...ids].sort((x, y) => (posOf(x, p) === 'GK' ? -1 : 0) - (posOf(y, p) === 'GK' ? -1 : 0) || nameOf(x, p).localeCompare(nameOf(y, p), 'pt-BR')).map(id => { const s = S[id] || {g: 0, a: 0, d: 0};
-    const cells = mode === 'placar' ? [] : mode === 'gols' ? [s.g] : [s.g, s.a, s.d]; return `<tr><td>${esc(nameOf(id, p))}${bdTag(id)}</td>${cells.map(c => `<td>${c}</td>`).join('')}<td>${posOf(id, p) === 'GK' ? ga : '–'}</td></tr>`; }).join('')}</table></div>`;
+    const gk = posOf(id, p) === 'GK', cells = mode === 'placar' ? [] : mode === 'gols' ? [s.g] : [s.g, s.a, gk || s.d ? s.d : '–']; return `<tr><td>${esc(nameOf(id, p))}${bdTag(id)}</td>${cells.map(c => `<td>${c}</td>`).join('')}<td>${posOf(id, p) === 'GK' ? ga : '–'}</td></tr>`; }).join('')}</table></div>`;
   const when = p.started_at || p.created_at, dur = p.started_at && p.ended_at ? fmtT(new Date(p.ended_at) - new Date(p.started_at)) : '';
   return `<button class="ghost" data-a="n:mback">‹ Voltar</button><h2>${esc(p.name_a)} ${sa} × ${sb} ${esc(p.name_b)}</h2><small>${esc(whenShort(when))}${dur ? ' · duração ' + dur : ''} · ${p.counts ? 'conta para o ranking' : 'amistoso (não conta para o ranking)'}</small>
   ${blk(p.team_a, p.name_a, p.color_a, sb)}${blk(p.team_b, p.name_b, p.color_b, sa)}
@@ -1996,15 +1999,76 @@ function matchDetail(p) {
   ${adm ? `<button style="width:100%;margin-top:8px" data-a="n:eedit" data-c="${p.id}" data-id="">＋ Adicionar lance</button>` : ''}
   ${N.ee && N.ee.ctx === p.id ? `<div class="card" data-sc="ee-${N.ee.id || 'novo'}">${eeForm()}</div>` : ''}
   ${faltaHtml(p)}
-  <button class="pri" style="width:100%;margin-top:14px" data-a="n:mshare" data-id="${p.id}">📤 Compartilhar placar e lances</button>
+  <button class="pri" style="width:100%;margin-top:14px" data-a="n:mshare" data-id="${p.id}">📤 Compartilhar resumo da partida</button>
+  <div class="row" style="margin-top:8px;flex-wrap:nowrap"><button class="sp" data-a="n:mdl" data-id="${p.id}">⬇️ Baixar imagem</button><button class="sp" data-a="n:mcopy" data-id="${p.id}">📋 Copiar texto</button></div>
   ${adm ? `<button style="width:100%;margin-top:8px" data-a="n:mcount" data-id="${p.id}">${p.counts ? 'Tornar amistoso (não contar para o ranking)' : 'Voltar a contar para o ranking'}</button>
   <button class="dng ${N.mdcf ? 'on' : ''}" style="width:100%;margin-top:8px" data-a="n:mdel" data-id="${p.id}">${N.mdcf ? 'Toque de novo para excluir esta partida' : 'Excluir partida'}</button>` : ''}`;
 }
+// 1.16.0: resumo curto — placar, gols com horário (para achar o replay) e defesas difíceis somadas por goleiro
 function matchText(p) {
-  const evs = N.evs[p.id] || [], [sa, sb] = score(evs), L = ['*' + N.g.name + '*', '*' + p.name_a + ' ' + sa + ' × ' + sb + ' ' + p.name_b + '*', ''];
-  if (p.mode !== 'placar') { L.push('*Lances*'); evs.forEach(e => { const t = p.started_at ? fmtT(new Date(e.at) - new Date(p.started_at)) + ' ' : '';
-    L.push(t + (e.kind === 'gol' ? '⚽ ' + (e.member_id ? nameOf(e.member_id, p) : p[e.side === 'a' ? 'name_a' : 'name_b']) + (e.assist_id ? ' (assist. ' + nameOf(e.assist_id, p) + ')' : '') : e.kind === 'gc' ? '↩️ ' + nameOf(e.member_id, p) + ' (gol contra)' : '🧤 ' + nameOf(e.member_id, p) + ' (defesa)')); }); }
+  const evs = N.evs[p.id] || [], [sa, sb] = score(evs), tn = sd => p[sd === 'a' ? 'name_a' : 'name_b'];
+  const L = ['*' + N.g.name + '* · ' + whenShort(p.started_at || p.created_at), '*' + p.name_a + ' ' + sa + ' × ' + sb + ' ' + p.name_b + '*' + (p.counts ? '' : ' (amistoso)')];
+  if (p.mode !== 'placar') {
+    const gl = evs.filter(e => e.kind !== 'def');
+    if (gl.length) { L.push(''); gl.forEach(e => L.push((e.kind === 'gol' ? '⚽ ' : '↩️ ') + hhmm(e.at) + ' ' + (e.kind === 'gol' ? (e.member_id ? nameOf(e.member_id, p) : 'Gol') + (e.assist_id ? ' (assist. ' + nameOf(e.assist_id, p) + ')' : '') + ' · ' + tn(e.side) : (e.member_id ? nameOf(e.member_id, p) + ' (gol contra)' : 'Gol contra') + ' · a favor do ' + tn(e.side)))); }
+    const D = {}; evs.filter(e => e.kind === 'def' && e.member_id).forEach(e => { D[e.member_id] = (D[e.member_id] || 0) + 1; });
+    const dl = Object.entries(D).sort((a, b) => b[1] - a[1]).map(([id, n]) => nameOf(id, p) + ' ' + n);
+    if (dl.length) { L.push(''); L.push('🧤 Defesas difíceis: ' + dl.join(', ')); }
+  }
   return L.join('\n');
+}
+async function drawMatch(p) {
+  const evs = N.evs[p.id] || [], [sa, sb] = score(evs), S = tally(evs), mode = p.mode, W = 1080, F = 'Inter, system-ui, sans-serif';
+  const gl = mode === 'placar' ? [] : evs.filter(e => e.kind !== 'def');
+  const D = {}; evs.filter(e => e.kind === 'def' && e.member_id).forEach(e => { D[e.member_id] = (D[e.member_id] || 0) + 1; });
+  const dl = mode === 'completo' ? Object.entries(D).sort((a, b) => b[1] - a[1]) : [];
+  const ord = ids => [...ids].sort((x, y) => (posOf(x, p) === 'GK' ? -1 : 0) - (posOf(y, p) === 'GK' ? -1 : 0) || ((S[y] || {}).g || 0) - ((S[x] || {}).g || 0) || nameOf(x, p).localeCompare(nameOf(y, p), 'pt-BR'));
+  const A = ord(p.team_a), B = ord(p.team_b), rows = Math.max(A.length, B.length), rowH = 50;
+  const H = 400 + (gl.length ? 70 + gl.length * 50 : 0) + (dl.length ? 80 : 0) + 120 + rows * rowH + 100;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  const fit = (t, w) => { t = String(t); if (g.measureText(t).width <= w) return t; while (t.length > 1 && g.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; };
+  g.fillStyle = '#0f172a'; g.fillRect(0, 0, W, H);
+  g.textAlign = 'center'; g.fillStyle = '#94a3b8'; g.font = '600 32px ' + F; g.fillText(fit(((N.g && N.g.name) || 'DAZUM') + ' · ' + whenShort(p.started_at || p.created_at), W - 120), W / 2, 66);
+  const dot = (x, y, c, r) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 2; g.stroke(); };
+  // placar
+  g.font = '700 40px ' + F; g.fillStyle = '#f8fafc'; g.fillText(fit(p.name_a, 360), 250, 160); g.fillText(fit(p.name_b, 360), 830, 160);
+  dot(250, 200, p.color_a, 18); dot(830, 200, p.color_b, 18);
+  g.font = '800 140px ' + F; g.fillStyle = '#f8fafc'; g.fillText(sa + ' × ' + sb, W / 2, 250);
+  const dur = p.started_at && p.ended_at ? fmtT(new Date(p.ended_at) - new Date(p.started_at)) : '';
+  g.font = '500 28px ' + F; g.fillStyle = '#94a3b8'; g.fillText([dur ? 'duração ' + dur : '', p.counts ? '' : 'amistoso'].filter(Boolean).join(' · '), W / 2, 310);
+  let y = 380; g.textAlign = 'left';
+  if (gl.length) {
+    g.fillStyle = '#94a3b8'; g.font = '700 30px ' + F; g.fillText('Gols', 80, y); y += 10;
+    gl.forEach(e => { y += 50; dot(96, y - 10, e.side === 'a' ? p.color_a : p.color_b, 12);
+      g.fillStyle = '#fbbf24'; g.font = '700 30px ' + F; g.fillText(hhmm(e.at), 124, y);
+      g.fillStyle = '#f8fafc'; g.font = '500 30px ' + F;
+      const txt = e.kind === 'gol' ? '⚽ ' + (e.member_id ? nameOf(e.member_id, p) : 'Gol') + (e.assist_id ? '  (assist. ' + nameOf(e.assist_id, p) + ')' : '') : '↩️ ' + (e.member_id && nameOf(e.member_id, p) ? nameOf(e.member_id, p) + ' (gol contra)' : 'Gol contra') + ' · a favor do ' + (e.side === 'a' ? p.name_a : p.name_b);
+      g.fillText(fit(txt, W - 300), 230, y); });
+    y += 60;
+  }
+  if (dl.length) { g.fillStyle = '#94a3b8'; g.font = '700 30px ' + F; g.fillText('🧤 Defesas difíceis', 80, y); g.fillStyle = '#f8fafc'; g.font = '500 30px ' + F; g.fillText(fit(dl.map(([id, n]) => nameOf(id, p) + ' ' + n).join(' · '), W - 160), 80, y + 44); y += 110; }
+  // tabelas dos times lado a lado
+  const cols = mode === 'placar' ? [] : mode === 'gols' ? [['⚽', 'g']] : [['⚽', 'g'], ['🅰️', 'a'], ['🧤', 'd']];
+  const tbl = (x0, ids, nm, col, ga) => { const w = 470, cx = cols.map((c, k) => x0 + w - 40 - (cols.length - k) * 62);
+    dot(x0 + 14, y - 12, col, 14); g.textAlign = 'left'; g.fillStyle = '#f8fafc'; g.font = '700 32px ' + F; g.fillText(fit(nm, w - 60), x0 + 40, y);
+    g.font = '600 24px ' + F; g.fillStyle = '#64748b'; g.textAlign = 'center'; cols.forEach((c, k) => g.fillText(c[0], cx[k], y + 46)); g.fillText('GS', x0 + w - 40, y + 46);
+    ids.forEach((id, i) => { const yy = y + 46 + (i + 1) * rowH, s = S[id] || {g: 0, a: 0, d: 0}, gk = posOf(id, p) === 'GK';
+      if (i % 2 === 0) { g.fillStyle = 'rgba(255,255,255,.04)'; g.fillRect(x0, yy - 34, w, rowH); }
+      g.textAlign = 'left'; g.fillStyle = '#e2e8f0'; g.font = (s.g ? '700' : '500') + ' 28px ' + F; g.fillText(fit(nameOf(id, p), cx.length ? cx[0] - x0 - 40 : w - 90), x0 + 12, yy);
+      g.textAlign = 'center'; g.font = '500 28px ' + F;
+      cols.forEach((c, k) => { const v = c[1] === 'd' && !gk && !s.d ? '–' : s[c[1]] || 0; g.fillStyle = v && v !== '–' ? '#f8fafc' : '#475569'; g.fillText(String(v), cx[k], yy); });
+      g.fillStyle = gk ? '#f8fafc' : '#475569'; g.fillText(gk ? String(ga) : '–', x0 + w - 40, yy); }); };
+  tbl(50, A, p.name_a, p.color_a, sb); tbl(560, B, p.name_b, p.color_b, sa);
+  g.textAlign = 'center'; g.fillStyle = '#475569'; g.font = '500 24px ' + F; g.fillText('⚽ gols · 🅰️ assistências · 🧤 defesas difíceis · GS gols sofridos · DAZUM', W / 2, H - 34);
+  return await new Promise(r => cv.toBlob(r, 'image/png'));
+}
+async function matchShare(p, down) {
+  if (!p) return;
+  let blob; try { blob = await drawMatch(p); } catch (e) { return toast('Não foi possível gerar a imagem'); }
+  const file = new File([blob], 'partida-' + spParts(new Date(p.started_at || p.created_at).getTime()).d + '-' + hhmm(p.started_at || p.created_at).replace(':', 'h') + '.png', {type: 'image/png'});
+  if (!down && navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file], text: matchText(p)}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  if (!down) copyText(matchText(p)); toast(down ? 'Imagem baixada' : 'Imagem baixada. O resumo foi copiado para colar no WhatsApp.');
 }
 function estTab() { const h = estTab0(); return isAdm() && !N.mid ? h + absBoard() : h; }
 // Quadro de faltas e desistências depois do prazo (só administradores)
@@ -2224,7 +2288,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '1.15.0',
+  ver: '1.16.0',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,
