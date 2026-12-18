@@ -1547,7 +1547,7 @@ function startLive(p, i, j) {
   if (o.ordem && p.ordem) [i, j].forEach(t => (p.ordem[t] || []).forEach((id, k) => info.ord[id] = k + 1));
   const inj = injPel(p.id).filter(id => p.teams[i].includes(id) || p.teams[j].includes(id));
   if (inj.length) { info.injPre = inj; info.inj = inj.slice(); info.injSide = {}; inj.forEach(id => info.injSide[id] = p.teams[i].includes(id) ? 'a' : 'b'); }
-  N.live = {linha: o.ordem && p.ordem ? (o.linha || 6) : null, id: uuid4(), gid: N.gid, gname: N.g.name, pid: p.id, a: p.teams[i].filter(id => !inj.includes(id)).concat(fx ? [fx[0]] : []), b: p.teams[j].filter(id => !inj.includes(id)).concat(fx ? [fx[1]] : []), na: p.colors[i].n, nb: p.colors[j].n, ca: hex6(p.colors[i].c), cb: hex6(p.colors[j].c),
+  N.live = {linha: o.ordem && p.ordem ? (o.linha || 6) : null, nl: o.linha || 6, id: uuid4(), gid: N.gid, gname: N.g.name, pid: p.id, a: p.teams[i].filter(id => !inj.includes(id)).concat(fx ? [fx[0]] : []), b: p.teams[j].filter(id => !inj.includes(id)).concat(fx ? [fx[1]] : []), na: p.colors[i].n, nb: p.colors[j].n, ca: hex6(p.colors[i].c), cb: hex6(p.colors[j].c),
     mode: N.g.record_mode || 'completo', counts: true, alarm: N.g.alarm_seconds ? N.g.alarm_seconds / 60 : (N.g.alarm_minutes || null), start: null, ev: [], step: null, cf: false, lastAlarm: 0, info, shift: shiftOf(p)};
   saveLive(); pushQ({t: 'm', row: liveRow()}); goLive();
 }
@@ -1580,7 +1580,9 @@ setInterval(() => {
   if (L && L.start) {
     const el = document.getElementById('lclock'); if (el) el.textContent = fmtT((L.endAt || Date.now()) - L.start);
     if (L.rod && !L.rod.end && !L.rod.noTime && Date.now() - L.start >= L.rod.mins * 60000) rodEnd('tempo');
-    if (L.alarm && !L.rod) { const k = Math.floor((Date.now() - L.start) / (L.alarm * 60000)); if (k > (L.lastAlarm || 0)) { L.lastAlarm = k; saveLive(); alarmOn(k * L.alarm, trocaMsg(L, k)); } }
+    if (L.alarm && !L.rod) { const k = Math.floor((Date.now() - L.start) / (L.alarm * 60000)); if (k > (L.lastAlarm || 0)) { L.lastAlarm = k; saveLive();
+      // 1.16.1: o alarme é das trocas; se nenhum time tem banco (desde o início ou por machucados), não toca. Volta a tocar quando algum time voltar a ter banco.
+      const msg = trocaMsg(L, k); if (msg || (!hasOrd(L) && benchOn(L))) alarmOn(k * L.alarm, msg); } }
   }
   document.querySelectorAll('[data-since]').forEach(e => { e.textContent = fmtT(Date.now() - Number(e.dataset.since)); });
 }, 500);
@@ -1658,8 +1660,16 @@ function altFix(x) {
   const cand = rotation(team, L, k).field.filter(id => !x.inn.includes(id));
   return `<div class="afp"><small>Quem saiu no lugar de ${esc(nm(F.planned))}?</small>${cand.map(id => `<button class="chip" data-a="n:afr" data-id="${id}">${esc(nm(id))}</button>`).join('')}<button class="lnk" data-a="n:afx">cancelar</button></div>`;
 }
+// com ordem de trocas o app sabe quem está no banco; sem ela, o alarme é só um cronômetro e toca sempre
+const hasOrd = L => !!(L.linha && Object.keys(L.info.ord || {}).length);
+// algum time tem banco agora? Com ordem de trocas, pela fila; sem ordem (grupo sem ordem de trocas, ou ninguém no banco no sorteio),
+// contando os jogadores de linha de cada time contra os jogadores de linha em campo dos Ajustes (L.nl, guardado ao iniciar).
+// Partida iniciada antes da 1.16.1 (sem L.nl): não dá para saber e conta como sim.
+const benchOn = L => { if (hasOrd(L)) { const k = alarmK(L); return rotation(L.a, L, k).B > 0 || rotation(L.b, L, k).B > 0; }
+  if (!L.nl) return true; const pre = L.info.injPre || [], ln = t => t.filter(id => L.info.ps[id] !== 'GK' && !pre.includes(id)).length;
+  return ln(L.a) > L.nl || ln(L.b) > L.nl; };
 function trocaMsg(L, k) {
-  if (!L.linha || !Object.keys(L.info.ord || {}).length) return null;
+  if (!hasOrd(L)) return null;
   const nm = id => L.info.nm[id] || nameOf(id);
   const T = [['a', L.a, L.na, L.ca], ['b', L.b, L.nb, L.cb]].map(([side, ids, t, c]) => { const r = rotation(ids, L, k - 1); return r.next ? {side, t, c, ids: r.next.out.slice(), inn: r.next.inn.slice(), out: r.next.out.map(nm)} : null; }).filter(Boolean);
   return T.length ? T : null;
@@ -1670,7 +1680,7 @@ function liveView() {
   const sty = c => `--tc:${c};background:${c};color:${ink(c)}`;
   const gkOf = ids => ids.filter(id => L.info.ps[id] === 'GK');
   let h = `<header><button class="ib" data-a="n:lexit" aria-label="Sair">‹</button><h1>Ao vivo · ${esc(L.gname || '')}</h1></header><main class="wide">
-  <div class="clock"><b id="lclock">${on ? fmtT((L.endAt || Date.now()) - L.start) : '00:00'}</b>${on ? `<small>${L.rod ? '🔄 partida ' + L.rod.num + ' do rodízio · ' : ''}${L.alarm ? '⏰ alarme a cada ' + mmss(L.alarm) + ' · ' : ''}${L.counts ? 'conta para o ranking' : 'amistoso: não conta para o ranking'}</small>` : ''}</div>`;
+  <div class="clock"><b id="lclock">${on ? fmtT((L.endAt || Date.now()) - L.start) : '00:00'}</b>${on ? `<small>${L.rod ? '🔄 partida ' + L.rod.num + ' do rodízio · ' : ''}${L.alarm ? (benchOn(L) ? '⏰ alarme a cada ' + mmss(L.alarm) + ' · ' : '⏰ alarme pausado: nenhum time tem banco · ') : ''}${L.counts ? 'conta para o ranking' : 'amistoso: não conta para o ranking'}</small>` : ''}</div>`;
   if (!on) h += `<div class="card"><label for="lmode" style="margin-top:0">Registro desta partida</label><select id="lmode" data-np="lmode">${Object.keys(MODE).map(k => `<option value="${k}" ${L.mode === k ? 'selected' : ''}>${MODE[k]}</option>`).join('')}</select>
     <label style="display:flex;gap:10px;align-items:center;font-weight:400;margin-top:12px"><input type="checkbox" data-np="lcounts" ${L.counts ? 'checked' : ''}> Conta para o ranking <small>(desmarque para amistoso ou jogo festivo)</small></label>
     <button class="pri big" style="width:100%;margin-top:12px" data-a="n:lgo">▶ INICIAR PARTIDA</button></div>`;
@@ -2288,7 +2298,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '1.16.0',
+  ver: '1.16.1',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,

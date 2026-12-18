@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = este app na nuvem, 2 = futuro app nas lojas), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 1.16.0 (17/12/2026)**
+**Versão atual: 1.16.1 (18/12/2026)**
 
 ---
 
@@ -53,6 +53,7 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ### Partida ao vivo
 - Placar, gols, assistências, defesas difíceis dos goleiros e trocas, funcionando mesmo sem internet.
 - Cronômetro com alarme em minutos ou minutos e segundos (ex.: 8:30): um quadro na cor de cada time, com quem sai. Se na hora sair outro jogador, "Saiu outro?" no próprio aviso corrige, e quem ficou em campo continua como o próximo a sair.
+- O alarme é só para as trocas: quando nenhum dos dois times tem banco (desde o início ou porque jogadores saíram machucados), ele não toca, e embaixo do cronômetro aparece "alarme pausado: nenhum time tem banco". Volta a tocar quando algum time voltar a ter banco (ex.: um machucado volta). Se só um time tem banco, toca normalmente. Vale também para grupos que não usam a ordem de trocas: o app compara os jogadores de linha de cada time com os "jogadores de linha em campo" dos Ajustes.
 - Embaixo do placar, só a próxima troca de cada time (quem sai e quando); a ordem completa fica em "Ver ordem".
 - Troca antecipada (lesão, cansaço): botão "Troca" em cada time que tem banco, que abre uma janela para escolher quem saiu (e quem entrou, se houver mais de um no banco); a fila das próximas trocas se ajusta a quem realmente está em campo. Quem sai machucado não volta mais naquela pelada (dá para marcar que voltou a jogar).
 - Acompanhamento ao vivo por quem não está registrando.
@@ -80,6 +81,15 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 1.16.1 · 18/12/2026
+**Correções**
+- No ao vivo, o alarme tocava mesmo quando nenhum time tinha jogador no banco, sem ninguém para trocar. Agora ele só toca quando pelo menos um time tem banco:
+  - partida que começa sem banco nos dois times: o alarme não toca;
+  - se durante o jogo os dois times ficarem sem banco por causa de machucados, o alarme para; volta a tocar quando algum machucado voltar ("voltou");
+  - se só um time tem banco, o alarme toca normalmente, mostrando só esse time;
+  - enquanto estiver parado, embaixo do cronômetro aparece "alarme pausado: nenhum time tem banco".
+- Vale também para grupos sem ordem de trocas: com o alarme definido nos Ajustes, o app compara os jogadores de linha de cada time com os "jogadores de linha em campo" (ex.: 6 de cada lado com 6 na linha = sem banco, o alarme não toca).
 
 ### 1.16.0 · 17/12/2026
 **Novidades**
