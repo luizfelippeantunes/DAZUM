@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = este app na nuvem, 2 = futuro app nas lojas), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 1.18.1 (19/12/2026)**
+**Versão atual: 1.19.0 (19/12/2026)**
 
 ---
 
@@ -15,7 +15,7 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Perfil com foto, nome, apelido, posição (sugestão usada ao entrar num grupo), WhatsApp (só os administradores e os tesoureiros dos seus grupos veem) e data de nascimento (opcional; os colegas veem só o dia e o mês).
 - No mês do aniversário, aparece 🎂 com o dia ao lado do nome do jogador (ex.: "LiPe 🎂 21/12") nas listas, no campinho, na partida ao vivo e no ranking.
 - Apelido diferente em cada grupo.
-- Notificações no celular, com escolha dos tipos de aviso por função (administrador, tesoureiro e jogador), incluindo "Lista aberta" (na hora em que a lista da pelada abre), "Avaliações abertas" e o aviso de aniversário dos colegas de grupo, no dia.
+- Notificações no celular, com escolha dos tipos de aviso por função (administrador, tesoureiro e jogador), incluindo "Lista aberta" (na hora em que a lista da pelada abre), "Avaliações abertas", "Ranking do mês divulgado" e o aviso de aniversário dos colegas de grupo, no dia.
 - Excluir a conta a qualquer momento; as estatísticas ficam no grupo como "jogador sem conta".
 
 ### Grupos e papéis
@@ -70,13 +70,15 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Período de avaliação: 24 horas por padrão, ajustável nos Ajustes (de 1 a 168 horas). O administrador acompanha quantos já avaliaram e pode encerrar antes.
 - Enquanto as avaliações estiverem abertas, a próxima pelada não é criada (nem automática nem à mão); a lista da próxima abre quando o período termina.
 - Encerramento automático da pelada (opcional): no dia do jogo ou no dia seguinte, no horário escolhido, se pelo menos uma partida foi registrada e nenhuma estiver ao vivo.
+- Notas fora do padrão não contam: em cada pelada, quando um jogador recebe 5 notas ou mais, a nota que fica 2 pontos ou mais longe da nota do meio (mediana) das notas dele é descartada (ex.: quase todos deram 4 e 5 e alguém deu 1). Se isso descartasse mais de um terço das notas, não há consenso e todas valem.
 - Cada jogador vê a própria média no Ranking, a partir de 5 avaliações, e ela vira o número grande da cartinha (com o ranking aberto, os colegas veem esse número na carta); os administradores veem a média de cada jogador na edição do jogador. Contam as notas dos últimos 12 meses, depois que o período de avaliação termina.
 
 ### Ranking e estatísticas
 - Pontos, artilharia, assistências, assiduidade e goleiros, por mês e por ano.
-- Ranking fechado, com botão para revelar a todos.
+- Ranking aberto ou fechado. Fechado, o grupo pode usar a divulgação mensal (Ajustes): na aba Ranking, o administrador escolhe o mês e toca em "Divulgar ranking"; todos recebem um aviso e veem a classificação e as cartas daquele mês até o início da próxima pelada, quando o ranking volta a ficar fechado (o administrador também pode encerrar antes). O botão para abrir o ranking a todos, de vez, continua.
+- Seleção do mês (administradores, no ranking Mensal): imagem pronta para o Instagram, em formato de feed (4:5) e de story (9:16), com o goleiro líder e os primeiros do ranking de linha do mês no campinho, com foto, posição, pontos e a nota do mês, mais os destaques (líder, artilheiro e garçom).
 - Histórico de partidas com filtro por mês e opção de esconder amistosos.
-- Cartinha do jogador, estilo álbum de futebol: botão "Minha carta" no topo do Ranking e, com o ranking aberto, toque no nome de qualquer jogador nas tabelas para ver a carta dele. A carta traz a foto, a posição, o escudo do grupo, o número grande (média das avaliações dos colegas vezes 20, de 0 a 99, a partir de 5 avaliações; sem isso aparece "–"), jogos, % de vitórias, gols e assistências (goleiros: defesas e gols sofridos) do ano, e a posição no ranking. A cor muda com o número: bronze até 64, prata de 65 a 79, ouro a partir de 80, e o 1º de cada ranking (linha e goleiros) ganha a carta preta e dourada de líder. Dá para compartilhar ou baixar a imagem. Com o ranking fechado, cada jogador vê só a própria carta, sem a posição no ranking; os administradores veem todas.
+- Cartinha do jogador, estilo álbum de futebol: botão "Minha carta" no topo do Ranking e, com o ranking aberto, toque no nome de qualquer jogador nas tabelas para ver a carta dele. A carta traz a foto, a posição, o escudo do grupo, o número grande (média das avaliações dos colegas vezes 20, de 0 a 99, a partir de 5 avaliações; sem isso aparece "–"), jogos, % de vitórias, gols e assistências (goleiros: defesas e gols sofridos) do ano, e a posição no ranking. A cor muda com o número: bronze até 64, prata de 65 a 79, ouro a partir de 80, e o 1º de cada ranking (linha e goleiros) ganha a carta preta e dourada de líder. Dá para compartilhar ou baixar a imagem. Carta do mês: no ranking Mensal, tocar no nome abre a carta com os números e a nota daquele mês (média dos colegas só nas peladas do mês, a partir de 5 avaliações). Com o ranking fechado, cada jogador vê só a própria carta, sem a posição no ranking (no mês divulgado, vê as de todos, com a posição); os administradores veem todas.
 
 ### Financeiro (opcional por grupo)
 - Mensalidades, jogos avulsos, goleiro de aluguel e campo gerados sozinhos.
@@ -93,6 +95,24 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 1.19.0 · 19/12/2026
+**Novidades**
+- Divulgação mensal do ranking (para grupos com ranking fechado; ative em Ajustes → "Divulgação mensal do ranking"):
+  - na aba Ranking, o administrador escolhe o mês e toca em "📣 Divulgar ranking" (dois toques); todos recebem o aviso "🏆 Ranking de … divulgado";
+  - os jogadores passam a ver a classificação completa daquele mês (pontos, assiduidade, artilharia, garçom e goleiros) e as cartas do mês de todos;
+  - fica visível até o início da próxima pelada marcada depois da divulgação; depois o ranking volta a ficar fechado sozinho. O administrador também pode encerrar antes;
+  - o ranking do ano e os outros meses continuam fechados.
+- Carta do mês: no ranking Mensal, o nome do jogador abre a carta daquele mês, com jogos, vitórias, gols e assistências do mês, a posição no ranking do mês e a carta especial para os líderes do mês. Botão "Minha carta de …" no mês divulgado.
+- O número grande da carta do mês é a média dos colegas só nas peladas daquele mês (a partir de 5 avaliações), então muda de um mês para o outro.
+- Seleção do mês para o Instagram (administradores): no ranking Mensal, botão "📸 Seleção de …" gera duas imagens, uma para o feed (4:5) e outra para o story (9:16), com o goleiro líder e os primeiros do ranking de linha (tantos quanto os jogadores de linha do grupo), com foto, posição, pontos e nota do mês, e os destaques: líder, artilheiro e garçom. Dá para compartilhar ou baixar.
+
+**Melhorias**
+- Notas fora do padrão nas avaliações não contam mais: quando um jogador recebe 5 notas ou mais numa pelada, a nota muito diferente da maioria (2 pontos ou mais longe da nota do meio) é descartada, tanto para baixo quanto para cima. Vale para a média de 12 meses (Sua nota, sorteio, carta do ano) e para a do mês.
+
+**Mudanças**
+- Precisa rodar o dazum-1.19.0.sql no Supabase.
+- Novo tipo de aviso no Perfil: "Ranking do mês divulgado".
 
 ### 1.18.1 · 19/12/2026
 **Correções**
