@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = este app na nuvem, 2 = futuro app nas lojas), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 1.19.0 (19/12/2026)**
+**Versão atual: 1.19.1 (19/12/2026)**
 
 ---
 
@@ -15,7 +15,7 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Perfil com foto, nome, apelido, posição (sugestão usada ao entrar num grupo), WhatsApp (só os administradores e os tesoureiros dos seus grupos veem) e data de nascimento (opcional; os colegas veem só o dia e o mês).
 - No mês do aniversário, aparece 🎂 com o dia ao lado do nome do jogador (ex.: "LiPe 🎂 21/12") nas listas, no campinho, na partida ao vivo e no ranking.
 - Apelido diferente em cada grupo.
-- Notificações no celular, com escolha dos tipos de aviso por função (administrador, tesoureiro e jogador), incluindo "Lista aberta" (na hora em que a lista da pelada abre), "Avaliações abertas", "Ranking do mês divulgado" e o aviso de aniversário dos colegas de grupo, no dia.
+- Notificações no celular, com escolha dos tipos de aviso por função (administrador, tesoureiro e jogador), incluindo "Lista aberta" (na hora em que a lista da pelada abre), "Avaliações abertas", "Todos já avaliaram" (administradores), "Ranking do mês divulgado" e o aviso de aniversário dos colegas de grupo, no dia.
 - Excluir a conta a qualquer momento; as estatísticas ficam no grupo como "jogador sem conta".
 
 ### Grupos e papéis
@@ -66,8 +66,10 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ### Avaliações entre jogadores (opcional por grupo)
 - Ativadas em Ajustes → Avaliações entre jogadores. Quando a pelada é encerrada, quem jogou recebe o aviso "⭐ Avalie quem jogou com você" e dá de 1 a 5 estrelas, na aba Pelada, para cada um que jogou alguma partida com ele (inclusive quem não tem conta).
 - As notas são anônimas: ninguém vê quem deu cada nota. Dá para mudar a nota enquanto o período estiver aberto.
+- Cada estrela é salva na hora (não existe botão de salvar): aparece "✓ salvo" ao lado do nome, o contador "Você avaliou X de Y" e, ao terminar, "Pronto! Suas avaliações estão salvas". Se a nota não for salva (ex.: sem internet), a estrela volta ao que era e aparece "⚠ não salvou".
 - Se a pelada com avaliação aberta não for a que aparece na aba Pelada (ex.: uma pelada criada com data anterior à última), o quadro de avaliar aparece no topo da aba, com a data da pelada.
-- Período de avaliação: 24 horas por padrão, ajustável nos Ajustes (de 1 a 168 horas). O administrador acompanha quantos já avaliaram e pode encerrar antes.
+- Período de avaliação: 24 horas por padrão, ajustável nos Ajustes (de 1 a 168 horas).
+- Administradores têm um quadro separado, "Administração: avaliações da pelada", com uma barra de quantos jogadores já terminaram de avaliar e o botão "Encerrar as avaliações de todos", que pede confirmação. Quando todos terminam, o quadro fica verde, com o botão "Encerrar agora e liberar a próxima pelada", e os administradores recebem o aviso "✅ Todos já avaliaram".
 - Enquanto as avaliações estiverem abertas, a próxima pelada não é criada (nem automática nem à mão); a lista da próxima abre quando o período termina.
 - Encerramento automático da pelada (opcional): no dia do jogo ou no dia seguinte, no horário escolhido, se pelo menos uma partida foi registrada e nenhuma estiver ao vivo.
 - Notas fora do padrão não contam: em cada pelada, quando um jogador recebe 5 notas ou mais, a nota que fica 2 pontos ou mais longe da nota do meio (mediana) das notas dele é descartada (ex.: quase todos deram 4 e 5 e alguém deu 1). Se isso descartasse mais de um terço das notas, não há consenso e todas valem.
@@ -95,6 +97,16 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 1.19.1 · 19/12/2026
+**Melhorias**
+- Avaliações: cada estrela continua sendo salva na hora, sem botão de salvar, mas agora isso fica visível: "✓ salvo" ao lado do nome depois de cada toque e, ao avaliar todos, a mensagem "✅ Pronto! Suas avaliações estão salvas". Se a nota não for salva (ex.: sem internet), a estrela volta ao que era, aparece "⚠ não salvou" e um aviso para tocar de novo.
+- Administradores: a parte de administração das avaliações ficou num quadro separado ("🛠️ Administração: avaliações da pelada"), com uma barra mostrando quantos jogadores já terminaram de avaliar e quantos faltam.
+- Quando todos terminam de avaliar, o quadro fica verde ("🎉 Todos os N jogadores já avaliaram"), com o botão "Encerrar agora e liberar a próxima pelada", e os administradores recebem o aviso "✅ Todos já avaliaram" no celular (dá para desligar no Perfil).
+
+**Mudanças**
+- O botão passou a se chamar "Encerrar as avaliações de todos" e abre uma confirmação: "Ao encerrar antes do prazo, nenhum jogador poderá mais fazer avaliações para esta pelada. Confirma?".
+- Precisa rodar o dazum-1.19.1.sql no Supabase.
 
 ### 1.19.0 · 19/12/2026
 **Novidades**

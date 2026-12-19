@@ -209,13 +209,27 @@ function rateCard(p, top) {
   const done = ids.filter(id => L[id] != null).length;
   const star = (id, k) => `<button data-a="n:rate" data-id="${id}" data-v="${k}" aria-label="Nota ${k}" style="min-width:34px;min-height:38px;padding:0 2px;border:0;background:transparent;font-size:24px;line-height:1;color:${L[id] != null && L[id] >= k ? '#e0a100' : '#c9d1cc'}">★</button>`;
   let h = `<div class="card" style="border-left:6px solid #e0a100"><b>⭐ Avalie quem jogou com você${top ? ` · pelada de ${esc(whenShort(p.starts_at))}` : ''}</b><br><small>Dê de 1 a 5 estrelas para cada um. As notas são anônimas: ninguém vê quem deu cada nota. Avaliações abertas até ${esc(whenShort(p.rate_until))}.</small>`;
-  if (ids.length) h += `<small style="display:block;margin-top:6px"><b>Você avaliou ${done} de ${ids.length}.</b> Toque de novo na mesma estrela para tirar a nota.</small>` + ids.map(id => { const m = by(id);
-      return `<div class="row" style="flex-wrap:nowrap;margin-top:8px">${avatar(memPhoto(m), m.display_name)}<span class="sp"><b>${esc(m.display_name)}</b><br><small class="mut">${esc(m.position || '')}</small></span><span style="display:flex;flex:none">${[1, 2, 3, 4, 5].map(k => star(id, k)).join('')}</span></div>`; }).join('');
+  const sv = N.rsv || {};
+  if (ids.length) h += (done === ids.length ? `<div class="note" style="margin-top:8px;background:#e7f6ee;border-color:#9bd5b4">✅ <b>Pronto! Suas ${ids.length} avaliações estão salvas.</b> Dá para mudar até ${esc(whenShort(p.rate_until))}.</div>`
+      : `<small style="display:block;margin-top:6px"><b>Você avaliou ${done} de ${ids.length}.</b> Cada estrela é salva na hora, não precisa de botão. Toque de novo na mesma estrela para tirar a nota.</small>`) + ids.map(id => { const m = by(id);
+      const st = sv[id] === 'ok' ? ' <small style="color:#0a8a50;font-weight:700">✓ salvo</small>' : sv[id] === 'err' ? ' <small style="color:#c0392b;font-weight:700">⚠ não salvou</small>' : '';
+      return `<div class="row" style="flex-wrap:nowrap;margin-top:8px">${avatar(memPhoto(m), m.display_name)}<span class="sp"><b>${esc(m.display_name)}</b>${st}<br><small class="mut">${esc(m.position || '')}</small></span><span style="display:flex;flex:none">${[1, 2, 3, 4, 5].map(k => star(id, k)).join('')}</span></div>`; }).join('');
   else if (!adm) return '';
   else h += `<small style="display:block;margin-top:6px">Você não jogou nesta pelada, então não tem ninguém para avaliar.</small>`;
-  if (adm) h += `<div style="margin-top:12px;border-top:1px solid var(--bd);padding-top:10px"><small>${N.rp ? `${N.rp.raters} de ${N.rp.players} jogadores com conta já avaliaram.` : ''} Enquanto as avaliações estiverem abertas, a próxima pelada não é criada.</small>
-    <button class="${N.rccf ? 'dng on' : ''}" style="width:100%;margin-top:8px" data-a="n:rateclose">${N.rccf ? 'Toque de novo para encerrar as avaliações agora' : 'Encerrar avaliações agora'}</button></div>`;
-  return h + `</div>`;
+  h += `</div>`;
+  if (adm) { const rp = N.rp || {}, pl = rp.players || 0, dn = rp.done != null ? rp.done : (rp.raters || 0), all = pl > 0 && dn >= pl, pc = pl ? Math.round(100 * Math.min(dn, pl) / pl) : 0;
+    h += `<div class="card" style="border-left:6px solid ${all ? '#0a9a5c' : '#8a958f'}${all ? ';background:#eef9f2' : ''}"><b>🛠️ Administração: avaliações da pelada</b>
+      ${all ? `<div style="margin-top:6px;font-size:17px;font-weight:800;color:#0a7a45">🎉 Todos os ${pl} jogadores já avaliaram</div>` : pl ? `<div style="margin-top:8px;height:10px;border-radius:5px;background:#e3e8e5;overflow:hidden"><div style="height:100%;width:${pc}%;background:#e0a100"></div></div>
+      <small style="display:block;margin-top:4px"><b>${dn} de ${pl} jogadores terminaram de avaliar · faltam ${pl - dn}</b>${rp.raters != null && rp.raters > dn ? ` (${rp.raters} começaram)` : ''}</small>` : ''}
+      <small style="display:block;margin-top:4px">Enquanto as avaliações estiverem abertas, a próxima pelada não é criada. Este quadro só aparece para administradores.</small>
+      <button class="${all ? 'pri' : ''}" style="width:100%;margin-top:8px" data-a="n:rateclose">${all ? 'Encerrar agora e liberar a próxima pelada' : 'Encerrar as avaliações de todos'}</button></div>`; }
+  return h;
+}
+function rateCloseHtml() {
+  if (!N.rcm) return ''; const p = rateOpen(); if (!p) { N.rcm = false; return ''; } const rp = N.rp || {}, pl = rp.players || 0, dn = rp.done != null ? rp.done : (rp.raters || 0), all = pl > 0 && dn >= pl;
+  return `<div class="ov" style="z-index:45"><div class="box" style="max-width:420px"><b>Encerrar as avaliações para todos?</b>
+    <p style="margin:10px 0">${all ? `Todos os ${pl} jogadores já avaliaram. Ao encerrar, ninguém poderá mais mudar as notas desta pelada e a próxima pelada fica liberada.` : `Ao encerrar antes do prazo, <b>nenhum jogador poderá mais fazer avaliações</b> para a pelada de ${esc(whenShort(p.starts_at))}.${pl ? ` ${dn} de ${pl} terminaram de avaliar.` : ''}`} Confirma?</p>
+    <div class="row"><button class="sp" data-a="n:rcmx">Cancelar</button><button class="sp ${all ? 'pri' : 'dng on'}" data-a="n:rateclosego">Encerrar para todos</button></div></div></div>`;
 }
 const myRatCard = () => { if (!N.g || (!N.g.ratings_on && !(N.myr && N.myr.n))) return ''; const r = N.myr || {n: 0};
   return `<div class="card"><b>⭐ Sua nota nas avaliações dos colegas</b><br>${r.avg != null ? `<span class="big2">${String(r.avg.toFixed(1)).replace('.', ',')}</span> <small>de 5 · ${r.n} avaliações nos últimos 12 meses</small>` : `<small>${r.n ? `Você tem ${r.n} ${r.n > 1 ? 'avaliações' : 'avaliação'}. ` : ''}A média aparece a partir de 5 avaliações.</small>`}<br><small class="mut">Só você vê a sua média; com o ranking aberto, os colegas veem o número da sua carta (média × 20). As notas são anônimas e contam depois que o período de avaliação termina.</small></div>`; };
@@ -546,7 +560,7 @@ function grupoView() {
   const t = tabs.find(x => x[0] === N.tab) ? N.tab : 'pel';
   return `<header><button class="ib" data-a="n:home" aria-label="Voltar">‹</button>${crest(g.crest_path, g.name, 1)}<h1>${esc(g.name)}</h1><span class="badge" style="background:transparent;color:#cfd8d3;border-color:rgba(255,255,255,.25)">${esc(roleLbl(N.groups.find(x => x.group_id === N.gid)))}</span></header><main>` +
     `<div class="tabs t${tabs.length}">${tabs.map(([k, i, l]) => `<button class="${t === k ? 'on' : ''}" data-a="n:tab" data-v="${k}"><span class="ti">${i}${cnt[k] ? `<b class="tcnt">${cnt[k] > 99 ? '99+' : cnt[k]}</b>` : ''}</span><span class="tl">${l}</span></button>`).join('')}</div>` +
-    (t === 'conv' ? convTab() : t === 'cfg' ? cfgTab() : t === 'fin' ? finTab() : t === 'jog' ? jogTab() : t === 'est' ? estTab() : t === 'sor' ? sorTab() : pelTab()) + rodSumHtml() + cardHtml() + selHtml() + '</main>';
+    (t === 'conv' ? convTab() : t === 'cfg' ? cfgTab() : t === 'fin' ? finTab() : t === 'jog' ? jogTab() : t === 'est' ? estTab() : t === 'sor' ? sorTab() : pelTab()) + rodSumHtml() + cardHtml() + selHtml() + rateCloseHtml() + '</main>';
 }
 
 /* ================= Fase 2C: financeiro ================= */
@@ -1058,11 +1072,17 @@ async function act(a, el) {
       if (f2.ac_d !== '' && !f2.ac_t) return toast('Escolha o horário do encerramento automático');
       const up = {ratings_on: !!f2.rt_on, rating_hours: hh, auto_close_day: f2.ac_d === '' ? null : Number(f2.ac_d), auto_close_time: f2.ac_d === '' ? null : f2.ac_t};
       return run(async () => { const r = await N.sb.from('groups').update(up).eq('id', N.gid); if (r.error) throw r.error; Object.assign(N.g, up); setCfg(); toast('Avaliações salvas'); }); }
-    case 'rate': { if (!N.rl) return; const id = d.id, v = Number(d.v), nv = N.rl.list[id] === v ? null : v, pid = N.rl.pid;
-      N.rl.list[id] = nv; draw();
-      return N.sb.rpc('rate_set', {p_pelada: pid, p_member: id, p_score: nv}).then(r => { if (r.error) { fail(r.error); return loadRate().then(draw); }
-        if (isAdm()) return N.sb.rpc('rate_progress', {p_pelada: pid}).then(q => { if (q.data && q.data[0]) { N.rp = q.data[0]; draw(); } }); }); }
-    case 'rateclose': { if (!N.rccf) { N.rccf = true; return draw(); } N.rccf = false; const p = rateOpen(); if (!p) return;
+    case 'rate': { if (!N.rl) return; const id = d.id, v = Number(d.v), old = N.rl.list[id], nv = old === v ? null : v, pid = N.rl.pid, sv = N.rsv || (N.rsv = {});
+      N.rl.list[id] = nv; delete sv[id]; draw();
+      const nmR = (N.mem.find(m => m.id === id) || {}).display_name || 'jogador';
+      return Promise.resolve(N.sb.rpc('rate_set', {p_pelada: pid, p_member: id, p_score: nv})).then(r => { if (r.error) throw r.error;
+        sv[id] = 'ok'; draw(); setTimeout(() => { if (sv[id] === 'ok') { delete sv[id]; draw(); } }, 1800);
+        if (isAdm()) return N.sb.rpc('rate_progress', {p_pelada: pid}).then(q => { if (q.data && q.data[0]) { N.rp = q.data[0]; draw(); } }); })
+        .catch(e => { if (N.rl && N.rl.pid === pid) N.rl.list[id] = old; sv[id] = 'err'; draw();
+          const m = String((e && e.message) || ''); toast(/encerrad/i.test(m) ? m : 'Não foi possível salvar a nota de ' + nmR + '. Confira a internet e toque de novo.'); }); }
+    case 'rcmx': N.rcm = false; return draw();
+    case 'rateclose': N.rcm = true; return draw();
+    case 'rateclosego': { N.rcm = false; const p = rateOpen(); if (!p) return draw();
       return run(async () => { const r = await N.sb.rpc('rate_close', {p_pelada: p.id}); if (r.error) throw r.error; await loadPeladas(); toast('Avaliações encerradas'); }); }
     case 'jsave': { const f2 = N.f, ol = intOrNull(f2.ol, 2), at = String(f2.al == null ? '' : f2.al).trim().replace(',', ':').replace('.', ':');
       let asec = null; if (at) { const mm = /^(\d{1,2})(?::([0-5]?\d))?$/.exec(at); if (mm) asec = Number(mm[1]) * 60 + Number(mm[2] || 0); }
@@ -2518,6 +2538,7 @@ function goBack() {
   if (N.rsum) { N.rsum = null; return draw(); }
   if (N.card) { cardClose(); return draw(); }
   if (N.selx) { selClose(); return draw(); }
+  if (N.rcm) { N.rcm = false; return draw(); }
   if (N.v === 'grupo' && N.ro && N.tab === 'pel') { N.ro = false; N.pid = curPelId(); run(loadPres); return; }
   if (N.v === 'live') { if (N.ee) { N.ee = null; return draw(); } if (N.lsw || N.ordv) { N.lsw = null; N.ordv = null; return draw(); } return leaveLive(); }
   if (N.ee) { N.ee = null; return draw(); }
@@ -2540,7 +2561,7 @@ window.addEventListener('popstate', () => {
 });
 
 // Tipos de notificação, por função no grupo
-const PUSHK = [['Administrador', [['pedido', 'Pedidos para entrar no grupo'], ['aviso', 'Avisos da pelada (ex.: desistência depois do prazo)']]],
+const PUSHK = [['Administrador', [['pedido', 'Pedidos para entrar no grupo'], ['aviso', 'Avisos da pelada (ex.: desistência depois do prazo)'], ['avaliacao_adm', 'Todos já avaliaram a pelada (para encerrar as avaliações)']]],
   ['Tesoureiro', [['pag_informado', 'Pagamento informado por um jogador', 'Administradores também recebem quando o grupo não tem tesoureiro.']]],
   ['Jogador', [['lista', 'Lista aberta da pelada (na hora da abertura)'], ['ranking', 'Ranking do mês divulgado'], ['avaliacao', 'Avaliações abertas depois da pelada'], ['vaga', 'Vaga confirmada na pelada'], ['times', 'Times publicados'], ['aniversario', 'Aniversários dos colegas de grupo (no dia)'], ['cancelada', 'Pelada cancelada'], ['cobranca', 'Cobranças (nova cobrança, vence hoje, atrasada e multas)'], ['pag_resultado', 'Pagamento confirmado ou recusado'], ['entrada', 'Aprovação ao entrar num grupo']]]];
 function pushPrefs() {
@@ -2576,7 +2597,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '1.19.0',
+  ver: '1.19.1',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,
