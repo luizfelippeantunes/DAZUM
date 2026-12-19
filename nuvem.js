@@ -200,14 +200,14 @@ async function loadRate() {
     N.rl = {pid: p.id, list}; if (b && b.data && b.data[0]) N.rp = b.data[0];
   } catch (e) { /* banco sem avaliações */ }
 }
-function rateCard(p) {
-  if (!p || !p.rate_until || new Date(p.rate_until) <= Date.now() || N.ro) return '';
+function rateCard(p, top) {
+  if (!p || !p.rate_until || new Date(p.rate_until) <= Date.now() || (N.ro && !top)) return '';
   const adm = isAdm(), L = N.rl && N.rl.pid === p.id ? N.rl.list : {}, ids = Object.keys(L);
   const by = id => N.mem.find(m => m.id === id) || {display_name: '?', position: ''};
   ids.sort((a, b) => by(a).display_name.localeCompare(by(b).display_name, 'pt-BR'));
   const done = ids.filter(id => L[id] != null).length;
   const star = (id, k) => `<button data-a="n:rate" data-id="${id}" data-v="${k}" aria-label="Nota ${k}" style="min-width:34px;min-height:38px;padding:0 2px;border:0;background:transparent;font-size:24px;line-height:1;color:${L[id] != null && L[id] >= k ? '#e0a100' : '#c9d1cc'}">★</button>`;
-  let h = `<div class="card" style="border-left:6px solid #e0a100"><b>⭐ Avalie quem jogou com você</b><br><small>Dê de 1 a 5 estrelas para cada um. As notas são anônimas: ninguém vê quem deu cada nota. Avaliações abertas até ${esc(whenShort(p.rate_until))}.</small>`;
+  let h = `<div class="card" style="border-left:6px solid #e0a100"><b>⭐ Avalie quem jogou com você${top ? ` · pelada de ${esc(whenShort(p.starts_at))}` : ''}</b><br><small>Dê de 1 a 5 estrelas para cada um. As notas são anônimas: ninguém vê quem deu cada nota. Avaliações abertas até ${esc(whenShort(p.rate_until))}.</small>`;
   if (ids.length) h += `<small style="display:block;margin-top:6px"><b>Você avaliou ${done} de ${ids.length}.</b> Toque de novo na mesma estrela para tirar a nota.</small>` + ids.map(id => { const m = by(id);
       return `<div class="row" style="flex-wrap:nowrap;margin-top:8px">${avatar(memPhoto(m), m.display_name)}<span class="sp"><b>${esc(m.display_name)}</b><br><small class="mut">${esc(m.position || '')}</small></span><span style="display:flex;flex:none">${[1, 2, 3, 4, 5].map(k => star(id, k)).join('')}</span></div>`; }).join('');
   else if (!adm) return '';
@@ -217,7 +217,7 @@ function rateCard(p) {
   return h + `</div>`;
 }
 const myRatCard = () => { if (!N.g || (!N.g.ratings_on && !(N.myr && N.myr.n))) return ''; const r = N.myr || {n: 0};
-  return `<div class="card"><b>⭐ Sua nota nas avaliações dos colegas</b><br>${r.avg != null ? `<span class="big2">${String(r.avg.toFixed(1)).replace('.', ',')}</span> <small>de 5 · ${r.n} avaliações nos últimos 12 meses</small>` : `<small>${r.n ? `Você tem ${r.n} ${r.n > 1 ? 'avaliações' : 'avaliação'}. ` : ''}A média aparece a partir de 5 avaliações.</small>`}<br><small class="mut">Só você vê a sua média. As notas são anônimas e contam depois que o período de avaliação termina.</small></div>`; };
+  return `<div class="card"><b>⭐ Sua nota nas avaliações dos colegas</b><br>${r.avg != null ? `<span class="big2">${String(r.avg.toFixed(1)).replace('.', ',')}</span> <small>de 5 · ${r.n} avaliações nos últimos 12 meses</small>` : `<small>${r.n ? `Você tem ${r.n} ${r.n > 1 ? 'avaliações' : 'avaliação'}. ` : ''}A média aparece a partir de 5 avaliações.</small>`}<br><small class="mut">Só você vê a sua média; com o ranking aberto, os colegas veem o número da sua carta (média × 20). As notas são anônimas e contam depois que o período de avaliação termina.</small></div>`; };
 const peerTxt = id => { const q = N.peer && N.peer[id]; if (!q) return ''; return q.avg != null ? `Avaliação dos colegas: <b>${String(q.avg.toFixed(1)).replace('.', ',')}</b> (${q.n} notas) · no sorteio vale 30% (70% é a nota adm.)` : `Avaliação dos colegas: ${q.n} ${q.n > 1 ? 'notas' : 'nota'} (a média aparece com 5)`; };
 // busca uma pelada antiga (fora das 15 mais recentes) para consulta
 async function pelRow(id) {
@@ -415,8 +415,13 @@ function pelForm() {
 
 // Pelada atual: a que está em andamento ou, se não houver, a mais recente (encerrada mostra o resultado)
 const curPelId = () => { const ab = N.pel.find(x => x.status === 'ativa'); if (ab) return ab.id; const L = N.pel.filter(x => x.status !== 'cancelada'); const x = (L.length ? L : N.pel).slice(-1)[0]; return x ? x.id : null; };
+// 1.18.1: avaliação aberta de uma pelada que não é a atual (ex.: pelada criada com data anterior à última) aparece no topo da aba
+const rateTop = () => { const r = rateOpen(); return r && (N.ro || r.id !== curPelId()) ? rateCard(r, true) : ''; };
 function pelTab() {
   const p = N.pel.find(x => x.id === N.pid);
+  return rateTop() + pelTab1(p);
+}
+function pelTab1(p) {
   if (N.ro && p) return `<div class="card warnbox"><div class="row" style="flex-wrap:nowrap"><span class="sp"><b>📜 Consultando a pelada de ${esc(whenShort(p.starts_at))}</b><br><small>Só para consulta. Para corrigir partidas, use o histórico no Ranking.</small></span></div><button class="pri" style="width:100%;margin-top:8px" data-a="n:histx">← Voltar para a pelada atual</button></div>` + pelTab0();
   return pelTab0() + pelHist();
 }
@@ -457,7 +462,7 @@ function pelTab0() {
   // (o seletor de peladas saiu: a pelada atual aparece sempre; as anteriores ficam em "Peladas anteriores")
   const anyOpen = N.pel.some(x => x.status === 'ativa');
   if (!anyOpen && N.nxt && !N.ro) h += `<div class="card"><b>📅 Próxima pelada: ${esc(whenShort(N.nxt.starts_at))}</b><br><small>A lista abre ${esc(whenShort(N.nxt.opens_at))}. A pelada aparece aqui nessa hora.</small></div>`;
-  if (adm) h += N.pform ? pelForm() : `<div class="row" style="margin:6px 0">${anyOpen ? '' : rateOpen() ? `<small class="sp">⭐ Avaliações abertas até ${esc(whenShort(rateOpen().rate_until))}. A próxima pelada pode ser criada depois (ou encerre as avaliações).</small>` : '<button class="sp" data-a="n:pformnew">＋ Nova pelada</button>'}${p && p.status !== 'encerrada' ? '<button class="sp" data-a="n:pformedit">✎ Editar esta pelada</button>' : ''}</div>${anyOpen && !N.pform ? '<small>Só uma pelada fica em andamento por vez. Para criar outra (inclusive com data passada), encerre a atual.</small>' : ''}`;
+  if (adm) h += N.pform ? pelForm() : `<div class="row" style="margin:6px 0">${anyOpen ? '' : rateOpen() ? `<small class="sp">⭐ Avaliações da pelada de ${esc(whenShort(rateOpen().starts_at))} abertas até ${esc(whenShort(rateOpen().rate_until))}. A próxima pelada pode ser criada depois (ou encerre as avaliações).</small>` : '<button class="sp" data-a="n:pformnew">＋ Nova pelada</button>'}${p && p.status !== 'encerrada' ? '<button class="sp" data-a="n:pformedit">✎ Editar esta pelada</button>' : ''}</div>${anyOpen && !N.pform ? '<small>Só uma pelada fica em andamento por vez. Para criar outra (inclusive com data passada), encerre a atual.</small>' : ''}`;
   if (!p) return h + `<div class="note">Nenhuma pelada marcada. ${adm ? 'Crie uma pelada acima ou configure a agenda semanal em Configurações para o app criar sozinho.' : 'Aguarde um administrador marcar a próxima.'}</div>`;
 
   if (p.status === 'cancelada') return h + `<div class="card" style="border-left:6px solid var(--b)"><div class="big2">${esc(whenLong(p.starts_at))}</div><div class="phase">❌ Pelada cancelada${p.cancel_reason ? ' · ' + esc(p.cancel_reason) : ''}</div>${adm ? '<small>Para reativar, toque em Editar esta pelada.</small>' : ''}</div>`;
@@ -2446,7 +2451,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '1.18.0',
+  ver: '1.18.1',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,

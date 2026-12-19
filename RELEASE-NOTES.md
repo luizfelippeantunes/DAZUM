@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = este app na nuvem, 2 = futuro app nas lojas), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 1.18.0 (19/12/2026)**
+**Versão atual: 1.18.1 (19/12/2026)**
 
 ---
 
@@ -66,6 +66,7 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ### Avaliações entre jogadores (opcional por grupo)
 - Ativadas em Ajustes → Avaliações entre jogadores. Quando a pelada é encerrada, quem jogou recebe o aviso "⭐ Avalie quem jogou com você" e dá de 1 a 5 estrelas, na aba Pelada, para cada um que jogou alguma partida com ele (inclusive quem não tem conta).
 - As notas são anônimas: ninguém vê quem deu cada nota. Dá para mudar a nota enquanto o período estiver aberto.
+- Se a pelada com avaliação aberta não for a que aparece na aba Pelada (ex.: uma pelada criada com data anterior à última), o quadro de avaliar aparece no topo da aba, com a data da pelada.
 - Período de avaliação: 24 horas por padrão, ajustável nos Ajustes (de 1 a 168 horas). O administrador acompanha quantos já avaliaram e pode encerrar antes.
 - Enquanto as avaliações estiverem abertas, a próxima pelada não é criada (nem automática nem à mão); a lista da próxima abre quando o período termina.
 - Encerramento automático da pelada (opcional): no dia do jogo ou no dia seguinte, no horário escolhido, se pelo menos uma partida foi registrada e nenhuma estiver ao vivo.
@@ -92,6 +93,13 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 1.18.1 · 19/12/2026
+**Correções**
+- Avaliação aberta que não aparecia: quando a pelada encerrada tinha data anterior à de outra pelada já registrada (ex.: criar à mão a pelada do dia 21 depois da do dia 22), as avaliações abriam, mas o quadro para avaliar não aparecia em lugar nenhum, e a criação de peladas ficava travada até o fim do prazo. Agora o quadro aparece no topo da aba Pelada, com a data da pelada ("Avalie quem jogou com você · pelada de seg, 21/12 às 21:00"), inclusive ao consultar a pelada em "Peladas anteriores".
+- O aviso que substitui "＋ Nova pelada" enquanto as avaliações estão abertas agora diz de qual pelada elas são.
+- O quadro "Sua nota" no Ranking agora explica que, com o ranking aberto, os colegas veem o número da carta (média × 20).
+- Só app (sem SQL).
 
 ### 1.18.0 · 19/12/2026
 **Novidades**
