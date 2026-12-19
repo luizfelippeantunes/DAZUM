@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = este app na nuvem, 2 = futuro app nas lojas), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 1.17.0 (19/12/2026)**
+**Versão atual: 1.18.0 (19/12/2026)**
 
 ---
 
@@ -69,12 +69,13 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Período de avaliação: 24 horas por padrão, ajustável nos Ajustes (de 1 a 168 horas). O administrador acompanha quantos já avaliaram e pode encerrar antes.
 - Enquanto as avaliações estiverem abertas, a próxima pelada não é criada (nem automática nem à mão); a lista da próxima abre quando o período termina.
 - Encerramento automático da pelada (opcional): no dia do jogo ou no dia seguinte, no horário escolhido, se pelo menos uma partida foi registrada e nenhuma estiver ao vivo.
-- Cada jogador vê só a própria média (no Ranking), a partir de 5 avaliações; os administradores veem a média de cada jogador na edição do jogador. Contam as notas dos últimos 12 meses, depois que o período de avaliação termina.
+- Cada jogador vê a própria média no Ranking, a partir de 5 avaliações, e ela vira o número grande da cartinha (com o ranking aberto, os colegas veem esse número na carta); os administradores veem a média de cada jogador na edição do jogador. Contam as notas dos últimos 12 meses, depois que o período de avaliação termina.
 
 ### Ranking e estatísticas
 - Pontos, artilharia, assistências, assiduidade e goleiros, por mês e por ano.
 - Ranking fechado, com botão para revelar a todos.
 - Histórico de partidas com filtro por mês e opção de esconder amistosos.
+- Cartinha do jogador, estilo álbum de futebol: botão "Minha carta" no topo do Ranking e, com o ranking aberto, toque no nome de qualquer jogador nas tabelas para ver a carta dele. A carta traz a foto, a posição, o escudo do grupo, o número grande (média das avaliações dos colegas vezes 20, de 0 a 99, a partir de 5 avaliações; sem isso aparece "–"), jogos, % de vitórias, gols e assistências (goleiros: defesas e gols sofridos) do ano, e a posição no ranking. A cor muda com o número: bronze até 64, prata de 65 a 79, ouro a partir de 80, e o 1º de cada ranking (linha e goleiros) ganha a carta preta e dourada de líder. Dá para compartilhar ou baixar a imagem. Com o ranking fechado, cada jogador vê só a própria carta, sem a posição no ranking; os administradores veem todas.
 
 ### Financeiro (opcional por grupo)
 - Mensalidades, jogos avulsos, goleiro de aluguel e campo gerados sozinhos.
@@ -91,6 +92,15 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 1.18.0 · 19/12/2026
+**Novidades**
+- Cartinha do jogador no Ranking ("Minha carta" e toque no nome do jogador nas tabelas), com foto, número grande, estatísticas do ano e cor bronze, prata, ouro ou a especial de líder. Dá para compartilhar no WhatsApp ou baixar.
+- O número grande da carta é a média dos colegas nas avaliações vezes 20 (3,8 vira 76), só para quem tem 5 avaliações ou mais. A nota do administrador nunca aparece.
+
+**Mudanças**
+- Com o ranking aberto, todos veem o número da carta dos colegas (antes cada jogador via só a própria média). Com o ranking fechado continua como antes: cada um vê só o seu.
+- Precisa rodar o dazum-1.18.0.sql no Supabase.
 
 ### 1.17.0 · 19/12/2026
 **Novidades**

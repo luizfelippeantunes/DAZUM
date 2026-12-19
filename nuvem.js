@@ -153,6 +153,7 @@ async function loadGroup() {
   try { const [pr, mr] = await Promise.all([isAdm() ? N.sb.rpc('peer_ratings', {p_group: gid}) : null, N.sb.rpc('my_rating', {p_group: gid})]);
     if (pr && pr.data) pr.data.forEach(x => N.peer[x.member_id] = {avg: x.avg == null ? null : Number(x.avg), n: x.n});
     if (mr && mr.data && mr.data[0]) N.myr = {avg: mr.data[0].avg == null ? null : Number(mr.data[0].avg), n: mr.data[0].n}; } catch (e) { /* banco sem avaliações */ }
+  N.cardR = {}; try { const cr = await N.sb.rpc('card_ratings', {p_group: gid}); (cr.data || []).forEach(x => N.cardR[x.member_id] = x.overall); } catch (e) { /* banco sem cartas */ }
   await loadBdays();
   await loadPeladas();
   await loadPartidas();
@@ -538,7 +539,7 @@ function grupoView() {
   const t = tabs.find(x => x[0] === N.tab) ? N.tab : 'pel';
   return `<header><button class="ib" data-a="n:home" aria-label="Voltar">‹</button>${crest(g.crest_path, g.name, 1)}<h1>${esc(g.name)}</h1><span class="badge" style="background:transparent;color:#cfd8d3;border-color:rgba(255,255,255,.25)">${esc(roleLbl(N.groups.find(x => x.group_id === N.gid)))}</span></header><main>` +
     `<div class="tabs t${tabs.length}">${tabs.map(([k, i, l]) => `<button class="${t === k ? 'on' : ''}" data-a="n:tab" data-v="${k}"><span class="ti">${i}${cnt[k] ? `<b class="tcnt">${cnt[k] > 99 ? '99+' : cnt[k]}</b>` : ''}</span><span class="tl">${l}</span></button>`).join('')}</div>` +
-    (t === 'conv' ? convTab() : t === 'cfg' ? cfgTab() : t === 'fin' ? finTab() : t === 'jog' ? jogTab() : t === 'est' ? estTab() : t === 'sor' ? sorTab() : pelTab()) + rodSumHtml() + '</main>';
+    (t === 'conv' ? convTab() : t === 'cfg' ? cfgTab() : t === 'fin' ? finTab() : t === 'jog' ? jogTab() : t === 'est' ? estTab() : t === 'sor' ? sorTab() : pelTab()) + rodSumHtml() + cardHtml() + '</main>';
 }
 
 /* ================= Fase 2C: financeiro ================= */
@@ -972,6 +973,13 @@ async function act(a, el) {
     case 'lgo': case 'lgoal': case 'lstep': case 'lcancel': case 'lpick': case 'ldef': case 'lundo': case 'lend': case 'lexit': return liveAct(a, d);
     case 'hist': return run(async () => { if (!(await pelRow(d.id))) throw new Error('Não foi possível abrir esta pelada.'); N.ro = true; N.pid = d.id; N.pa = null; N.pform = null; window.scrollTo(0, 0); await loadPres(); });
     case 'histx': N.ro = false; N.pid = curPelId(); N.pa = null; window.scrollTo(0, 0); return run(loadPres);
+    case 'card': { if (!canCard(d.id)) return toast('Com o ranking fechado, cada um vê só a própria carta'); cardClose(); const id = d.id; N.card = {id, url: null, blob: null}; draw();
+      drawCard(id).then(b => { if (!N.card || N.card.id !== id) return; N.card.blob = b; N.card.url = URL.createObjectURL(b); draw(); }).catch(() => { cardClose(); toast('Não foi possível gerar a carta'); draw(); }); return; }
+    case 'cardx': cardClose(); return draw();
+    case 'cardsh': case 'carddl': { const c = N.card; if (!c || !c.blob) return; const m = N.mem.find(x => x.id === c.id) || {display_name: 'jogador'};
+      const file = new File([c.blob], 'carta-' + m.display_name.normalize('NFD').replace(/[^\w]+/g, '-').toLowerCase() + '-' + cardYear() + '.png', {type: 'image/png'});
+      if (a === 'cardsh' && navigator.canShare && navigator.canShare({files: [file]})) { navigator.share({files: [file], text: (m.user_id === N.uid ? 'Minha carta' : 'Carta de ' + m.display_name) + ' · ' + N.g.name + ' · DAZUM'}).catch(() => {}); return; }
+      const l = document.createElement('a'); l.href = c.url; l.download = file.name; document.body.appendChild(l); l.click(); l.remove(); return toast('Imagem baixada'); }
     case 'rsumx': N.rsum = null; return draw();
     case 'rsumsh': if (N.rsum) rodShare(N.rsum, false); return;
     case 'rsumdl': if (N.rsum) rodShare(N.rsum, true); return;
@@ -2140,7 +2148,86 @@ async function matchShare(p, down) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   if (!down) copyText(matchText(p)); toast(down ? 'Imagem baixada' : 'Imagem baixada. O resumo foi copiado para colar no WhatsApp.');
 }
-function estTab() { const h = (N.mid ? '' : myRatCard()) + estTab0(); return isAdm() && !N.mid ? h + absBoard() : h; }
+// 1.18.0: cartinha do jogador (estilo "seleção do ano"): overall = média dos colegas x 20 (5+ avaliações), estatísticas do ano
+const canCard = id => isAdm() || !!(N.g && N.g.ranking_open) || (N.mem.find(m => m.id === id) || {}).user_id === N.uid;
+function cardYear() { const ys = [...new Set(N.parts.filter(p => p.status === 'encerrada' && p.counts).map(p => spDay(p.started_at || p.created_at).slice(0, 4)))].sort().reverse(), y = spDay(Date.now()).slice(0, 4); return ys.includes(y) ? y : (ys[0] || y); }
+function cardData(id) {
+  const y = cardYear(), PP = N.parts.filter(p => p.status === 'encerrada' && p.counts && spDay(p.started_at || p.created_at).slice(0, 4) === y);
+  const S = {}, R = {ln: {}, gk: {}};
+  PP.forEach(p => { const t = tally(N.evs[p.id]), [sa, sb] = score(N.evs[p.id]);
+    [[p.team_a, sa, sb], [p.team_b, sb, sa]].forEach(([ids, gp, gc]) => (ids || []).forEach(mid => { const gk = posOf(mid, p) === 'GK', q = t[mid];
+      const add = s => { s.j++; s.gp += gp; s.gc += gc; if (gp > gc) { s.v++; s.pts += 3; } else if (gp === gc) { s.e++; s.pts += 1; } else s.l++; if (q) { s.g += q.g; s.a += q.a; s.def += q.d; } };
+      const s = S[mid] || (S[mid] = {j: 0, v: 0, e: 0, l: 0, pts: 0, gp: 0, gc: 0, g: 0, a: 0, def: 0, gkj: 0, gkc: 0}); add(s); if (gk) { s.gkj++; s.gkc += gc; }
+      const mm = N.mem.find(x => x.id === mid); if (!mm || !mm.mensalista) return;
+      const k = gk ? 'gk' : 'ln'; add(R[k][mid] || (R[k][mid] = {id: mid, n: mm.display_name, j: 0, v: 0, e: 0, l: 0, pts: 0, gp: 0, gc: 0, g: 0, a: 0, def: 0})); })); });
+  const m = N.mem.find(x => x.id === id) || {display_name: '?', position: 'MEI'}, s = S[id] || {j: 0, v: 0, g: 0, a: 0, def: 0, gkj: 0, gkc: 0};
+  const gk = s.j ? s.gkj * 2 >= s.j : m.position === 'GK';
+  let rank = null;
+  if (isAdm() || (N.g && N.g.ranking_open)) { const k = gk ? 'gk' : 'ln', L = Object.values(R[k]).map(x => ({...x, sg: x.gp - x.gc}))
+      .sort((x, z) => z.pts - x.pts || z.v - x.v || z.j - x.j || (gk ? x.gc - z.gc || z.def - x.def : z.sg - x.sg || z.gp - x.gp) || x.n.localeCompare(z.n, 'pt-BR'));
+    const i = L.findIndex(x => x.id === id); if (i >= 0) rank = i + 1; }
+  const ov = N.cardR && N.cardR[id] != null ? N.cardR[id] : null;
+  const tier = rank === 1 ? 'esp' : ov == null ? 'base' : ov >= 80 ? 'ouro' : ov >= 65 ? 'prata' : 'bronze';
+  const st = gk ? [['JOGOS', s.j], ['VITÓRIAS', s.j ? Math.round(100 * s.v / s.j) + '%' : '–'], ['DEFESAS', s.def], ['GOLS SOF.', s.gkc]]
+                : [['JOGOS', s.j], ['VITÓRIAS', s.j ? Math.round(100 * s.v / s.j) + '%' : '–'], ['GOLS', s.g], ['ASSIST.', s.a]];
+  return {m, y, ov, rank, tier, gk, st, pos: gk ? 'GK' : (m.position === 'GK' ? 'MEI' : m.position || 'MEI'), wide: rank != null && R[gk ? 'gk' : 'ln'] ? Object.keys(R[gk ? 'gk' : 'ln']).length : 0};
+}
+const CARD_T = {ouro: ['#8a6410', '#f6dc7a', '#fff1b8', '#3a2804', '#7a5a0d'], prata: ['#7d8a93', '#e6ebee', '#ffffff', '#1f2a33', '#5c6a73'], bronze: ['#6e3f1c', '#d39a63', '#f3c99c', '#2e1607', '#6e3f1c'],
+  esp: ['#050505', '#1c1c1c', '#3d3216', '#f2cf63', '#c9a43e'], base: ['#1f3a30', '#4f7566', '#9cc2b2', '#ffffff', '#2f5a4a']};
+async function drawCard(id) {
+  const D0 = cardData(id), [c1, c2, c3, ink, line] = CARD_T[D0.tier], W = 1080, H = 1480, x0 = 90, y0 = 50, w = 900, h = 1360;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  try { await document.fonts.ready; } catch (e) {}
+  const F = (wt, sz) => `${wt} ${sz}px Inter, system-ui, sans-serif`;
+  g.fillStyle = '#0e1113'; g.fillRect(0, 0, W, H);
+  const shape = (ix) => { const a = x0 + ix, b = y0 + ix, ww = w - ix * 2, hh = h - ix * 2; g.beginPath(); g.moveTo(a + 90, b); g.lineTo(a + ww - 90, b);
+    g.quadraticCurveTo(a + ww - 40, b + 50, a + ww, b + 50); g.lineTo(a + ww, b + hh - 210); g.quadraticCurveTo(a + ww, b + hh - 90, a + ww / 2, b + hh);
+    g.quadraticCurveTo(a, b + hh - 90, a, b + hh - 210); g.lineTo(a, b + 50); g.quadraticCurveTo(a + 40, b + 50, a + 90, b); g.closePath(); };
+  const gr = g.createLinearGradient(x0, y0, x0 + w, y0 + h); gr.addColorStop(0, c2); gr.addColorStop(0.45, c3); gr.addColorStop(1, c1);
+  g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 40; shape(0); g.fillStyle = gr; g.fill(); g.restore();
+  g.save(); shape(0); g.clip();
+  for (let i = -6; i < 14; i++) { g.fillStyle = i % 2 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.04)'; g.beginPath(); g.moveTo(x0 + i * 120, y0); g.lineTo(x0 + i * 120 + 60, y0); g.lineTo(x0 + i * 120 - 340, y0 + h); g.lineTo(x0 + i * 120 - 400, y0 + h); g.fill(); }
+  g.restore();
+  shape(18); g.lineWidth = 5; g.strokeStyle = line; g.stroke();
+  // foto
+  const im = (await loadImg(photoOf(id))) || (await loadImg(SIL)), px = x0 + 330, py = y0 + 110, pw = w - 330 - 70, ph = 560;
+  if (im) { g.save(); g.beginPath(); g.roundRect ? g.roundRect(px, py, pw, ph, 36) : g.rect(px, py, pw, ph); g.clip();
+    const k = Math.max(pw / im.width, ph / im.height); g.drawImage(im, px + (pw - im.width * k) / 2, py + (ph - im.height * k) / 2, im.width * k, im.height * k);
+    const fd = g.createLinearGradient(0, py + ph * .6, 0, py + ph); fd.addColorStop(0, 'rgba(0,0,0,0)'); fd.addColorStop(1, 'rgba(0,0,0,.35)'); g.fillStyle = fd; g.fillRect(px, py, pw, ph); g.restore();
+    g.save(); g.beginPath(); g.roundRect ? g.roundRect(px, py, pw, ph, 36) : g.rect(px, py, pw, ph); g.lineWidth = 6; g.strokeStyle = line; g.stroke(); g.restore(); }
+  // overall, posição, escudo
+  g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.font = F(900, D0.ov == null ? 150 : 170); g.fillText(D0.ov == null ? '–' : String(D0.ov), x0 + 175, y0 + 285);
+  g.font = F(800, 66); g.fillText(D0.pos, x0 + 175, y0 + 370);
+  g.fillRect(x0 + 115, y0 + 400, 120, 5);
+  const crest = N.g.crest_path ? await loadImg(pub('crests', N.g.crest_path)) : null;
+  if (crest) { const cx = x0 + 175, cy = y0 + 500; g.save(); g.beginPath(); g.arc(cx, cy, 66, 0, 7); g.fillStyle = '#fff'; g.fill(); g.clip(); const k = Math.min(104 / crest.width, 104 / crest.height); g.drawImage(crest, cx - crest.width * k / 2, cy - crest.height * k / 2, crest.width * k, crest.height * k); g.restore(); }
+  if (D0.tier === 'esp') { g.font = F(800, 34); g.fillStyle = ink; g.fillText('★ LÍDER DO RANKING ★', x0 + w / 2, y0 + 78); g.fillStyle = ink; }
+  // nome
+  let nm = (D0.m.display_name || '').toUpperCase(), fs = 92; g.font = F(900, fs);
+  while (g.measureText(nm).width > w - 120 && fs > 48) { fs -= 4; g.font = F(900, fs); }
+  g.fillText(nm, x0 + w / 2, y0 + 775);
+  g.fillStyle = line; g.globalAlpha = .55; g.fillRect(x0 + 90, y0 + 815, w - 180, 4); g.globalAlpha = 1;
+  // estatísticas 2 x 2
+  D0.st.forEach(([lb, v], i) => { const cx = x0 + (i % 2 ? w * .72 : w * .28), cy = y0 + 925 + Math.floor(i / 2) * 160;
+    g.fillStyle = ink; g.font = F(900, 92); g.fillText(String(v), cx, cy); g.font = F(700, 32); g.globalAlpha = .8; g.fillText(lb, cx, cy + 44); g.globalAlpha = 1; });
+  g.fillStyle = line; g.globalAlpha = .55; g.fillRect(x0 + w / 2 - 2, y0 + 850, 4, 270); g.globalAlpha = 1;
+  // rodapé
+  g.fillStyle = ink; g.font = F(800, 40);
+  g.fillText(D0.rank ? `${D0.rank}º no ranking · ${D0.y}` : `Temporada ${D0.y}`, x0 + w / 2, y0 + 1200);
+  g.font = F(600, 30); g.globalAlpha = .85; let gn = N.g.name; while (g.measureText(gn).width > w - 260 && gn.length > 6) gn = gn.slice(0, -2) + '…'; g.fillText(gn, x0 + w / 2, y0 + 1248); g.globalAlpha = 1;
+  g.font = F(800, 24); g.fillStyle = '#6b7a73'; g.fillText('DAZUM', W / 2, H - 22);
+  return await new Promise(r => cv.toBlob(r, 'image/png'));
+}
+function cardClose() { if (N.card && N.card.url) URL.revokeObjectURL(N.card.url); N.card = null; }
+function cardHtml() {
+  const c = N.card; if (!c) return ''; const D0 = cardData(c.id);
+  return `<div class="ov" style="z-index:40"><div class="box" style="max-width:420px;text-align:center">${c.url ? `<img src="${c.url}" alt="Carta de ${esc(D0.m.display_name)}" style="width:100%;border-radius:14px">` : '<p style="margin:40px 0">Gerando a carta…</p>'}
+    <div class="row" style="margin-top:10px"><button class="pri sp" data-a="n:cardsh" ${c.url ? '' : 'disabled'}>📤 Compartilhar</button><button class="sp" data-a="n:carddl" ${c.url ? '' : 'disabled'}>⬇️ Baixar</button></div>
+    <button style="width:100%;margin-top:8px" data-a="n:cardx">Fechar</button>
+    <small style="display:block;margin-top:8px;text-align:left">O número grande é a média das avaliações dos colegas (de 1 a 5) vezes 20, a partir de 5 avaliações; sem isso aparece "–". A cor vem do número: bronze até 64, prata de 65 a 79 e ouro a partir de 80; o 1º do ranking ganha a carta especial. Estatísticas das partidas de ${esc(D0.y)} que contam no ranking.</small></div></div>`;
+}
+function estTab() { const me = N.mem.find(m => m.user_id === N.uid), h = (N.mid ? '' : (me ? `<button class="card gbtn" data-a="n:card" data-id="${me.id}"><span style="font-size:30px">🃏</span><span class="sp"><b>Minha carta</b><br><small>${esc(cardYear())} · toque para ver, compartilhar ou baixar. No ranking, toque num nome para ver a carta dele.</small></span><span class="mut">›</span></button>` : '') + myRatCard()) + estTab0(); return isAdm() && !N.mid ? h + absBoard() : h; }
 // Quadro de faltas e desistências depois do prazo (só administradores)
 function absBoard() {
   const A = N.abs || [], yNow = spDay(Date.now()).slice(0, 4);
@@ -2181,7 +2268,7 @@ function estTab0() {
   const sgf = n => (n > 0 ? '+' : '') + n, f2 = n => n.toFixed(2).replace('.', ','), nm_ = (a, b) => a.n.localeCompare(b.n, 'pt-BR');
   const hasG = PP.some(p => p.mode !== 'placar'), hasA = PP.some(p => p.mode === 'completo');
   const mine = r => !open && !adm ? r.filter(x => me && x[0] === me.id) : r;
-  const tbl = (head, rows) => { rows = mine(rows); return rows.length ? `<div style="overflow-x:auto"><table><tr>${open || adm ? '<th>#</th>' : ''}<th>Jogador</th>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${open || adm ? `<td>${r.rank}</td>` : ''}<td>${esc(r[1])}${bdTag(r[0])}</td>${r.slice(2).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>` : '<p class="mut">Você não aparece neste ranking no período.</p>'; };
+  const tbl = (head, rows) => { rows = mine(rows); return rows.length ? `<div style="overflow-x:auto"><table><tr>${open || adm ? '<th>#</th>' : ''}<th>Jogador</th>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${open || adm ? `<td>${r.rank}</td>` : ''}<td>${canCard(r[0]) ? `<span role="button" tabindex="0" data-a="n:card" data-id="${r[0]}" style="cursor:pointer;font-weight:600;text-decoration:underline dotted;text-underline-offset:3px">${esc(r[1])}</span>` : esc(r[1])}${bdTag(r[0])}</td>${r.slice(2).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>` : '<p class="mut">Você não aparece neste ranking no período.</p>'; };
   const rows = (arr, f) => arr.map((s, i) => { const r = [s.id, s.n, ...f(s)]; r.rank = i + 1; return r; });
   const none = t => `<p class="mut">${t}</p>`;
   const lnA = Object.values(R.ln), gkA = Object.values(R.gk), AA = Object.values(A);
@@ -2300,6 +2387,7 @@ N.hist = false;
 function navSync() { try { if (navLevel() > 0 && !N.hist) { history.pushState({dz: 1}, ''); N.hist = true; } } catch (e) {} }
 function goBack() {
   if (N.rsum) { N.rsum = null; return draw(); }
+  if (N.card) { cardClose(); return draw(); }
   if (N.v === 'grupo' && N.ro && N.tab === 'pel') { N.ro = false; N.pid = curPelId(); run(loadPres); return; }
   if (N.v === 'live') { if (N.ee) { N.ee = null; return draw(); } if (N.lsw || N.ordv) { N.lsw = null; N.ordv = null; return draw(); } return leaveLive(); }
   if (N.ee) { N.ee = null; return draw(); }
@@ -2358,7 +2446,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '1.17.0',
+  ver: '1.18.0',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,
