@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = este app na nuvem, 2 = futuro app nas lojas), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 1.16.1 (18/12/2026)**
+**Versão atual: 1.17.0 (19/12/2026)**
 
 ---
 
@@ -15,12 +15,12 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Perfil com foto, nome, apelido, posição (sugestão usada ao entrar num grupo), WhatsApp (só os administradores e os tesoureiros dos seus grupos veem) e data de nascimento (opcional; os colegas veem só o dia e o mês).
 - No mês do aniversário, aparece 🎂 com o dia ao lado do nome do jogador (ex.: "LiPe 🎂 21/12") nas listas, no campinho, na partida ao vivo e no ranking.
 - Apelido diferente em cada grupo.
-- Notificações no celular, com escolha dos tipos de aviso por função (administrador, tesoureiro e jogador), incluindo o aviso de aniversário dos colegas de grupo, no dia.
+- Notificações no celular, com escolha dos tipos de aviso por função (administrador, tesoureiro e jogador), incluindo "Lista aberta" (na hora em que a lista da pelada abre), "Avaliações abertas" e o aviso de aniversário dos colegas de grupo, no dia.
 - Excluir a conta a qualquer momento; as estatísticas ficam no grupo como "jogador sem conta".
 
 ### Grupos e papéis
 - Entrada no grupo por link de convite, com aprovação de um administrador.
-- Papéis: Jogador, Tesoureiro (quando o financeiro está ativado) e Administrador.
+- Papéis: Jogador ou Administrador. Com o financeiro ativado, qualquer um deles também pode ser marcado como Tesoureiro, e o grupo pode ter mais de um tesoureiro.
 - Escudo, nome e tipo do grupo: Society, Campo ou Futsal. O campinho muda conforme o tipo: grama sintética preta ou verde no Society (o grupo escolhe; preta por padrão), grama natural no Campo e quadra no Futsal (que também usa o termo "quadra").
 - Posições de acordo com o tipo do grupo: Futsal (GK, FIXO, ALA, PIVÔ), Society (GK, ZAG, ALA, MEI, ATA) e Campo (GK, LAT, ZAG, VOL, MEI, ATA). Ao trocar o tipo, o app converte as posições e mostra quem mudou.
 - Jogadores organizados em Mensalistas, Avulsos, Goleiros de aluguel e Inativos.
@@ -33,6 +33,7 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - O administrador encerra a pelada depois de registrar pelo menos uma partida; se esquecer, o app encerra sozinho quando chega a hora de abrir a lista da próxima. Pelada marcada à mão só é encerrada sozinha 4 horas depois do horário marcado, e nunca durante uma partida ao vivo.
 - Sua resposta em destaque (DENTRO, LISTA DE ESPERA, FORA ou SEM RESPOSTA), com a opção de mudar logo abaixo.
 - Agenda do grupo com abertura e prazo da lista, vagas de linha e de goleiro.
+- Aviso "📣 Lista aberta" no celular na hora em que a lista abre (pela agenda ou na pelada criada à mão), para os mensalistas e avulsos com conta que ainda não responderam.
 - Quem é chamado automaticamente: todos os mensalistas (com ou sem conta no app) e os avulsos com conta (aparecem em "Ainda não responderam"). Goleiros de aluguel e avulsos sem conta entram pelo administrador, em "＋ Adicionar jogador cadastrado"; goleiro de aluguel não se coloca na lista sozinho.
 - Mensalista em dia entra direto; avulso (e mensalista atrasado ou inativo) fica na espera até um administrador liberar a vaga, pelo botão "✔ Liberar vaga" logo abaixo do nome. Nos grupos com pagamento antecipado, o avulso liberado fica "Reservado · aguardando pagamento" por 1 hora e só entra de vez (e no sorteio) quando o pagamento é confirmado.
 - Lista de espera que anda sozinha para mensalistas, desistências (com aviso quando é depois do prazo) e faltas.
@@ -43,7 +44,7 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ### Sorteio e times
 - Aba Sorteio, que aparece enquanto há pelada em andamento: o início das partidas fica em destaque no topo, e logo abaixo vêm o sorteio e os times.
 - Os times só aparecem para os jogadores depois que o administrador toca em "Publicar times"; quem está confirmado recebe um aviso.
-- Sorteio pelo administrador, equilibrando posições e notas e evitando repetir os mesmos times.
+- Sorteio pelo administrador, equilibrando posições e notas e evitando repetir os mesmos times. Com as avaliações ativadas, a nota usada no sorteio é 70% a nota do administrador e 30% a média dos colegas (só para quem tem 5 avaliações ou mais).
 - Um goleiro por time: com 1 goleiro confirmado o sorteio pede outro; com 2, sorteia 2 times, ou 3 times com os goleiros fixos (um em cada lado, defendendo quem estiver jogando); com 3, sorteia 3 times.
 - Times desenhados no campo ou na quadra, organizados por posição conforme o tipo do grupo (ex.: no Campo, laterais e zagueiros na mesma linha, com os laterais nas pontas), com fotos, selo da posição, número da troca e banco.
 - Ordem de trocas (numeração) só nos times que têm banco: time que fica sem reserva não recebe números, na lista nem na imagem.
@@ -62,6 +63,14 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Compartilhar a partida: imagem com placar, gols com horário, defesas difíceis e a tabela de cada time, mais um resumo curto em texto para o WhatsApp.
 - Correção e inclusão de lances depois do jogo, e amistosos que não contam no ranking.
 
+### Avaliações entre jogadores (opcional por grupo)
+- Ativadas em Ajustes → Avaliações entre jogadores. Quando a pelada é encerrada, quem jogou recebe o aviso "⭐ Avalie quem jogou com você" e dá de 1 a 5 estrelas, na aba Pelada, para cada um que jogou alguma partida com ele (inclusive quem não tem conta).
+- As notas são anônimas: ninguém vê quem deu cada nota. Dá para mudar a nota enquanto o período estiver aberto.
+- Período de avaliação: 24 horas por padrão, ajustável nos Ajustes (de 1 a 168 horas). O administrador acompanha quantos já avaliaram e pode encerrar antes.
+- Enquanto as avaliações estiverem abertas, a próxima pelada não é criada (nem automática nem à mão); a lista da próxima abre quando o período termina.
+- Encerramento automático da pelada (opcional): no dia do jogo ou no dia seguinte, no horário escolhido, se pelo menos uma partida foi registrada e nenhuma estiver ao vivo.
+- Cada jogador vê só a própria média (no Ranking), a partir de 5 avaliações; os administradores veem a média de cada jogador na edição do jogador. Contam as notas dos últimos 12 meses, depois que o período de avaliação termina.
+
 ### Ranking e estatísticas
 - Pontos, artilharia, assistências, assiduidade e goleiros, por mês e por ano.
 - Ranking fechado, com botão para revelar a todos.
@@ -71,6 +80,7 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Mensalidades, jogos avulsos, goleiro de aluguel e campo gerados sozinhos.
 - Isenção de mensalidade por período, com motivo que só tesoureiros e administradores veem (ex.: quem lava o uniforme).
 - "Já paguei" pelo PIX do grupo, com botão para copiar a chave e confirmação do tesoureiro.
+- Tesoureiros: com pelo menos um tesoureiro no grupo, só os tesoureiros fazem lançamentos e confirmam pagamentos (todos com o mesmo acesso e todos recebem os avisos); administradores que não são tesoureiros só visualizam. Sem tesoureiro, os administradores cuidam do financeiro.
 - Caixa do grupo com entradas, despesas e extrato; os jogadores veem o saldo se o grupo permitir.
 - Acompanhamento por mês, com os jogadores separados em Mensalistas, Avulsos e Outros, e filtro Em aberto / Quitados / Todos. Em "Tudo em aberto", quem deve mais de um mês aparece com o número de meses.
 - Multas opcionais: por atraso, por desistência depois do prazo e por falta (só mensalistas).
@@ -81,6 +91,22 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 1.17.0 · 19/12/2026
+**Novidades**
+- Aviso "📣 Lista aberta" no celular, na hora em que a lista da pelada abre (pela agenda ou na pelada criada à mão). Vai para os mensalistas e avulsos com conta que ainda não responderam. Dá para desligar no Perfil ("Lista aberta da pelada").
+- Avaliações entre jogadores (opcional; ative em Ajustes → Avaliações entre jogadores):
+  - quando a pelada é encerrada, quem jogou recebe o aviso "⭐ Avalie quem jogou com você" e dá de 1 a 5 estrelas, na aba Pelada, para cada um que jogou alguma partida com ele;
+  - as notas são anônimas e podem ser mudadas enquanto o período estiver aberto (24 horas por padrão, ajustável);
+  - o administrador vê quantos já avaliaram e pode encerrar as avaliações antes;
+  - enquanto estiverem abertas, a próxima pelada não é criada;
+  - cada jogador vê só a própria média no Ranking, a partir de 5 avaliações; os administradores veem a média de cada jogador na edição do jogador;
+  - no sorteio, a nota passa a ser 70% a do administrador e 30% a média dos colegas (para quem tem 5 avaliações ou mais).
+- Encerramento automático da pelada (opcional, em Ajustes → Avaliações entre jogadores): no dia do jogo ou no dia seguinte, no horário escolhido, se houve partida e nenhuma está ao vivo.
+
+**Mudanças**
+- Tesoureiro deixou de ser um papel e virou uma marcação a mais: o papel é Jogador ou Administrador, e qualquer um pode ser marcado como Tesoureiro (caixa "Tesoureiro" na edição do jogador, com o financeiro ativado). Um administrador pode ser tesoureiro, e o grupo pode ter vários tesoureiros, todos com o mesmo acesso. Quem era tesoureiro continua tesoureiro, com o papel de Jogador.
+- Na aba Financeiro, o aviso para administradores mostra o nome de todos os tesoureiros.
 
 ### 1.16.1 · 18/12/2026
 **Correções**
