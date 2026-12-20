@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = este app na nuvem, 2 = futuro app nas lojas), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 1.23.1 (20/12/2026)**
+**Versão atual: 1.23.2 (20/12/2026)**
 
 ---
 
@@ -47,7 +47,7 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Sorteio pelo administrador, equilibrando posições e notas e evitando repetir os mesmos times. Com as avaliações ativadas, a nota usada no sorteio é 70% a nota do administrador e 30% a média dos colegas (só para quem tem 5 avaliações ou mais).
 - Um goleiro por time: com 1 goleiro confirmado o sorteio pede outro; com 2, sorteia 2 times, ou 3 times com os goleiros fixos (um em cada lado, defendendo quem estiver jogando); com 3, sorteia 3 times.
 - Times desenhados no campo ou na quadra, organizados por posição conforme o tipo do grupo (ex.: no Campo, laterais e zagueiros na mesma linha, com os laterais nas pontas), com fotos, selo da posição, número da troca e banco.
-- Ordem de trocas (numeração) só nos times que têm banco: time que fica sem reserva não recebe números, na lista nem na imagem.
+- Ordem de trocas (numeração) só nos times que têm banco: time que fica sem reserva não recebe números, na lista nem na imagem. Quem começa no banco primeiro são os avulsos, depois os mensalistas com mensalidade atrasada que foram liberados.
 - Trocas de jogadores entre times; sem ordem de trocas, o administrador também escolhe quem começa no mesmo time.
 - Imagem dos times para compartilhar ou baixar, e lista em texto para o WhatsApp.
 
@@ -61,7 +61,7 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Rodízio com 3 times: quem ganha fica e o terceiro entra; cada partida acaba pelo tempo ou por número de gols, com regra de desempate e sorteio pelo app quando não há como desempatar. O app mostra o time na espera, avisa quem sai e já prepara a próxima partida. Ao encerrar o rodízio, aparece o resumo com a classificação (pontos, vitórias, empates, derrotas e gols) e o campeão, com imagem para compartilhar ou baixar. A classificação fica guardada na pelada e pode ser aberta de novo.
 - Lista de lances com o horário de cada lance (para achar o replay) e o tempo de jogo entre parênteses, e uma bolinha na cor do time (no gol contra, a cor do time que ganhou o gol; na defesa, a do time do goleiro).
 - Compartilhar a partida: imagem com placar, gols com horário, defesas difíceis e a tabela de cada time, mais um resumo curto em texto para o WhatsApp.
-- Imagem do vencedor: no detalhe da partida, "📸 Imagem com a foto do vencedor" monta uma imagem (feed ou story) com o grupo, a data, a foto do time vencedor (ou de todos, no empate), o placar, os gols e as assistências. A foto é escolhida no celular e não é enviada para o app; sem foto, a imagem sai com o espaço vazio para colocar a foto em outro app.
+- Imagem do vencedor: no detalhe da partida, "📸 Imagem com a foto do vencedor" monta uma imagem (feed ou story) com o grupo, a data e a hora da pelada, a foto do time vencedor (ou de todos, no empate), o placar e o resumo de cada jogador (⚽ gols, 🅰️ assistências, 🧤 defesas, 🔴 Gol contra). A foto é escolhida no celular e não é enviada para o app; sem foto, a imagem sai com o espaço vazio para colocar a foto em outro app.
 - Correção e inclusão de lances depois do jogo, e amistosos que não contam no ranking.
 
 ### Avaliações entre jogadores (opcional por grupo)
@@ -109,6 +109,14 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 1.23.2 · 20/12/2026
+**Melhorias**
+- Imagem do vencedor: no topo, a data e a hora da pelada (a marcada), e não mais o horário exato da partida. O resumo agrupa cada jogador numa linha, com o número ao lado do emoji (ex.: "Lipe ⚽1 🅰️1", "Rodrigo 🧤2"); entram também as defesas difíceis dos goleiros; o gol contra aparece com a bola vermelha 🔴 e "Gol contra".
+- Imagem da partida (lances): também usa a data e a hora da pelada; gol contra com 🔴 e "Gol contra" (também no texto do WhatsApp e na lista de lances do app).
+- Todas as imagens geradas pelo app (times, partida, vencedor, rodízio, carta, Seleção e rankings) têm o mesmo rodapé: o ícone do app e "Imagem gerada pelo DAZUM".
+- Sorteio: na ordem de trocas, os avulsos são os primeiros a começar no banco, depois os mensalistas com mensalidade atrasada que foram liberados, e por fim os mensalistas em dia. O texto do sorteio explica isso.
+- Só app (sem SQL).
 
 ### 1.23.1 · 20/12/2026
 **Correções**
