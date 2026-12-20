@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = este app na nuvem, 2 = futuro app nas lojas), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 1.22.0 (19/12/2026)**
+**Versão atual: 1.23.0 (20/12/2026)**
 
 ---
 
@@ -15,7 +15,7 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Perfil com foto, nome, apelido, posição (sugestão usada ao entrar num grupo), WhatsApp (só os administradores e os tesoureiros dos seus grupos veem) e data de nascimento (opcional; os colegas veem só o dia e o mês).
 - No mês do aniversário, aparece 🎂 com o dia ao lado do nome do jogador (ex.: "LiPe 🎂 21/12") nas listas, no campinho, na partida ao vivo e no ranking.
 - Apelido diferente em cada grupo.
-- Notificações no celular, com escolha dos tipos de aviso por função (administrador, tesoureiro e jogador), incluindo "Lista aberta" (na hora em que a lista da pelada abre), "Avaliações abertas", "Todos já avaliaram" (administradores), "Ranking do mês divulgado" e o aviso de aniversário dos colegas de grupo, no dia.
+- Notificações no celular, com escolha dos tipos de aviso por função (administrador, tesoureiro e jogador), incluindo "Lista aberta" (na hora em que a lista da pelada abre), "Lista de churrasco aberta", "Churrasco: pagamento informado", "Avaliações abertas", "Todos já avaliaram" (administradores), "Ranking do mês divulgado" e o aviso de aniversário dos colegas de grupo, no dia.
 - Excluir a conta a qualquer momento; as estatísticas ficam no grupo como "jogador sem conta".
 
 ### Grupos e papéis
@@ -61,6 +61,7 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Rodízio com 3 times: quem ganha fica e o terceiro entra; cada partida acaba pelo tempo ou por número de gols, com regra de desempate e sorteio pelo app quando não há como desempatar. O app mostra o time na espera, avisa quem sai e já prepara a próxima partida. Ao encerrar o rodízio, aparece o resumo com a classificação (pontos, vitórias, empates, derrotas e gols) e o campeão, com imagem para compartilhar ou baixar. A classificação fica guardada na pelada e pode ser aberta de novo.
 - Lista de lances com o horário de cada lance (para achar o replay) e o tempo de jogo entre parênteses, e uma bolinha na cor do time (no gol contra, a cor do time que ganhou o gol; na defesa, a do time do goleiro).
 - Compartilhar a partida: imagem com placar, gols com horário, defesas difíceis e a tabela de cada time, mais um resumo curto em texto para o WhatsApp.
+- Imagem do vencedor: no detalhe da partida, "📸 Imagem com a foto do vencedor" monta uma imagem (feed ou story) com o grupo, a data, a foto do time vencedor (ou de todos, no empate), o placar, os gols e as assistências. A foto é escolhida no celular e não é enviada para o app; sem foto, a imagem sai com o espaço vazio para colocar a foto em outro app.
 - Correção e inclusão de lances depois do jogo, e amistosos que não contam no ranking.
 
 ### Avaliações entre jogadores (opcional por grupo)
@@ -85,6 +86,14 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Histórico de partidas com filtro por mês e opção de esconder amistosos.
 - Cartinha do jogador, estilo álbum de futebol: botão "Minha carta" no topo do Ranking e, com o ranking aberto, toque no nome de qualquer jogador nas tabelas para ver a carta dele. A carta traz a foto, a posição, o escudo do grupo, o número grande (média das avaliações dos colegas vezes 20, de 0 a 99, a partir de 5 avaliações; sem isso aparece "–"), 6 números do ano, 3 de cada lado (jogos, gols e assistências; vitórias, empates e derrotas; goleiros: jogos, defesas e gols sofridos). Jogos = partidas jogadas (vitórias + empates + derrotas) e a posição no ranking. A cor muda com o número: bronze até 64, prata de 65 a 79, ouro a partir de 80, e o 1º de cada ranking (linha e goleiros) ganha a carta preta e dourada de líder. Dá para compartilhar ou baixar a imagem. Carta do mês: no ranking Mensal, tocar no nome abre a carta com os números e a nota daquele mês (média dos colegas só nas peladas do mês, a partir de 5 avaliações). Com o ranking fechado, cada jogador vê só a própria carta, sem a posição no ranking (no mês divulgado, vê as de todos, com a posição); os administradores veem todas.
 
+### Lista de churrasco (opcional por grupo)
+- Ativada em Ajustes → Lista de churrasco; aparece a aba "🍖 Churrasco". Não tem nenhuma ligação com o financeiro da pelada.
+- Qualquer pessoa do grupo abre a lista (nome, dia e hora, valor por pessoa, chave PIX e observação, ex.: hambúrguer). Quem abre vira organizador e já entra na lista; todos recebem o aviso "🍖 Lista de churrasco aberta". Uma lista aberta por vez; as anteriores ficam em "Listas anteriores".
+- Cada um entra ou sai da lista e qualquer um adiciona outra pessoa: alguém do grupo ou um convidado de fora, pelo nome.
+- O app mostra quantas pessoas, o total a arrecadar, quanto já foi pago e quanto falta, com a chave PIX para copiar e a lista para compartilhar no WhatsApp.
+- Pagamento: a pessoa toca em "Já paguei" (ou quem adicionou o convidado) e o organizador confirma ("Não recebi" volta para "a pagar"). Os organizadores recebem o aviso de pagamento informado.
+- Organizadores (quem abriu, quem ele indicar e os administradores) mudam os dados, indicam outros organizadores, confirmam pagamentos e encerram ou cancelam a lista.
+
 ### Financeiro (opcional por grupo)
 - Mensalidades, jogos avulsos, goleiro de aluguel e campo gerados sozinhos.
 - Isenção de mensalidade por período, com motivo que só tesoureiros e administradores veem (ex.: quem lava o uniforme).
@@ -101,9 +110,19 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 
 ## 2. Histórico de versões
 
+### 1.23.0 · 20/12/2026
+**Novidades**
+- Lista de churrasco (ative em Ajustes → Lista de churrasco): aba "🍖 Churrasco", separada do futebol e do caixa. Qualquer pessoa abre a lista com valor por pessoa, PIX e observação; todos recebem um aviso, entram na lista e podem adicionar convidados; o app soma pessoas, total, pago e falta; "Já paguei" com confirmação dos organizadores; lista para compartilhar no WhatsApp; uma lista aberta por vez, com histórico.
+- Imagem do vencedor: no detalhe da partida, monte uma imagem (feed ou story) com a foto do time vencedor tirada no celular, o placar, os gols e as assistências. A foto não é enviada para o app. Sem foto, sai com o espaço vazio para editar fora.
+
+**Mudanças**
+- O número grande da carta do ano e as notas da Seleção do ano passam a usar a média das avaliações do ano (antes, dos últimos 12 meses). Sua nota no Ranking e a nota do sorteio continuam com os últimos 12 meses.
+- O código do protótipo antigo (app local) saiu do app, e os dados antigos guardados nos celulares são apagados na primeira abertura. O app fica mais leve.
+- Precisa rodar o dazum-1.23.0.sql no Supabase e subir também o index.html.
+
 ### 1.22.0 · 19/12/2026
 **Novidades**
-- Seleção do ano: no ranking Geral (ano), o botão "📸 Seleção de 2026" gera as mesmas imagens da Seleção do mês (feed e story), com os melhores do ano. A nota no círculo dourado é a média das avaliações dos últimos 12 meses.
+- Seleção do ano: no ranking Geral (ano), o botão "📸 Seleção de 2026" gera as mesmas imagens da Seleção do mês (feed e story), com os melhores do ano. A nota no círculo dourado é a média das avaliações do ano.
 - Compartilhar ranking: no Ranking (mensal ou do ano), o botão "📤 Compartilhar ranking (imagem)" gera uma imagem com o escudo, a tabela e a foto de cada jogador. Dá para escolher um ranking (Pontos, Assiduidade, Artilharia, Garçom ou Goleiros) ou "Todos", e compartilhar todas as imagens de uma vez ou baixar. Aparece para os administradores e, com o ranking aberto (ou o mês divulgado), para todos.
 
 **Melhorias**

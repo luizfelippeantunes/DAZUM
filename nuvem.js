@@ -154,7 +154,7 @@ async function loadGroup() {
     if (pr && pr.data) pr.data.forEach(x => N.peer[x.member_id] = {avg: x.avg == null ? null : Number(x.avg), n: x.n});
     if (mr && mr.data && mr.data[0]) N.myr = {avg: mr.data[0].avg == null ? null : Number(mr.data[0].avg), n: mr.data[0].n}; } catch (e) { /* banco sem avaliações */ }
   N.cardR = {}; try { const cr = await N.sb.rpc('card_ratings', {p_group: gid}); (cr.data || []).forEach(x => N.cardR[x.member_id] = x.overall); } catch (e) { /* banco sem cartas */ }
-  N.cardM = {}; N.rel = false; try { const rr = await N.sb.rpc('rank_release_active', {p_group: gid}); N.rel = !!(rr && rr.data); } catch (e) { /* banco sem divulgação mensal */ }
+  N.cardY = {}; N.bbq = null; N.cardM = {}; N.rel = false; try { const rr = await N.sb.rpc('rank_release_active', {p_group: gid}); N.rel = !!(rr && rr.data); } catch (e) { /* banco sem divulgação mensal */ }
   await loadBdays();
   await loadPeladas();
   await loadPartidas();
@@ -392,6 +392,8 @@ function cfgTab() {
   <h2>Financeiro</h2><div class="card">${g.fin_enabled ? `<p style="margin:0">💰 <b>Ativado.</b> Valores, PIX e multas ficam na aba Financeiro.</p><small>${hasTreasurer() ? 'O tesoureiro cuida dos lançamentos; administradores só visualizam.' : 'Sem tesoureiro no grupo, os administradores cuidam dos lançamentos. Para ter um tesoureiro, mude o papel do jogador em Jogadores.'}</small>
     <button class="dng ${N.fdcf ? 'on' : ''}" style="width:100%;margin-top:10px" data-a="n:finena">${N.fdcf ? 'Toque de novo: o financeiro some para todos e ninguém mais fica como tesoureiro' : 'Desativar o financeiro'}</button>`
     : `<small>Mensalidades, jogos avulsos, goleiro de aluguel, campo, multas e caixa do grupo, com "Já paguei" e confirmação pelo tesoureiro. Desativado, nada disso aparece e não existe a função de tesoureiro.</small><button class="pri" style="width:100%;margin-top:10px" data-a="n:finena">Ativar o financeiro</button>`}</div>
+  <h2>Lista de churrasco</h2><div class="card">${g.bbq_on ? `<p style="margin:0">🍖 <b>Ativada.</b> A aba Churrasco aparece para todos do grupo.</p><button class="dng ${N.bbqcf ? 'on' : ''}" style="width:100%;margin-top:10px" data-a="n:bbqena">${N.bbqcf ? 'Toque de novo para desativar (a aba some para todos)' : 'Desativar a lista de churrasco'}</button>`
+    : `<small>Uma aba "Churrasco", separada do futebol: qualquer pessoa do grupo abre a lista (valor por pessoa, PIX e observação), todos confirmam e adicionam convidados, e os organizadores controlam quem pagou. Não tem nenhuma ligação com o financeiro da pelada.</small><button class="pri" style="width:100%;margin-top:10px" data-a="n:bbqena">Ativar a lista de churrasco</button>`}</div>
   <h2>Agenda e lista de presença</h2><div class="card"><small>O padrão da pelada semanal. Com a criação automática ligada, o app cria a próxima pelada sozinho com estes horários. Para exceções, crie ou edite a pelada na aba Pelada.</small>
   ${[['g', 'Dia e hora do jogo'], ['o', 'Abertura da lista'], ['c', 'Prazo para confirmar']].map(([k, l]) => `<label for="ag-${k}w">${l}</label><div class="row" style="flex-wrap:nowrap"><select id="ag-${k}w" data-nd="${k}w"><option value="">${k === 'g' ? 'Não definido' : k === 'o' ? 'Assim que for criada' : 'Até o início do jogo'}</option>${DIAS.map((d, i) => `<option value="${i}" ${String(f[k + 'w']) === String(i) ? 'selected' : ''}>${d}</option>`).join('')}</select><input type="time" id="ag-${k}t" value="${esc(f[k + 't'] || '')}" data-nd="${k}t" style="width:118px;flex:none"></div>`).join('')}
   <small>Exemplos: abre domingo 18:00 e o prazo é quarta 23:59 (meia-noite do dia anterior) ou quinta 12:00 (meio-dia do dia do jogo).</small>
@@ -555,13 +557,13 @@ function pelTab0() {
 }
 
 function grupoView() {
-  const g = N.g, adm = isAdm(), sp0 = g && N.pel && openPel(), tabs = [['pel', '📅', 'Pelada']].concat(sp0 && (adm || (sp0.teams && sp0.teams_published)) ? [['sor', '🎲', 'Sorteio']] : [], [['jog', '👥', 'Jogadores'], ['est', '📊', 'Ranking']], g && g.fin_enabled ? [['fin', '💰', 'Financeiro']] : [], adm ? [['conv', '🔗', 'Convites'], ['cfg', '⚙️', 'Ajustes']] : []);
+  const g = N.g, adm = isAdm(), sp0 = g && N.pel && openPel(), tabs = [['pel', '📅', 'Pelada']].concat(sp0 && (adm || (sp0.teams && sp0.teams_published)) ? [['sor', '🎲', 'Sorteio']] : [], [['jog', '👥', 'Jogadores'], ['est', '📊', 'Ranking']], g && g.bbq_on ? [['bbq', '🍖', 'Churrasco']] : [], g && g.fin_enabled ? [['fin', '💰', 'Financeiro']] : [], adm ? [['conv', '🔗', 'Convites'], ['cfg', '⚙️', 'Ajustes']] : []);
   const cnt = {pel: adm ? N.nts.length : 0, jog: adm ? N.mem.filter(m => m.status === 'pendente').length : 0, fin: finMgr() && N.fin ? N.fin.pay.filter(p => p.status === 'pendente').length : 0};
   if (!g) return head('Carregando…', 'home') + '<main><p class="mut">Carregando o grupo…</p></main>';
   const t = tabs.find(x => x[0] === N.tab) ? N.tab : 'pel';
   return `<header><button class="ib" data-a="n:home" aria-label="Voltar">‹</button>${crest(g.crest_path, g.name, 1)}<h1>${esc(g.name)}</h1><span class="badge" style="background:transparent;color:#cfd8d3;border-color:rgba(255,255,255,.25)">${esc(roleLbl(N.groups.find(x => x.group_id === N.gid)))}</span></header><main>` +
     `<div class="tabs t${tabs.length}">${tabs.map(([k, i, l]) => `<button class="${t === k ? 'on' : ''}" data-a="n:tab" data-v="${k}"><span class="ti">${i}${cnt[k] ? `<b class="tcnt">${cnt[k] > 99 ? '99+' : cnt[k]}</b>` : ''}</span><span class="tl">${l}</span></button>`).join('')}</div>` +
-    (t === 'conv' ? convTab() : t === 'cfg' ? cfgTab() : t === 'fin' ? finTab() : t === 'jog' ? jogTab() : t === 'est' ? estTab() : t === 'sor' ? sorTab() : pelTab()) + rodSumHtml() + cardHtml() + selHtml() + rshHtml() + rateCloseHtml() + '</main>';
+    (t === 'conv' ? convTab() : t === 'cfg' ? cfgTab() : t === 'bbq' ? bbqTab() : t === 'fin' ? finTab() : t === 'jog' ? jogTab() : t === 'est' ? estTab() : t === 'sor' ? sorTab() : pelTab()) + rodSumHtml() + cardHtml() + selHtml() + rshHtml() + wimHtml() + rateCloseHtml() + '</main>';
 }
 
 /* ================= Fase 2C: financeiro ================= */
@@ -889,7 +891,7 @@ async function act(a, el) {
       return run(async () => { const r = await N.sb.rpc('create_group', {p_name: n, p_field_type: 'Society'}); if (r.error) throw r.error;
         await loadGroups(); N.gid = r.data; N.v = 'grupo'; N.tab = 'cfg'; await loadGroup(); setCfg(); toast('Grupo criado'); }); }
     case 'open': N.ro = false; N.hy = ''; N.hm = ''; N.gid = d.id; N.v = 'grupo'; N.tab = 'pel'; N.g = null; N.fin = null; N.fx = null; N.fcf = null; N.fe = {}; N.fdcf = false; N.dk = {}; N.fmes = undefined; N.pmf = ''; N.pam = false; N.plim = 5; N.ed = null; N.pid = null; N.pform = null; N.pa = null; N.mid = null; N.sel = null; N.nt = null; N.parts = []; N.evs = {}; draw(); return run(async () => { await loadGroup(); setCfg(); subscribe(); });
-    case 'tab': if (N.ro) { N.ro = false; const c0 = curPelId(); if (c0 && c0 !== N.pid) { N.pid = c0; run(loadPres); } } N.tab = d.v; N.ed = null; N.pa = null; N.fx = null; N.fcf = null; N.pecf = false; if (d.v === 'sor') { const op2 = openPel(); if (op2) N.pid = op2.id; } if (d.v === 'cfg') setCfg(); if (d.v === 'fin') { draw(); return run(async () => { await loadFin(); setFinCfg(); }); } return draw();
+    case 'tab': if (N.ro) { N.ro = false; const c0 = curPelId(); if (c0 && c0 !== N.pid) { N.pid = c0; run(loadPres); } } N.tab = d.v; N.ed = null; N.pa = null; N.fx = null; N.fcf = null; N.pecf = false; if (d.v === 'sor') { const op2 = openPel(); if (op2) N.pid = op2.id; } if (d.v === 'cfg') setCfg(); if (d.v === 'fin') { draw(); return run(async () => { await loadFin(); setFinCfg(); }); } if (d.v === 'bbq') { N.bqed = false; N.bqcf = null; N.bqrc = null; draw(); return run(async () => { await loadBbq(); bqInit(); }); } return draw();
     case 'pyes': return run(async () => {
       const r = await N.sb.rpc('set_presence', {p_pelada: N.pid, p_going: true}); if (r.error) throw r.error;
       await loadPres(); const p0 = N.pel.find(x => x.id === N.pid), me0 = N.mem.find(m => m.user_id === N.uid), mb = me0 && me0.mensalista ? mensBefore(me0.id, p0) : null;
@@ -996,7 +998,37 @@ async function act(a, el) {
     case 'hist': return run(async () => { if (!(await pelRow(d.id))) throw new Error('Não foi possível abrir esta pelada.'); N.ro = true; N.pid = d.id; N.pa = null; N.pform = null; window.scrollTo(0, 0); await loadPres(); });
     case 'histx': N.ro = false; N.pid = curPelId(); N.pa = null; window.scrollTo(0, 0); return run(loadPres);
     case 'card': { const mk = d.m || ''; if (!canCard(d.id, mk)) return toast('Com o ranking fechado, cada um vê só a própria carta'); cardClose(); const id = d.id; N.card = {id, mk, url: null, blob: null}; draw();
-      (mk ? loadCardM(mk) : Promise.resolve()).then(() => drawCard(id, mk)).then(b => { if (!N.card || N.card.id !== id) return; N.card.blob = b; N.card.url = URL.createObjectURL(b); draw(); }).catch(() => { cardClose(); toast('Não foi possível gerar a carta'); draw(); }); return; }
+      (mk ? loadCardM(mk) : loadCardY(cardYear())).then(() => drawCard(id, mk)).then(b => { if (!N.card || N.card.id !== id) return; N.card.blob = b; N.card.url = URL.createObjectURL(b); draw(); }).catch(() => { cardClose(); toast('Não foi possível gerar a carta'); draw(); }); return; }
+    case 'bbqena': { const on = !N.g.bbq_on; if (!on && !N.bbqcf) { N.bbqcf = true; return draw(); } N.bbqcf = false;
+      return run(async () => { const r = await N.sb.from('groups').update({bbq_on: on}).eq('id', N.gid); if (r.error) throw r.error; N.g.bbq_on = on; toast(on ? 'Lista de churrasco ativada: veja a aba Churrasco' : 'Lista de churrasco desativada'); }); }
+    case 'bqopen': { const f = N.f, v = bqNum(f.bq_v); if (v == null) return toast('Valor por pessoa: use só números (ex.: 30 ou 27,50)');
+      return run(async () => { const r = await N.sb.rpc('bbq_open', {p_group: N.gid, p_title: f.bq_t, p_event_at: f.bq_d ? toTs(f.bq_d, f.bq_h || '12:00') : null, p_price: v, p_pix: f.bq_p, p_note: f.bq_n}); if (r.error) throw r.error; await loadBbq(); toast('🍖 Lista aberta. Todos do grupo foram avisados.'); }); }
+    case 'bqjoin': { const l = N.bbq && N.bbq.lists.find(x => x.status === 'aberta'); if (!l) return; if (d.v === '0' && N.bqrc !== 'me') { N.bqrc = 'me'; return draw(); } N.bqrc = null;
+      return run(async () => { const r = await N.sb.rpc('bbq_join', {p_list: l.id, p_going: d.v === '1'}); if (r.error) throw r.error; await loadBbq(); toast(d.v === '1' ? '🍖 Você está na lista' : 'Você saiu da lista'); }); }
+    case 'bqadd': { const l = N.bbq && N.bbq.lists.find(x => x.status === 'aberta'); if (!l) return; const f = N.f, mem = d.v === 'm' ? f.bq_am : null, nm = d.v === 'g' ? String(f.bq_an || '').trim() : null;
+      if (d.v === 'm' && !mem) return toast('Escolha quem adicionar'); if (d.v === 'g' && !nm) return toast('Escreva o nome do convidado');
+      return run(async () => { const r = await N.sb.rpc('bbq_add', {p_list: l.id, p_member: mem, p_name: nm}); if (r.error) throw r.error; f.bq_am = ''; f.bq_an = ''; N.bqadd = true; await loadBbq(); toast('Adicionado à lista'); }); }
+    case 'bqrm': { if (N.bqrc !== d.id) { N.bqrc = d.id; return draw(); } N.bqrc = null; return run(async () => { const r = await N.sb.rpc('bbq_remove', {p_entry: d.id}); if (r.error) throw r.error; await loadBbq(); toast('Tirado da lista'); }); }
+    case 'bqpay': return run(async () => { const r = await N.sb.rpc('bbq_pay', {p_entry: d.id, p_status: d.v}); if (r.error) throw r.error; await loadBbq(); toast(d.v === 'informado' ? 'Pagamento informado ao organizador' : d.v === 'pago' ? '✔ Pagamento confirmado' : 'Marcado como não pago'); });
+    case 'bqpix': { const l = N.bbq && N.bbq.lists.find(x => x.status === 'aberta'); if (!l || !l.pix_key) return; if (navigator.clipboard) return navigator.clipboard.writeText(l.pix_key).then(() => toast('Chave PIX copiada'), () => copyText(l.pix_key)); return copyText(l.pix_key); }
+    case 'bqshare': { const l = N.bbq && N.bbq.lists.find(x => x.status === 'aberta'); if (l) shareText(bbqText(l)); return; }
+    case 'bqref': return run(loadBbq);
+    case 'bqedit': { const l = N.bbq && N.bbq.lists.find(x => x.status === 'aberta'); if (!l) return; const f = N.f, a2 = l.event_at ? spParts(l.event_at) : {d: '', t: ''};
+      Object.assign(f, {bqe_t: l.title, bqe_d: a2.d, bqe_h: a2.t, bqe_v: String(l.price).replace('.', ','), bqe_p: l.pix_key || '', bqe_n: l.note || ''}); N.bqo = (l.organizers || []).slice(); N.bqed = true; return draw(); }
+    case 'bqedx': N.bqed = false; return draw();
+    case 'bqorg': { const i = N.bqo.indexOf(d.id); if (i >= 0) { if (N.bqo.length === 1) return toast('A lista precisa de pelo menos um organizador'); N.bqo.splice(i, 1); } else N.bqo.push(d.id); return draw(); }
+    case 'bqsave': { const l = N.bbq && N.bbq.lists.find(x => x.status === 'aberta'); if (!l) return; const f = N.f, v = bqNum(f.bqe_v); if (v == null) return toast('Valor por pessoa: use só números (ex.: 30 ou 27,50)');
+      return run(async () => { const r = await N.sb.rpc('bbq_update', {p_list: l.id, p_title: f.bqe_t, p_event_at: f.bqe_d ? toTs(f.bqe_d, f.bqe_h || '12:00') : null, p_price: v, p_pix: f.bqe_p, p_note: f.bqe_n, p_organizers: N.bqo}); if (r.error) throw r.error; N.bqed = false; await loadBbq(); toast('Lista atualizada'); }); }
+    case 'bqclose': { const l = N.bbq && N.bbq.lists.find(x => x.status === 'aberta'); if (!l) return; if (N.bqcf !== d.v) { N.bqcf = d.v; return draw(); } N.bqcf = null;
+      return run(async () => { const r = await N.sb.rpc('bbq_close', {p_list: l.id, p_cancel: d.v === 'cancel'}); if (r.error) throw r.error; N.f.bq_g = null; await loadBbq(); bqInit(); toast(d.v === 'cancel' ? 'Lista cancelada' : '🏁 Lista encerrada'); }); }
+    case 'wim': wimClose(); N.wim = {pid: d.id, fmt: 'feed', photo: null}; wimGen(); return;
+    case 'wimf': if (N.wim) { N.wim.fmt = d.v === 'story' ? 'story' : 'feed'; draw(); } return;
+    case 'wimrm': if (N.wim) { if (N.wim.purl) URL.revokeObjectURL(N.wim.purl); N.wim.photo = null; N.wim.purl = null; wimGen(); } return;
+    case 'wimx': wimClose(); return draw();
+    case 'wimsh': case 'wimdl': { const S = N.wim, im = S && S[S.fmt]; if (!im) return; const p = N.parts.find(x => x.id === S.pid);
+      const file = new File([im.blob], 'vencedor-' + (p ? spParts(new Date(p.started_at || p.created_at).getTime()).d : 'partida') + '-' + S.fmt + '.png', {type: 'image/png'});
+      if (a === 'wimsh' && navigator.canShare && navigator.canShare({files: [file]})) { navigator.share({files: [file], text: N.g.name}).catch(() => {}); return; }
+      const l = document.createElement('a'); l.href = im.url; l.download = file.name; document.body.appendChild(l); l.click(); l.remove(); return toast('Imagem baixada'); }
     case 'cardx': cardClose(); return draw();
     case 'rko': { const L = N.rko[d.k], i = L.indexOf(d.c);
       if (d.v === 'add') { if (i < 0) L.push(d.c); } else if (i >= 0) { if (d.v === 'rm') L.splice(i, 1); else { const j = d.v === 'up' ? i - 1 : i + 1; if (j >= 0 && j < L.length) [L[i], L[j]] = [L[j], L[i]]; } }
@@ -1015,7 +1047,7 @@ async function act(a, el) {
       list.forEach((t, k) => setTimeout(() => { const l = document.createElement('a'); l.href = S.imgs[t].url; l.download = files[k].name; document.body.appendChild(l); l.click(); l.remove(); }, k * 400));
       return toast(list.length > 1 ? list.length + ' imagens baixadas' : 'Imagem baixada'); }
     case 'sel': { const mk = d.m; selClose(); N.selx = {mk, fmt: 'feed'}; draw();
-      (mk.length === 4 ? Promise.resolve() : loadCardM(mk)).then(() => Promise.all([drawSel(mk, 'feed'), drawSel(mk, 'story')])).then(([f1, f2]) => { if (!N.selx || N.selx.mk !== mk) return; if (!f1) { selClose(); toast('Nenhuma partida que conta neste período'); return draw(); }
+      (mk.length === 4 ? loadCardY(mk) : loadCardM(mk)).then(() => Promise.all([drawSel(mk, 'feed'), drawSel(mk, 'story')])).then(([f1, f2]) => { if (!N.selx || N.selx.mk !== mk) return; if (!f1) { selClose(); toast('Nenhuma partida que conta neste período'); return draw(); }
         N.selx.feed = {blob: f1, url: URL.createObjectURL(f1)}; N.selx.story = {blob: f2, url: URL.createObjectURL(f2)}; draw(); }).catch(() => { selClose(); toast('Não foi possível gerar a imagem'); draw(); }); return; }
     case 'self': if (N.selx) { N.selx.fmt = d.v === 'story' ? 'story' : 'feed'; draw(); } return;
     case 'selx': selClose(); return draw();
@@ -2133,6 +2165,7 @@ function matchDetail(p) {
   ${faltaHtml(p)}
   <button class="pri" style="width:100%;margin-top:14px" data-a="n:mshare" data-id="${p.id}">📤 Compartilhar resumo da partida</button>
   <div class="row" style="margin-top:8px;flex-wrap:nowrap"><button class="sp" data-a="n:mdl" data-id="${p.id}">⬇️ Baixar imagem</button><button class="sp" data-a="n:mcopy" data-id="${p.id}">📋 Copiar texto</button></div>
+  <button style="width:100%;margin-top:8px" data-a="n:wim" data-id="${p.id}">📸 Imagem com a foto do ${sa === sb ? 'time' : 'vencedor'}</button>
   ${adm ? `<button style="width:100%;margin-top:8px" data-a="n:mcount" data-id="${p.id}">${p.counts ? 'Tornar amistoso (não contar para o ranking)' : 'Voltar a contar para o ranking'}</button>
   <button class="dng ${N.mdcf ? 'on' : ''}" style="width:100%;margin-top:8px" data-a="n:mdel" data-id="${p.id}">${N.mdcf ? 'Toque de novo para excluir esta partida' : 'Excluir partida'}</button>` : ''}`;
 }
@@ -2228,6 +2261,7 @@ const relMine = mk => !!(mk && relOn() && mk === N.g.rank_month);
 const rankVis = mk => isAdm() || !!(N.g && N.g.ranking_open) || relMine(mk);
 const canCard = (id, mk) => rankVis(mk) || (N.mem.find(m => m.id === id) || {}).user_id === N.uid;
 const MESC = k => { const [y, m] = k.split('-'); return MESES[+m - 1] + ' ' + y; };
+async function loadCardY(y) { if (N.cardY[y]) return; const L = {}; try { const r = await N.sb.rpc('card_year', {p_group: N.gid, p_year: y}); (r.data || []).forEach(x => L[x.member_id] = x.overall); } catch (e) {} N.cardY[y] = L; }
 async function loadCardM(mk) { if (N.cardM[mk]) return; const L = {}; try { const r = await N.sb.rpc('card_month', {p_group: N.gid, p_month: mk}); (r.data || []).forEach(x => L[x.member_id] = x.overall); } catch (e) {} N.cardM[mk] = L; }
 function rankHead(adm, mos, nowK) {
   const g = N.g, mlab = k => MESC(k).toLowerCase();
@@ -2259,7 +2293,7 @@ function cardData(id, mk) {
   let rank = null;
   if (rankVis(mk)) { const k = gk ? 'gk' : 'ln', L = rkSort(Object.values(R[k]), gk);
     const i = L.findIndex(x => x.id === id); if (i >= 0) rank = i + 1; }
-  const OV = mk ? (N.cardM && N.cardM[mk]) || {} : N.cardR || {}, ov = OV[id] != null ? OV[id] : null;
+  const OV = mk ? (N.cardM && N.cardM[mk]) || {} : (N.cardY && N.cardY[y]) || {}, ov = OV[id] != null ? OV[id] : null;
   const tier = rank === 1 ? 'esp' : ov == null ? 'base' : ov >= 80 ? 'ouro' : ov >= 65 ? 'prata' : 'bronze';
   // 1.21.0: 6 números (3 de cada lado); JOGOS = partidas (V + E + D = JOGOS)
   const PL = (s1, s2, v) => [v === 0 || v === 1 ? s1 : s2, v];
@@ -2322,7 +2356,7 @@ function cardHtml() {
   return `<div class="ov" style="z-index:40"><div class="box" style="max-width:420px;text-align:center">${c.url ? `<img src="${c.url}" alt="Carta de ${esc(D0.m.display_name)}" style="width:100%;border-radius:14px">` : '<p style="margin:40px 0">Gerando a carta…</p>'}
     <div class="row" style="margin-top:10px"><button class="pri sp" data-a="n:cardsh" ${c.url ? '' : 'disabled'}>📤 Compartilhar</button><button class="sp" data-a="n:carddl" ${c.url ? '' : 'disabled'}>⬇️ Baixar</button></div>
     <button style="width:100%;margin-top:8px" data-a="n:cardx">Fechar</button>
-    <small style="display:block;margin-top:8px;text-align:left">O número grande é a média das avaliações dos colegas (de 1 a 5) vezes 20, ${D0.mk ? 'só nas peladas do mês' : 'nos últimos 12 meses'}, a partir de 5 avaliações (notas fora do padrão não contam); sem isso aparece "–". A cor vem do número: bronze até 64, prata de 65 a 79 e ouro a partir de 80; o 1º do ranking ganha a carta especial. Estatísticas de ${esc(D0.mk ? D0.lbl.toLowerCase() : D0.y)} (só o que conta no ranking): jogos = partidas jogadas (vitórias + empates + derrotas).</small></div></div>`;
+    <small style="display:block;margin-top:8px;text-align:left">O número grande é a média das avaliações dos colegas (de 1 a 5) vezes 20, ${D0.mk ? 'só nas peladas do mês' : 'nas peladas do ano'}, a partir de 5 avaliações (notas fora do padrão não contam); sem isso aparece "–". A cor vem do número: bronze até 64, prata de 65 a 79 e ouro a partir de 80; o 1º do ranking ganha a carta especial. Estatísticas de ${esc(D0.mk ? D0.lbl.toLowerCase() : D0.y)} (só o que conta no ranking): jogos = partidas jogadas (vitórias + empates + derrotas).</small></div></div>`;
 }
 // 1.19.0: Seleção do mês (imagem para o Instagram, feed 1080x1350 e story 1080x1920): goleiro líder + os N primeiros do ranking de linha
 // 1.22.0: estatísticas de um período (ano 'AAAA' ou mês 'AAAA-MM'), só mensalistas e partidas que contam
@@ -2344,7 +2378,7 @@ function periodRank(key) {
 }
 const monthRank = periodRank;
 // notas da Seleção: mês = média do mês (card_month); ano = média dos últimos 12 meses (card_ratings)
-const selOV = key => key.length === 4 ? N.cardR || {} : (N.cardM && N.cardM[key]) || {};
+const selOV = key => key.length === 4 ? (N.cardY && N.cardY[key]) || {} : (N.cardM && N.cardM[key]) || {};
 async function drawSel(mk, fmt) {
   const M = periodRank(mk), yr = mk.length === 4, TIT = yr ? 'SELEÇÃO DO ANO' : 'SELEÇÃO DO MÊS'; if (!M.PP.length || !(M.ln.length || M.gk.length)) return null;
   const story = fmt === 'story', W = 1080, H = story ? 1920 : 1350, n = Math.max(1, opts().linha || 6), OV = selOV(mk);
@@ -2498,7 +2532,154 @@ function selHtml() {
     ${im ? `<img src="${im.url}" alt="Seleção" style="width:${S.fmt === 'story' ? '70%' : '100%'};border-radius:12px">` : '<p style="margin:40px 0">Gerando as imagens…</p>'}
     <div class="row" style="margin-top:10px"><button class="pri sp" data-a="n:selsh" ${im ? '' : 'disabled'}>📤 Compartilhar</button><button class="sp" data-a="n:seldl" ${im ? '' : 'disabled'}>⬇️ Baixar</button></div>
     <button style="width:100%;margin-top:8px" data-a="n:selx">Fechar</button>
-    <small style="display:block;margin-top:8px;text-align:left">Goleiro líder e os ${Math.max(1, opts().linha || 6)} primeiros do ranking de linha ${S.mk.length === 4 ? 'do ano' : 'do mês'}, nas posições em que mais jogaram. A nota no círculo dourado é a média dos colegas × 20 (com 5 avaliações ou mais): ${S.mk.length === 4 ? 'nos últimos 12 meses' : 'nas peladas do mês'}. Só mensalistas, como no ranking.</small></div></div>`;
+    <small style="display:block;margin-top:8px;text-align:left">Goleiro líder e os ${Math.max(1, opts().linha || 6)} primeiros do ranking de linha ${S.mk.length === 4 ? 'do ano' : 'do mês'}, nas posições em que mais jogaram. A nota no círculo dourado é a média dos colegas × 20 (com 5 avaliações ou mais): ${S.mk.length === 4 ? 'nas peladas do ano' : 'nas peladas do mês'}. Só mensalistas, como no ranking.</small></div></div>`;
+}
+// 1.23.0: lista de churrasco (opcional por grupo; separada do futebol e do caixa)
+const brl2 = v => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
+async function loadBbq() {
+  const r = await N.sb.from('bbq_lists').select('*').eq('group_id', N.gid).order('created_at', {ascending: false}).limit(11);
+  if (r.error) throw r.error;
+  const L = (r.data || []).slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, 11);
+  let E = []; if (L.length) { const e = await N.sb.from('bbq_entries').select('*').in('list_id', L.map(x => x.id)); if (e.error) throw e.error; E = (e.data || []).slice().sort((a, b) => String(a.created_at).localeCompare(String(b.created_at))); }
+  N.bbq = {lists: L, ent: E};
+}
+const bbqMe = () => (N.mem.find(m => m.user_id === N.uid) || {}).id;
+const bbqMgr = l => isAdm() || (l.organizers || []).includes(bbqMe());
+const bbqNm = e => e.guest_name || (N.mem.find(m => m.id === e.member_id) || {}).display_name || '?';
+const mnm = id => (N.mem.find(m => m.id === id) || {}).display_name || '?';
+function bqInit() {
+  const f = N.f, last = N.bbq && N.bbq.lists[0], op = N.pel && openPel(), a = spParts(op ? op.starts_at : Date.now());
+  if (f.bq_g === N.gid) return; f.bq_g = N.gid;
+  f.bq_t = 'Churrasco'; f.bq_d = a.d; f.bq_h = op ? a.t : '21:00'; f.bq_v = last ? String(last.price).replace('.', ',') : ''; f.bq_p = last ? last.pix_key || '' : ''; f.bq_n = '';
+}
+const bqNum = v => { const n = Number(String(v == null ? '' : v).trim().replace(/\./g, '').replace(',', '.')); return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null; };
+const bqForm = (k) => { const f = N.f; return `<label for="${k}t">Nome (ex.: Churrasco, Hambúrguer)</label><input type="text" id="${k}t" maxlength="60" value="${esc(f[k + 't'] || '')}" data-nd="${k}t">
+  <div class="row" style="flex-wrap:nowrap"><div class="sp"><label for="${k}d">Dia</label><input type="date" id="${k}d" value="${esc(f[k + 'd'] || '')}" data-nd="${k}d"></div><div class="sp"><label for="${k}h">Hora</label><input type="time" id="${k}h" value="${esc(f[k + 'h'] || '')}" data-nd="${k}h"></div></div>
+  <label for="${k}v">Valor por pessoa (R$)</label><input type="text" id="${k}v" inputmode="decimal" placeholder="ex.: 30 ou 27,50" value="${esc(f[k + 'v'] || '')}" data-nd="${k}v">
+  <label for="${k}p">Chave PIX para pagar</label><input type="text" id="${k}p" maxlength="140" value="${esc(f[k + 'p'] || '')}" data-nd="${k}p">
+  <label for="${k}n">Observação</label><textarea id="${k}n" maxlength="500" rows="3" placeholder="ex.: Hambúrguer artesanal; cada um leva a sua bebida" data-nd="${k}n">${esc(f[k + 'n'] || '')}</textarea>`; };
+function bbqNewHtml() {
+  return `<div class="card" style="border-left:6px solid #c0392b"><b style="font-size:18px">🍖 Nenhuma lista de churrasco aberta</b><br><small>Qualquer pessoa do grupo pode abrir. Quem abre vira organizador e já entra na lista; todos recebem um aviso no celular. Os pagamentos do churrasco não têm nenhuma ligação com o caixa da pelada.</small>
+    ${bqForm('bq_')}<button class="pri" style="width:100%;margin-top:12px" data-a="n:bqopen">🍖 Abrir lista</button></div>`;
+}
+function bbqText(l) {
+  const E = N.bbq.ent.filter(e => e.list_id === l.id), pg = E.filter(e => e.paid === 'pago').length;
+  return ['🍖 *' + l.title + '*' + (l.event_at ? ' · ' + whenShort(l.event_at) : '') + ' · ' + N.g.name, brl2(l.price) + ' por pessoa' + (l.pix_key ? ' · PIX: ' + l.pix_key : '')]
+    .concat(l.note ? [l.note] : [], [''], E.map((e, i) => (i + 1) + '. ' + bbqNm(e) + (e.guest_name ? ' (convidado de ' + mnm(e.added_by) + ')' : '') + (e.paid === 'pago' ? ' ✅' : e.paid === 'informado' ? ' ⏳' : '')),
+      ['', 'Total: ' + E.length + (E.length === 1 ? ' pessoa' : ' pessoas') + ' · ' + brl2(E.length * l.price) + ' · pago ' + brl2(pg * l.price), '✅ pago · ⏳ pagamento informado', 'Confirme pelo app DAZUM: ' + BASE]).join('\n');
+}
+function bbqOpenHtml(l) {
+  const E = N.bbq.ent.filter(e => e.list_id === l.id), me = bbqMe(), mine = E.find(e => e.member_id === me), mg = bbqMgr(l), pr = Number(l.price) || 0;
+  const n = E.length, pg = E.filter(e => e.paid === 'pago').length, inf = E.filter(e => e.paid === 'informado').length;
+  const box = (v, t) => `<div class="sp" style="background:var(--card2);border-radius:12px;padding:8px 6px;text-align:center;min-width:70px"><b style="font-size:18px">${v}</b><br><small>${t}</small></div>`;
+  const pill = s => s === 'pago' ? '<span class="badge" style="background:#0a9a5c;color:#fff">✔ pago</span>' : s === 'informado' ? '<span class="badge" style="background:#e0a100;color:#111">⏳ informou</span>' : '<span class="badge">a pagar</span>';
+  let h = `<div class="card" style="border-left:6px solid #c0392b"><b style="font-size:19px">🍖 ${esc(l.title)}</b><br><small>${l.event_at ? esc(whenShort(l.event_at)) + ' · ' : ''}${brl2(pr)} por pessoa · organização: ${esc((l.organizers || []).map(mnm).join(', ') || '–')}</small>
+    ${l.note ? `<p style="margin:8px 0 0;white-space:pre-wrap">${esc(l.note)}</p>` : ''}
+    <div class="row" style="margin-top:10px;gap:6px;flex-wrap:nowrap">${box(n, n === 1 ? 'pessoa' : 'pessoas')}${box(brl2(n * pr), 'total')}${box(brl2(pg * pr), 'pago')}${box(brl2((n - pg) * pr), 'falta')}</div>
+    ${l.pix_key ? `<div class="row" style="margin-top:10px;flex-wrap:nowrap"><span class="sp"><small>Chave PIX</small><br><b style="word-break:break-all">${esc(l.pix_key)}</b></span><button data-a="n:bqpix">📋 Copiar</button></div>` : ''}
+    <div class="note" style="margin-top:10px">${mine ? `✅ <b>Você está na lista.</b> ${pill(mine.paid)}${mine.paid === 'informado' ? '<br><small>Aguardando o organizador confirmar o pagamento.</small>' : ''}
+      <div class="row" style="margin-top:8px">${mine.paid === 'pendente' ? `<button class="pri sp" data-a="n:bqpay" data-id="${mine.id}" data-v="informado">💰 Já paguei</button>` : ''}${mine.paid !== 'pago' ? `<button class="sp ${N.bqrc === 'me' ? 'dng on' : ''}" data-a="n:bqjoin" data-v="0">${N.bqrc === 'me' ? 'Toque de novo para sair' : 'Sair da lista'}</button>` : ''}</div>`
+      : `<b>Você ainda não está na lista.</b><button class="pri" style="width:100%;margin-top:8px" data-a="n:bqjoin" data-v="1">🍖 Vou participar</button>`}</div></div>`;
+  h += `<h3>Na lista · ${n}${inf && mg ? ` <span class="badge" style="background:#e0a100;color:#111">${inf} para confirmar</span>` : ''}</h3><div class="card">${E.length ? E.map((e, i) => {
+      const canRm = mg || e.added_by === me || e.member_id === me, act = [];
+      if (mg) { if (e.paid === 'informado') act.push(`<button class="pri" data-a="n:bqpay" data-id="${e.id}" data-v="pago">✔ Confirmar</button><button data-a="n:bqpay" data-id="${e.id}" data-v="pendente">Não recebi</button>`);
+        else if (e.paid === 'pendente') act.push(`<button data-a="n:bqpay" data-id="${e.id}" data-v="pago">Marcar pago</button>`); else act.push(`<button data-a="n:bqpay" data-id="${e.id}" data-v="pendente">Desfazer</button>`); }
+      else if (e.paid === 'pendente' && e.guest_name && e.added_by === me) act.push(`<button data-a="n:bqpay" data-id="${e.id}" data-v="informado">💰 Já paguei</button>`);
+      const rm = canRm && e.member_id !== me && (e.paid !== 'pago' || mg) ? `<button class="${N.bqrc === e.id ? 'dng on' : ''}" style="flex:none" data-a="n:bqrm" data-id="${e.id}" aria-label="Tirar da lista">${N.bqrc === e.id ? 'Tirar?' : '✕'}</button>` : '';
+      return `<div style="padding:8px 0;${i ? 'border-top:1px solid var(--bd)' : ''}"><div class="row" style="flex-wrap:nowrap"><span style="width:22px;flex:none;color:var(--mut)">${i + 1}</span><span class="sp"><b>${esc(bbqNm(e))}</b> ${pill(e.paid)}${e.guest_name ? `<br><small class="mut">convidado de ${esc(mnm(e.added_by))}</small>` : e.added_by && e.added_by !== e.member_id ? `<br><small class="mut">adicionado por ${esc(mnm(e.added_by))}</small>` : ''}</span>${rm}</div>${act.length ? `<div class="row" style="justify-content:flex-end;gap:6px;margin-top:6px">${act.join('')}</div>` : ''}</div>`; }).join('') : '<p class="mut">Ninguém na lista ainda.</p>'}</div>`;
+  const out = N.mem.filter(m => m.status === 'ativo' && !E.some(e => e.member_id === m.id)).sort((a, b) => a.display_name.localeCompare(b.display_name, 'pt-BR'));
+  h += `<details class="card" style="margin-top:8px"${N.bqadd ? ' open' : ''} data-dk="bqadd"><summary><b>＋ Adicionar outra pessoa</b></summary>
+    ${out.length ? `<label for="bq-am">Alguém do grupo</label><div class="row" style="flex-wrap:nowrap"><select id="bq-am" class="sp" data-nd="bq_am"><option value="">Escolha…</option>${out.map(m => `<option value="${m.id}" ${N.f.bq_am === m.id ? 'selected' : ''}>${esc(m.display_name)}</option>`).join('')}</select><button data-a="n:bqadd" data-v="m">Adicionar</button></div>` : ''}
+    <label for="bq-an">Convidado de fora do grupo (nome)</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="bq-an" class="sp" maxlength="60" value="${esc(N.f.bq_an || '')}" data-nd="bq_an"><button data-a="n:bqadd" data-v="g">Adicionar</button></div>
+    <small>Quem adicionou pode tirar a pessoa e informar o pagamento dela.</small></details>
+    <div class="row" style="margin-top:8px"><button class="sp" data-a="n:bqshare">📤 Compartilhar lista</button><button class="sp" data-a="n:bqref">🔄 Atualizar</button></div>`;
+  if (mg) {
+    const cand = N.mem.filter(m => m.status === 'ativo' && m.user_id).sort((a, b) => a.display_name.localeCompare(b.display_name, 'pt-BR'));
+    h += `<h3>Organização</h3><div class="card"><small>Você organiza esta lista${isAdm() && !(l.organizers || []).includes(me) ? ' (como administrador)' : ''}: muda os dados, confirma os pagamentos e encerra a lista.</small>
+      ${N.bqed ? bqForm('bqe_') + `<label>Organizadores (fazem as compras, confirmam pagamentos)</label><div class="chips">${cand.map(m => `<button class="chip ${N.bqo.includes(m.id) ? 'on' : ''}" data-a="n:bqorg" data-id="${m.id}">${esc(m.display_name)}</button>`).join('')}</div>
+        <div class="row" style="margin-top:10px"><button class="sp" data-a="n:bqedx">Cancelar</button><button class="pri sp" data-a="n:bqsave">Salvar</button></div>`
+        : `<button style="width:100%;margin-top:8px" data-a="n:bqedit">✏️ Editar a lista e os organizadores</button>`}
+      <div class="row" style="margin-top:8px"><button class="sp ${N.bqcf === 'end' ? 'pri' : ''}" data-a="n:bqclose" data-v="end">${N.bqcf === 'end' ? 'Toque de novo para encerrar' : '🏁 Encerrar lista'}</button><button class="sp ${N.bqcf === 'cancel' ? 'dng on' : ''}" data-a="n:bqclose" data-v="cancel">${N.bqcf === 'cancel' ? 'Toque de novo para cancelar' : 'Cancelar lista'}</button></div>
+      <small>Confirme os pagamentos antes de encerrar: encerrada, a lista vai para "Listas anteriores" (só consulta) e outra pode ser aberta.</small></div>`;
+  }
+  return h;
+}
+function bbqTab() {
+  const B = N.bbq; if (!B) return '<p class="mut">Carregando a lista…</p>';
+  const open = B.lists.find(l => l.status === 'aberta'), old = B.lists.filter(l => l.status !== 'aberta');
+  let h = open ? bbqOpenHtml(open) : bbqNewHtml();
+  if (old.length) h += `<details style="margin-top:14px"><summary><b>📜 Listas anteriores · ${old.length}</b></summary>${old.map(l => { const E = B.ent.filter(e => e.list_id === l.id), pg = E.filter(e => e.paid === 'pago').length, pr = Number(l.price) || 0;
+    return `<div class="card"><b>${esc(l.title)}</b>${l.event_at ? ' · ' + esc(whenShort(l.event_at)) : ''}<br><small>${l.status === 'cancelada' ? 'Cancelada' : 'Encerrada'} · ${E.length} ${E.length === 1 ? 'pessoa' : 'pessoas'} · ${brl2(pr)} cada · pagaram ${pg} de ${E.length} (${brl2(pg * pr)} de ${brl2(E.length * pr)})</small></div>`; }).join('')}</details>`;
+  return h;
+}
+// 1.23.0: imagem do vencedor (foto do time escolhida no celular; a foto não é enviada para o app)
+async function drawWin(p, fmt, photo) {
+  const story = fmt === 'story', W = 1080, H = story ? 1920 : 1350, evs = N.evs[p.id] || [], [sa, sb] = score(evs), S = tally(evs), F = (w, sz) => `${w} ${sz}px Inter, system-ui, sans-serif`, GOLD = '#f2cf63';
+  const win = sa > sb ? 'a' : sb > sa ? 'b' : null, wn = win ? p['name_' + win] : null;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  try { await document.fonts.ready; } catch (e) {}
+  const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0b0f0d'); bg.addColorStop(1, '#14231b'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  const rr = (a, b, w, h, r) => { x.beginPath(); x.roundRect ? x.roundRect(a, b, w, h, r) : x.rect(a, b, w, h); };
+  const fit = (t, sz, wt, max) => { x.font = F(wt, sz); while (x.measureText(t).width > max && sz > 16) { sz -= 2; x.font = F(wt, sz); } return sz; };
+  const crest = N.g.crest_path ? await loadImg(pub('crests', N.g.crest_path)) : null;
+  // cabeçalho
+  const cy0 = story ? 150 : 96, tx = crest ? (story ? 0 : 176) : 40;
+  if (crest) { const cx = story ? W / 2 : 92, cr = story ? 62 : 56; x.save(); x.beginPath(); x.arc(cx, cy0, cr, 0, 7); x.fillStyle = '#fff'; x.fill(); x.clip(); const k = Math.min(cr * 1.6 / crest.width, cr * 1.6 / crest.height); x.drawImage(crest, cx - crest.width * k / 2, cy0 - crest.height * k / 2, crest.width * k, crest.height * k); x.restore(); }
+  const ttl = win ? 'VITÓRIA DO ' + wn.toUpperCase() : 'EMPATE', sub = whenShort(p.started_at || p.created_at) + (p.counts ? '' : ' · amistoso');
+  x.textBaseline = 'alphabetic';
+  if (story) { x.textAlign = 'center'; x.fillStyle = '#9fb0a8'; fit(N.g.name.toUpperCase(), 32, 700, 960); x.fillText(N.g.name.toUpperCase(), W / 2, 262);
+    x.fillStyle = '#fff'; fit(ttl, 84, 900, 1000); x.fillText(ttl, W / 2, 352); x.fillStyle = GOLD; x.font = F(700, 38); x.fillText(sub, W / 2, 412); }
+  else { x.textAlign = 'left'; x.fillStyle = '#9fb0a8'; fit(N.g.name.toUpperCase(), 28, 700, W - tx - 40); x.fillText(N.g.name.toUpperCase(), tx, 62);
+    x.fillStyle = '#fff'; fit(ttl, 62, 900, W - tx - 40); x.fillText(ttl, tx, 130); x.fillStyle = GOLD; x.font = F(700, 32); x.fillText(sub, tx, 178); }
+  // gols e assistências (uma linha por jogador), calculados antes para dar à foto o espaço que sobra
+  const GL = {a: [], b: []};
+  if (p.mode !== 'placar') ['a', 'b'].forEach(sd => { const ids = p['team_' + sd] || [], og = evs.filter(e => e.kind === 'gc' && e.side === sd).length;
+    ids.filter(id => (S[id] || {}).g).sort((m1, m2) => S[m2].g - S[m1].g).forEach(id => GL[sd].push('⚽ ' + nameOf(id, p) + (S[id].g > 1 ? ' ×' + S[id].g : '')));
+    if (og) GL[sd].push('⚽ gol contra' + (og > 1 ? ' ×' + og : ''));
+    if (p.mode === 'completo') ids.filter(id => (S[id] || {}).a).sort((m1, m2) => S[m2].a - S[m1].a).forEach(id => GL[sd].push('🅰️ ' + nameOf(id, p) + (S[id].a > 1 ? ' ×' + S[id].a : ''))); });
+  const fsG = story ? 36 : 30, lhG = Math.round(fsG * 1.4), nl = Math.min(story ? 9 : 6, Math.max(GL.a.length, GL.b.length)), gH = nl ? nl * lhG + 24 : 0;
+  // foto
+  const px = 24, pw = W - 48, py = story ? 450 : 206, sh = story ? 170 : 150, gap = story ? 36 : 24, ph = H - py - gap - sh - gap - gH - 56;
+  x.save(); rr(px, py, pw, ph, 28); x.clip();
+  if (photo) { const k = Math.max(pw / photo.width, ph / photo.height); x.drawImage(photo, px + (pw - photo.width * k) / 2, py + (ph - photo.height * k) / 2, photo.width * k, photo.height * k);
+    const fd = x.createLinearGradient(0, py + ph * .7, 0, py + ph); fd.addColorStop(0, 'rgba(0,0,0,0)'); fd.addColorStop(1, 'rgba(0,0,0,.45)'); x.fillStyle = fd; x.fillRect(px, py, pw, ph); }
+  else { x.fillStyle = 'rgba(255,255,255,.05)'; x.fillRect(px, py, pw, ph); }
+  x.restore();
+  if (!photo) { x.save(); x.setLineDash([18, 14]); x.lineWidth = 4; x.strokeStyle = 'rgba(255,255,255,.35)'; rr(px + 2, py + 2, pw - 4, ph - 4, 26); x.stroke(); x.restore();
+    x.textAlign = 'center'; x.fillStyle = 'rgba(255,255,255,.55)'; x.font = F(800, 40); x.fillText('📷 FOTO DO ' + (win ? 'TIME VENCEDOR' : 'TIME'), W / 2, py + ph / 2); x.font = F(600, 26); x.fillText('coloque a foto aqui', W / 2, py + ph / 2 + 46); }
+  const col = win ? p['color_' + win] : null; if (col) { x.lineWidth = 8; x.strokeStyle = col; rr(px, py, pw, ph, 28); x.stroke(); }
+  // placar
+  const sy = py + ph + gap;
+  x.fillStyle = 'rgba(255,255,255,.07)'; rr(px, sy, pw, sh, 24); x.fill();
+  const team = (sd, cx) => { const c = p['color_' + sd], nm = p['name_' + sd]; x.beginPath(); x.arc(cx, sy + 46, 16, 0, 7); x.fillStyle = c; x.fill(); x.lineWidth = 3; x.strokeStyle = 'rgba(255,255,255,.6)'; x.stroke();
+    x.textAlign = 'center'; x.fillStyle = win === sd ? GOLD : '#fff'; fit(nm.toUpperCase(), 40, 900, 300); x.fillText(nm.toUpperCase(), cx, sy + 112); };
+  team('a', px + 190); team('b', W - px - 190);
+  x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = F(900, story ? 120 : 108); x.fillText(sa + ' × ' + sb, W / 2, sy + (story ? 128 : 114));
+  // gols e assistências: cada time na sua coluna, embaixo do nome
+  const gy = sy + sh + gap + fsG;
+  [['a', px + 20, 'left'], ['b', W - px - 20, 'right']].forEach(([sd, gx, al]) => { x.textAlign = al; x.font = F(700, fsG); x.fillStyle = '#e8eeeb';
+    GL[sd].slice(0, nl).forEach((t, k) => { let tt = t; while (x.measureText(tt).width > pw / 2 - 40 && tt.length > 4) tt = tt.slice(0, -2) + '…'; x.fillText(tt, gx, gy + k * lhG); });
+    if (GL[sd].length > nl) { x.font = F(600, fsG - 6); x.fillStyle = '#9fb0a8'; x.fillText('e mais ' + (GL[sd].length - nl), gx, gy + nl * lhG); } });
+  x.textAlign = 'center'; x.fillStyle = '#5f6f68'; x.font = F(800, 22); x.fillText('DAZUM', W / 2, H - 22);
+  return await new Promise(res => cv.toBlob(res, 'image/png'));
+}
+function wimClose() { const S = N.wim; if (S) ['feed', 'story'].forEach(k => S[k] && URL.revokeObjectURL(S[k].url)); if (S && S.purl) URL.revokeObjectURL(S.purl); N.wim = null; }
+async function wimGen() {
+  const S = N.wim; if (!S) return; const p = N.parts.find(x => x.id === S.pid); if (!p) return;
+  ['feed', 'story'].forEach(k => { if (S[k]) URL.revokeObjectURL(S[k].url); S[k] = null; }); draw();
+  try { const [a, b] = await Promise.all([drawWin(p, 'feed', S.photo), drawWin(p, 'story', S.photo)]); if (N.wim !== S) return;
+    S.feed = {blob: a, url: URL.createObjectURL(a)}; S.story = {blob: b, url: URL.createObjectURL(b)}; } catch (e) { toast('Não foi possível gerar a imagem'); }
+  draw();
+}
+function wimHtml() {
+  const S = N.wim; if (!S) return ''; const im = S[S.fmt];
+  return `<div class="ov" style="z-index:40"><div class="box" style="max-width:440px;text-align:center"><b>📸 Imagem do vencedor</b>
+    <div class="row" style="margin:8px 0;justify-content:center"><button class="chip ${S.fmt === 'feed' ? 'on' : ''}" data-a="n:wimf" data-v="feed">Feed (4:5)</button><button class="chip ${S.fmt === 'story' ? 'on' : ''}" data-a="n:wimf" data-v="story">Story (9:16)</button></div>
+    ${im ? `<img src="${im.url}" alt="Imagem do vencedor" style="width:${S.fmt === 'story' ? '70%' : '100%'};border-radius:12px">` : '<p style="margin:40px 0">Gerando…</p>'}
+    <div class="row" style="margin-top:8px"><label class="sp" style="margin:0;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--bd);border-radius:12px;min-height:44px;cursor:pointer;font-weight:700">📷 ${S.photo ? 'Trocar a foto' : 'Escolher a foto'}<input type="file" accept="image/*" data-np="wimp" style="display:none"></label>${S.photo ? '<button class="sp" data-a="n:wimrm">Sem foto</button>' : ''}</div>
+    <div class="row" style="margin-top:8px"><button class="pri sp" data-a="n:wimsh" ${im ? '' : 'disabled'}>📤 Compartilhar</button><button class="sp" data-a="n:wimdl" ${im ? '' : 'disabled'}>⬇️ Baixar</button></div>
+    <button style="width:100%;margin-top:8px" data-a="n:wimx">Fechar</button>
+    <small style="display:block;margin-top:8px;text-align:left">Tire a foto do time vencedor (ou de todos, no empate) e escolha aqui: a imagem fica pronta com o placar, os gols e as assistências. A foto não é enviada para o app, fica só neste celular. Sem foto, a imagem sai com o espaço vazio para você colocar a foto em outro app.</small></div></div>`;
 }
 function estTab() { const me = N.mem.find(m => m.user_id === N.uid), h = (N.mid ? '' : (me ? `<button class="card gbtn" data-a="n:card" data-id="${me.id}"><span style="font-size:30px">🃏</span><span class="sp"><b>Minha carta</b><br><small>${esc(cardYear())} · toque para ver, compartilhar ou baixar. No ranking, toque num nome para ver a carta dele.</small></span><span class="mut">›</span></button>` + (relOn() ? `<button class="card gbtn" data-a="n:card" data-id="${me.id}" data-m="${N.g.rank_month}"><span style="font-size:30px">🏆</span><span class="sp"><b>Minha carta de ${esc(MESC(N.g.rank_month).toLowerCase())}</b><br><small>Números e nota do mês divulgado</small></span><span class="mut">›</span></button>` : '') : '') + myRatCard()) + estTab0(); return isAdm() && !N.mid ? h + absBoard() : h; }
 // Quadro de faltas e desistências depois do prazo (só administradores)
@@ -2664,6 +2845,8 @@ function goBack() {
   if (N.card) { cardClose(); return draw(); }
   if (N.selx) { selClose(); return draw(); }
   if (N.rsh) { rshClose(); return draw(); }
+  if (N.wim) { wimClose(); return draw(); }
+  if (N.bqed) { N.bqed = false; return draw(); }
   if (N.rcm) { N.rcm = false; return draw(); }
   if (N.v === 'grupo' && N.ro && N.tab === 'pel') { N.ro = false; N.pid = curPelId(); run(loadPres); return; }
   if (N.v === 'live') { if (N.ee) { N.ee = null; return draw(); } if (N.lsw || N.ordv) { N.lsw = null; N.ordv = null; return draw(); } return leaveLive(); }
@@ -2689,7 +2872,7 @@ window.addEventListener('popstate', () => {
 // Tipos de notificação, por função no grupo
 const PUSHK = [['Administrador', [['pedido', 'Pedidos para entrar no grupo'], ['aviso', 'Avisos da pelada (ex.: desistência depois do prazo)'], ['avaliacao_adm', 'Todos já avaliaram a pelada (para encerrar as avaliações)']]],
   ['Tesoureiro', [['pag_informado', 'Pagamento informado por um jogador', 'Administradores também recebem quando o grupo não tem tesoureiro.']]],
-  ['Jogador', [['lista', 'Lista aberta da pelada (na hora da abertura)'], ['ranking', 'Ranking do mês divulgado'], ['avaliacao', 'Avaliações abertas depois da pelada'], ['vaga', 'Vaga confirmada na pelada'], ['times', 'Times publicados'], ['aniversario', 'Aniversários dos colegas de grupo (no dia)'], ['cancelada', 'Pelada cancelada'], ['cobranca', 'Cobranças (nova cobrança, vence hoje, atrasada e multas)'], ['pag_resultado', 'Pagamento confirmado ou recusado'], ['entrada', 'Aprovação ao entrar num grupo']]]];
+  ['Jogador', [['lista', 'Lista aberta da pelada (na hora da abertura)'], ['ranking', 'Ranking do mês divulgado'], ['avaliacao', 'Avaliações abertas depois da pelada'], ['vaga', 'Vaga confirmada na pelada'], ['times', 'Times publicados'], ['aniversario', 'Aniversários dos colegas de grupo (no dia)'], ['cancelada', 'Pelada cancelada'], ['cobranca', 'Cobranças (nova cobrança, vence hoje, atrasada e multas)'], ['pag_resultado', 'Pagamento confirmado ou recusado'], ['entrada', 'Aprovação ao entrar num grupo'], ['churrasco', 'Lista de churrasco aberta'], ['churrasco_pag', 'Churrasco: pagamento informado (para quem organiza)']]]];
 function pushPrefs() {
   const off = (N.me && N.me.push_off) || [];
   return `<details style="margin-top:12px" ${dk('npref', false)}><summary><b>Escolher quais avisos receber</b></summary><small>Vale para todos os seus aparelhos e grupos. Cada aviso só chega para quem tem a função correspondente no grupo.</small>
@@ -2723,7 +2906,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '1.22.0',
+  ver: '1.23.0',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,
@@ -2740,6 +2923,8 @@ document.addEventListener('change', e => {
   const t = e.target; keep(t);
   if (t.dataset && t.dataset.nf) { onFile(t.dataset.nf, t.files[0]); t.value = ''; }
   if (t.dataset && t.dataset.np === 'sel') { N.pid = t.value; N.pform = null; N.pa = null; run(loadPres); }
+  if (t.dataset && t.dataset.np === 'wimp' && N.wim) { const fl = t.files && t.files[0]; t.value = ''; if (!fl || !/^image\//.test(fl.type)) { if (fl) toast('Escolha uma imagem'); }
+    else { const S = N.wim, u = URL.createObjectURL(fl), im = new Image(); im.onload = () => { if (N.wim !== S) return URL.revokeObjectURL(u); if (S.purl) URL.revokeObjectURL(S.purl); S.photo = im; S.purl = u; wimGen(); }; im.onerror = () => toast('Não foi possível abrir a foto'); im.src = u; } }
   if (t.dataset && t.dataset.np === 'phy') { N.hy = t.value; N.hm = ''; draw(); }
   if (t.dataset && t.dataset.np === 'phm') { N.hm = t.value; draw(); }
   if (t.dataset && t.dataset.np === 'nt') { N.nt = Number(t.value); draw(); }
