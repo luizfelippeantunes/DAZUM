@@ -259,12 +259,16 @@ function subscribe() {
     .on('postgres_changes', {event: '*', schema: 'public', table: 'fin_payments', filter: 'group_id=eq.' + N.gid}, () => {
       clearTimeout(N.rtF);
       N.rtF = setTimeout(async () => { if (N.v !== 'grupo' || N.busy || !finOn()) return; try { await loadFin(); draw(); } catch (e) {} }, 600);
-    }).subscribe();
+    });
+  // 1.23.1: lista de churrasco atualizada sozinha (só recarrega com a aba Churrasco aberta)
+  const bqRt = () => { clearTimeout(N.rtB); N.rtB = setTimeout(async () => { if (N.v !== 'grupo' || N.tab !== 'bbq' || N.busy || N.bqed) return; try { await loadBbq(); draw(); } catch (e) {} }, 500); };
+  N.rt.on('postgres_changes', {event: '*', schema: 'public', table: 'bbq_entries', filter: 'group_id=eq.' + N.gid}, bqRt)
+    .on('postgres_changes', {event: '*', schema: 'public', table: 'bbq_lists', filter: 'group_id=eq.' + N.gid}, bqRt).subscribe();
   subscribe2();
 }
 function unsubscribe() { if (N.rt) { try { N.sb.removeChannel(N.rt); } catch (e) {} N.rt = null; } unsubscribe2(); }
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && N.v === 'grupo' && N.gid && !N.busy) run(loadPeladas);
+  if (document.visibilityState === 'visible' && N.v === 'grupo' && N.gid && !N.busy) run(async () => { await loadPeladas(); if (N.tab === 'bbq') await loadBbq(); });
 });
 async function openInvite(code) {
   const r = await N.sb.rpc('invite_info', {p_code: code});
@@ -557,7 +561,7 @@ function pelTab0() {
 }
 
 function grupoView() {
-  const g = N.g, adm = isAdm(), sp0 = g && N.pel && openPel(), tabs = [['pel', '📅', 'Pelada']].concat(sp0 && (adm || (sp0.teams && sp0.teams_published)) ? [['sor', '🎲', 'Sorteio']] : [], [['jog', '👥', 'Jogadores'], ['est', '📊', 'Ranking']], g && g.bbq_on ? [['bbq', '🍖', 'Churrasco']] : [], g && g.fin_enabled ? [['fin', '💰', 'Financeiro']] : [], adm ? [['conv', '🔗', 'Convites'], ['cfg', '⚙️', 'Ajustes']] : []);
+  const g = N.g, adm = isAdm(), sp0 = g && N.pel && openPel(), tabs = [['pel', '📅', 'Pelada']].concat(sp0 && (adm || (sp0.teams && sp0.teams_published)) ? [['sor', '🎲', 'Sorteio']] : [], g && g.bbq_on ? [['bbq', '🍖', 'Churrasco']] : [], [['jog', '👥', 'Jogadores'], ['est', '📊', 'Ranking']], g && g.fin_enabled ? [['fin', '💰', 'Financeiro']] : [], adm ? [['conv', '🔗', 'Convites'], ['cfg', '⚙️', 'Ajustes']] : []);
   const cnt = {pel: adm ? N.nts.length : 0, jog: adm ? N.mem.filter(m => m.status === 'pendente').length : 0, fin: finMgr() && N.fin ? N.fin.pay.filter(p => p.status === 'pendente').length : 0};
   if (!g) return head('Carregando…', 'home') + '<main><p class="mut">Carregando o grupo…</p></main>';
   const t = tabs.find(x => x[0] === N.tab) ? N.tab : 'pel';
@@ -944,7 +948,6 @@ async function act(a, el) {
       const r = await N.sb.from('peladas').delete().eq('id', N.pid); if (r.error) throw r.error;
       N.pform = null; N.pid = null; await loadPeladas(); toast('Pelada excluída');
     });
-    case 'tolocal': return toLocal();
     case 'tsel': case 'tmove': { const p = N.pel.find(x => x.id === N.pid), T = p.teams.map(t => t.slice());
       if (a === 'tsel') { if (!N.sel) { N.sel = d.id; return draw(); } if (N.sel === d.id) { N.sel = null; return draw(); }
         const f = id => { for (let i = 0; i < T.length; i++) { const j = T[i].indexOf(id); if (j > -1) return [i, j]; } }, [a1, b1] = f(N.sel), [a2, b2] = f(d.id);
@@ -1242,30 +1245,7 @@ function setCfg() {
   markSaved('grupo', 'agenda', 'partida', 'aval');
 }
 
-function toLocal() {
-  const p = N.pel.find(x => x.id === N.pid); if (!p || typeof D === 'undefined') return;
-  const conf = N.pres.filter(r => r.status === 'confirmado').map(r => ({r, m: N.mem.find(m => m.id === r.member_id)})).filter(x => x.m);
-  if (conf.length < 4) return toast('Confirme pelo menos 4 jogadores antes');
-  const lid = x => x.m.legacy_id || x.m.id;
-  let lg = null, best = 0;
-  D.groups.forEach(g => { const ids = new Set(g.players.map(pl => pl.id)), n = conf.filter(x => ids.has(lid(x))).length; if (n > best) { best = n; lg = g; } });
-  if (lg && D.match && D.match.gid === lg.id) return toast('Encerre a partida em andamento neste aparelho primeiro');
-  if (!lg) { lg = fixGroup({id: N.gid, name: N.g.name, tipo: N.g.field_type, players: [], pelada: null, partidas: []}); D.groups.push(lg); }
-  const posOv = {};
-  conf.forEach(x => {
-    const id = lid(x), pos = x.r.position || x.m.position;
-    let pl = lg.players.find(q => q.id === id);
-    if (!pl) { pl = {id, name: x.m.display_name, pos: x.m.position, mensal: x.m.mensalista, nota: Math.round(notaS(x.m.id)), aluguel: x.m.aluguel}; lg.players.push(pl); }
-    if (pos !== pl.pos) posOv[id] = pos;
-  });
-  const a = spParts(p.starts_at), ids = conf.map(lid), pres = {}; ids.forEach(id => pres[id] = 1);
-  lg.pelada = {data: a.d, hora: a.t, ids, pres, nt: (lg.pelada && lg.pelada.nt) || 2, times: null, cores: ((lg.agenda && lg.agenda.cores) || [3, 1, 4]).slice(), pos: posOv};
-  save(); unsubscribe();
-  N.v = null; N.g = null; N.pa = null;
-  V.v = 'group'; V.gid = lg.id; V.tab = 'pelada'; V.sel = null;
-  toast(conf.length + ' confirmados levados para "' + lg.name + '". Agora é só sortear.');
-  draw();
-}
+const shuf = a => a.map(x => [Math.random(), x]).sort((u, v) => u[0] - v[0]).map(x => x[1]);
 
 async function onFile(kind, file) {
   if (!file) return;
@@ -2592,7 +2572,7 @@ function bbqOpenHtml(l) {
     ${out.length ? `<label for="bq-am">Alguém do grupo</label><div class="row" style="flex-wrap:nowrap"><select id="bq-am" class="sp" data-nd="bq_am"><option value="">Escolha…</option>${out.map(m => `<option value="${m.id}" ${N.f.bq_am === m.id ? 'selected' : ''}>${esc(m.display_name)}</option>`).join('')}</select><button data-a="n:bqadd" data-v="m">Adicionar</button></div>` : ''}
     <label for="bq-an">Convidado de fora do grupo (nome)</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="bq-an" class="sp" maxlength="60" value="${esc(N.f.bq_an || '')}" data-nd="bq_an"><button data-a="n:bqadd" data-v="g">Adicionar</button></div>
     <small>Quem adicionou pode tirar a pessoa e informar o pagamento dela.</small></details>
-    <div class="row" style="margin-top:8px"><button class="sp" data-a="n:bqshare">📤 Compartilhar lista</button><button class="sp" data-a="n:bqref">🔄 Atualizar</button></div>`;
+    <button style="width:100%;margin-top:8px" data-a="n:bqshare">📤 Compartilhar lista</button>`;
   if (mg) {
     const cand = N.mem.filter(m => m.status === 'ativo' && m.user_id).sort((a, b) => a.display_name.localeCompare(b.display_name, 'pt-BR'));
     h += `<h3>Organização</h3><div class="card"><small>Você organiza esta lista${isAdm() && !(l.organizers || []).includes(me) ? ' (como administrador)' : ''}: muda os dados, confirma os pagamentos e encerra a lista.</small>
@@ -2906,7 +2886,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '1.23.0',
+  ver: '1.23.1',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,
