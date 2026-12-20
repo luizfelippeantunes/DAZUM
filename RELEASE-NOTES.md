@@ -107,7 +107,7 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 **Mudanças**
 - Novo padrão de desempate: linha = pontos, vitórias, jogos, aproveitamento, saldo, gols pró, gols e assistências; goleiros = pontos, vitórias, jogos, aproveitamento, menos gols sofridos e defesas difíceis.
 - Tabela dos goleiros: P, J, V, E, D, %, GS e defesas difíceis (saíram GP, GC e SG). A dos jogadores de linha continua como na 1.20.0.
-- Cartinha com 6 números, 3 de cada lado: jogos, gols e assistências | vitórias, empates e derrotas (goleiros: jogos, defesas e gols sofridos). Jogos = partidas jogadas, então vitórias + empates + derrotas sempre dá o total de jogos.
+- Cartinha com 6 números, 3 de cada lado: jogos, gols e assistências | vitórias, empates e derrotas (goleiros: jogos, defesas e gols sofridos). Jogos = partidas jogadas, então vitórias + empates + derrotas sempre dá o total de jogos. Os números aparecem sempre com dois dígitos e alinhados (02, 08), e com 0 ou 1 o nome fica no singular (01 JOGO, 00 GOL).
 - Assiduidade agora conta peladas (no rodízio com 3 times, a pelada conta uma vez), com o % sobre as peladas do período. As médias da artilharia, do garçom e de gols sofridos dos goleiros também são por pelada, e o mínimo dos goleiros no ano passa a ser mais da metade das peladas.
 - Seleção do mês: jogadores maiores e espalhados pelo campo; no story, campo inteiro e menos borda; no feed, do meio-campo para trás. Saiu a legenda da nota.
 - Precisa rodar o dazum-1.21.0.sql no Supabase.

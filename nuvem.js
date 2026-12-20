@@ -2254,7 +2254,8 @@ function cardData(id, mk) {
   const OV = mk ? (N.cardM && N.cardM[mk]) || {} : N.cardR || {}, ov = OV[id] != null ? OV[id] : null;
   const tier = rank === 1 ? 'esp' : ov == null ? 'base' : ov >= 80 ? 'ouro' : ov >= 65 ? 'prata' : 'bronze';
   // 1.21.0: 6 números (3 de cada lado); JOGOS = partidas (V + E + D = JOGOS)
-  const st = (gk ? [['JOGOS', s.j], ['DEFESAS', s.def], ['GOLS SOF.', s.gkc]] : [['JOGOS', s.j], ['GOLS', s.g], ['ASSIST.', s.a]]).concat([['VITÓRIAS', s.v], ['EMPATES', s.e], ['DERROTAS', s.l]]);
+  const PL = (s1, s2, v) => [v === 0 || v === 1 ? s1 : s2, v];
+  const st = (gk ? [PL('JOGO', 'JOGOS', s.j), PL('DEFESA', 'DEFESAS', s.def), PL('GOL SOF.', 'GOLS SOF.', s.gkc)] : [PL('JOGO', 'JOGOS', s.j), PL('GOL', 'GOLS', s.g), PL('ASSIST.', 'ASSIST.', s.a)]).concat([PL('VITÓRIA', 'VITÓRIAS', s.v), PL('EMPATE', 'EMPATES', s.e), PL('DERROTA', 'DERROTAS', s.l)]);
   return {m, y, mk, lbl, ov, rank, tier, gk, st, pos: gk ? 'GK' : (m.position === 'GK' ? 'MEI' : m.position || 'MEI'), wide: rank != null && R[gk ? 'gk' : 'ln'] ? Object.keys(R[gk ? 'gk' : 'ln']).length : 0};
 }
 const CARD_T = {ouro: ['#8a6410', '#f6dc7a', '#fff1b8', '#3a2804', '#7a5a0d'], prata: ['#7d8a93', '#e6ebee', '#ffffff', '#1f2a33', '#5c6a73'], bronze: ['#6e3f1c', '#d39a63', '#f3c99c', '#2e1607', '#6e3f1c'],
@@ -2295,7 +2296,9 @@ async function drawCard(id, mk) {
   g.fillStyle = line; g.globalAlpha = .55; g.fillRect(x0 + 90, y0 + 815, w - 180, 4); g.globalAlpha = 1;
   // estatísticas 2 x 2
   D0.st.forEach(([lb, v], i) => { const cx = x0 + (i < 3 ? w * .27 : w * .7), cy = y0 + 925 + (i % 3) * 100;
-    g.fillStyle = ink; g.textAlign = 'right'; g.font = F(900, 76); g.fillText(String(v), cx, cy);
+    // número com 2 dígitos (02, 08) e algarismos de largura fixa, para ficarem alinhados
+    const t = String(v).padStart(2, '0'); g.fillStyle = ink; g.font = F(900, 76); g.textAlign = 'center'; const adv = Math.max(...'0123456789'.split('').map(c => g.measureText(c).width));
+    t.split('').forEach((c, k) => g.fillText(c, cx - (t.length - k - .5) * adv, cy));
     g.textAlign = 'left'; g.font = F(800, 30); g.globalAlpha = .85; g.fillText(lb, cx + 14, cy - 6); g.globalAlpha = 1; });
   g.textAlign = 'center'; g.fillStyle = line; g.globalAlpha = .5; g.fillRect(x0 + w / 2 - 1.5, y0 + 852, 3, 290); g.globalAlpha = 1;
   // rodapé
