@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = este app na nuvem, 2 = futuro app nas lojas), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 1.19.1 (19/12/2026)**
+**Versão atual: 1.21.0 (19/12/2026)**
 
 ---
 
@@ -76,11 +76,13 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Cada jogador vê a própria média no Ranking, a partir de 5 avaliações, e ela vira o número grande da cartinha (com o ranking aberto, os colegas veem esse número na carta); os administradores veem a média de cada jogador na edição do jogador. Contam as notas dos últimos 12 meses, depois que o período de avaliação termina.
 
 ### Ranking e estatísticas
-- Pontos, artilharia, assistências, assiduidade e goleiros, por mês e por ano.
+- Pontos, artilharia, assistências, assiduidade e goleiros, por mês e por ano. Na tabela de Pontos, os jogadores de linha têm P, J, V, E, D, GP (gols pró), GC (gols contra), SG (saldo), % de aproveitamento, gols e assistências; os goleiros têm P, J, V, E, D, % de aproveitamento, GS (gols sofridos) e defesas difíceis.
+- Critérios de desempate escolhidos pelo administrador em Ajustes, separados para linha e goleiros (os pontos vêm sempre primeiro). Padrão: linha = vitórias, jogos, aproveitamento, saldo, gols pró, gols e assistências; goleiros = vitórias, jogos, aproveitamento, menos gols sofridos e defesas difíceis. A ordem usada aparece embaixo da tabela.
+- Assiduidade, médias da artilharia e do garçom e média de gols sofridos dos goleiros contam peladas, e não partidas (no rodízio com 3 times, a pelada conta uma vez).
 - Ranking aberto ou fechado. Fechado, o grupo pode usar a divulgação mensal (Ajustes): na aba Ranking, o administrador escolhe o mês e toca em "Divulgar ranking"; todos recebem um aviso e veem a classificação e as cartas daquele mês até o início da próxima pelada, quando o ranking volta a ficar fechado (o administrador também pode encerrar antes). O botão para abrir o ranking a todos, de vez, continua.
-- Seleção do mês (administradores, no ranking Mensal): imagem pronta para o Instagram, em formato de feed (4:5) e de story (9:16), com o goleiro líder e os primeiros do ranking de linha do mês no campinho, com foto, posição, pontos e a nota do mês, mais os destaques (líder, artilheiro e garçom).
+- Seleção do mês (administradores, no ranking Mensal): imagem pronta para o Instagram, em formato de feed (4:5) e de story (9:16), com o goleiro líder e os primeiros do ranking de linha do mês espalhados pelo campo (inteiro no story; no feed, do meio-campo para trás), com foto, posição, pontos e a nota do mês, mais os destaques (líder, artilheiro e garçom).
 - Histórico de partidas com filtro por mês e opção de esconder amistosos.
-- Cartinha do jogador, estilo álbum de futebol: botão "Minha carta" no topo do Ranking e, com o ranking aberto, toque no nome de qualquer jogador nas tabelas para ver a carta dele. A carta traz a foto, a posição, o escudo do grupo, o número grande (média das avaliações dos colegas vezes 20, de 0 a 99, a partir de 5 avaliações; sem isso aparece "–"), jogos, % de vitórias, gols e assistências (goleiros: defesas e gols sofridos) do ano, e a posição no ranking. A cor muda com o número: bronze até 64, prata de 65 a 79, ouro a partir de 80, e o 1º de cada ranking (linha e goleiros) ganha a carta preta e dourada de líder. Dá para compartilhar ou baixar a imagem. Carta do mês: no ranking Mensal, tocar no nome abre a carta com os números e a nota daquele mês (média dos colegas só nas peladas do mês, a partir de 5 avaliações). Com o ranking fechado, cada jogador vê só a própria carta, sem a posição no ranking (no mês divulgado, vê as de todos, com a posição); os administradores veem todas.
+- Cartinha do jogador, estilo álbum de futebol: botão "Minha carta" no topo do Ranking e, com o ranking aberto, toque no nome de qualquer jogador nas tabelas para ver a carta dele. A carta traz a foto, a posição, o escudo do grupo, o número grande (média das avaliações dos colegas vezes 20, de 0 a 99, a partir de 5 avaliações; sem isso aparece "–"), 6 números do ano, 3 de cada lado (jogos, gols e assistências; vitórias, empates e derrotas; goleiros: jogos, defesas e gols sofridos). Jogos = partidas jogadas (vitórias + empates + derrotas) e a posição no ranking. A cor muda com o número: bronze até 64, prata de 65 a 79, ouro a partir de 80, e o 1º de cada ranking (linha e goleiros) ganha a carta preta e dourada de líder. Dá para compartilhar ou baixar a imagem. Carta do mês: no ranking Mensal, tocar no nome abre a carta com os números e a nota daquele mês (média dos colegas só nas peladas do mês, a partir de 5 avaliações). Com o ranking fechado, cada jogador vê só a própria carta, sem a posição no ranking (no mês divulgado, vê as de todos, com a posição); os administradores veem todas.
 
 ### Financeiro (opcional por grupo)
 - Mensalidades, jogos avulsos, goleiro de aluguel e campo gerados sozinhos.
@@ -97,6 +99,24 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 1.21.0 · 19/12/2026
+**Novidades**
+- Critérios de desempate do ranking escolhidos pelo administrador (Ajustes → "Critérios de desempate do ranking"), um para jogadores de linha e outro para goleiros: subir, descer, tirar ou incluir critérios (vitórias, jogos, aproveitamento, saldo, gols pró, menos gols contra, gols, assistências, menos derrotas, empates; nos goleiros, menos gols sofridos e defesas difíceis). Os pontos vêm sempre primeiro e, no fim, a ordem alfabética. Vale para a tabela, as cartas e a Seleção do mês.
+
+**Mudanças**
+- Novo padrão de desempate: linha = pontos, vitórias, jogos, aproveitamento, saldo, gols pró, gols e assistências; goleiros = pontos, vitórias, jogos, aproveitamento, menos gols sofridos e defesas difíceis.
+- Tabela dos goleiros: P, J, V, E, D, %, GS e defesas difíceis (saíram GP, GC e SG). A dos jogadores de linha continua como na 1.20.0.
+- Cartinha com 6 números, 3 de cada lado: jogos, gols e assistências | vitórias, empates e derrotas (goleiros: jogos, defesas e gols sofridos). Jogos = partidas jogadas, então vitórias + empates + derrotas sempre dá o total de jogos.
+- Assiduidade agora conta peladas (no rodízio com 3 times, a pelada conta uma vez), com o % sobre as peladas do período. As médias da artilharia, do garçom e de gols sofridos dos goleiros também são por pelada, e o mínimo dos goleiros no ano passa a ser mais da metade das peladas.
+- Seleção do mês: jogadores maiores e espalhados pelo campo; no story, campo inteiro e menos borda; no feed, do meio-campo para trás. Saiu a legenda da nota.
+- Precisa rodar o dazum-1.21.0.sql no Supabase.
+
+### 1.20.0 · 19/12/2026
+**Melhorias**
+- Cartinha com 9 números, em 3 linhas: jogos, % de aproveitamento e saldo de gols; vitórias, empates e derrotas; gols, assistências e peladas jogadas (goleiros: defesas, gols sofridos e peladas). O aproveitamento (pontos ganhos sobre os possíveis, com vitória valendo 3 e empate 1) substitui o % de vitórias.
+- Ranking por Pontos com mais colunas: depois de P, J, V, E e D vêm GP (gols pró), GC (gols contra) e SG (saldo), a % de aproveitamento e, por último, gols e assistências (linha) ou defesas (goleiros). Nos goleiros, GC são os gols que ele sofreu, por isso a coluna GS separada saiu. No celular, deslize a tabela para o lado para ver todas as colunas.
+- Só app (sem SQL).
 
 ### 1.19.1 · 19/12/2026
 **Melhorias**
