@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = este app na nuvem, 2 = futuro app nas lojas), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 1.21.0 (19/12/2026)**
+**Versão atual: 1.22.0 (19/12/2026)**
 
 ---
 
@@ -80,7 +80,8 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Critérios de desempate escolhidos pelo administrador em Ajustes, separados para linha e goleiros (os pontos vêm sempre primeiro). Padrão: linha = vitórias, jogos, aproveitamento, saldo, gols pró, gols e assistências; goleiros = vitórias, jogos, aproveitamento, menos gols sofridos e defesas difíceis. A ordem usada aparece embaixo da tabela.
 - Assiduidade, médias da artilharia e do garçom e média de gols sofridos dos goleiros contam peladas, e não partidas (no rodízio com 3 times, a pelada conta uma vez).
 - Ranking aberto ou fechado. Fechado, o grupo pode usar a divulgação mensal (Ajustes): na aba Ranking, o administrador escolhe o mês e toca em "Divulgar ranking"; todos recebem um aviso e veem a classificação e as cartas daquele mês até o início da próxima pelada, quando o ranking volta a ficar fechado (o administrador também pode encerrar antes). O botão para abrir o ranking a todos, de vez, continua.
-- Seleção do mês (administradores, no ranking Mensal): imagem pronta para o Instagram, em formato de feed (4:5) e de story (9:16), com o goleiro líder e os primeiros do ranking de linha do mês espalhados pelo campo (inteiro no story; no feed, do meio-campo para trás), com foto, posição, pontos e a nota do mês, mais os destaques (líder, artilheiro e garçom).
+- Seleção do mês e Seleção do ano (administradores, no ranking Mensal ou Geral): imagem pronta para o Instagram, em formato de feed (4:5) e de story (9:16), com o goleiro líder e os primeiros do ranking de linha do mês espalhados pelo campo (inteiro no story; no feed, do meio-campo para trás), com foto, posição e nota, mais os destaques (destaque, artilheiro e garçom).
+- Compartilhar ranking: botão "📤 Compartilhar ranking (imagem)" no Ranking (mensal ou do ano), para quem pode ver o ranking completo. Gera uma imagem com escudo, tabela e a foto de cada jogador, de um ranking (Pontos, Assiduidade, Artilharia, Garçom, Goleiros) ou de todos de uma vez, para compartilhar ou baixar.
 - Histórico de partidas com filtro por mês e opção de esconder amistosos.
 - Cartinha do jogador, estilo álbum de futebol: botão "Minha carta" no topo do Ranking e, com o ranking aberto, toque no nome de qualquer jogador nas tabelas para ver a carta dele. A carta traz a foto, a posição, o escudo do grupo, o número grande (média das avaliações dos colegas vezes 20, de 0 a 99, a partir de 5 avaliações; sem isso aparece "–"), 6 números do ano, 3 de cada lado (jogos, gols e assistências; vitórias, empates e derrotas; goleiros: jogos, defesas e gols sofridos). Jogos = partidas jogadas (vitórias + empates + derrotas) e a posição no ranking. A cor muda com o número: bronze até 64, prata de 65 a 79, ouro a partir de 80, e o 1º de cada ranking (linha e goleiros) ganha a carta preta e dourada de líder. Dá para compartilhar ou baixar a imagem. Carta do mês: no ranking Mensal, tocar no nome abre a carta com os números e a nota daquele mês (média dos colegas só nas peladas do mês, a partir de 5 avaliações). Com o ranking fechado, cada jogador vê só a própria carta, sem a posição no ranking (no mês divulgado, vê as de todos, com a posição); os administradores veem todas.
 
@@ -99,6 +100,15 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 1.22.0 · 19/12/2026
+**Novidades**
+- Seleção do ano: no ranking Geral (ano), o botão "📸 Seleção de 2026" gera as mesmas imagens da Seleção do mês (feed e story), com os melhores do ano. A nota no círculo dourado é a média das avaliações dos últimos 12 meses.
+- Compartilhar ranking: no Ranking (mensal ou do ano), o botão "📤 Compartilhar ranking (imagem)" gera uma imagem com o escudo, a tabela e a foto de cada jogador. Dá para escolher um ranking (Pontos, Assiduidade, Artilharia, Garçom ou Goleiros) ou "Todos", e compartilhar todas as imagens de uma vez ou baixar. Aparece para os administradores e, com o ranking aberto (ou o mês divulgado), para todos.
+
+**Melhorias**
+- Seleção do mês: mais espaço entre o nome da pelada, "SELEÇÃO DO MÊS" e o mês; sem os pontos embaixo de cada jogador; "Líder" passou a se chamar "Destaque"; no story, cabeçalho mais alto e campo maior, ocupando a tela.
+- Só app (sem SQL).
 
 ### 1.21.0 · 19/12/2026
 **Novidades**

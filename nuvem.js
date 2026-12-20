@@ -561,7 +561,7 @@ function grupoView() {
   const t = tabs.find(x => x[0] === N.tab) ? N.tab : 'pel';
   return `<header><button class="ib" data-a="n:home" aria-label="Voltar">‹</button>${crest(g.crest_path, g.name, 1)}<h1>${esc(g.name)}</h1><span class="badge" style="background:transparent;color:#cfd8d3;border-color:rgba(255,255,255,.25)">${esc(roleLbl(N.groups.find(x => x.group_id === N.gid)))}</span></header><main>` +
     `<div class="tabs t${tabs.length}">${tabs.map(([k, i, l]) => `<button class="${t === k ? 'on' : ''}" data-a="n:tab" data-v="${k}"><span class="ti">${i}${cnt[k] ? `<b class="tcnt">${cnt[k] > 99 ? '99+' : cnt[k]}</b>` : ''}</span><span class="tl">${l}</span></button>`).join('')}</div>` +
-    (t === 'conv' ? convTab() : t === 'cfg' ? cfgTab() : t === 'fin' ? finTab() : t === 'jog' ? jogTab() : t === 'est' ? estTab() : t === 'sor' ? sorTab() : pelTab()) + rodSumHtml() + cardHtml() + selHtml() + rateCloseHtml() + '</main>';
+    (t === 'conv' ? convTab() : t === 'cfg' ? cfgTab() : t === 'fin' ? finTab() : t === 'jog' ? jogTab() : t === 'est' ? estTab() : t === 'sor' ? sorTab() : pelTab()) + rodSumHtml() + cardHtml() + selHtml() + rshHtml() + rateCloseHtml() + '</main>';
 }
 
 /* ================= Fase 2C: financeiro ================= */
@@ -1006,14 +1006,22 @@ async function act(a, el) {
     case 'rel': { if (!N.rlcf) { N.rlcf = true; return draw(); } N.rlcf = false; const mk = d.m; return run(async () => { const r = await N.sb.rpc('rank_release', {p_group: N.gid, p_month: mk}); if (r.error) throw r.error;
       N.g.rank_month = mk; N.g.rank_released_at = new Date().toISOString(); N.rel = true; toast('📣 Ranking de ' + MESC(mk).toLowerCase() + ' divulgado'); }); }
     case 'relx': return run(async () => { const r = await N.sb.rpc('rank_unrelease', {p_group: N.gid}); if (r.error) throw r.error; N.rel = false; N.g.rank_released_at = null; toast('Divulgação encerrada'); });
+    case 'rsh': rshClose(); N.rsh = {key: d.m, tab: d.v || 'pts', imgs: {}}; rshGen(); return;
+    case 'rsht': if (N.rsh) { N.rsh.tab = d.v; rshGen(); } return;
+    case 'rshx': rshClose(); return draw();
+    case 'rshsh': case 'rshdl': { const S = N.rsh; if (!S) return; const list = (S.tab === 'todos' ? rshTabs(S.key) : [S.tab]).filter(t => S.imgs[t]); if (!list.length) return;
+      const files = list.map(t => new File([S.imgs[t].blob], 'ranking-' + S.key + '-' + t + '.png', {type: 'image/png'}));
+      if (a === 'rshsh' && navigator.canShare && navigator.canShare({files})) { navigator.share({files, text: 'Ranking de ' + perLab(S.key).toLowerCase() + ' · ' + N.g.name}).catch(() => {}); return; }
+      list.forEach((t, k) => setTimeout(() => { const l = document.createElement('a'); l.href = S.imgs[t].url; l.download = files[k].name; document.body.appendChild(l); l.click(); l.remove(); }, k * 400));
+      return toast(list.length > 1 ? list.length + ' imagens baixadas' : 'Imagem baixada'); }
     case 'sel': { const mk = d.m; selClose(); N.selx = {mk, fmt: 'feed'}; draw();
-      loadCardM(mk).then(() => Promise.all([drawSel(mk, 'feed'), drawSel(mk, 'story')])).then(([f1, f2]) => { if (!N.selx || N.selx.mk !== mk) return; if (!f1) { selClose(); toast('Nenhuma partida que conta neste mês'); return draw(); }
+      (mk.length === 4 ? Promise.resolve() : loadCardM(mk)).then(() => Promise.all([drawSel(mk, 'feed'), drawSel(mk, 'story')])).then(([f1, f2]) => { if (!N.selx || N.selx.mk !== mk) return; if (!f1) { selClose(); toast('Nenhuma partida que conta neste período'); return draw(); }
         N.selx.feed = {blob: f1, url: URL.createObjectURL(f1)}; N.selx.story = {blob: f2, url: URL.createObjectURL(f2)}; draw(); }).catch(() => { selClose(); toast('Não foi possível gerar a imagem'); draw(); }); return; }
     case 'self': if (N.selx) { N.selx.fmt = d.v === 'story' ? 'story' : 'feed'; draw(); } return;
     case 'selx': selClose(); return draw();
     case 'selsh': case 'seldl': { const S = N.selx, im = S && S[S.fmt]; if (!im) return;
       const file = new File([im.blob], 'selecao-' + S.mk + '-' + S.fmt + '.png', {type: 'image/png'});
-      if (a === 'selsh' && navigator.canShare && navigator.canShare({files: [file]})) { navigator.share({files: [file], text: 'Seleção de ' + MESC(S.mk).toLowerCase() + ' · ' + N.g.name}).catch(() => {}); return; }
+      if (a === 'selsh' && navigator.canShare && navigator.canShare({files: [file]})) { navigator.share({files: [file], text: 'Seleção de ' + perLab(S.mk).toLowerCase() + ' · ' + N.g.name}).catch(() => {}); return; }
       const l = document.createElement('a'); l.href = im.url; l.download = file.name; document.body.appendChild(l); l.click(); l.remove(); return toast('Imagem baixada'); }
     case 'cardsh': case 'carddl': { const c = N.card; if (!c || !c.blob) return; const m = N.mem.find(x => x.id === c.id) || {display_name: 'jogador'};
       const file = new File([c.blob], 'carta-' + m.display_name.normalize('NFD').replace(/[^\w]+/g, '-').toLowerCase() + '-' + (c.mk || cardYear()) + '.png', {type: 'image/png'});
@@ -2317,24 +2325,29 @@ function cardHtml() {
     <small style="display:block;margin-top:8px;text-align:left">O número grande é a média das avaliações dos colegas (de 1 a 5) vezes 20, ${D0.mk ? 'só nas peladas do mês' : 'nos últimos 12 meses'}, a partir de 5 avaliações (notas fora do padrão não contam); sem isso aparece "–". A cor vem do número: bronze até 64, prata de 65 a 79 e ouro a partir de 80; o 1º do ranking ganha a carta especial. Estatísticas de ${esc(D0.mk ? D0.lbl.toLowerCase() : D0.y)} (só o que conta no ranking): jogos = partidas jogadas (vitórias + empates + derrotas).</small></div></div>`;
 }
 // 1.19.0: Seleção do mês (imagem para o Instagram, feed 1080x1350 e story 1080x1920): goleiro líder + os N primeiros do ranking de linha
-function monthRank(mk) {
-  const PP = N.parts.filter(p => p.status === 'encerrada' && p.counts && spDay(p.started_at || p.created_at).slice(0, 7) === mk);
+// 1.22.0: estatísticas de um período (ano 'AAAA' ou mês 'AAAA-MM'), só mensalistas e partidas que contam
+const perLab = k => k.length === 4 ? k : MESC(k);
+function periodRank(key) {
+  const PP = N.parts.filter(p => p.status === 'encerrada' && p.counts && spDay(p.started_at || p.created_at).slice(0, key.length) === key);
   const R = {ln: {}, gk: {}}, A = {}, pc = {};
-  PP.forEach(p => { const t = tally(N.evs[p.id]), [sa, sb] = score(N.evs[p.id]);
+  PP.forEach(p => { const t = tally(N.evs[p.id]), [sa, sb] = score(N.evs[p.id]), pid = p.pelada_id || p.id;
     [[p.team_a, sa, sb], [p.team_b, sb, sa]].forEach(([ids, gp, gc]) => (ids || []).forEach(id => {
       const m = N.mem.find(x => x.id === id); if (!m || !m.mensalista) return;
-      const ps = posOf(id, p), k = ps === 'GK' ? 'gk' : 'ln', s = R[k][id] || (R[k][id] = {id, n: m.display_name, j: 0, v: 0, e: 0, l: 0, pts: 0, gp: 0, gc: 0, g: 0, a: 0, def: 0});
+      const ps = posOf(id, p), k = ps === 'GK' ? 'gk' : 'ln', s = R[k][id] || (R[k][id] = {id, n: m.display_name, j: 0, v: 0, e: 0, l: 0, pts: 0, gp: 0, gc: 0, g: 0, a: 0, def: 0, pel: new Set()});
       if (ps && ps !== 'GK') { const c = pc[id] || (pc[id] = {}); c[ps] = (c[ps] || 0) + 1; }
-      s.j++; s.gp += gp; s.gc += gc; if (gp > gc) { s.v++; s.pts += 3; } else if (gp === gc) { s.e++; s.pts += 1; } else s.l++;
+      s.pel.add(pid); s.j++; s.gp += gp; s.gc += gc; if (gp > gc) { s.v++; s.pts += 3; } else if (gp === gc) { s.e++; s.pts += 1; } else s.l++;
       const q = t[id]; if (q) { s.g += q.g; s.a += q.a; s.def += q.d; }
-      const ag = A[id] || (A[id] = {id, n: m.display_name, j: 0, g: 0, a: 0}); ag.j++; if (q) { ag.g += q.g; ag.a += q.a; } })); });
-  const srt = (arr, gk) => rkSort(arr, gk);
+      const ag = A[id] || (A[id] = {id, n: m.display_name, j: 0, g: 0, a: 0, pel: new Set()}); ag.j++; ag.pel.add(pid); if (q) { ag.g += q.g; ag.a += q.a; } })); });
+  Object.values(R.ln).concat(Object.values(R.gk), Object.values(A)).forEach(s => s.np = s.pel.size);
   const posM = id => { const c = pc[id]; if (c) return Object.entries(c).sort((a, b) => b[1] - a[1])[0][0]; const m = N.mem.find(x => x.id === id); return m && m.position && m.position !== 'GK' ? m.position : defPos(); };
-  return {PP, ln: srt(Object.values(R.ln), false), gk: srt(Object.values(R.gk), true), A: Object.values(A), posM, hasG: PP.some(p => p.mode !== 'placar'), hasA: PP.some(p => p.mode === 'completo')};
+  return {PP, NP: new Set(PP.map(p => p.pelada_id || p.id)).size, ln: rkSort(Object.values(R.ln), false), gk: rkSort(Object.values(R.gk), true), A: Object.values(A), posM, hasG: PP.some(p => p.mode !== 'placar'), hasA: PP.some(p => p.mode === 'completo')};
 }
+const monthRank = periodRank;
+// notas da Seleção: mês = média do mês (card_month); ano = média dos últimos 12 meses (card_ratings)
+const selOV = key => key.length === 4 ? N.cardR || {} : (N.cardM && N.cardM[key]) || {};
 async function drawSel(mk, fmt) {
-  const M = monthRank(mk); if (!M.PP.length || !(M.ln.length || M.gk.length)) return null;
-  const story = fmt === 'story', W = 1080, H = story ? 1920 : 1350, n = Math.max(1, opts().linha || 6), OV = (N.cardM && N.cardM[mk]) || {};
+  const M = periodRank(mk), yr = mk.length === 4, TIT = yr ? 'SELEÇÃO DO ANO' : 'SELEÇÃO DO MÊS'; if (!M.PP.length || !(M.ln.length || M.gk.length)) return null;
+  const story = fmt === 'story', W = 1080, H = story ? 1920 : 1350, n = Math.max(1, opts().linha || 6), OV = selOV(mk);
   const gk = M.gk[0], line = M.ln.slice(0, n), lay = {gk: gk ? [gk.id] : [], field: line.map(s => s.id), bench: [], num: {}, pos: {}};
   line.forEach(s => lay.pos[s.id] = M.posM(s.id)); if (gk) lay.pos[gk.id] = 'GK';
   const ptsOf = {}; line.concat(gk ? [gk] : []).forEach(s => ptsOf[s.id] = s.pts);
@@ -2347,12 +2360,12 @@ async function drawSel(mk, fmt) {
   const fit = (t, sz, wt, max) => { x.font = F(wt, sz); while (x.measureText(t).width > max && sz > 18) { sz -= 2; x.font = F(wt, sz); } return sz; };
   let px0, FW, fy, fh, f0, bh;
   x.textBaseline = 'alphabetic';
-  if (story) { crestAt(W / 2, 236, 72); x.textAlign = 'center'; x.fillStyle = '#9fb0a8'; fit(N.g.name.toUpperCase(), 34, 700, 960); x.fillText(N.g.name.toUpperCase(), W / 2, 356);
-    x.fillStyle = '#fff'; fit('SELEÇÃO DO MÊS', 92, 900, 1000); x.fillText('SELEÇÃO DO MÊS', W / 2, 446); x.fillStyle = GOLD; x.font = F(800, 46); x.fillText(MESC(mk).toUpperCase(), W / 2, 504);
-    px0 = 24; FW = W - 48; fy = 540; fh = 1140; f0 = 0; bh = 180; }
-  else { const tx = crest ? 186 : 40; crestAt(98, 104, 60); x.textAlign = 'left'; x.fillStyle = '#9fb0a8'; fit(N.g.name.toUpperCase(), 28, 700, W - tx - 40); x.fillText(N.g.name.toUpperCase(), tx, 72);
-    x.fillStyle = '#fff'; fit('SELEÇÃO DO MÊS', 68, 900, W - tx - 40); x.fillText('SELEÇÃO DO MÊS', tx, 136); x.fillStyle = GOLD; x.font = F(800, 34); x.fillText(MESC(mk).toUpperCase(), tx, 180);
-    px0 = 24; FW = W - 48; fy = 204; fh = 984; f0 = .36; bh = 132; }
+  if (story) { crestAt(W / 2, 140, 64); x.textAlign = 'center'; x.fillStyle = '#9fb0a8'; fit(N.g.name.toUpperCase(), 32, 700, 960); x.fillText(N.g.name.toUpperCase(), W / 2, 254);
+    x.fillStyle = '#fff'; fit(TIT, 90, 900, 1000); x.fillText(TIT, W / 2, 352); x.fillStyle = GOLD; x.font = F(800, 44); x.fillText(perLab(mk).toUpperCase(), W / 2, 418);
+    px0 = 20; FW = W - 40; fy = 452; fh = 1262; f0 = 0; bh = 170; }
+  else { const tx = crest ? 186 : 40; crestAt(98, 110, 62); x.textAlign = 'left'; x.fillStyle = '#9fb0a8'; fit(N.g.name.toUpperCase(), 28, 700, W - tx - 40); x.fillText(N.g.name.toUpperCase(), tx, 64);
+    x.fillStyle = '#fff'; fit(TIT, 66, 900, W - tx - 40); x.fillText(TIT, tx, 144); x.fillStyle = GOLD; x.font = F(800, 34); x.fillText(perLab(mk).toUpperCase(), tx, 198);
+    px0 = 24; FW = W - 48; fy = 224; fh = 964; f0 = .36; bh = 132; }
   // campo: parte visível de um campo inteiro (de f0 até o gol de baixo; o goleiro fica embaixo)
   const TF = turf(), q = isQuadra();
   const C0 = {quadra: ['#2b6cb0', '#245d99'], preto: ['#262928', '#1a1c1b'], verde: ['#2f8f46', '#24763a'], natural: ['#3d9638', '#2c742a']}[TF] || ['#2f8f46', '#24763a'];
@@ -2375,7 +2388,7 @@ async function drawSel(mk, fmt) {
   await Promise.all(all.map(async id => { photos[id] = (await loadImg(photoOf(id))) || sil; }));
   const rowsL = posRows(lay).filter(r0 => r0.length).slice().reverse(), slots = rowsL.concat(lay.gk.length ? [lay.gk] : []);
   const widest = Math.max(1, ...slots.map(r0 => r0.length)), yTop = fy + (story ? 130 : 112), yBot = fy + fh - (story ? 160 : 150), step = slots.length > 1 ? (yBot - yTop) / (slots.length - 1) : 0;
-  const r = Math.max(42, Math.min(story ? 96 : 84, slots.length > 1 ? (step - 36) / 2.85 : 90, (LW / widest - 70) / 2));
+  const r = Math.max(42, Math.min(story ? 96 : 84, slots.length > 1 ? (step - 34) / 2.5 : 90, (LW / widest - 70) / 2));
   const player = (id, cx, cy) => {
     x.save(); x.beginPath(); x.arc(cx, cy, r + 9, 0, 7); x.fillStyle = GOLD; x.fill(); x.beginPath(); x.arc(cx, cy, r + 3, 0, 7); x.fillStyle = '#fff'; x.fill();
     x.beginPath(); x.arc(cx, cy, r, 0, 7); x.clip(); const im = photos[id]; if (im) { const s2 = Math.min(im.width, im.height); x.drawImage(im, (im.width - s2) / 2, (im.height - s2) / 2, s2, s2, cx - r, cy - r, r * 2, r * 2); } x.restore();
@@ -2385,33 +2398,107 @@ async function drawSel(mk, fmt) {
       x.fillStyle = GOLD; x.font = F(900, Math.round(rr * 1.05)); x.fillText(String(ov), ox, oy + 2); }
     let nm = nameOf(id).toUpperCase(); x.font = F(900, Math.round(r * .42)); x.textBaseline = 'top'; while (x.measureText(nm).width > r * 3.3 && nm.length > 4) nm = nm.slice(0, -2) + '…';
     x.lineWidth = 6; x.lineJoin = 'round'; x.strokeStyle = 'rgba(0,0,0,.6)'; x.strokeText(nm, cx, cy + r + 14); x.fillStyle = '#fff'; x.fillText(nm, cx, cy + r + 14);
-    const pt = ptsOf[id] + ' pts'; x.font = F(700, Math.round(r * .33)); x.strokeText(pt, cx, cy + r + 14 + r * .5); x.fillStyle = GOLD; x.fillText(pt, cx, cy + r + 14 + r * .5);
     x.textAlign = 'left'; x.textBaseline = 'alphabetic'; };
   slots.forEach((row, k) => row.forEach((id, j) => player(id, L0 + LW * (j + 1) / (row.length + 1), slots.length > 1 ? yTop + k * step : fy + fh / 2)));
   // destaques
   const top = (k) => { const L = M.A.filter(s => s[k] > 0).sort((a, b) => b[k] - a[k] || a.j - b.j || a.n.localeCompare(b.n, 'pt-BR')); if (!L.length) return null; const t = L.filter(s => s[k] === L[0][k]);
     return {n: t.length > 2 ? t[0].n + ' e mais ' + (t.length - 1) : t.map(s => s.n).join(' e '), v: L[0][k]}; };
   const boxes = [];
-  if (M.ln[0]) boxes.push(['🏆 LÍDER', M.ln[0].n, M.ln[0].pts + ' pontos']);
+  if (M.ln[0]) boxes.push(['🏆 DESTAQUE', M.ln[0].n, M.ln[0].pts + ' pontos']);
   const ar = M.hasG && top('g'); if (ar) boxes.push(['⚽ ARTILHEIRO', ar.n, ar.v + (ar.v > 1 ? ' gols' : ' gol')]);
   const ga = M.hasA && top('a'); if (ga) boxes.push(['🅰️ GARÇOM', ga.n, ga.v + (ga.v > 1 ? ' assistências' : ' assistência')]);
   if (boxes.length < 3 && gk) boxes.push(['🧤 GOLEIRO', gk.n, gk.gc + ' gols sofridos']);
-  if (boxes.length < 3) boxes.push(['📅 PARTIDAS', String(M.PP.length), 'no mês']);
-  const by0 = fy + fh + 16, gap = 16, nb = Math.min(3, boxes.length), bw = (W - 48 - gap * (nb - 1)) / nb;
-  boxes.slice(0, 3).forEach(([lb, nm, v], i) => { const bx = 24 + i * (bw + gap); x.fillStyle = 'rgba(255,255,255,.08)'; x.beginPath(); x.roundRect ? x.roundRect(bx, by0, bw, bh, 20) : x.rect(bx, by0, bw, bh); x.fill();
+  if (boxes.length < 3) boxes.push(['📅 PARTIDAS', String(M.PP.length), yr ? 'no ano' : 'no mês']);
+  const by0 = fy + fh + 16, gap = 16, nb = Math.min(3, boxes.length), bw = (W - 2 * px0 - gap * (nb - 1)) / nb;
+  boxes.slice(0, 3).forEach(([lb, nm, v], i) => { const bx = px0 + i * (bw + gap); x.fillStyle = 'rgba(255,255,255,.08)'; x.beginPath(); x.roundRect ? x.roundRect(bx, by0, bw, bh, 20) : x.rect(bx, by0, bw, bh); x.fill();
     x.textAlign = 'center'; x.fillStyle = '#9fb0a8'; x.font = F(800, story ? 26 : 22); x.fillText(lb, bx + bw / 2, by0 + (story ? 46 : 36));
     x.fillStyle = '#fff'; fit(nm, story ? 42 : 34, 900, bw - 28); x.fillText(nm, bx + bw / 2, by0 + (story ? 108 : 82)); x.fillStyle = GOLD; x.font = F(800, story ? 30 : 26); x.fillText(v, bx + bw / 2, by0 + (story ? 154 : 118)); });
   return await new Promise(res => cv.toBlob(res, 'image/png'));
 }
+// 1.22.0: imagens dos rankings para compartilhar (cada ranking ou todos), com foto do jogador
+const RSH_T = {pts: 'Pontos', ass: 'Assiduidade', art: 'Artilharia', gar: 'Garçom', gk: 'Goleiros · menos vazado'};
+const rshTabs = key => { const M = periodRank(key); return ['pts', 'ass'].concat(M.hasG ? ['art'] : [], M.hasA ? ['gar'] : [], ['gk']); };
+function rankSections(key, tab) {
+  const M = periodRank(key), f2 = n => n.toFixed(2).replace('.', ','), sgf = n => (n > 0 ? '+' : '') + n, apv = s => s.j ? Math.round(100 * s.pts / (3 * s.j)) + '%' : '–', nm_ = (a, b) => a.n.localeCompare(b.n, 'pt-BR');
+  const rows = (arr, f) => arr.map(s => ({id: s.id, n: s.n, c: f(s)}));
+  if (tab === 'pts') return {M, secs: [
+    {t: 'Goleiros', head: ['P', 'J', 'V', 'E', 'D', '%', 'GS'].concat(M.hasA ? ['🧤'] : []), rows: rows(M.gk, s => [s.pts, s.j, s.v, s.e, s.l, apv(s), s.gc].concat(M.hasA ? [s.def] : []))},
+    {t: 'Jogadores de linha', head: ['P', 'J', 'V', 'E', 'D', 'GP', 'GC', 'SG', '%'].concat(M.hasG ? ['⚽'] : [], M.hasA ? ['🅰️'] : []), rows: rows(M.ln, s => [s.pts, s.j, s.v, s.e, s.l, s.gp, s.gc, sgf(s.sg), apv(s)].concat(M.hasG ? [s.g] : [], M.hasA ? [s.a] : []))}].filter(x => x.rows.length),
+    note: 'P pontos · J jogos · V vitórias · E empates · D derrotas · GP/GC gols pró e contra · SG saldo · % aproveitamento · GS gols sofridos. Desempate · goleiros: ' + rkTxt('gk') + ' · linha: ' + rkTxt('ln') + '.'};
+  if (tab === 'ass') return {M, secs: [{t: '', head: ['Peladas', '%'], rows: rows(M.A.slice().sort((x, y) => y.np - x.np || nm_(x, y)), s => [s.np, Math.round(100 * s.np / M.NP) + '%'])}].filter(x => x.rows.length), note: `Percentual sobre as ${M.NP} pelada(s) do período.`};
+  if (tab === 'art' || tab === 'gar') { const f = tab === 'art' ? 'g' : 'a';
+    return {M, secs: [{t: '', head: [tab === 'art' ? 'Gols' : 'Assist.', 'Peladas', 'Média'], rows: rows(M.A.filter(s => s[f] > 0).sort((x, y) => y[f] - x[f] || x.np - y.np || nm_(x, y)), s => [s[f], s.np, f2(s[f] / s.np)])}].filter(x => x.rows.length), note: 'Média por pelada. Em caso de empate, quem jogou menos peladas fica na frente.'}; }
+  const yr = key.length === 4, mn = Math.floor(M.NP / 2) + 1, L = M.gk.filter(s => !yr || s.np >= mn).map(s => ({...s, med: s.gc / s.np})).sort((x, y) => x.med - y.med || y.def - x.def || nm_(x, y));
+  return {M, secs: [{t: '', head: ['Média GS', 'Peladas', 'GS'].concat(M.hasA ? ['🧤'] : []), rows: rows(L, s => [f2(s.med), s.np, s.gc].concat(M.hasA ? [s.def] : []))}].filter(x => x.rows.length), note: 'Média de gols sofridos por pelada jogada no gol.' + (yr ? ' No ano, entra quem jogou no gol em mais da metade das peladas.' : '')};
+}
+async function drawRankImg(key, tab) {
+  const {secs, note} = rankSections(key, tab); if (!secs.length) return null;
+  const W = 1080, RH = 80, HH = 250, SH = 66, TH = 52, F = (w, sz) => `${w} ${sz}px Inter, system-ui, sans-serif`, GOLD = '#f2cf63';
+  const cv = document.createElement('canvas'); cv.width = W; const x0c = cv.getContext('2d'); x0c.font = F(600, 22);
+  const NL = []; { let ln = ''; note.split(' ').forEach(wd => { const t = ln ? ln + ' ' + wd : wd; if (x0c.measureText(t).width > W - 80) { NL.push(ln); ln = wd; } else ln = t; }); if (ln) NL.push(ln); }
+  const body = secs.reduce((h, s) => h + (s.t ? SH : 14) + TH + s.rows.length * RH + 22, 0), H = Math.max(1080, HH + body + 40 + NL.length * 30 + 70);
+  cv.height = H; const x = cv.getContext('2d');
+  try { await document.fonts.ready; } catch (e) {}
+  const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0b0f0d'); bg.addColorStop(1, '#14231b'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  const rr = (a, b, w, h, r) => { x.beginPath(); x.roundRect ? x.roundRect(a, b, w, h, r) : x.rect(a, b, w, h); };
+  const fit = (t, sz, wt, max) => { x.font = F(wt, sz); while (x.measureText(t).width > max && sz > 16) { sz -= 2; x.font = F(wt, sz); } return sz; };
+  const crest = N.g.crest_path ? await loadImg(pub('crests', N.g.crest_path)) : null, tx = crest ? 196 : 44;
+  if (crest) { x.save(); x.beginPath(); x.arc(104, 122, 66, 0, 7); x.fillStyle = '#fff'; x.fill(); x.clip(); const k = Math.min(106 / crest.width, 106 / crest.height); x.drawImage(crest, 104 - crest.width * k / 2, 122 - crest.height * k / 2, crest.width * k, crest.height * k); x.restore(); }
+  x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+  x.fillStyle = '#9fb0a8'; fit(N.g.name.toUpperCase(), 28, 700, W - tx - 40); x.fillText(N.g.name.toUpperCase(), tx, 74);
+  const tt = 'RANKING · ' + RSH_T[tab].toUpperCase(); x.fillStyle = '#fff'; fit(tt, 56, 900, W - tx - 40); x.fillText(tt, tx, 146);
+  x.fillStyle = GOLD; x.font = F(800, 34); x.fillText(perLab(key).toUpperCase(), tx, 198);
+  const sil = await loadImg(SIL), photos = {};
+  await Promise.all([...new Set(secs.flatMap(s => s.rows.map(r => r.id)))].map(async id => { photos[id] = (await loadImg(photoOf(id))) || sil; }));
+  let y = HH;
+  secs.forEach(sec => {
+    if (sec.t) { x.fillStyle = GOLD; x.font = F(900, 32); x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.fillText(sec.t.toUpperCase(), 40, y + 44); y += SH; } else y += 14;
+    const wt = sec.head.map(h => /^(%|SG|Média.*|Peladas)$/.test(h) ? 1.4 : 1), sw = wt.reduce((a, b) => a + b, 0), base = Math.min(130, Math.max(52, (W - 70 - 420) / sw)), CW = wt.map(w2 => w2 * base);
+    const cx0 = W - 40 - CW.reduce((a, b) => a + b, 0), ccx = k => cx0 + CW.slice(0, k).reduce((a, b) => a + b, 0) + CW[k] / 2;
+    x.fillStyle = 'rgba(255,255,255,.09)'; rr(30, y, W - 60, TH, 14); x.fill();
+    x.fillStyle = '#9fb0a8'; x.font = F(800, 22); x.textBaseline = 'middle'; x.textAlign = 'center'; x.fillText('#', 70, y + TH / 2);
+    x.textAlign = 'left'; x.fillText('JOGADOR', 170, y + TH / 2); x.textAlign = 'center'; sec.head.forEach((h, i) => x.fillText(h.toUpperCase(), ccx(i), y + TH / 2));
+    y += TH;
+    sec.rows.forEach((r, i) => { const cy = y + RH / 2;
+      if (i % 2) { x.fillStyle = 'rgba(255,255,255,.035)'; x.fillRect(30, y, W - 60, RH); }
+      const rk = i + 1, med = ['#f2cf63', '#d5dbe0', '#d39a63'][rk - 1];
+      if (med) { x.beginPath(); x.arc(70, cy, 22, 0, 7); x.fillStyle = med; x.fill(); x.fillStyle = '#111'; } else x.fillStyle = '#9fb0a8';
+      x.font = F(900, 24); x.textAlign = 'center'; x.fillText(String(rk), 70, cy + 1);
+      const im = photos[r.id]; x.save(); x.beginPath(); x.arc(132, cy, 29, 0, 7); x.fillStyle = '#fff'; x.fill(); x.beginPath(); x.arc(132, cy, 27, 0, 7); x.clip();
+      if (im) { const s2 = Math.min(im.width, im.height); x.drawImage(im, (im.width - s2) / 2, (im.height - s2) / 2, s2, s2, 105, cy - 27, 54, 54); } x.restore();
+      let nm = r.n; x.font = F(800, 30); x.textAlign = 'left'; x.fillStyle = '#fff'; while (x.measureText(nm).width > cx0 - 182 && nm.length > 3) nm = nm.slice(0, -2) + '…'; x.fillText(nm, 172, cy + 1);
+      x.textAlign = 'center'; r.c.forEach((c, k) => { x.fillStyle = k ? '#e8eeeb' : GOLD; x.font = F(k ? 700 : 900, k ? 27 : 31); x.fillText(String(c), ccx(k), cy + 1); });
+      y += RH; });
+    y += 22; });
+  // legenda
+  x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.fillStyle = '#7f8f88'; x.font = F(600, 22);
+  NL.forEach((t, k) => x.fillText(t, 40, y + 24 + k * 30));
+  x.textAlign = 'center'; x.fillStyle = '#5f6f68'; x.font = F(800, 22); x.fillText('Só mensalistas · amistosos não contam · DAZUM', W / 2, H - 26);
+  return await new Promise(res => cv.toBlob(res, 'image/png'));
+}
+function rshClose() { const S = N.rsh; if (S) Object.values(S.imgs).forEach(v => v && URL.revokeObjectURL(v.url)); N.rsh = null; }
+async function rshGen() {
+  const S = N.rsh; if (!S) return; const need = (S.tab === 'todos' ? rshTabs(S.key) : [S.tab]).filter(t => !(t in S.imgs)); draw();
+  for (const t of need) { let b = null; try { b = await drawRankImg(S.key, t); } catch (e) {} if (N.rsh !== S) return; S.imgs[t] = b ? {blob: b, url: URL.createObjectURL(b)} : false; draw(); }
+}
+function rshHtml() {
+  const S = N.rsh; if (!S) return ''; const tabs = rshTabs(S.key), list = S.tab === 'todos' ? tabs : [S.tab], ready = list.every(t => t in S.imgs), ims = list.filter(t => S.imgs[t]);
+  return `<div class="ov" style="z-index:40"><div class="box" style="max-width:460px;text-align:center;max-height:92vh;overflow:auto"><b>📤 Ranking de ${esc(perLab(S.key).toLowerCase())}</b>
+    <div class="chips" style="margin:8px 0;justify-content:center">${tabs.map(t => `<button class="chip ${S.tab === t ? 'on' : ''}" data-a="n:rsht" data-v="${t}">${RSH_T[t].split(' ·')[0]}</button>`).join('')}<button class="chip ${S.tab === 'todos' ? 'on' : ''}" data-a="n:rsht" data-v="todos">Todos</button></div>
+    ${ims.map(t => `<img src="${S.imgs[t].url}" alt="Ranking ${esc(RSH_T[t])}" style="width:100%;border-radius:12px;margin-bottom:8px">`).join('')}
+    ${!ready ? '<p style="margin:30px 0">Gerando…</p>' : ims.length ? '' : '<p class="mut" style="margin:30px 0">Nada para mostrar neste ranking no período.</p>'}
+    <div class="row" style="margin-top:6px"><button class="pri sp" data-a="n:rshsh" ${ready && ims.length ? '' : 'disabled'}>📤 Compartilhar${ims.length > 1 ? ` (${ims.length})` : ''}</button><button class="sp" data-a="n:rshdl" ${ready && ims.length ? '' : 'disabled'}>⬇️ Baixar</button></div>
+    <button style="width:100%;margin-top:8px" data-a="n:rshx">Fechar</button></div></div>`;
+}
 function selClose() { const S = N.selx; if (S) ['feed', 'story'].forEach(k => S[k] && URL.revokeObjectURL(S[k].url)); N.selx = null; }
 function selHtml() {
   const S = N.selx; if (!S) return ''; const im = S[S.fmt];
-  return `<div class="ov" style="z-index:40"><div class="box" style="max-width:440px;text-align:center"><b>📸 Seleção de ${esc(MESC(S.mk).toLowerCase())}</b>
+  return `<div class="ov" style="z-index:40"><div class="box" style="max-width:440px;text-align:center"><b>📸 Seleção de ${esc(perLab(S.mk).toLowerCase())}</b>
     <div class="row" style="margin:8px 0;justify-content:center"><button class="chip ${S.fmt === 'feed' ? 'on' : ''}" data-a="n:self" data-v="feed">Feed (4:5)</button><button class="chip ${S.fmt === 'story' ? 'on' : ''}" data-a="n:self" data-v="story">Story (9:16)</button></div>
-    ${im ? `<img src="${im.url}" alt="Seleção do mês" style="width:${S.fmt === 'story' ? '70%' : '100%'};border-radius:12px">` : '<p style="margin:40px 0">Gerando as imagens…</p>'}
+    ${im ? `<img src="${im.url}" alt="Seleção" style="width:${S.fmt === 'story' ? '70%' : '100%'};border-radius:12px">` : '<p style="margin:40px 0">Gerando as imagens…</p>'}
     <div class="row" style="margin-top:10px"><button class="pri sp" data-a="n:selsh" ${im ? '' : 'disabled'}>📤 Compartilhar</button><button class="sp" data-a="n:seldl" ${im ? '' : 'disabled'}>⬇️ Baixar</button></div>
     <button style="width:100%;margin-top:8px" data-a="n:selx">Fechar</button>
-    <small style="display:block;margin-top:8px;text-align:left">Goleiro líder e os ${Math.max(1, opts().linha || 6)} primeiros do ranking de linha do mês (pontos), nas posições em que mais jogaram. A nota no círculo dourado é a média dos colegas nas peladas do mês × 20 (com 5 avaliações ou mais). Só mensalistas, como no ranking.</small></div></div>`;
+    <small style="display:block;margin-top:8px;text-align:left">Goleiro líder e os ${Math.max(1, opts().linha || 6)} primeiros do ranking de linha ${S.mk.length === 4 ? 'do ano' : 'do mês'}, nas posições em que mais jogaram. A nota no círculo dourado é a média dos colegas × 20 (com 5 avaliações ou mais): ${S.mk.length === 4 ? 'nos últimos 12 meses' : 'nas peladas do mês'}. Só mensalistas, como no ranking.</small></div></div>`;
 }
 function estTab() { const me = N.mem.find(m => m.user_id === N.uid), h = (N.mid ? '' : (me ? `<button class="card gbtn" data-a="n:card" data-id="${me.id}"><span style="font-size:30px">🃏</span><span class="sp"><b>Minha carta</b><br><small>${esc(cardYear())} · toque para ver, compartilhar ou baixar. No ranking, toque num nome para ver a carta dele.</small></span><span class="mut">›</span></button>` + (relOn() ? `<button class="card gbtn" data-a="n:card" data-id="${me.id}" data-m="${N.g.rank_month}"><span style="font-size:30px">🏆</span><span class="sp"><b>Minha carta de ${esc(MESC(N.g.rank_month).toLowerCase())}</b><br><small>Números e nota do mês divulgado</small></span><span class="mut">›</span></button>` : '') : '') + myRatCard()) + estTab0(); return isAdm() && !N.mid ? h + absBoard() : h; }
 // Quadro de faltas e desistências depois do prazo (só administradores)
@@ -2464,8 +2551,8 @@ function estTab0() {
   let h = '';
   h += rankHead(adm, mos, nowK);
   if (PP.length) {
-    h += (relV ? `<h2>Ranking de ${esc(mlabel(rm))}</h2>` : `<div class="row" style="margin:6px 0"><button class="chip ${mode === 'mes' ? 'on' : ''}" data-a="n:rk" data-v="mes">Mensal</button><button class="chip ${mode === 'ano' ? 'on' : ''}" data-a="n:rk" data-v="ano">Geral (ano)</button><select class="sp" data-np="rkp" aria-label="Período">${(mode === 'mes' ? mos : yrs).map(k => `<option value="${k}" ${k === (mode === 'mes' ? rm : ry) ? 'selected' : ''}>${mode === 'mes' ? mlabel(k) : k}</option>`).join('')}</select></div>`) + (adm && mode === 'mes' ? `<button class="card gbtn" data-a="n:sel" data-m="${rm}"><span style="font-size:28px">📸</span><span class="sp"><b>Seleção de ${esc(mlabel(rm))}</b><br><small>Imagem com os melhores do mês para o Instagram (feed e story)</small></span><span class="mut">›</span></button>` : '') + `
-    <div class="chips" style="margin:6px 0">${tabs.map(([k, l]) => `<button class="chip ${rt === k ? 'on' : ''}" data-a="n:rt" data-v="${k}">${l}</button>`).join('')}</div>`;
+    h += (relV ? `<h2>Ranking de ${esc(mlabel(rm))}</h2>` : `<div class="row" style="margin:6px 0"><button class="chip ${mode === 'mes' ? 'on' : ''}" data-a="n:rk" data-v="mes">Mensal</button><button class="chip ${mode === 'ano' ? 'on' : ''}" data-a="n:rk" data-v="ano">Geral (ano)</button><select class="sp" data-np="rkp" aria-label="Período">${(mode === 'mes' ? mos : yrs).map(k => `<option value="${k}" ${k === (mode === 'mes' ? rm : ry) ? 'selected' : ''}>${mode === 'mes' ? mlabel(k) : k}</option>`).join('')}</select></div>`) + (adm ? `<button class="card gbtn" data-a="n:sel" data-m="${mode === 'mes' ? rm : ry}"><span style="font-size:28px">📸</span><span class="sp"><b>Seleção de ${esc(mode === 'mes' ? mlabel(rm) : ry)}</b><br><small>Imagem com os melhores ${mode === 'mes' ? 'do mês' : 'do ano'} para o Instagram (feed e story)</small></span><span class="mut">›</span></button>` : '') + `
+    <div class="chips" style="margin:6px 0">${tabs.map(([k, l]) => `<button class="chip ${rt === k ? 'on' : ''}" data-a="n:rt" data-v="${k}">${l}</button>`).join('')}</div>` + (open || adm ? `<button style="width:100%;margin:2px 0 6px" data-a="n:rsh" data-m="${mode === 'mes' ? rm : ry}" data-v="${rt}">📤 Compartilhar ranking (imagem)</button>` : '');
     if (rt === 'pts') {
       const apv = s => s.j ? Math.round(100 * s.pts / (3 * s.j)) + '%' : '–', gkH = ['P', 'J', 'V', 'E', 'D', '%', 'GS'].concat(hasA ? ['🧤'] : []);
       const lnH = ['P', 'J', 'V', 'E', 'D', 'GP', 'GC', 'SG', '%'].concat(hasG ? ['⚽'] : []).concat(hasA ? ['🅰️'] : []);
@@ -2576,6 +2663,7 @@ function goBack() {
   if (N.rsum) { N.rsum = null; return draw(); }
   if (N.card) { cardClose(); return draw(); }
   if (N.selx) { selClose(); return draw(); }
+  if (N.rsh) { rshClose(); return draw(); }
   if (N.rcm) { N.rcm = false; return draw(); }
   if (N.v === 'grupo' && N.ro && N.tab === 'pel') { N.ro = false; N.pid = curPelId(); run(loadPres); return; }
   if (N.v === 'live') { if (N.ee) { N.ee = null; return draw(); } if (N.lsw || N.ordv) { N.lsw = null; N.ordv = null; return draw(); } return leaveLive(); }
@@ -2635,7 +2723,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '1.21.0',
+  ver: '1.22.0',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,
