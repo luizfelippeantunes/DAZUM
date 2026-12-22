@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = app na nuvem até a 1.24.1, 2 = relançamento como DAZUM APP, com a identidade nova), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 2.0.0 (22/12/2026)**
+**Versão atual: 2.1.0 (22/12/2026)**
 
 ---
 
@@ -12,8 +12,9 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 
 ### Visual e navegação
 - Identidade DAZUM APP: hexágono laranja e chumbo, cores azul noite, laranja e branco, fontes Space Grotesk e Inter. Slogan no app: "Dá um banho na organização da pelada."
-- Dentro do grupo: no topo, ☰ (menu com todas as seções, trocar de grupo, convites, ajustes, perfil e sair), o logo e 🔔 (o que está pendente no grupo); embaixo, a barra com as seções principais, ao alcance do polegar: Pelada, Sorteio, Churrasco, Ranking e Financeiro (quando o grupo não usa churrasco ou financeiro, entra Jogadores; para o administrador de grupo sem os dois, também Ajustes).
+- Dentro do grupo: no topo, ☰ (menu com todas as seções, trocar de grupo, convites, ajustes, perfil e sair), o logo e 🔔 (central de avisos); embaixo, a barra com as seções principais, ao alcance do polegar: Pelada, Sorteio, Churrasco, Ranking e Financeiro (quando o grupo não usa churrasco ou financeiro, entra Jogadores; para o administrador de grupo sem os dois, também Ajustes).
 - Botões por cor: verde salva ou confirma, laranja é a ação principal da tela, vermelho exclui ou cancela. Botões que pedem confirmação começam com contorno e, no segundo toque, ficam com a cor cheia.
+- Central de avisos 🔔: todos os avisos que a pessoa recebe ficam guardados no app por 60 dias, mesmo para quem não ativou as notificações no celular. Contador de não lidos no sino; tocar num aviso marca como lido e abre a tela certa (inclusive de outro grupo); botões para ler todos, excluir um aviso ou excluir os lidos. Em cima, "Pendente agora" mostra o que precisa de ação (pedidos, pagamentos para confirmar, avaliações, pelada sem resposta).
 - Explicações longas ficam recolhidas no botão "ⓘ Ajuda" (no computador, basta passar o mouse).
 
 ### Conta e perfil
@@ -119,6 +120,17 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 2.1.0 · 22/12/2026
+**Novidades**
+- Central de avisos 🔔 de verdade: cada aviso enviado pelo app fica guardado por 60 dias, com o contador de não lidos no sino. Tocar no aviso marca como lido e leva para a tela certa (ex.: "Times publicados" abre o Sorteio; aviso de outro grupo troca de grupo). Dá para ler todos, excluir um aviso (lixeira) ou excluir os lidos. Chega para todos, mesmo para quem não ativou as notificações no celular; a escolha de tipos no Perfil continua valendo só para o celular.
+- O sino se atualiza sozinho quando chega um aviso novo.
+
+**Melhorias**
+- "Pendente agora", no topo da central, mostra só o que pede ação: pedidos para entrar, pagamentos para confirmar, avaliações abertas e pelada com lista aberta sem a sua resposta.
+
+**Mudanças**
+- Precisa rodar o dazum-2.1.0.sql no Supabase. Os avisos começam a ser guardados a partir daí (os anteriores não aparecem).
 
 ### 2.0.0 · 22/12/2026
 Relançamento como DAZUM APP: identidade visual e navegação novas. A versão 2 começa aqui (a 1.x foi o app na nuvem até a 1.24.1).

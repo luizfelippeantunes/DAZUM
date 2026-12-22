@@ -148,10 +148,25 @@ async function afterLogin(user) {
   N.gate = done ? null : 'cadastro';
   if (!done) N.f = {full_name: N.me ? N.me.full_name : '', nickname: N.me ? N.me.nickname : '', position: (N.me && N.me.position) || 'MEI', whatsapp: N.wa, birth: N.birth, terms: false};
   await loadGroups();
+  loadNtf(); ntfSub();
   const code = localStorage.getItem('dazum-convite');
   if (code && done) await openInvite(code);
   else if (done && N.openG && N.groups.some(x => x.group_id === N.openG && x.status === 'ativo')) { const g0 = N.openG; N.openG = null; setTimeout(() => act('open', {dataset: {id: g0}}), 0); }
 }
+// 2.1.0: central de avisos (tabela notifications)
+async function loadNtf() {
+  try { const r = await N.sb.from('notifications').select('id,group_id,title,body,kind,created_at,read_at').order('created_at', {ascending: false}).limit(100);
+    if (!r.error) { N.ntf = r.data || []; if (N.v === 'grupo' && !N.busy) draw(); } } catch (e) {}
+}
+function ntfSub() {
+  if (N.ntfCh || !N.sb.channel || !N.uid) return;
+  try { N.ntfCh = N.sb.channel('ntf-' + N.uid).on('postgres_changes', {event: 'INSERT', schema: 'public', table: 'notifications', filter: 'user_id=eq.' + N.uid}, ev => {
+      if (!ev.new || (N.ntf || []).some(x => x.id === ev.new.id)) return; N.ntf = [ev.new].concat(N.ntf || []).slice(0, 100); if (N.v === 'grupo' && !N.busy) draw(); }).subscribe(); } catch (e) {}
+}
+const NTF_TAB = {pedido: 'jog', aviso: 'pel', avaliacao_adm: 'pel', churrasco: 'bbq', churrasco_pag: 'bbq', pag_informado: 'fin', pag_resultado: 'fin', cobranca: 'fin', entrada: 'pel', vaga: 'pel', cancelada: 'pel', times: 'sor', aniversario: 'jog', lista: 'pel', avaliacao: 'pel', ranking: 'est'};
+const NTF_ICO = {pedido: 'jog', aviso: 'pel', avaliacao_adm: 'pel', churrasco: 'bbq', churrasco_pag: 'bbq', pag_informado: 'fin', pag_resultado: 'fin', cobranca: 'fin', entrada: 'jog', vaga: 'pel', cancelada: 'pel', times: 'sor', aniversario: 'jog', lista: 'pel', avaliacao: 'est', ranking: 'est'};
+const ntfUnread = () => (N.ntf || []).filter(x => !x.read_at).length;
+const ago = ts => { const m = Math.round((Date.now() - new Date(ts).getTime()) / 60000); if (m < 1) return 'agora'; if (m < 60) return 'há ' + m + ' min'; const h = Math.round(m / 60); if (h < 24) return 'há ' + h + ' h'; if (h < 48) return 'ontem'; return dmy(ts); };
 async function loadGroups() {
   const r = await N.sb.from('group_members').select('*,groups(name,crest_path,field_type)').eq('user_id', N.uid);
   if (r.error) throw r.error;
@@ -592,7 +607,7 @@ function pelTab0() {
 }
 
 /* ===== navegação (1.25.0) (topo ☰ · logo · 🔔, barra de baixo, menu e central de avisos) ===== */
-const NICO = {"pel": "<rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"3\"/><path d=\"M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4\"/>", "sor": "<path d=\"M4 7h3c4 0 6 10 10 10h3M4 17h3c1.6 0 2.8-1.6 3.9-3.6M14 9.6C15 8 16.1 7 17 7h3M18 4l3 3-3 3M18 14l3 3-3 3\"/>", "bbq": "<path d=\"M12 3c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-2 1-3 2-4 0 1.5 1 2.5 2 2.5 0-2.5-1-4 0-7z\"/><path d=\"M5 20h14\"/>", "est": "<path d=\"M5 20V12M12 20V5M19 20v-5\"/>", "fin": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"13\" rx=\"3\"/><path d=\"M3 10h18M16 15h2\"/>", "jog": "<circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5\"/><circle cx=\"17\" cy=\"9\" r=\"2.4\"/><path d=\"M16 14c2.4 0 4 1.5 4.6 4\"/>", "cfg": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1\"/>", "conv": "<path d=\"M10 14l4-4M8.5 11.5l-2 2a3 3 0 0 0 4.2 4.2l2-2M15.5 12.5l2-2a3 3 0 0 0-4.2-4.2l-2 2\"/>", "menu": "<path d=\"M4 7h16M4 12h16M4 17h10\"/>", "sino": "<path d=\"M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z\"/><path d=\"M10 20.5a2 2 0 0 0 4 0\"/>", "perfil": "<circle cx=\"12\" cy=\"8.5\" r=\"3.5\"/><path d=\"M5 20c1-3.5 3.8-5.5 7-5.5s6 2 7 5.5\"/>", "trocar": "<path d=\"M4 8h13l-3-3M20 16H7l3 3\"/>", "sair": "<path d=\"M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10\"/>", "voltar": "<path d=\"M15 5l-7 7 7 7\"/>", "oficial": "<path d=\"M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5\"/>"};
+const NICO = {"lixo": "<path d=\"M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13\"/>", "pel": "<rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"3\"/><path d=\"M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4\"/>", "sor": "<path d=\"M4 7h3c4 0 6 10 10 10h3M4 17h3c1.6 0 2.8-1.6 3.9-3.6M14 9.6C15 8 16.1 7 17 7h3M18 4l3 3-3 3M18 14l3 3-3 3\"/>", "bbq": "<path d=\"M12 3c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-2 1-3 2-4 0 1.5 1 2.5 2 2.5 0-2.5-1-4 0-7z\"/><path d=\"M5 20h14\"/>", "est": "<path d=\"M5 20V12M12 20V5M19 20v-5\"/>", "fin": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"13\" rx=\"3\"/><path d=\"M3 10h18M16 15h2\"/>", "jog": "<circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5\"/><circle cx=\"17\" cy=\"9\" r=\"2.4\"/><path d=\"M16 14c2.4 0 4 1.5 4.6 4\"/>", "cfg": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1\"/>", "conv": "<path d=\"M10 14l4-4M8.5 11.5l-2 2a3 3 0 0 0 4.2 4.2l2-2M15.5 12.5l2-2a3 3 0 0 0-4.2-4.2l-2 2\"/>", "menu": "<path d=\"M4 7h16M4 12h16M4 17h10\"/>", "sino": "<path d=\"M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z\"/><path d=\"M10 20.5a2 2 0 0 0 4 0\"/>", "perfil": "<circle cx=\"12\" cy=\"8.5\" r=\"3.5\"/><path d=\"M5 20c1-3.5 3.8-5.5 7-5.5s6 2 7 5.5\"/>", "trocar": "<path d=\"M4 8h13l-3-3M20 16H7l3 3\"/>", "sair": "<path d=\"M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10\"/>", "voltar": "<path d=\"M15 5l-7 7 7 7\"/>", "oficial": "<path d=\"M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5\"/>"};
 const ico = (k, sz, w) => `<svg width="${sz || 24}" height="${sz || 24}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 1.8}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NICO[k]}</svg>`;
 const TABL = {pel: 'Pelada', sor: 'Sorteio', bbq: 'Churrasco', est: 'Ranking', fin: 'Financeiro', jog: 'Jogadores', conv: 'Convites', cfg: 'Ajustes'};
 function navTabs() {
@@ -613,16 +628,19 @@ function avisosList() {
   if (c.fin) L.push(['fin', 'fin', 'Pagamentos para confirmar', c.fin === 1 ? '1 pagamento informado aguarda confirmação.' : c.fin + ' pagamentos informados aguardam confirmação.']);
   if (c.bbq) L.push(['bbq', 'bbq', 'Churrasco: pagamento informado', c.bbq === 1 ? '1 pagamento para você confirmar.' : c.bbq + ' pagamentos para você confirmar.']);
   if (ro) L.push(['pel', 'est', 'Avaliações abertas', 'Pelada de ' + whenLong(ro.starts_at) + '. Avalie quem jogou com você.']);
-  if (op) { const me = (N.mem.find(m => m.user_id === N.uid) || {}).id, r = N.pres.find(x => x.member_id === me);
-    L.push(['pel', 'pel', 'Próxima pelada', whenLong(op.starts_at) + (r ? (r.status === 'confirmado' ? ' · você está DENTRO.' : r.status === 'espera' ? ' · você está na lista de espera.' : ' · você avisou que não vai.') : ' · você ainda não respondeu.')]); }
-  if (op && op.teams && op.teams_published) L.push(['sor', 'sor', 'Times publicados', 'Os times da pelada já estão no Sorteio.']);
+  if (op && Date.now() >= new Date(op.opens_at).getTime() && Date.now() < new Date(op.closes_at).getTime()) { const me = (N.mem.find(m => m.user_id === N.uid) || {}).id, r = N.pres.find(x => x.member_id === me);
+    if (me && !r) L.push(['pel', 'pel', 'Você ainda não respondeu', 'Pelada de ' + whenLong(op.starts_at) + '. Confirme se vai jogar.']); }
   return L;
 }
 function avisosHtml() {
-  const L = avisosList();
-  return `<div class="ov" role="dialog" aria-modal="true" aria-label="Avisos"><div class="box"><div class="row" style="flex-wrap:nowrap"><button class="ghost" data-a="n:avx" aria-label="Fechar">${ico('voltar')}</button><h2 class="sp" style="margin:0;text-align:center">Avisos</h2><span style="width:48px"></span></div>
-    ${L.length ? L.map(([tab, k, t, b]) => `<button class="avl" data-a="n:avgo" data-v="${tab}"><span class="ai">${ico(k, 20)}</span><span class="sp"><b>${esc(t)}</b><br><small>${esc(b)}</small></span></button>`).join('') : '<p class="mut" style="text-align:center;margin:24px 0">Nada pendente por aqui. ✨</p>'}
-    <div class="note" style="margin-top:14px"><small>O 🔔 mostra o que está pendente no grupo agora. Em breve, também o histórico das notificações recebidas.</small></div></div></div>`;
+  const P = avisosList(), L = N.ntf || [], un = ntfUnread(), gname = id => { const g = N.groups.find(x => x.group_id === id); return g ? g.groups.name : ''; };
+  const row = x => { const k = NTF_ICO[x.kind] || 'sino', other = x.group_id && x.group_id !== N.gid;
+    return `<div class="avl ${x.read_at ? 'lida' : ''}"><button class="avgo" data-a="n:ntgo" data-id="${x.id}"><span class="ai">${ico(k, 20)}</span><span class="sp"><b>${esc(x.title.replace(/^[^\p{L}\p{N}]+/u, ''))}</b>${x.body ? `<small>${esc(x.body)}</small>` : ''}<small class="avt">${esc(ago(x.created_at))}${other ? ' · ' + esc(gname(x.group_id)) : ''}</small></span>${x.read_at ? '' : '<span class="avdot" aria-label="não lido"></span>'}</button><button class="ghost avx" data-a="n:ntdel" data-id="${x.id}" aria-label="Excluir aviso">${ico('lixo', 18)}</button></div>`; };
+  return `<div class="ov" role="dialog" aria-modal="true" aria-label="Avisos"><div class="box"><div class="row" style="flex-wrap:nowrap;align-items:center"><button class="ghost" data-a="n:avx" aria-label="Fechar">${ico('voltar')}</button><h2 class="sp" style="margin:0;text-align:center">Avisos</h2>${un ? `<button class="ghost" style="font-size:13px;min-height:36px" data-a="n:ntall">Ler todos</button>` : '<span style="width:48px"></span>'}</div>
+    ${P.length ? `<h3 style="margin:14px 0 4px;font-size:14px;color:var(--mut)">Pendente agora</h3>${P.map(([tab, k, t, b]) => `<div class="avl"><button class="avgo" data-a="n:avgo" data-v="${tab}"><span class="ai">${ico(k, 20)}</span><span class="sp"><b>${esc(t)}</b><small>${esc(b)}</small></span></button></div>`).join('')}` : ''}
+    <h3 style="margin:14px 0 4px;font-size:14px;color:var(--mut)">Recebidos${un ? ' · ' + un + (un > 1 ? ' não lidos' : ' não lido') : ''}</h3>
+    ${L.length ? L.map(row).join('') + (L.some(x => x.read_at) ? `<button class="dng ${N.ntcf ? 'on' : ''}" style="width:100%;margin-top:12px" data-a="n:ntclr">${N.ntcf ? 'Confirmar: excluir os lidos' : 'Excluir os lidos'}</button>` : '') : '<p class="mut" style="text-align:center;margin:18px 0">Nenhum aviso por enquanto. ✨</p>'}
+    <small style="display:block;margin-top:10px;text-align:center">Os avisos ficam guardados por 60 dias.</small></div></div>`;
 }
 function menuHtml(t) {
   const {all} = navTabs(), c = navCnt(), g = N.g, me = N.groups.find(x => x.group_id === N.gid);
@@ -639,7 +657,7 @@ function menuHtml(t) {
 function grupoView() {
   const g = N.g, adm = isAdm(), sp0 = g && N.pel && openPel();
   if (!g) return head('Carregando…', 'home') + '<main><p class="mut">Carregando o grupo…</p></main>';
-  const {bar, all} = navTabs(), c = navCnt(), t = all.includes(N.tab) ? N.tab : 'pel', bell = Object.values(c).reduce((a, b) => a + b, 0);
+  const {bar, all} = navTabs(), c = navCnt(), t = all.includes(N.tab) ? N.tab : 'pel', bell = ntfUnread();
   const sorOk = sp0 && (adm || (sp0.teams && sp0.teams_published));
   const sorWait = `<div class="card" style="text-align:center;padding:28px 16px">${ico('sor', 40, 1.6)}<h2 style="margin:10px 0 4px">Times ainda não publicados</h2><small>${sp0 ? 'Quando o administrador publicar os times da pelada, eles aparecem aqui e você recebe um aviso.' : 'Não há pelada em andamento agora.'}</small></div>`;
   const body = t === 'conv' ? convTab() : t === 'cfg' ? cfgTab() : t === 'bbq' ? bbqTab() : t === 'fin' ? finTab() : t === 'jog' ? jogTab() : t === 'est' ? estTab() : t === 'sor' ? (sorOk ? sorTab() : sorWait) : pelTab();
@@ -977,7 +995,17 @@ async function act(a, el) {
     case 'open': N.ro = false; N.hy = ''; N.hm = ''; N.gid = d.id; N.v = 'grupo'; N.tab = 'pel'; N.g = null; N.fin = null; N.fx = null; N.fcf = null; N.fe = {}; N.fdcf = false; N.dk = {}; N.fmes = undefined; N.pmf = ''; N.pam = false; N.plim = 5; N.ed = null; N.pid = null; N.pform = null; N.pa = null; N.mid = null; N.sel = null; N.nt = null; N.parts = []; N.evs = {}; draw(); return run(async () => { await loadGroup(); setCfg(); subscribe(); });
     case 'menu': N.menu = true; N.avs = false; return draw();
     case 'menux': N.menu = false; return draw();
-    case 'avisos': N.avs = true; N.menu = false; return draw();
+    case 'avisos': N.avs = true; N.menu = false; N.ntcf = false; draw(); return loadNtf();
+    case 'ntgo': { const x = (N.ntf || []).find(y => y.id === d.id); if (!x) return; N.avs = false;
+      if (!x.read_at) { x.read_at = new Date().toISOString(); N.sb.from('notifications').update({read_at: x.read_at}).eq('id', x.id).then(() => {}, () => {}); }
+      const tab = NTF_TAB[x.kind] || 'pel';
+      if (x.group_id && x.group_id !== N.gid && N.groups.some(g => g.group_id === x.group_id && g.status === 'ativo')) { await act('open', {dataset: {id: x.group_id}}); }
+      return act('tab', {dataset: {v: tab}}); }
+    case 'ntdel': { const id = d.id; N.ntf = (N.ntf || []).filter(y => y.id !== id); draw(); const r = await N.sb.from('notifications').delete().eq('id', id); if (r.error) { toast('Não foi possível excluir agora'); loadNtf(); } return; }
+    case 'ntall': { const now = new Date().toISOString(), ids = (N.ntf || []).filter(y => !y.read_at).map(y => y.id); (N.ntf || []).forEach(y => { if (!y.read_at) y.read_at = now; }); draw();
+      if (ids.length) { const r = await N.sb.from('notifications').update({read_at: now}).in('id', ids); if (r.error) { toast('Não foi possível marcar agora'); loadNtf(); } } return; }
+    case 'ntclr': { if (!N.ntcf) { N.ntcf = true; return draw(); } N.ntcf = false; const ids = (N.ntf || []).filter(y => y.read_at).map(y => y.id); N.ntf = (N.ntf || []).filter(y => !y.read_at); draw();
+      if (ids.length) { const r = await N.sb.from('notifications').delete().in('id', ids); if (r.error) { toast('Não foi possível excluir agora'); loadNtf(); } } return; }
     case 'avx': N.avs = false; return draw();
     case 'avgo': N.avs = false; return act('tab', {dataset: {v: d.v}});
     case 'navgo': N.menu = false; return act('tab', {dataset: {v: d.v}});
@@ -3080,7 +3108,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '2.0.0',
+  ver: '2.1.0',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,
