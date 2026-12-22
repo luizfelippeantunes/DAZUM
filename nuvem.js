@@ -175,7 +175,7 @@ async function loadGroups() {
   const gids = N.groups.filter(x => x.status === 'ativo').map(x => x.group_id);
   if (gids.length) { try { const lv = await N.sb.from('partidas').select('group_id').eq('status', 'andamento').in('group_id', gids); (lv.data || []).forEach(x => N.liveG[x.group_id] = 1); } catch (e) {} }
   if (N.groups.some(x => (x.role === 'admin' || isTreas(x)) && x.status === 'ativo')) {
-    try { const q = await N.sb.rpc('my_pending'); (q.data || []).forEach(x => N.pendG[x.group_id] = (x.pending || 0) + (x.notices || 0) + (x.payments || 0)); } catch (e) {}
+    try { const q = await N.sb.rpc('my_pending'); (q.data || []).forEach(x => N.pendG[x.group_id] = (x.pending || 0) + (x.notices || 0) + (x.payments || 0) + (x.bbq || 0)); } catch (e) {}
   }
   flush();
 }
@@ -205,6 +205,7 @@ async function loadGroup() {
   await loadPeladas();
   await loadPartidas();
   await loadFin();
+  if (N.g && N.g.bbq_on) { try { await loadBbq(); } catch (e) { /* banco sem churrasco */ } }
 }
 async function loadBdays() {
   N.bd = {};
@@ -307,14 +308,14 @@ function subscribe() {
       N.rtF = setTimeout(async () => { if (N.v !== 'grupo' || N.busy || !finOn()) return; try { await loadFin(); draw(); } catch (e) {} }, 600);
     });
   // 1.23.1: lista de churrasco atualizada sozinha (só recarrega com a aba Churrasco aberta)
-  const bqRt = () => { clearTimeout(N.rtB); N.rtB = setTimeout(async () => { if (N.v !== 'grupo' || N.tab !== 'bbq' || N.busy || N.bqed) return; try { await loadBbq(); draw(); } catch (e) {} }, 500); };
+  const bqRt = () => { clearTimeout(N.rtB); N.rtB = setTimeout(async () => { if (N.v !== 'grupo' || !(N.g && N.g.bbq_on) || N.busy || N.bqed) return; try { await loadBbq(); draw(); } catch (e) {} }, 500); };
   N.rt.on('postgres_changes', {event: '*', schema: 'public', table: 'bbq_entries', filter: 'group_id=eq.' + N.gid}, bqRt)
     .on('postgres_changes', {event: '*', schema: 'public', table: 'bbq_lists', filter: 'group_id=eq.' + N.gid}, bqRt).subscribe();
   subscribe2();
 }
 function unsubscribe() { if (N.rt) { try { N.sb.removeChannel(N.rt); } catch (e) {} N.rt = null; } unsubscribe2(); }
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && N.v === 'grupo' && N.gid && !N.busy) run(async () => { await loadPeladas(); if (N.tab === 'bbq') await loadBbq(); });
+  if (document.visibilityState === 'visible' && N.v === 'grupo' && N.gid && !N.busy) run(async () => { await loadPeladas(); if (N.g && N.g.bbq_on) await loadBbq(); });
 });
 async function openInvite(code) {
   const r = await N.sb.rpc('invite_info', {p_code: code});
@@ -449,6 +450,10 @@ function cfgTab() {
   <small>Exemplos: abre domingo 18:00 e o prazo é quarta 23:59 (meia-noite do dia anterior) ou quinta 12:00 (meio-dia do dia do jogo).</small>
   <div class="row" style="margin-top:4px"><div class="sp"><label for="ag-ll">Vagas de linha</label><input type="text" id="ag-ll" inputmode="numeric" placeholder="sem limite" value="${esc(f.ll == null ? '' : f.ll)}" data-nd="ll"></div><div class="sp"><label for="ag-gl">Vagas de goleiro</label><input type="text" id="ag-gl" inputmode="numeric" placeholder="sem limite" value="${esc(f.gl == null ? '' : f.gl)}" data-nd="gl"></div></div>
   <small>Mensalistas entram direto enquanto houver vaga; com a lista cheia, vão para a espera na frente dos avulsos e sobem sozinhos quando alguém desiste. Avulsos sempre vão para a espera e são liberados por um administrador.</small>
+  <label for="ag-ln">Local do jogo</label><input type="text" id="ag-ln" maxlength="80" placeholder="Nome do campo (ex.: Arena Society)" value="${esc(f.ln || '')}" data-nd="ln">
+  <div class="row" style="margin-top:6px"><div class="sp"><input type="text" id="ag-lo" maxlength="60" placeholder="Observação (ex.: Campo 3)" aria-label="Observação do local" value="${esc(f.lo || '')}" data-nd="lo"></div></div>
+  <input type="text" id="ag-lu" style="margin-top:6px" maxlength="500" inputmode="url" placeholder="Link do Google Maps (Compartilhar → Copiar link)" aria-label="Link do Google Maps" value="${esc(f.lu || '')}" data-nd="lu">
+  <small>O local vale para todas as peladas; dá para trocar numa pelada específica ao criar ou editar. No app, o nome do campo vira o link do mapa.</small>
   <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:14px"><input type="checkbox" ${f.auto ? 'checked' : ''} data-nd="auto"><span><b>Criar a pelada da semana automaticamente</b></span></label>
   ${saveBtn('agenda', 'Salvar agenda', 'agsave')}</div>
   <h2>Partida e sorteio</h2><div class="card">
@@ -475,6 +480,9 @@ function pelForm() {
   const dt = (k, l) => `<div class="sp"><label for="pf-${k}d">${l}</label><div class="row" style="flex-wrap:nowrap"><input type="date" id="pf-${k}d" value="${esc(f[k + 'd'] || '')}" data-nd="pf.${k}d"><input type="time" id="pf-${k}t" value="${esc(f[k + 't'] || '')}" data-nd="pf.${k}t" style="width:118px;flex:none"></div></div>`;
   return `<div class="card"><h3 style="margin-top:0">${edit ? 'Editar esta pelada' : 'Nova pelada'}</h3>
   ${dt('s', 'Dia e hora do jogo')}${dt('o', 'Abertura da lista')}${dt('c', 'Prazo para confirmar')}
+  <label for="pf-ln">Local do jogo</label><input type="text" id="pf-ln" maxlength="80" placeholder="Nome do campo (ex.: Arena Society)" value="${esc(f.ln || '')}" data-nd="pf.ln">
+  <div class="row" style="margin-top:6px"><div class="sp"><input type="text" id="pf-lo" maxlength="60" placeholder="Observação (ex.: Campo 3)" aria-label="Observação do local" value="${esc(f.lo || '')}" data-nd="pf.lo"></div></div>
+  <input type="text" id="pf-lu" style="margin-top:6px" maxlength="500" inputmode="url" placeholder="Link do Google Maps (Compartilhar → Copiar link)" aria-label="Link do Google Maps" value="${esc(f.lu || '')}" data-nd="pf.lu">
   <div class="row" style="margin-top:4px"><div class="sp"><label for="pf-ll">Vagas de linha</label><input type="text" id="pf-ll" inputmode="numeric" placeholder="sem limite" value="${esc(f.ll == null ? '' : f.ll)}" data-nd="pf.ll"></div><div class="sp"><label for="pf-gl">Vagas de goleiro</label><input type="text" id="pf-gl" inputmode="numeric" placeholder="sem limite" value="${esc(f.gl == null ? '' : f.gl)}" data-nd="pf.gl"></div></div>
   <div class="row" style="margin-top:12px"><button class="pri sp" data-a="n:psave">${edit ? 'Salvar alterações' : 'Criar pelada'}</button><button class="sp" data-a="n:pformx">Cancelar</button></div>
   ${edit && (N.pel.find(x => x.id === N.pid) || {}).status === 'encerrada' ? `<button style="width:100%;margin-top:8px" data-a="n:preopen">↺ Reabrir esta pelada</button><small>Só dá para reabrir se não houver outra pelada em andamento.</small>` : ''}
@@ -537,7 +545,7 @@ function pelTab0() {
   if (p.status === 'cancelada') return h + `<div class="card" style="border-left:6px solid var(--b)"><div class="big2">${esc(whenLong(p.starts_at))}</div><div class="phase">❌ Pelada cancelada${p.cancel_reason ? ' · ' + esc(p.cancel_reason) : ''}</div>${isAdm() ? `<small style="display:block;margin-top:6px">Cancelou sem querer? Reative a pelada. Ou exclua, para poder criar outra no mesmo dia e horário.</small><div class="row" style="margin-top:8px"><button class="sp" data-a="n:preact">↺ Reativar esta pelada</button><button class="sp dng ${N.pdcf ? 'on' : ''}" data-a="n:pdel">${N.pdcf ? 'Toque de novo para excluir' : 'Excluir esta pelada'}</button></div>` : ''}</div>`;
   const st = new Date(p.starts_at).getTime(), op = new Date(p.opens_at).getTime(), cl = new Date(p.closes_at).getTime();
   const played = N.parts.filter(x => x.pelada_id === p.id && x.status === 'encerrada');
-  if (p.status === 'encerrada') return h + `<div class="card pcard"><div class="big2">${esc(whenLong(p.starts_at))}</div><small>${esc(N.g.field_type)}</small><div class="phase">✅ Pelada encerrada${p.auto_closed ? ' <small>(automaticamente)</small>' : ''}</div>
+  if (p.status === 'encerrada') return h + `<div class="card pcard"><div class="big2">${esc(whenLong(p.starts_at))}</div><small>${esc(N.g.field_type)}</small>${locHtml(p)}<div class="phase">✅ Pelada encerrada${p.auto_closed ? ' <small>(automaticamente)</small>' : ''}</div>
     ${played.length ? played.sort((a, b) => new Date(a.started_at) - new Date(b.started_at)).map(x => { const [a, b] = score(N.evs[x.id]); return `<button class="card pmatch" data-a="n:pmdet" data-id="${x.id}"><span class="sp"><span style="color:${x.color_a}">●</span> ${esc(x.name_a)} <b>${a} × ${b}</b> ${esc(x.name_b)} <span style="color:${x.color_b}">●</span></span>${x.counts ? '' : bd('amistoso')}<span aria-hidden="true">›</span></button>`; }).join('') : '<small>Nenhuma partida registrada.</small>'}
     ${played.length ? `<small style="display:block;margin-top:8px">Toque numa partida para ver os lances${adm ? ' e editar' : ''}.</small>` : ''}${rodBtns(p.id)}</div>` + rateCard(p);
   const phase = now < op ? `🔒 A lista abre ${whenShort(p.opens_at)} (em ${until(p.opens_at)})` : now <= cl ? `✅ Lista aberta · confirmações até ${whenShort(p.closes_at)}` : now < st ? `⏰ Prazo de confirmação encerrado` : played.length ? `🏁 Pelada realizada · ${played.length} ${played.length > 1 ? 'partidas' : 'partida'}` : `⚽ Hora do jogo`;
@@ -550,7 +558,7 @@ function pelTab0() {
   const semResp = N.mem.filter(m => m.status === 'ativo' && invited(m) && !answered.has(m.id)).sort((a, b) => (b.mensalista - a.mensalista) || a.display_name.localeCompare(b.display_name, 'pt-BR'));
   const lim = (n, l) => l == null ? `${n}` : `${n}/${l}`;
 
-  h += `<div class="card pcard"><div class="big2">${esc(whenLong(p.starts_at))}</div><small>${esc(N.g.field_type)}</small><div class="phase">${phase}</div>
+  h += `<div class="card pcard"><div class="big2">${esc(whenLong(p.starts_at))}</div><small>${esc(N.g.field_type)}</small>${locHtml(p)}<div class="phase">${phase}</div>
   <div class="vagas">${bd('Linha ' + lim(confL.length, p.line_limit))}${bd('Goleiros ' + lim(confG.length, p.gk_limit))}${esp.length ? bd('Espera ' + esp.length, 'st-late') : ''}</div>`;
 
   const me = N.mem.find(m => m.user_id === N.uid && (m.status === 'ativo' || m.mensalista));
@@ -607,7 +615,7 @@ function pelTab0() {
 }
 
 /* ===== navegação (1.25.0) (topo ☰ · logo · 🔔, barra de baixo, menu e central de avisos) ===== */
-const NICO = {"lixo": "<path d=\"M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13\"/>", "pel": "<rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"3\"/><path d=\"M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4\"/>", "sor": "<path d=\"M4 7h3c4 0 6 10 10 10h3M4 17h3c1.6 0 2.8-1.6 3.9-3.6M14 9.6C15 8 16.1 7 17 7h3M18 4l3 3-3 3M18 14l3 3-3 3\"/>", "bbq": "<path d=\"M12 3c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-2 1-3 2-4 0 1.5 1 2.5 2 2.5 0-2.5-1-4 0-7z\"/><path d=\"M5 20h14\"/>", "est": "<path d=\"M5 20V12M12 20V5M19 20v-5\"/>", "fin": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"13\" rx=\"3\"/><path d=\"M3 10h18M16 15h2\"/>", "jog": "<circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5\"/><circle cx=\"17\" cy=\"9\" r=\"2.4\"/><path d=\"M16 14c2.4 0 4 1.5 4.6 4\"/>", "cfg": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1\"/>", "conv": "<path d=\"M10 14l4-4M8.5 11.5l-2 2a3 3 0 0 0 4.2 4.2l2-2M15.5 12.5l2-2a3 3 0 0 0-4.2-4.2l-2 2\"/>", "menu": "<path d=\"M4 7h16M4 12h16M4 17h10\"/>", "sino": "<path d=\"M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z\"/><path d=\"M10 20.5a2 2 0 0 0 4 0\"/>", "perfil": "<circle cx=\"12\" cy=\"8.5\" r=\"3.5\"/><path d=\"M5 20c1-3.5 3.8-5.5 7-5.5s6 2 7 5.5\"/>", "trocar": "<path d=\"M4 8h13l-3-3M20 16H7l3 3\"/>", "sair": "<path d=\"M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10\"/>", "voltar": "<path d=\"M15 5l-7 7 7 7\"/>", "oficial": "<path d=\"M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5\"/>"};
+const NICO = {"pin": "<path d=\"M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z\"/><circle cx=\"12\" cy=\"11\" r=\"2\"/>", "lixo": "<path d=\"M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13\"/>", "pel": "<rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"3\"/><path d=\"M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4\"/>", "sor": "<path d=\"M4 7h3c4 0 6 10 10 10h3M4 17h3c1.6 0 2.8-1.6 3.9-3.6M14 9.6C15 8 16.1 7 17 7h3M18 4l3 3-3 3M18 14l3 3-3 3\"/>", "bbq": "<path d=\"M12 3c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-2 1-3 2-4 0 1.5 1 2.5 2 2.5 0-2.5-1-4 0-7z\"/><path d=\"M5 20h14\"/>", "est": "<path d=\"M5 20V12M12 20V5M19 20v-5\"/>", "fin": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"13\" rx=\"3\"/><path d=\"M3 10h18M16 15h2\"/>", "jog": "<circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5\"/><circle cx=\"17\" cy=\"9\" r=\"2.4\"/><path d=\"M16 14c2.4 0 4 1.5 4.6 4\"/>", "cfg": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1\"/>", "conv": "<path d=\"M10 14l4-4M8.5 11.5l-2 2a3 3 0 0 0 4.2 4.2l2-2M15.5 12.5l2-2a3 3 0 0 0-4.2-4.2l-2 2\"/>", "menu": "<path d=\"M4 7h16M4 12h16M4 17h10\"/>", "sino": "<path d=\"M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z\"/><path d=\"M10 20.5a2 2 0 0 0 4 0\"/>", "perfil": "<circle cx=\"12\" cy=\"8.5\" r=\"3.5\"/><path d=\"M5 20c1-3.5 3.8-5.5 7-5.5s6 2 7 5.5\"/>", "trocar": "<path d=\"M4 8h13l-3-3M20 16H7l3 3\"/>", "sair": "<path d=\"M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10\"/>", "voltar": "<path d=\"M15 5l-7 7 7 7\"/>", "oficial": "<path d=\"M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5\"/>"};
 const ico = (k, sz, w) => `<svg width="${sz || 24}" height="${sz || 24}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 1.8}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NICO[k]}</svg>`;
 const TABL = {pel: 'Pelada', sor: 'Sorteio', bbq: 'Churrasco', est: 'Ranking', fin: 'Financeiro', jog: 'Jogadores', conv: 'Convites', cfg: 'Ajustes'};
 function navTabs() {
@@ -640,7 +648,7 @@ function avisosHtml() {
     ${P.length ? `<h3 style="margin:14px 0 4px;font-size:14px;color:var(--mut)">Pendente agora</h3>${P.map(([tab, k, t, b]) => `<div class="avl"><button class="avgo" data-a="n:avgo" data-v="${tab}"><span class="ai">${ico(k, 20)}</span><span class="sp"><b>${esc(t)}</b><small>${esc(b)}</small></span></button></div>`).join('')}` : ''}
     <h3 style="margin:14px 0 4px;font-size:14px;color:var(--mut)">Recebidos${un ? ' · ' + un + (un > 1 ? ' não lidos' : ' não lido') : ''}</h3>
     ${L.length ? L.map(row).join('') + (L.some(x => x.read_at) ? `<button class="dng ${N.ntcf ? 'on' : ''}" style="width:100%;margin-top:12px" data-a="n:ntclr">${N.ntcf ? 'Confirmar: excluir os lidos' : 'Excluir os lidos'}</button>` : '') : '<p class="mut" style="text-align:center;margin:18px 0">Nenhum aviso por enquanto. ✨</p>'}
-    <small style="display:block;margin-top:10px;text-align:center">Os avisos ficam guardados por 60 dias.</small></div></div>`;
+    <small style="display:block;margin-top:10px;text-align:center">Os avisos ficam guardados por 30 dias.</small></div></div>`;
 }
 function menuHtml(t) {
   const {all} = navTabs(), c = navCnt(), g = N.g, me = N.groups.find(x => x.group_id === N.gid);
@@ -1039,9 +1047,9 @@ async function act(a, el) {
       N.nts = N.nts.filter(x => x.id !== d.id);
     });
     case 'pformnew': { const g = N.g, today = spParts(Date.now()), gt = g.game_time ? String(g.game_time).slice(0, 5) : '21:00';
-      N.pf = {sd: today.d, st: gt, od: today.d, ot: today.t, cd: today.d, ct: gt, ll: g.line_limit, gl: g.gk_limit}; N.pform = 'new'; N.pdcf = false; return draw(); }
+      N.pf = {sd: today.d, st: gt, od: today.d, ot: today.t, cd: today.d, ct: gt, ll: g.line_limit, gl: g.gk_limit, ln: g.field_name || '', lu: g.field_url || '', lo: g.field_obs || ''}; N.pform = 'new'; N.pdcf = false; return draw(); }
     case 'pformedit': { const p = N.pel.find(x => x.id === N.pid), a = spParts(p.starts_at), o = spParts(p.opens_at), c = spParts(p.closes_at);
-      N.pf = {sd: a.d, st: a.t, od: o.d, ot: o.t, cd: c.d, ct: c.t, ll: p.line_limit, gl: p.gk_limit, cr: p.cancel_reason || ''}; N.pform = 'edit'; N.pdcf = false; N.pccf = false; return draw(); }
+      N.pf = {sd: a.d, st: a.t, od: o.d, ot: o.t, cd: c.d, ct: c.t, ll: p.line_limit, gl: p.gk_limit, cr: p.cancel_reason || '', ln: (p.field_name || p.field_url || p.field_obs ? p.field_name : N.g.field_name) || '', lu: (p.field_name || p.field_url || p.field_obs ? p.field_url : N.g.field_url) || '', lo: (p.field_name || p.field_url || p.field_obs ? p.field_obs : N.g.field_obs) || ''}; N.pform = 'edit'; N.pdcf = false; N.pccf = false; return draw(); }
     case 'pformx': N.pform = null; N.pdcf = false; N.pccf = false; return draw();
     case 'pend': { if (!N.pecf) { N.pecf = true; return draw(); } N.pecf = false;
       if (N.live && N.live.pid === N.pid) return toast('Há uma partida desta pelada aberta neste aparelho. Encerre-a antes.');
@@ -1050,6 +1058,10 @@ async function act(a, el) {
     case 'psave': { const f2 = N.pf;
       if (!f2.sd || !f2.st || !f2.od || !f2.ot || !f2.cd || !f2.ct) return toast('Preencha todas as datas e horários');
       const row = {starts_at: toTs(f2.sd, f2.st), opens_at: toTs(f2.od, f2.ot), closes_at: toTs(f2.cd, f2.ct), line_limit: intOrNull(f2.ll, 1), gk_limit: intOrNull(f2.gl, 0)};
+      { const g0 = N.g, ln = (f2.ln || '').trim(), lu = (f2.lu || '').trim(), lo = (f2.lo || '').trim();
+        if (lu && !safeUrl(lu)) return toast('O link do local precisa começar com https:// (copie em Compartilhar no Google Maps)');
+        const same = ln === (g0.field_name || '') && lu === (g0.field_url || '') && lo === (g0.field_obs || '');
+        Object.assign(row, same ? {field_name: null, field_url: null, field_obs: null} : {field_name: ln || null, field_url: lu || null, field_obs: lo || null}); }
       if (row.opens_at > row.closes_at) return toast('A abertura precisa ser antes do prazo');
       return run(async () => {
         let r;
@@ -1288,7 +1300,9 @@ async function act(a, el) {
       return run(async () => { const r = await N.sb.from('groups').update(up).eq('id', N.gid); if (r.error) throw r.error; Object.assign(N.g, up); setCfg(); toast('Ajustes da partida salvos'); }); }
     case 'agsave': { const f2 = N.f, wd = v => v === '' || v == null ? null : Number(v), tm = v => v ? v : null;
       const up = {game_weekday: wd(f2.gw), game_time: tm(f2.gt), open_weekday: wd(f2.ow), open_time: tm(f2.ot), close_weekday: wd(f2.cw), close_time: tm(f2.ct),
-        line_limit: intOrNull(f2.ll, 1), gk_limit: intOrNull(f2.gl, 0), auto_pelada: !!f2.auto};
+        line_limit: intOrNull(f2.ll, 1), gk_limit: intOrNull(f2.gl, 0), auto_pelada: !!f2.auto,
+        field_name: (f2.ln || '').trim() || null, field_url: (f2.lu || '').trim() || null, field_obs: (f2.lo || '').trim() || null};
+      if (up.field_url && !safeUrl(up.field_url)) return toast('O link do local precisa começar com https:// (copie em Compartilhar no Google Maps)');
       if ((up.game_weekday == null) !== (up.game_time == null)) return toast('Escolha o dia e o horário do jogo');
       if ((up.open_weekday == null) !== (up.open_time == null)) return toast('Escolha o dia e o horário da abertura');
       if ((up.close_weekday == null) !== (up.close_time == null)) return toast('Escolha o dia e o horário do prazo');
@@ -1370,7 +1384,7 @@ async function act(a, el) {
     });
   }
 }
-const FORMS = {aval: ['rt_on', 'rt_h', 'ac_d', 'ac_t'], grupo: ['name', 'field_type', 'turf', 'ranking_open', 'rank_monthly', 'cash_visible'], agenda: ['gw', 'gt', 'ow', 'ot', 'cw', 'ct', 'll', 'gl', 'auto'],
+const FORMS = {aval: ['rt_on', 'rt_h', 'ac_d', 'ac_t'], grupo: ['name', 'field_type', 'turf', 'ranking_open', 'rank_monthly', 'cash_visible'], agenda: ['gw', 'gt', 'ow', 'ot', 'cw', 'ct', 'll', 'gl', 'auto', 'ln', 'lu', 'lo'],
   partida: ['rm', 'al', 'dc0', 'dc1', 'dc2', 'oh', 'oo', 'ol'], perfil: ['full_name', 'nickname', 'position', 'whatsapp', 'birth']};
 N.sv = {};
 const snap = k => JSON.stringify(FORMS[k].map(x => N.f[x] == null ? '' : String(N.f[x])));
@@ -1383,6 +1397,7 @@ function setCfg() {
   if (!N.rko || N.rkoG !== N.gid) { N.rko = {ln: rkOrder('ln').slice(), gk: rkOrder('gk').slice()}; N.rkoG = N.gid; }
   const t = x => x ? String(x).slice(0, 5) : '', w = x => x == null ? '' : String(x);
   N.f = {name: g.name, field_type: g.field_type, turf: (g.draw_opts && g.draw_opts.turf) === 'verde' ? 'verde' : 'preto', ranking_open: g.ranking_open, rank_monthly: !!g.rank_monthly, cash_visible: g.cash_visible,
+    ln: g.field_name || '', lu: g.field_url || '', lo: g.field_obs || '',
     gw: w(g.game_weekday), gt: t(g.game_time), ow: w(g.open_weekday), ot: t(g.open_time), cw: w(g.close_weekday), ct: t(g.close_time),
     ll: g.line_limit, gl: g.gk_limit, auto: g.auto_pelada,
     rm: g.record_mode || 'completo', al: g.alarm_seconds ? (g.alarm_seconds % 60 ? mmss(g.alarm_seconds / 60) : String(g.alarm_seconds / 60)) : g.alarm_minutes, oh: opts().hist, oo: opts().ordem, ol: opts().linha};
@@ -1398,6 +1413,14 @@ async function stamp(x, W, y, col) { const ic = await icoP(), t = 'Imagem gerada
   if (ic) { x.save(); x.beginPath(); x.roundRect ? x.roundRect(x0, y - s2 / 2, s2, s2, 9) : x.rect(x0, y - s2 / 2, s2, s2); x.clip(); x.drawImage(ic, x0, y - s2 / 2, s2, s2); x.restore(); }
   x.fillStyle = col || '#8a9a93'; x.fillText(t, x0 + s2 + gap, y + 1); x.restore(); }
 // data/hora da pelada (a marcada), usada no topo das imagens de partida
+// 2.2.0: local do jogo (pelada pode ter o seu; senão vale o do grupo). Link só para endereços https.
+const safeUrl = u => /^https:\/\/[^\s"'<>]+$/i.test(String(u || '').trim()) ? String(u).trim() : '';
+const locOf = p => { const own = p && (p.field_name || p.field_url || p.field_obs), g = N.g || {}; const s0 = own ? p : g;
+  return s0 && (s0.field_name || s0.field_url) ? {n: s0.field_name || 'Local do jogo', u: safeUrl(s0.field_url), o: s0.field_obs || ''} : null; };
+const locTxt = p => { const l = locOf(p); return l ? l.n + (l.o ? ' · ' + l.o : '') : ''; };
+const locHtml = p => { const l = locOf(p); if (!l) return '';
+  return `<div class="loc">${ico('pin', 16)}${l.u ? `<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.n)}</a>` : `<span>${esc(l.n)}</span>`}${l.o ? `<span class="mut"> · ${esc(l.o)}</span>` : ''}</div>`; };
+const pelOf = p => (N.pel || []).find(x => x.id === p.pelada_id) || null;
 const pelWhen = p => { const pl = (N.pel || []).find(x => x.id === p.pelada_id) || (N.pidx || []).find(x => x.id === p.pelada_id); return whenShort(pl ? pl.starts_at : (p.started_at || p.created_at)); };
 const shuf = a => a.map(x => [Math.random(), x]).sort((u, v) => u[0] - v[0]).map(x => x[1]);
 
@@ -1647,7 +1670,7 @@ async function saveTeams(p, teams, colors, ordem, fixed) {
 }
 const fixedGk = p => (p && p.teams && p.teams.length === 3 && p.fixed_gk && p.fixed_gk.length === 2) ? p.fixed_gk : null;
 function teamList(p) {
-  const o = opts(), L = ['*' + N.g.name + '*', whenLong(p.starts_at)];
+  const o = opts(), L = ['*' + N.g.name + '*', whenLong(p.starts_at)].concat(locTxt(p) ? ['📍 ' + locTxt(p)] : []);
   if (fixedGk(p)) L.push('🧤 Goleiros fixos: ' + nameOf(p.fixed_gk[0]) + ' e ' + nameOf(p.fixed_gk[1]));
   p.teams.forEach((t, i) => {
     const c = (p.colors || [])[i] || {n: 'Time ' + (i + 1)}, gks = t.filter(id => posOf(id) === 'GK'), ln = t.filter(id => posOf(id) !== 'GK');
@@ -1770,7 +1793,7 @@ const openPel = () => N.pel.find(x => x.id === N.pid && x.status === 'ativa') ||
 function sorTab() {
   const adm = isAdm(), p = openPel();
   if (!p) return '<div class="note">Nenhuma pelada em andamento.</div>';
-  let h = liveCards() + `<div class="card pcard"><div class="big2">${esc(whenLong(p.starts_at))}</div><small>${N.pres.filter(inGame).length} confirmados</small></div>`;
+  let h = liveCards() + `<div class="card pcard"><div class="big2">${esc(whenLong(p.starts_at))}</div>${locHtml(p)}<small>${N.pres.filter(inGame).length} confirmados</small></div>`;
   const held = N.pres.filter(r => r.status === 'confirmado' && r.hold_until);
   if (held.length) h += `<div class="note">💰 ${held.map(r => esc(memName(r.member_id))).join(', ')} ${held.length > 1 ? 'estão reservados' : 'está reservado'} aguardando pagamento e ${held.length > 1 ? 'ficam' : 'fica'} fora do sorteio até o pagamento ser confirmado.</div>`;
   if (!adm) return h + (p.teams && p.teams_published ? teamsHtml(p, false) : '<div class="note">Os times ainda não foram publicados.</div>');
@@ -1798,7 +1821,7 @@ async function drawTeams(p) {
   let tx = pad;
   if (crest) { x.save(); x.beginPath(); x.arc(pad + 48, 75, 48, 0, 7); x.fillStyle = '#fff'; x.fill(); x.clip(); const k = Math.min(80 / crest.width, 80 / crest.height); x.drawImage(crest, pad + 48 - crest.width * k / 2, 75 - crest.height * k / 2, crest.width * k, crest.height * k); x.restore(); tx = pad + 116; }
   x.fillStyle = '#fff'; x.font = F(800, 44); x.textBaseline = 'alphabetic'; x.fillText(N.g.name, tx, 68);
-  x.fillStyle = '#94A3B8'; x.font = F(600, 30); x.fillText(whenLong(p.starts_at), tx, 112);
+  x.fillStyle = '#94A3B8'; { const st = whenLong(p.starts_at) + (locTxt(p) ? ' · ' + locTxt(p) : ''), mw = W - tx - pad; let fz = 30; x.font = F(600, fz); while (fz > 20 && x.measureText(st).width > mw) { fz -= 2; x.font = F(600, fz); } x.fillText(st, tx, 112); }
   const sil = await loadImg(SIL);
   const photos = {}; await Promise.all(T.flat().map(async id => { photos[id] = (await loadImg(photoOf(id))) || sil; }));
   const player = (id, cx, cy, r, c, num, nameSz) => {
@@ -2366,7 +2389,7 @@ function matchDetail(p) {
 // 1.16.0: resumo curto — placar, gols com horário (para achar o replay) e defesas difíceis somadas por goleiro
 function matchText(p) {
   const evs = N.evs[p.id] || [], [sa, sb] = score(evs), tn = sd => p[sd === 'a' ? 'name_a' : 'name_b'];
-  const L = ['*' + N.g.name + '* · ' + whenShort(p.started_at || p.created_at), '*' + p.name_a + ' ' + sa + ' × ' + sb + ' ' + p.name_b + '*' + (p.counts ? '' : ' (amistoso)')];
+  const L = ['*' + N.g.name + '* · ' + whenShort(p.started_at || p.created_at) + (pelOf(p) && locTxt(pelOf(p)) ? ' · ' + locTxt(pelOf(p)) : ''), '*' + p.name_a + ' ' + sa + ' × ' + sb + ' ' + p.name_b + '*' + (p.counts ? '' : ' (amistoso)')];
   if (p.mode !== 'placar') {
     const gl = evs.filter(e => e.kind !== 'def');
     if (gl.length) { L.push(''); gl.forEach(e => L.push((e.kind === 'gol' ? '⚽ ' : '🔴 ') + hhmm(e.at) + ' ' + (e.kind === 'gol' ? (e.member_id ? nameOf(e.member_id, p) : 'Gol') + (e.assist_id ? ' (assist. ' + nameOf(e.assist_id, p) + ')' : '') + ' · ' + tn(e.side) : (e.member_id ? nameOf(e.member_id, p) + ' (Gol contra)' : 'Gol contra') + ' · a favor do ' + tn(e.side)))); }
@@ -2387,7 +2410,7 @@ async function drawMatch(p) {
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
   const fit = (t, w) => { t = String(t); if (g.measureText(t).width <= w) return t; while (t.length > 1 && g.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; };
   g.fillStyle = '#0B192C'; g.fillRect(0, 0, W, H);
-  g.textAlign = 'center'; g.fillStyle = '#94a3b8'; g.font = '600 32px ' + F; g.fillText(fit(((N.g && N.g.name) || 'DAZUM') + ' · ' + pelWhen(p), W - 120), W / 2, 66);
+  g.textAlign = 'center'; g.fillStyle = '#94a3b8'; g.font = '600 32px ' + F; g.fillText(fit(((N.g && N.g.name) || 'DAZUM') + ' · ' + pelWhen(p) + (pelOf(p) && locTxt(pelOf(p)) ? ' · ' + locTxt(pelOf(p)) : ''), W - 120), W / 2, 66);
   const dot = (x, y, c, r) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 2; g.stroke(); };
   // placar
   g.font = '700 40px ' + F; g.fillStyle = '#f8fafc'; g.fillText(fit(p.name_a, 360), 250, 160); g.fillText(fit(p.name_b, 360), 830, 160);
@@ -2823,12 +2846,12 @@ async function drawWin(p, fmt, photo) {
   // cabeçalho
   const cy0 = story ? 150 : 96, tx = crest ? (story ? 0 : 176) : 40;
   if (crest) { const cx = story ? W / 2 : 92, cr = story ? 62 : 56; x.save(); x.beginPath(); x.arc(cx, cy0, cr, 0, 7); x.fillStyle = '#fff'; x.fill(); x.clip(); const k = Math.min(cr * 1.6 / crest.width, cr * 1.6 / crest.height); x.drawImage(crest, cx - crest.width * k / 2, cy0 - crest.height * k / 2, crest.width * k, crest.height * k); x.restore(); }
-  const ttl = win ? 'VITÓRIA DO ' + wn.toUpperCase() : 'EMPATE', sub = pelWhen(p) + (p.counts ? '' : ' · amistoso');
+  const ttl = win ? 'VITÓRIA DO ' + wn.toUpperCase() : 'EMPATE', sub = pelWhen(p) + (pelOf(p) && locTxt(pelOf(p)) ? ' · ' + locTxt(pelOf(p)) : '') + (p.counts ? '' : ' · amistoso');
   x.textBaseline = 'alphabetic';
   if (story) { x.textAlign = 'center'; x.fillStyle = '#94A3B8'; fit(N.g.name.toUpperCase(), 32, 700, 960); x.fillText(N.g.name.toUpperCase(), W / 2, 262);
-    x.fillStyle = '#fff'; fit(ttl, 84, 900, 1000); x.fillText(ttl, W / 2, 352); x.fillStyle = GOLD; x.font = F(700, 38); x.fillText(sub, W / 2, 412); }
+    x.fillStyle = '#fff'; fit(ttl, 84, 900, 1000); x.fillText(ttl, W / 2, 352); x.fillStyle = GOLD; fit(sub, 38, 700, 1000); x.fillText(sub, W / 2, 412); }
   else { x.textAlign = 'left'; x.fillStyle = '#94A3B8'; fit(N.g.name.toUpperCase(), 28, 700, W - tx - 40); x.fillText(N.g.name.toUpperCase(), tx, 62);
-    x.fillStyle = '#fff'; fit(ttl, 62, 900, W - tx - 40); x.fillText(ttl, tx, 130); x.fillStyle = GOLD; x.font = F(700, 32); x.fillText(sub, tx, 178); }
+    x.fillStyle = '#fff'; fit(ttl, 62, 900, W - tx - 40); x.fillText(ttl, tx, 130); x.fillStyle = GOLD; fit(sub, 32, 700, W - tx - 40); x.fillText(sub, tx, 178); }
   // resumo agrupado por jogador: nome + ⚽N 🅰️N 🧤N; gol contra em vermelho (🔴), no time que ganhou o gol
   const GL = {a: [], b: []};
   if (p.mode !== 'placar') ['a', 'b'].forEach(sd => { const ids = p['team_' + sd] || [], st = id => S[id] || {};
@@ -3108,7 +3131,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '2.1.0',
+  ver: '2.2.0',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,

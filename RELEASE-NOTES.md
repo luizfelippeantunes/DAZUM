@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = app na nuvem até a 1.24.1, 2 = relançamento como DAZUM APP, com a identidade nova), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 2.1.0 (22/12/2026)**
+**Versão atual: 2.2.0 (22/12/2026)**
 
 ---
 
@@ -14,7 +14,7 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Identidade DAZUM APP: hexágono laranja e chumbo, cores azul noite, laranja e branco, fontes Space Grotesk e Inter. Slogan no app: "Dá um banho na organização da pelada."
 - Dentro do grupo: no topo, ☰ (menu com todas as seções, trocar de grupo, convites, ajustes, perfil e sair), o logo e 🔔 (central de avisos); embaixo, a barra com as seções principais, ao alcance do polegar: Pelada, Sorteio, Churrasco, Ranking e Financeiro (quando o grupo não usa churrasco ou financeiro, entra Jogadores; para o administrador de grupo sem os dois, também Ajustes).
 - Botões por cor: verde salva ou confirma, laranja é a ação principal da tela, vermelho exclui ou cancela. Botões que pedem confirmação começam com contorno e, no segundo toque, ficam com a cor cheia.
-- Central de avisos 🔔: todos os avisos que a pessoa recebe ficam guardados no app por 60 dias, mesmo para quem não ativou as notificações no celular. Contador de não lidos no sino; tocar num aviso marca como lido e abre a tela certa (inclusive de outro grupo); botões para ler todos, excluir um aviso ou excluir os lidos. Em cima, "Pendente agora" mostra o que precisa de ação (pedidos, pagamentos para confirmar, avaliações, pelada sem resposta).
+- Central de avisos 🔔: todos os avisos que a pessoa recebe ficam guardados no app por 30 dias, mesmo para quem não ativou as notificações no celular. Contador de não lidos no sino; tocar num aviso marca como lido e abre a tela certa (inclusive de outro grupo); botões para ler todos, excluir um aviso ou excluir os lidos. Em cima, "Pendente agora" mostra o que precisa de ação (pedidos, pagamentos para confirmar, avaliações, pelada sem resposta).
 - Explicações longas ficam recolhidas no botão "ⓘ Ajuda" (no computador, basta passar o mouse).
 
 ### Conta e perfil
@@ -41,6 +41,7 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - O administrador encerra a pelada depois de registrar pelo menos uma partida; se esquecer, o app encerra sozinho quando chega a hora de abrir a lista da próxima. Pelada marcada à mão só é encerrada sozinha 4 horas depois do horário marcado, e nunca durante uma partida ao vivo.
 - Sua resposta em destaque (DENTRO, LISTA DE ESPERA, FORA ou SEM RESPOSTA), com a opção de mudar logo abaixo.
 - Agenda do grupo com abertura e prazo da lista, vagas de linha e de goleiro.
+- Local do jogo: nome do campo, observação (ex.: "Campo 3") e link do Google Maps, definidos nos Ajustes para todas as peladas e com a opção de trocar numa pelada específica. Na pelada, o nome do campo vira o link do mapa; nos textos e imagens para compartilhar aparecem o nome e a observação.
 - Aviso "📣 Lista aberta" no celular na hora em que a lista abre (pela agenda ou na pelada criada à mão), para os mensalistas e avulsos com conta que ainda não responderam.
 - Quem é chamado automaticamente: todos os mensalistas (com ou sem conta no app) e os avulsos com conta (aparecem em "Ainda não responderam"). Goleiros de aluguel e avulsos sem conta entram pelo administrador, em "＋ Adicionar jogador cadastrado"; goleiro de aluguel não se coloca na lista sozinho.
 - Mensalista em dia entra direto; avulso (e mensalista atrasado ou inativo) fica na espera até um administrador liberar a vaga, pelo botão "✔ Liberar vaga" logo abaixo do nome. Nos grupos com pagamento antecipado, o avulso liberado fica "Reservado · aguardando pagamento" por 1 hora e só entra de vez (e no sorteio) quando o pagamento é confirmado.
@@ -120,6 +121,17 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 2.2.0 · 22/12/2026
+**Novidades**
+- Local do jogo: em Ajustes → Agenda, o administrador informa o nome do campo, uma observação (ex.: "Campo 3") e o link do Google Maps (Compartilhar → Copiar link). Vale para todas as peladas e pode ser trocado numa pelada específica, ao criar ou editar. Na pelada aparece o 📍 com o nome do campo, que abre o mapa; nos textos do WhatsApp e nas imagens (times, partida e vencedor) vão o nome e a observação.
+
+**Correções**
+- Churrasco: o pagamento informado para o organizador confirmar só aparecia (no contador da aba e em "Pendente agora") depois de abrir a aba Churrasco, e sumia ao sair e voltar ao grupo. Agora aparece desde a abertura do grupo, fica atualizado sozinho e também entra no contador do grupo na tela inicial. Valia para qualquer organizador, não só para quem foi adicionado depois.
+
+**Mudanças**
+- Avisos do 🔔 ficam guardados por 30 dias (antes, 60).
+- Precisa rodar o dazum-2.2.0.sql no Supabase.
 
 ### 2.1.0 · 22/12/2026
 **Novidades**
