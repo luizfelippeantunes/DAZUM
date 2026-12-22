@@ -169,7 +169,7 @@ ${dark ? `<polygon points="${P(R)}" fill="#F8FAFC" stroke="#F8FAFC" stroke-width
 <circle cx="50" cy="50" r="14.5" fill="#F8FAFC"/><circle cx="50" cy="50" r="5.5" fill="#1A1A1A"/></svg>`;
 }
 const lockup = (s, dark, tst) => `<span class="lk">${hexLogo(Math.round(s * 1.15), dark !== false)}<b>DAZUM</b><span class="appseal">APP</span>${tst ? '<span class="tst">TESTE</span>' : ''}</span>`;
-const homeView = () => `<main><div class="hero">${hexLogo(96, true)}${lockup(30, false).replace(/<svg[\s\S]*?<\/svg>/, "")}<p>Dá um banho na organização da pelada.</p></div>
+const homeView = () => `<main><div class="hero">${hexLogo(96, true)}${lockup(30, false).replace(/<svg[\s\S]*?<\/svg>/, "")}<p>Dá um banho na organização da pelada</p></div>
   ${window.NV ? NV.home() : ''}<p style="text-align:center;margin-top:24px"><small><a href="termos.html" target="_blank">Termos de Uso</a> · <a href="privacidade.html" target="_blank">Política de Privacidade</a><br>DAZUM APP · versão ${window.NV ? NV.ver : ''}</small></p></main>`;
 function render() {
   const app = $('#app');

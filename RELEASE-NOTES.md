@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = app na nuvem até a 1.24.1, 2 = relançamento como DAZUM APP, com a identidade nova), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 2.2.3 (22/12/2026)**
+**Versão atual: 2.2.4 (22/12/2026)**
 
 ---
 
@@ -121,6 +121,13 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 2.2.4 · 22/12/2026
+**Melhorias**
+- Ranking: botão "Minha carta (2026)", só com o ano ao lado; a explicação foi para um botão "Ajuda".
+- Ranking: carta do mês divulgado como "Minha carta (Dezembro 2026)" (abreviado em telas bem estreitas), mantendo a legenda curta.
+- Tela inicial: slogan sem ponto final, "Meus grupos" no lugar de "Grupos online" e botão "Criar grupo".
+- Só app (sem SQL).
 
 ### 2.2.3 · 22/12/2026
 **Melhorias**
