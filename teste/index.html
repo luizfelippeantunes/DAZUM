@@ -16,9 +16,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F1F4F8;--card:#fff;--card2:#F5F7FA;--tx:#0B192C;--mut:#5B6B80;--bd:#E2E8F0;--pri:#FF5A1F;--prit:#fff;--ok:#0a9a60;--a:#1d5fd1;--b:#d6264a;--c:#b86e00;--bar:#0B192C;--sh:0 1px 2px rgba(11,25,44,.05),0 8px 20px rgba(11,25,44,.06);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B192C;--card:#13243B;--card2:#1A2E4A;--tx:#F8FAFC;--mut:#94A3B8;--bd:#22385A;--pri:#FF5A1F;--prit:#fff;--ok:#34d399;--a:#7fb0ff;--b:#ff7a93;--c:#f0b429;--bar:#0B192C;--sh:none;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0B192C;--card:#13243B;--card2:#1A2E4A;--tx:#F8FAFC;--mut:#94A3B8;--bd:#22385A;--pri:#FF5A1F;--prit:#fff;--ok:#34d399;--a:#7fb0ff;--b:#ff7a93;--c:#f0b429;--bar:#0B192C;--sh:none;color-scheme:dark}
+:root{--bg:#F1F4F8;--card:#fff;--card2:#F5F7FA;--tx:#0B192C;--mut:#5B6B80;--bd:#E2E8F0;--pri:#FF5A1F;--prit:#fff;--ok:#0a9a60;--okb:#15803D;--a:#1d5fd1;--b:#d6264a;--c:#b86e00;--bar:#0B192C;--sh:0 1px 2px rgba(11,25,44,.05),0 8px 20px rgba(11,25,44,.06);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B192C;--card:#13243B;--card2:#1A2E4A;--tx:#F8FAFC;--mut:#94A3B8;--bd:#22385A;--pri:#FF5A1F;--prit:#fff;--ok:#34d399;--okb:#15803D;--a:#7fb0ff;--b:#ff7a93;--c:#f0b429;--bar:#0B192C;--sh:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B192C;--card:#13243B;--card2:#1A2E4A;--tx:#F8FAFC;--mut:#94A3B8;--bd:#22385A;--pri:#FF5A1F;--prit:#fff;--ok:#34d399;--okb:#15803D;--a:#7fb0ff;--b:#ff7a93;--c:#f0b429;--bar:#0B192C;--sh:none;color-scheme:dark}
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 'Inter',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bar);z-index:10}
@@ -109,6 +109,14 @@ main.gm{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .drw .gcard{display:flex;align-items:center;gap:12px;padding:12px;background:var(--card2);border-radius:14px;margin:8px 0 8px;width:100%;border:0;text-align:left}
 .avl{display:flex;gap:12px;align-items:flex-start;padding:12px 4px;border-bottom:1px solid var(--bd);width:100%;background:transparent;border-left:0;border-right:0;border-top:0;border-radius:0;text-align:left;font-weight:400}
 .avl .ai{width:38px;height:38px;border-radius:12px;background:color-mix(in srgb,#FF5A1F 14%,transparent);color:#FF5A1F;display:grid;place-items:center;flex:none}
+/* botões por significado: verde = salvar/confirmar, laranja = ação principal do momento, vermelho = excluir/perigo */
+.pri{background:var(--okb);border-color:var(--okb);color:#fff}
+.pri.big,.pri.cta{background:var(--pri);border-color:var(--pri);color:#fff}
+.dng.on{background:var(--b);border-color:var(--b);color:#fff}
+/* ajuda recolhível no lugar dos textos longos */
+.hlpx{display:none}.hlpx.open{display:block;margin-top:4px}
+.hlp{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:4px 12px;margin:6px 0 2px;font-size:13px;font-weight:600;color:var(--mut);background:transparent;border:1px solid var(--bd);border-radius:999px}
+.hlp[aria-expanded="true"]{color:var(--tx)}
 .hero .lk b{color:var(--tx);font-size:34px}.hero .lk{margin-top:10px}
 </style>
 </head>

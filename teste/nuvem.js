@@ -91,7 +91,28 @@ const fail = (e, m) => { console.error(e); toast(m || (e && e.message) || 'Algo 
 const waLink = w => { let d = String(w || '').replace(/\D/g, ''); if (!d) return ''; if (d.length <= 11) d = '55' + d; return 'https://wa.me/' + d; };
 const myRole = () => (N.groups.find(x => x.group_id === N.gid) || {}).role;
 const isAdm = () => myRole() === 'admin';
-const draw = () => { const st = preDraw(); render(); postDraw(st); };
+const draw = () => { const st = preDraw(); render(); helpify(); postDraw(st); };
+/* TESTE: textos longos de explicação recolhidos num botão de ajuda */
+const HLP = new Set();
+function helpify() {
+  const root = document.querySelector('main'); if (!root) return;
+  root.querySelectorAll('small, p.mut, .note, p.hint').forEach(el => {
+    if (el.dataset.hx || el.closest('.ov, .warnbox, .mystat, .drw, header, .bnav, [role=alert], .cropov, .hero, button, a, label, summary')) return;
+    if (el.querySelector('input, select, button, textarea, a, img, svg')) return;
+    if (el.parentElement && el.parentElement.closest('small, p.mut, .note, .hlpx')) return;
+    const t = el.textContent.replace(/\s+/g, ' ').trim(); if (t.length < 100 || /⚠|❌|🚫|⛔/.test(t)) return;
+    let pv = el.previousElementSibling; while (pv && pv.tagName === 'BR') pv = pv.previousElementSibling;
+    if (pv && pv.classList.contains('hlpx')) { el.dataset.hx = 1; el.classList.add('hlpx'); if (pv.classList.contains('open')) el.classList.add('open'); return; }   // texto seguido: mesmo botão
+    const k = t.slice(0, 90), op = HLP.has(k); el.dataset.hx = 1; el.classList.add('hlpx'); if (op) el.classList.add('open');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'hlp'; b.title = t; b.dataset.k = k; b.setAttribute('aria-expanded', op ? 'true' : 'false');
+    b.innerHTML = '<span aria-hidden="true">ⓘ</span> ' + (op ? 'Ocultar ajuda' : 'Ajuda'); el.before(b);
+  });
+}
+document.addEventListener('click', e => { const b = e.target.closest('.hlp'); if (!b) return; e.preventDefault();
+  const el = b.nextElementSibling, k = b.dataset.k, op = !HLP.has(k); op ? HLP.add(k) : HLP.delete(k);
+  for (let x = el; x && (x.tagName === 'BR' || x.classList.contains('hlpx')); x = x.nextElementSibling) if (x.tagName !== 'BR') x.classList.toggle('open', op);
+  b.setAttribute('aria-expanded', op ? 'true' : 'false'); b.innerHTML = '<span aria-hidden="true">ⓘ</span> ' + (op ? 'Ocultar ajuda' : 'Ajuda'); });
+
 
 async function shrink(file, max, square, type) {
   const url = URL.createObjectURL(file);
@@ -293,7 +314,7 @@ function loginView() {
   if (m === 'esqueci') form = `<label for="le">Email</label><input type="text" id="le" inputmode="email" autocomplete="email" value="${esc(f.email || '')}" data-nd="email"><button class="pri" style="width:100%;margin-top:12px" data-a="n:reset">Enviar link para nova senha</button><button class="ghost" style="width:100%;margin-top:6px" data-a="n:mode" data-v="entrar">Voltar</button>`;
   else form = (m === 'criar' ? `<label for="ln">Nome completo</label><input type="text" id="ln" autocomplete="name" value="${esc(f.name || '')}" data-nd="name">` : '') +
     `<label for="le">Email</label><input type="text" id="le" inputmode="email" autocomplete="email" value="${esc(f.email || '')}" data-nd="email"><label for="lp">Senha${m === 'criar' ? ' (mínimo 8 caracteres)' : ''}</label><input type="password" id="lp" autocomplete="${m === 'criar' ? 'new-password' : 'current-password'}" data-nd="pass" style="width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--card);min-height:44px">` +
-    `<button class="pri" style="width:100%;margin-top:12px" data-a="n:${m === 'criar' ? 'signup' : 'signin'}">${m === 'criar' ? 'Criar conta' : 'Entrar'}</button>` +
+    `<button class="pri cta" style="width:100%;margin-top:12px" data-a="n:${m === 'criar' ? 'signup' : 'signin'}">${m === 'criar' ? 'Criar conta' : 'Entrar'}</button>` +
     `<div class="row" style="margin-top:6px">${m === 'criar' ? '<button class="ghost sp" data-a="n:mode" data-v="entrar">Já tenho conta</button>' : '<button class="ghost sp" data-a="n:mode" data-v="criar">Criar conta com email</button><button class="ghost sp" data-a="n:mode" data-v="esqueci">Esqueci a senha</button>'}</div>`;
   return `<main><div class="hero">${hexLogo(96, true)}${lockup(30, false, true).replace(/<svg[\s\S]*?<\/svg>/, "")}<p>Sua pelada organizada · <b>ambiente de teste</b></p></div>
   ${N.msg ? `<div class="note">${esc(N.msg)}</div>` : ''}
@@ -328,9 +349,9 @@ function perfilView() {
 function conviteView() {
   const i = N.invInfo, already = i && N.groups.find(x => x.group_id === i.group_id);
   return head('Convite', 'home') + `<main>${i ? `<div style="text-align:center;margin:20px 0">${i.crest_path ? `<img src="${esc(pub('crests', i.crest_path))}" alt="" style="width:120px;height:120px;object-fit:contain;background:#fff;border-radius:50%;padding:10px;box-shadow:0 0 0 1px rgba(0,0,0,.08)">` : ''}<h2>${esc(i.group_name)}</h2><p class="mut">Você foi convidado para participar deste grupo no DAZUM.</p></div>` +
-    (already ? `<div class="note">${already.status === 'pendente' ? 'Seu pedido já foi enviado. Aguarde a aprovação de um administrador.' : 'Você já participa deste grupo.'}</div><button class="pri" style="width:100%" data-a="n:home">Ir para o início</button>`
+    (already ? `<div class="note">${already.status === 'pendente' ? 'Seu pedido já foi enviado. Aguarde a aprovação de um administrador.' : 'Você já participa deste grupo.'}</div><button style="width:100%" data-a="n:home">Ir para o início</button>`
       : `<button class="pri" style="width:100%" data-a="n:join">Pedir para entrar</button><small>Um administrador do grupo precisa aprovar o seu pedido.</small>`)
-    : `<div class="note">Este convite é inválido ou expirou. Peça um link novo ao administrador do grupo.</div><button class="pri" style="width:100%" data-a="n:home">Ir para o início</button>`}</main>`;
+    : `<div class="note">Este convite é inválido ou expirou. Peça um link novo ao administrador do grupo.</div><button style="width:100%" data-a="n:home">Ir para o início</button>`}</main>`;
 }
 
 const absLine = id => { const A = (N.abs || []).filter(x => x.member_id === id); if (!A.length) return '';
@@ -381,7 +402,7 @@ function jogTab() {
 function convTab() {
   return `<h2>Links de convite</h2><small>Envie o link no grupo do WhatsApp. Cada pessoa cria a conta, pede para entrar e você aprova em Jogadores.</small>
   <button class="pri" style="width:100%;margin:10px 0" data-a="n:invnew">Criar link de convite</button>` +
-    (N.inv.length ? N.inv.map(i => { const l = BASE + '?convite=' + i.code; return `<div class="card"><div class="lnk">${esc(l)}</div><small>Criado em ${new Date(i.created_at).toLocaleDateString('pt-BR')}</small><div class="row" style="margin-top:8px"><button class="pri sp" data-a="n:invshare" data-v="${esc(i.code)}">Compartilhar</button><button class="sp" data-a="n:invcopy" data-v="${esc(i.code)}">Copiar</button><button class="sp dng" data-a="n:invoff" data-id="${i.id}">Desativar</button></div></div>`; }).join('') : '<p class="mut">Nenhum link ativo.</p>');
+    (N.inv.length ? N.inv.map(i => { const l = BASE + '?convite=' + i.code; return `<div class="card"><div class="lnk">${esc(l)}</div><small>Criado em ${new Date(i.created_at).toLocaleDateString('pt-BR')}</small><div class="row" style="margin-top:8px"><button class="sp" data-a="n:invshare" data-v="${esc(i.code)}">Compartilhar</button><button class="sp" data-a="n:invcopy" data-v="${esc(i.code)}">Copiar</button><button class="sp dng" data-a="n:invoff" data-id="${i.id}">Desativar</button></div></div>`; }).join('') : '<p class="mut">Nenhum link ativo.</p>');
 }
 
 function cfgTab() {
@@ -449,7 +470,7 @@ function pelTab() {
   return rateTop() + pelTab1(p);
 }
 function pelTab1(p) {
-  if (N.ro && p) return `<div class="card warnbox"><div class="row" style="flex-wrap:nowrap"><span class="sp"><b>📜 Consultando a pelada de ${esc(whenShort(p.starts_at))}</b><br><small>Só para consulta. Para corrigir partidas, use o histórico no Ranking.</small></span></div><button class="pri" style="width:100%;margin-top:8px" data-a="n:histx">← Voltar para a pelada atual</button></div>` + pelTab0();
+  if (N.ro && p) return `<div class="card warnbox"><div class="row" style="flex-wrap:nowrap"><span class="sp"><b>📜 Consultando a pelada de ${esc(whenShort(p.starts_at))}</b><br><small>Só para consulta. Para corrigir partidas, use o histórico no Ranking.</small></span></div><button style="width:100%;margin-top:8px" data-a="n:histx">← Voltar para a pelada atual</button></div>` + pelTab0();
   return pelTab0() + pelHist();
 }
 // Peladas anteriores: recolhido, só para consulta
@@ -518,9 +539,9 @@ function pelTab0() {
     const hold = s0 === 'confirmado' && r.hold_until, chP = hold && N.fin ? N.fin.ch.find(x => x.member_id === me.id && x.ref === 'jogo:' + p.id) : null, payP = chP && N.fin.pay.some(x => x.charge_id === chP.id && x.status === 'pendente');
     const S = hold ? ['RESERVADO', 'wait', '💰'] : s0 === 'confirmado' ? ['DENTRO', 'in', '✔'] : s0 === 'espera' ? ['LISTA DE ESPERA', 'wait', '⏳'] : s0 === 'fora' ? ['FORA', 'out', '✖'] : ['SEM RESPOSTA', 'none', '•'];
     const aluW = me.aluguel && !me.mensalista && !adm && s0 !== 'confirmado' && s0 !== 'espera';
-    const det = aluW ? (s0 === 'fora' ? 'Você avisou que não vai. ' : '') + 'Goleiro de aluguel é chamado pelo administrador. Para jogar nesta pelada, fale com um administrador.' : hold ? (payP ? 'Pagamento informado. A vaga fica garantida quando o tesoureiro confirmar.' : `Pague ${chP ? brl(Number(chP.amount) - Number(chP.paid || 0)) : 'o jogo'} pelo PIX do grupo até ${hhmm(r.hold_until)} e toque em "Já paguei" no Financeiro. Sem pagamento, a vaga é liberada.`) + (payP ? '' : ` <button class="pri" style="margin-top:8px;width:100%" data-a="n:tab" data-v="fin">💰 Pagar agora</button>`) : s0 === 'confirmado' ? 'Sua vaga está garantida.' : s0 === 'espera' ? `Você é o ${pos}º da espera.${me.mensalista && r.kind === 'mensalista' ? ' Se abrir vaga, você entra automaticamente.' : me.mensalista ? ' Um administrador precisa liberar a sua vaga' + (me.status === 'inativo' ? ' (seu cadastro está inativo).' : ' (mensalidade em atraso).') : ' Avulsos são liberados por um administrador.'}` : s0 === 'fora' ? 'Você avisou que não vai.' : 'Você ainda não respondeu.';
+    const det = aluW ? (s0 === 'fora' ? 'Você avisou que não vai. ' : '') + 'Goleiro de aluguel é chamado pelo administrador. Para jogar nesta pelada, fale com um administrador.' : hold ? (payP ? 'Pagamento informado. A vaga fica garantida quando o tesoureiro confirmar.' : `Pague ${chP ? brl(Number(chP.amount) - Number(chP.paid || 0)) : 'o jogo'} pelo PIX do grupo até ${hhmm(r.hold_until)} e toque em "Já paguei" no Financeiro. Sem pagamento, a vaga é liberada.`) + (payP ? '' : ` <button class="pri cta" style="margin-top:8px;width:100%" data-a="n:tab" data-v="fin">💰 Pagar agora</button>`) : s0 === 'confirmado' ? 'Sua vaga está garantida.' : s0 === 'espera' ? `Você é o ${pos}º da espera.${me.mensalista && r.kind === 'mensalista' ? ' Se abrir vaga, você entra automaticamente.' : me.mensalista ? ' Um administrador precisa liberar a sua vaga' + (me.status === 'inativo' ? ' (seu cadastro está inativo).' : ' (mensalidade em atraso).') : ' Avulsos são liberados por um administrador.'}` : s0 === 'fora' ? 'Você avisou que não vai.' : 'Você ainda não respondeu.';
     const mb = me.mensalista && (s0 === 'confirmado' || s0 === 'espera') ? mensBefore(me.id, p) : null, mlate = mb && mb.due_date < today();
-    const mnote = !mb ? '' : `<div class="note" style="margin-top:8px;${mlate ? 'border-color:#dc2626;color:#dc2626' : ''}">${mlate ? `⚠️ Sua mensalidade venceu em ${dm(mb.due_date)} e ainda está em aberto. Pague antes do jogo; os administradores podem rever a sua vaga.` : `💰 Sua mensalidade vence em ${dm(mb.due_date)}, antes da pelada (${dm(spDay(p.starts_at))}). Se não pagar até lá, a sua vaga pode ser revista.`} <button class="pri" style="margin-top:8px;width:100%" data-a="n:tab" data-v="fin">💰 Pagar agora</button></div>`;
+    const mnote = !mb ? '' : `<div class="note" style="margin-top:8px;${mlate ? 'border-color:#dc2626;color:#dc2626' : ''}">${mlate ? `⚠️ Sua mensalidade venceu em ${dm(mb.due_date)} e ainda está em aberto. Pague antes do jogo; os administradores podem rever a sua vaga.` : `💰 Sua mensalidade vence em ${dm(mb.due_date)}, antes da pelada (${dm(spDay(p.starts_at))}). Se não pagar até lá, a sua vaga pode ser revista.`} <button class="pri cta" style="margin-top:8px;width:100%" data-a="n:tab" data-v="fin">💰 Pagar agora</button></div>`;
     if (aluW) h += `<div class="mystat ${S[1]}"><small>Sua resposta</small><b>${s0 === 'fora' ? S[2] + ' ' + S[0] : '🧤 AGUARDANDO CHAMADA'}</b><span>${det}</span></div>`;
     else h += `<div class="mystat ${S[1]}"><small>Sua resposta</small><b>${S[2]} ${S[0]}</b><span>${det}</span></div>${mnote}<div class="me2"><small>Mudar resposta:</small>` +
       (s0 === 'confirmado' || s0 === 'espera' ? `<button class="dng" data-a="n:pno">${s0 === 'espera' ? 'Sair da espera' : 'Não vou mais'}</button>`
@@ -602,7 +623,7 @@ function menuHtml(t) {
   const mi = (a, v, k, l, n, on) => `<button class="mi ${on ? 'on' : ''}" data-a="n:${a}" ${v ? `data-v="${v}"` : ''}>${ico(k, 22)}<span>${l}</span>${n ? `<span class="tcnt2">${n > 99 ? '99+' : n}</span>` : ''}</button>`;
   const main = all.filter(k => !['jog', 'conv', 'cfg'].includes(k)), adm2 = all.filter(k => ['jog', 'conv', 'cfg'].includes(k));
   return `<div class="drw"><div class="drwbg" data-a="n:menux"></div><nav aria-label="Menu">
-    <div style="padding:2px 6px 6px">${lockup(20, false, true).replace('style="flex:none"', 'style="flex:none"')}</div>
+    <div style="padding:2px 6px 6px">${lockup(20, true, true)}</div>
     <button class="gcard" data-a="n:home">${crest(g.crest_path, g.name, 1)}<span class="sp"><b>${esc(g.name)}</b><br><small>${esc(roleLbl(me))}</small></span>${ico('trocar', 20)}</button>
     ${main.map(k => mi('navgo', k, k, TABL[k], c[k], t === k)).join('')}<hr>
     ${adm2.map(k => mi('navgo', k, k, TABL[k], c[k], t === k)).join('')}${adm2.length ? '<hr>' : ''}
@@ -682,7 +703,7 @@ function chargeRow(c, mgr, own) {
   const open = mgr && N.fx === c.id;
   const who = own || !c.member_id && c.kind === 'campo' ? '' : `<b>${esc(memName(c.member_id))}</b> · `;
   let h = `<div class="card frow${mgr && c.status === 'aberta' ? ' tap' : ''}" ${mgr && c.status === 'aberta' ? `data-a="n:finx" data-id="${c.id}" role="button" tabindex="0"` : ''}><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><span class="sp">${who}${esc(c.description)}<br><small>${c.direction === 'out' ? 'Pagar até' : 'Vence'} ${dBR(c.due_date)}${Number(c.paid) > 0 && c.status !== 'paga' ? ' · pago ' + brl(c.paid) : ''}${c.note ? ' · ' + esc(c.note) : ''}</small><span class="bdg">${st}</span></span><b class="${c.direction === 'out' ? 'neg' : ''}" style="white-space:nowrap">${brl(c.status === 'aberta' ? left(c) : c.amount)}</b></div>`;
-  if (own && c.status === 'aberta' && c.direction === 'in') h += pend ? `<small>Você informou ${brl(pend.amount)}. O ${hasTreasurer() ? 'tesoureiro' : 'administrador'} vai confirmar.</small>` : `<button class="pri" style="width:100%;margin-top:8px" data-a="n:finpaid" data-id="${c.id}">✔ Já paguei</button>`;
+  if (own && c.status === 'aberta' && c.direction === 'in') h += pend ? `<small>Você informou ${brl(pend.amount)}. O ${hasTreasurer() ? 'tesoureiro' : 'administrador'} vai confirmar.</small>` : `<button class="pri cta" style="width:100%;margin-top:8px" data-a="n:finpaid" data-id="${c.id}">✔ Já paguei</button>`;
   h += '</div>';
   if (open) h += `<div class="apanel" data-sc="fx-${c.id}"><input type="text" inputmode="decimal" id="fx-v" style="width:110px" value="${esc(String(left(c).toFixed(2)).replace('.', ','))}" aria-label="Valor"><button class="pri" data-a="n:finreg" data-id="${c.id}">${c.direction === 'out' ? 'Registrar pagamento feito' : 'Registrar recebimento'}</button><button class="dng ${N.fcf === c.id ? 'on' : ''}" data-a="n:fincan" data-id="${c.id}">${N.fcf === c.id ? 'Confirmar cancelamento' : 'Cancelar cobrança'}</button></div>`;
   return h;
@@ -1782,7 +1803,7 @@ function gkRule(p) {
 function sorteioHtml(p) {
   const conf = N.pres.filter(inGame).length, G = gkRule(p), nt0 = N.nt || (p.teams ? p.teams.length : 2), nt = G.teams.includes(nt0) ? nt0 : (G.teams[0] || nt0);
   if (G.msg) return `<h2>Sorteio de times</h2><div class="note">🧤 ${esc(G.msg)}</div>`;
-  return `<h2>Sorteio de times</h2><div class="row"><label for="ntsel" style="margin:0">Times</label><select id="ntsel" style="width:auto" data-np="nt" ${G.teams.length < 2 ? 'disabled' : ''}>${G.teams.map(v => `<option value="${v}" ${nt === v ? 'selected' : ''}>${v}</option>`).join('')}</select><button class="pri sp" data-a="n:tdraw" ${conf < nt * 2 ? 'disabled' : ''}>${p.teams ? 'Sortear de novo' : 'Sortear times'}</button></div>${G.g === 2 ? `<small>2 goleiros confirmados: com 2 times, um em cada; com 3 times, os goleiros ficam fixos, um em cada lado, e defendem quem estiver jogando.</small><br>` : G.g === 3 ? '<small>3 goleiros confirmados: 3 times, um goleiro em cada.</small><br>' : ''}
+  return `<h2>Sorteio de times</h2><div class="row"><label for="ntsel" style="margin:0">Times</label><select id="ntsel" style="width:auto" data-np="nt" ${G.teams.length < 2 ? 'disabled' : ''}>${G.teams.map(v => `<option value="${v}" ${nt === v ? 'selected' : ''}>${v}</option>`).join('')}</select><button class="${p.teams ? '' : 'pri '}sp" data-a="n:tdraw" ${conf < nt * 2 ? 'disabled' : ''}>${p.teams ? 'Sortear de novo' : 'Sortear times'}</button></div>${G.g === 2 ? `<small>2 goleiros confirmados: com 2 times, um em cada; com 3 times, os goleiros ficam fixos, um em cada lado, e defendem quem estiver jogando.</small><br>` : G.g === 3 ? '<small>3 goleiros confirmados: 3 times, um goleiro em cada.</small><br>' : ''}
   <small>Usa os confirmados. Equilibra por posição e nota, espalha os avulsos${opts().hist ? ' e evita repetir os times dos últimos jogos' : ''}. Na ordem de trocas, quem começa no banco primeiro são os avulsos, depois os mensalistas com mensalidade atrasada que foram liberados. Opções em Ajustes.</small>`;
 }
 
@@ -1886,7 +1907,7 @@ function trocasHtml(L) {
       ${gk.length ? `<p><small>🧤 ${gk.map(id => esc(nm(id))).join(', ')}</small></p>` : ''}
       <p><b>Em ${cq()}</b><br>${r.field.map(id => esc(n(id))).join('<br>')}</p>${r.bench.length ? `<p><b>Banco</b> <small>(entra primeiro quem está fora há mais tempo)</small><br>${r.bench.map(id => esc(n(id))).join('<br>')}</p>` : ''}
       ${r.inj.length ? `<p><b>🤕 Machucado</b><br>${r.inj.map(id => esc(nm(id))).join('<br>')}</p>` : ''}<small>O número é a ordem do sorteio. Sai primeiro quem está em ${cq()} há mais tempo.</small>
-      <button class="pri" style="width:100%;margin-top:12px" data-a="n:ordx">Fechar</button></div></div>`; }
+      <button style="width:100%;margin-top:12px" data-a="n:ordx">Fechar</button></div></div>`; }
   // pop-up da troca
   const W = N.lsw; if (W && act) { const side = W.side, ids = side === 'a' ? L.a : L.b, c = side === 'a' ? L.ca : L.cb, r = rotation(ids, L, k);
     const inn = W.inn && r.bench.includes(W.inn) ? W.inn : r.bench[0];
@@ -2115,7 +2136,7 @@ function rodSumHtml() {
     <small style="display:block;margin-top:8px">Vitória vale 3 pontos e empate 1. Desempate: vitórias, saldo de gols e gols marcados.</small>
     <div class="row" style="margin-top:12px"><button class="sp" data-a="n:rsumsh">📤 Compartilhar</button><button class="sp" data-a="n:rsumdl">⬇️ Baixar imagem</button></div>
     <small style="display:block;margin-top:6px">A classificação fica guardada na pelada: dá para abrir de novo depois.</small>
-    <button class="pri" style="width:100%;margin-top:10px" data-a="n:rsumx">Fechar</button></div></div>`;
+    <button style="width:100%;margin-top:10px" data-a="n:rsumx">Fechar</button></div></div>`;
 }
 function rodAct(a, d) {
   const L = N.live, R = L && L.rod; if (!R) return;
@@ -2256,7 +2277,7 @@ function matchDetail(p) {
   ${adm ? `<button style="width:100%;margin-top:8px" data-a="n:eedit" data-c="${p.id}" data-id="">＋ Adicionar lance</button>` : ''}
   ${N.ee && N.ee.ctx === p.id ? `<div class="card" data-sc="ee-${N.ee.id || 'novo'}">${eeForm()}</div>` : ''}
   ${faltaHtml(p)}
-  <button class="pri" style="width:100%;margin-top:14px" data-a="n:mshare" data-id="${p.id}">📤 Compartilhar resumo da partida</button>
+  <button class="pri cta" style="width:100%;margin-top:14px" data-a="n:mshare" data-id="${p.id}">📤 Compartilhar resumo da partida</button>
   <div class="row" style="margin-top:8px;flex-wrap:nowrap"><button class="sp" data-a="n:mdl" data-id="${p.id}">⬇️ Baixar imagem</button><button class="sp" data-a="n:mcopy" data-id="${p.id}">📋 Copiar texto</button></div>
   <button style="width:100%;margin-top:8px" data-a="n:wim" data-id="${p.id}">📸 Imagem com a foto do ${sa === sb ? 'time' : 'vencedor'}</button>
   ${adm ? `<button style="width:100%;margin-top:8px" data-a="n:mcount" data-id="${p.id}">${p.counts ? 'Tornar amistoso (não contar para o ranking)' : 'Voltar a contar para o ranking'}</button>
@@ -2447,7 +2468,7 @@ function cardClose() { if (N.card && N.card.url) URL.revokeObjectURL(N.card.url)
 function cardHtml() {
   const c = N.card; if (!c) return ''; const D0 = cardData(c.id, c.mk);
   return `<div class="ov" style="z-index:40"><div class="box" style="max-width:420px;text-align:center">${c.url ? `<img src="${c.url}" alt="Carta de ${esc(D0.m.display_name)}" style="width:100%;border-radius:14px">` : '<p style="margin:40px 0">Gerando a carta…</p>'}
-    <div class="row" style="margin-top:10px"><button class="pri sp" data-a="n:cardsh" ${c.url ? '' : 'disabled'}>📤 Compartilhar</button><button class="sp" data-a="n:carddl" ${c.url ? '' : 'disabled'}>⬇️ Baixar</button></div>
+    <div class="row" style="margin-top:10px"><button class="pri cta sp" data-a="n:cardsh" ${c.url ? '' : 'disabled'}>📤 Compartilhar</button><button class="sp" data-a="n:carddl" ${c.url ? '' : 'disabled'}>⬇️ Baixar</button></div>
     <button style="width:100%;margin-top:8px" data-a="n:cardx">Fechar</button>
     <small style="display:block;margin-top:8px;text-align:left">O número grande é a média das avaliações dos colegas (de 1 a 5) vezes 20, ${D0.mk ? 'só nas peladas do mês' : 'nas peladas do ano'}, a partir de 5 avaliações (notas fora do padrão não contam); sem isso aparece "–". A cor vem do número: bronze até 64, prata de 65 a 79 e ouro a partir de 80; o 1º do ranking ganha a carta especial. Estatísticas de ${esc(D0.mk ? D0.lbl.toLowerCase() : D0.y)} (só o que conta no ranking): jogos = partidas jogadas (vitórias + empates + derrotas).</small></div></div>`;
 }
@@ -2615,7 +2636,7 @@ function rshHtml() {
     <div class="chips" style="margin:8px 0;justify-content:center">${tabs.map(t => `<button class="chip ${S.tab === t ? 'on' : ''}" data-a="n:rsht" data-v="${t}">${RSH_T[t].split(' ·')[0]}</button>`).join('')}<button class="chip ${S.tab === 'todos' ? 'on' : ''}" data-a="n:rsht" data-v="todos">Todos</button></div>
     ${ims.map(t => `<img src="${S.imgs[t].url}" alt="Ranking ${esc(RSH_T[t])}" style="width:100%;border-radius:12px;margin-bottom:8px">`).join('')}
     ${!ready ? '<p style="margin:30px 0">Gerando…</p>' : ims.length ? '' : '<p class="mut" style="margin:30px 0">Nada para mostrar neste ranking no período.</p>'}
-    <div class="row" style="margin-top:6px"><button class="pri sp" data-a="n:rshsh" ${ready && ims.length ? '' : 'disabled'}>📤 Compartilhar${ims.length > 1 ? ` (${ims.length})` : ''}</button><button class="sp" data-a="n:rshdl" ${ready && ims.length ? '' : 'disabled'}>⬇️ Baixar</button></div>
+    <div class="row" style="margin-top:6px"><button class="pri cta sp" data-a="n:rshsh" ${ready && ims.length ? '' : 'disabled'}>📤 Compartilhar${ims.length > 1 ? ` (${ims.length})` : ''}</button><button class="sp" data-a="n:rshdl" ${ready && ims.length ? '' : 'disabled'}>⬇️ Baixar</button></div>
     <button style="width:100%;margin-top:8px" data-a="n:rshx">Fechar</button></div></div>`;
 }
 function selClose() { const S = N.selx; if (S) ['feed', 'story'].forEach(k => S[k] && URL.revokeObjectURL(S[k].url)); N.selx = null; }
@@ -2624,7 +2645,7 @@ function selHtml() {
   return `<div class="ov" style="z-index:40"><div class="box" style="max-width:440px;text-align:center"><b>📸 Seleção de ${esc(perLab(S.mk).toLowerCase())}</b>
     <div class="row" style="margin:8px 0;justify-content:center"><button class="chip ${S.fmt === 'feed' ? 'on' : ''}" data-a="n:self" data-v="feed">Feed (4:5)</button><button class="chip ${S.fmt === 'story' ? 'on' : ''}" data-a="n:self" data-v="story">Story (9:16)</button></div>
     ${im ? `<img src="${im.url}" alt="Seleção" style="width:${S.fmt === 'story' ? '70%' : '100%'};border-radius:12px">` : '<p style="margin:40px 0">Gerando as imagens…</p>'}
-    <div class="row" style="margin-top:10px"><button class="pri sp" data-a="n:selsh" ${im ? '' : 'disabled'}>📤 Compartilhar</button><button class="sp" data-a="n:seldl" ${im ? '' : 'disabled'}>⬇️ Baixar</button></div>
+    <div class="row" style="margin-top:10px"><button class="pri cta sp" data-a="n:selsh" ${im ? '' : 'disabled'}>📤 Compartilhar</button><button class="sp" data-a="n:seldl" ${im ? '' : 'disabled'}>⬇️ Baixar</button></div>
     <button style="width:100%;margin-top:8px" data-a="n:selx">Fechar</button>
     <small style="display:block;margin-top:8px;text-align:left">Goleiro líder e os ${Math.max(1, opts().linha || 6)} primeiros do ranking de linha ${S.mk.length === 4 ? 'do ano' : 'do mês'}, nas posições em que mais jogaram. A nota no círculo dourado é a média dos colegas × 20 (com 5 avaliações ou mais): ${S.mk.length === 4 ? 'nas peladas do ano' : 'nas peladas do mês'}. Só mensalistas, como no ranking.</small></div></div>`;
 }
@@ -2674,7 +2695,7 @@ function bbqOpenHtml(l) {
     <div class="row" style="margin-top:10px;gap:6px;flex-wrap:nowrap">${box(n, n === 1 ? 'pessoa' : 'pessoas')}${box(brl2(n * pr), 'total')}${box(brl2(pg * pr), 'pago')}${box(brl2((n - pg) * pr), 'falta')}</div>
     ${l.pix_key ? `<div class="row" style="margin-top:10px;flex-wrap:nowrap"><span class="sp"><small>Chave PIX</small><br><b style="word-break:break-all">${esc(l.pix_key)}</b></span><button data-a="n:bqpix">📋 Copiar</button></div>` : ''}
     <div class="note" style="margin-top:10px">${mine ? `✅ <b>Você está na lista.</b> ${pill(mine.paid)}${mine.paid === 'informado' ? '<br><small>Aguardando o organizador confirmar o pagamento.</small>' : ''}
-      <div class="row" style="margin-top:8px">${mine.paid === 'pendente' ? `<button class="pri sp" data-a="n:bqpay" data-id="${mine.id}" data-v="informado">💰 Já paguei</button>` : ''}${mine.paid !== 'pago' ? `<button class="sp ${N.bqrc === 'me' ? 'dng on' : ''}" data-a="n:bqjoin" data-v="0">${N.bqrc === 'me' ? 'Toque de novo para sair' : 'Sair da lista'}</button>` : ''}</div>`
+      <div class="row" style="margin-top:8px">${mine.paid === 'pendente' ? `<button class="pri cta sp" data-a="n:bqpay" data-id="${mine.id}" data-v="informado">💰 Já paguei</button>` : ''}${mine.paid !== 'pago' ? `<button class="sp ${N.bqrc === 'me' ? 'dng on' : ''}" data-a="n:bqjoin" data-v="0">${N.bqrc === 'me' ? 'Toque de novo para sair' : 'Sair da lista'}</button>` : ''}</div>`
       : `<b>Você ainda não está na lista.</b><button class="pri" style="width:100%;margin-top:8px" data-a="n:bqjoin" data-v="1">🍖 Vou participar</button>`}</div></div>`;
   h += `<h3>Na lista · ${n}${inf && cf ? ` <span class="badge" style="background:#e0a100;color:#111">${inf} para confirmar</span>` : ''}</h3><div class="card">${E.length ? E.map((e, i) => {
       const canRm = mg || e.added_by === me || e.member_id === me, act = [];
@@ -2775,7 +2796,7 @@ function wimHtml() {
     <div class="row" style="margin:8px 0;justify-content:center"><button class="chip ${S.fmt === 'feed' ? 'on' : ''}" data-a="n:wimf" data-v="feed">Feed (4:5)</button><button class="chip ${S.fmt === 'story' ? 'on' : ''}" data-a="n:wimf" data-v="story">Story (9:16)</button></div>
     ${im ? `<img src="${im.url}" alt="Imagem do vencedor" style="width:${S.fmt === 'story' ? '70%' : '100%'};border-radius:12px">` : '<p style="margin:40px 0">Gerando…</p>'}
     <div class="row" style="margin-top:8px"><label class="sp" style="margin:0;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--bd);border-radius:12px;min-height:44px;cursor:pointer;font-weight:700">📷 ${S.photo ? 'Trocar a foto' : 'Escolher a foto'}<input type="file" accept="image/*" data-np="wimp" style="display:none"></label>${S.photo ? '<button class="sp" data-a="n:wimrm">Sem foto</button>' : ''}</div>
-    <div class="row" style="margin-top:8px"><button class="pri sp" data-a="n:wimsh" ${im ? '' : 'disabled'}>📤 Compartilhar</button><button class="sp" data-a="n:wimdl" ${im ? '' : 'disabled'}>⬇️ Baixar</button></div>
+    <div class="row" style="margin-top:8px"><button class="pri cta sp" data-a="n:wimsh" ${im ? '' : 'disabled'}>📤 Compartilhar</button><button class="sp" data-a="n:wimdl" ${im ? '' : 'disabled'}>⬇️ Baixar</button></div>
     <button style="width:100%;margin-top:8px" data-a="n:wimx">Fechar</button>
     <small style="display:block;margin-top:8px;text-align:left">Tire a foto do time vencedor (ou de todos, no empate) e escolha aqui: a imagem fica pronta com o placar, os gols e as assistências. A foto não é enviada para o app, fica só neste celular. Sem foto, a imagem sai com o espaço vazio para você colocar a foto em outro app.</small></div></div>`;
 }
@@ -3006,7 +3027,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '1.24.0-teste',
+  ver: '1.24.0-teste.2',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,
