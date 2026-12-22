@@ -46,7 +46,7 @@ st.textContent = `.avi{width:44px;height:44px;border-radius:50%;object-fit:cover
 .fpos{position:absolute;left:-10px;top:-7px;height:16px;padding:0 4px;border-radius:8px;background:#fff;color:#111;font:800 9px/16px Inter,system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 0 0 1.5px var(--tc),0 1px 3px rgba(0,0,0,.35)}
 .fpn{font-size:12px;line-height:1.15;text-align:center;color:#fff;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 3px rgba(0,0,0,.9);max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fpn small{font-size:10px;color:#fff;font-weight:800}
 .fwrap{max-width:540px;margin:0 auto}
-.fp.sel .fpi{box-shadow:0 0 0 3px var(--tc),0 0 0 6px #ffd400,0 4px 12px rgba(0,0,0,.4)}
+.fp.sel .fpi{box-shadow:0 0 0 3px var(--tc),0 0 0 6px #ffd400,0 4px 12px rgba(0,0,0,.4)}.fp.gone .fpi img{opacity:.4;filter:grayscale(1)}.fp.gone .fpn::after{content:' · saiu';color:#ff6b6b;font-weight:700}
 .bench{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}.bench>small{font-weight:800;letter-spacing:.06em;color:var(--mut);margin-right:4px}.bench .fp{width:68px;color:var(--tx)}.bench .fpn{text-shadow:none;color:var(--tx);max-width:68px}.bench .fpn small{color:var(--tx)}.fp.sm .fpi{width:40px;height:40px}
 .fh{margin-top:10px}.fdot{display:inline-block;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 2px var(--bd);vertical-align:-1px;margin-right:6px}
 @media (max-width:460px){.fs{width:74px}.fpi{width:42px;height:42px}.fpn{font-size:11px;max-width:74px}.fp{gap:8px}}.vagas{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
@@ -101,16 +101,17 @@ function helpify() {
     if (el.querySelector('input, select, button, textarea, a, img, svg')) return;
     if (el.parentElement && el.parentElement.closest('small, p.mut, .note, .hlpx')) return;
     const t = el.textContent.replace(/\s+/g, ' ').trim(); if (t.length < 100 || /⚠|❌|🚫|⛔/.test(t)) return;
-    let pv = el.previousElementSibling; while (pv && pv.tagName === 'BR') pv = pv.previousElementSibling;
-    if (pv && pv.classList.contains('hlpx')) { el.dataset.hx = 1; el.classList.add('hlpx'); if (pv.classList.contains('open')) el.classList.add('open'); return; }   // texto seguido: mesmo botão
-    const k = t.slice(0, 90), op = HLP.has(k); el.dataset.hx = 1; el.classList.add('hlpx'); if (op) el.classList.add('open');
+    let pv = el.previousElementSibling; while (pv && pv.tagName === 'BR') { const br = pv; pv = pv.previousElementSibling; if (pv && pv.classList.contains('hlpx')) br.remove(); }
+    el.dataset.hx = 1;
+    if (pv && pv.classList.contains('hlpx')) { pv.appendChild(el); return; }   // texto seguido: entra na mesma caixa
+    const k = t.slice(0, 90), op = HLP.has(k), box = document.createElement('div'); box.className = 'hlpx' + (op ? ' open' : ''); el.before(box); box.appendChild(el);
     const b = document.createElement('button'); b.type = 'button'; b.className = 'hlp'; b.title = t; b.dataset.k = k; b.setAttribute('aria-expanded', op ? 'true' : 'false');
-    b.innerHTML = '<span aria-hidden="true">ⓘ</span> ' + (op ? 'Ocultar ajuda' : 'Ajuda'); el.before(b);
+    b.innerHTML = '<span aria-hidden="true">ⓘ</span> ' + (op ? 'Ocultar ajuda' : 'Ajuda'); box.before(b);
   });
 }
 document.addEventListener('click', e => { const b = e.target.closest('.hlp'); if (!b) return; e.preventDefault();
   const el = b.nextElementSibling, k = b.dataset.k, op = !HLP.has(k); op ? HLP.add(k) : HLP.delete(k);
-  for (let x = el; x && (x.tagName === 'BR' || x.classList.contains('hlpx')); x = x.nextElementSibling) if (x.tagName !== 'BR') x.classList.toggle('open', op);
+  if (el) el.classList.toggle('open', op);
   b.setAttribute('aria-expanded', op ? 'true' : 'false'); b.innerHTML = '<span aria-hidden="true">ⓘ</span> ' + (op ? 'Ocultar ajuda' : 'Ajuda'); });
 
 
@@ -457,7 +458,7 @@ function pelForm() {
   <div class="row" style="margin-top:4px"><div class="sp"><label for="pf-ll">Vagas de linha</label><input type="text" id="pf-ll" inputmode="numeric" placeholder="sem limite" value="${esc(f.ll == null ? '' : f.ll)}" data-nd="pf.ll"></div><div class="sp"><label for="pf-gl">Vagas de goleiro</label><input type="text" id="pf-gl" inputmode="numeric" placeholder="sem limite" value="${esc(f.gl == null ? '' : f.gl)}" data-nd="pf.gl"></div></div>
   <div class="row" style="margin-top:12px"><button class="pri sp" data-a="n:psave">${edit ? 'Salvar alterações' : 'Criar pelada'}</button><button class="sp" data-a="n:pformx">Cancelar</button></div>
   ${edit && (N.pel.find(x => x.id === N.pid) || {}).status === 'encerrada' ? `<button style="width:100%;margin-top:8px" data-a="n:preopen">↺ Reabrir esta pelada</button><small>Só dá para reabrir se não houver outra pelada em andamento.</small>` : ''}
-  ${edit && (N.pel.find(x => x.id === N.pid) || {}).status === 'encerrada' ? '' : edit ? (N.pel.find(x => x.id === N.pid) || {}).status === 'cancelada' ? `<button style="width:100%;margin-top:8px" data-a="n:preact">↺ Reativar esta pelada</button>` : `<label for="pf-cr">Cancelar esta pelada (feriado, falta de jogadores…)</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="pf-cr" class="sp" maxlength="200" placeholder="Motivo (aparece para todos)" value="${esc(f.cr || '')}" data-nd="pf.cr"><button class="dng" data-a="n:pcancel">Cancelar pelada</button></div>` : ''}
+  ${edit && (N.pel.find(x => x.id === N.pid) || {}).status === 'encerrada' ? '' : edit ? (N.pel.find(x => x.id === N.pid) || {}).status === 'cancelada' ? `<button style="width:100%;margin-top:8px" data-a="n:preact">↺ Reativar esta pelada</button>` : `<label for="pf-cr">Cancelar esta pelada (feriado, falta de jogadores…)</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="pf-cr" class="sp" maxlength="200" placeholder="Motivo (aparece para todos)" value="${esc(f.cr || '')}" data-nd="pf.cr"><button class="dng ${N.pccf ? 'on' : ''}" data-a="n:pcancel">${N.pccf ? 'Confirmar cancelamento' : 'Cancelar pelada'}</button></div>` : ''}
   ${edit ? `<button class="dng ${N.pdcf ? 'on' : ''}" style="width:100%;margin-top:8px" data-a="n:pdel">${N.pdcf ? 'Toque de novo para excluir a pelada e a lista' : 'Excluir esta pelada'}</button>` : ''}</div>`;
 }
 
@@ -513,7 +514,7 @@ function pelTab0() {
   if (adm) h += N.pform ? pelForm() : `<div class="row" style="margin:6px 0">${anyOpen ? '' : rateOpen() ? `<small class="sp">⭐ Avaliações da pelada de ${esc(whenShort(rateOpen().starts_at))} abertas até ${esc(whenShort(rateOpen().rate_until))}. A próxima pelada pode ser criada depois (ou encerre as avaliações).</small>` : '<button class="sp" data-a="n:pformnew">＋ Nova pelada</button>'}${p && p.status !== 'encerrada' ? '<button class="sp" data-a="n:pformedit">✎ Editar esta pelada</button>' : ''}</div>${anyOpen && !N.pform ? '<small>Só uma pelada fica em andamento por vez. Para criar outra (inclusive com data passada), encerre a atual.</small>' : ''}`;
   if (!p) return h + `<div class="note">Nenhuma pelada marcada. ${adm ? 'Crie uma pelada acima ou configure a agenda semanal em Configurações para o app criar sozinho.' : 'Aguarde um administrador marcar a próxima.'}</div>`;
 
-  if (p.status === 'cancelada') return h + `<div class="card" style="border-left:6px solid var(--b)"><div class="big2">${esc(whenLong(p.starts_at))}</div><div class="phase">❌ Pelada cancelada${p.cancel_reason ? ' · ' + esc(p.cancel_reason) : ''}</div>${adm ? '<small>Para reativar, toque em Editar esta pelada.</small>' : ''}</div>`;
+  if (p.status === 'cancelada') return h + `<div class="card" style="border-left:6px solid var(--b)"><div class="big2">${esc(whenLong(p.starts_at))}</div><div class="phase">❌ Pelada cancelada${p.cancel_reason ? ' · ' + esc(p.cancel_reason) : ''}</div>${isAdm() ? `<small style="display:block;margin-top:6px">Cancelou sem querer? Reative a pelada. Ou exclua, para poder criar outra no mesmo dia e horário.</small><div class="row" style="margin-top:8px"><button class="sp" data-a="n:preact">↺ Reativar esta pelada</button><button class="sp dng ${N.pdcf ? 'on' : ''}" data-a="n:pdel">${N.pdcf ? 'Toque de novo para excluir' : 'Excluir esta pelada'}</button></div>` : ''}</div>`;
   const st = new Date(p.starts_at).getTime(), op = new Date(p.opens_at).getTime(), cl = new Date(p.closes_at).getTime();
   const played = N.parts.filter(x => x.pelada_id === p.id && x.status === 'encerrada');
   if (p.status === 'encerrada') return h + `<div class="card pcard"><div class="big2">${esc(whenLong(p.starts_at))}</div><small>${esc(N.g.field_type)}</small><div class="phase">✅ Pelada encerrada${p.auto_closed ? ' <small>(automaticamente)</small>' : ''}</div>
@@ -578,7 +579,7 @@ function pelTab0() {
     <button class="pri" style="width:100%;margin-top:10px" data-a="n:avadd">Adicionar e confirmar</button></div></details>`;
   if (p.teams && (adm || p.teams_published)) h += `<button class="card gbtn" data-a="n:tab" data-v="sor"><span class="sp"><b>🎲 ${p.teams_published ? 'Times sorteados' : 'Times sorteados (ainda não publicados)'}</b><br><small>${adm ? 'Sorteio, publicação e início das partidas na aba Sorteio.' : 'Veja os times na aba Sorteio.'}</small></span><span class="mut">›</span></button>`;
   if (!N.live || N.live.pid !== p.id || !N.live.rod) h += rodBtns(p.id);
-  if (adm && played.length) h += `<button class="${N.pecf ? 'dng on' : ''}" style="width:100%;margin-top:12px" data-a="n:pend">${N.pecf ? 'Toque de novo para encerrar a pelada' : '🏁 Encerrar pelada'}</button><small>Encerre depois de registrar todas as partidas. A lista fecha e a próxima pelada pode ser criada.</small>`;
+  if (adm && played.length) h += `<button class="sec ${N.pecf ? 'pri' : ''}" style="width:100%;margin-top:12px" data-a="n:pend">${N.pecf ? 'Toque de novo para encerrar a pelada' : '🏁 Encerrar pelada'}</button><small>Encerre depois de registrar todas as partidas. A lista fecha e a próxima pelada pode ser criada.</small>`;
   else if (adm && after && p.status === 'ativa') h += '<small style="display:block;margin-top:12px">O botão "Encerrar pelada" aparece depois da primeira partida registrada. Sem jogo, use Editar esta pelada para cancelar ou excluir.</small>';
   if (adm && after) h += `<p><small>Faltas: marque no histórico da partida (aba Ranking → partida → Faltas). As faltas ficam no histórico do jogador (só administradores veem) e não geram cobrança de avulso${N.fin && N.fin.cfg && N.fin.cfg.absence_fee_on ? '; para mensalistas, geram a multa por falta' : ''}.</small></p>`;
   if (N.warn) h += `<div class="ov"><div class="box"><h2 style="margin-top:0">Desistir depois do prazo?</h2><p>O prazo de confirmação desta pelada já terminou. A desistência agora pode gerar punição, conforme as regras do grupo.</p><p><b>Antes de confirmar, avise alguém da diretoria.</b> Os administradores serão notificados da sua desistência.</p><div class="row"><button class="sp" data-a="n:warnx">Voltar</button><button class="sp dng on" data-a="n:pnook">Confirmar desistência</button></div></div></div>`;
@@ -1008,8 +1009,8 @@ async function act(a, el) {
     case 'pformnew': { const g = N.g, today = spParts(Date.now()), gt = g.game_time ? String(g.game_time).slice(0, 5) : '21:00';
       N.pf = {sd: today.d, st: gt, od: today.d, ot: today.t, cd: today.d, ct: gt, ll: g.line_limit, gl: g.gk_limit}; N.pform = 'new'; N.pdcf = false; return draw(); }
     case 'pformedit': { const p = N.pel.find(x => x.id === N.pid), a = spParts(p.starts_at), o = spParts(p.opens_at), c = spParts(p.closes_at);
-      N.pf = {sd: a.d, st: a.t, od: o.d, ot: o.t, cd: c.d, ct: c.t, ll: p.line_limit, gl: p.gk_limit, cr: p.cancel_reason || ''}; N.pform = 'edit'; N.pdcf = false; return draw(); }
-    case 'pformx': N.pform = null; N.pdcf = false; return draw();
+      N.pf = {sd: a.d, st: a.t, od: o.d, ot: o.t, cd: c.d, ct: c.t, ll: p.line_limit, gl: p.gk_limit, cr: p.cancel_reason || ''}; N.pform = 'edit'; N.pdcf = false; N.pccf = false; return draw(); }
+    case 'pformx': N.pform = null; N.pdcf = false; N.pccf = false; return draw();
     case 'pend': { if (!N.pecf) { N.pecf = true; return draw(); } N.pecf = false;
       if (N.live && N.live.pid === N.pid) return toast('Há uma partida desta pelada aberta neste aparelho. Encerre-a antes.');
       return run(async () => { const r = await N.sb.from('peladas').update({status: 'encerrada'}).eq('id', N.pid); if (r.error) throw r.error; await loadPeladas(); toast('Pelada encerrada'); }); }
@@ -1031,17 +1032,47 @@ async function act(a, el) {
     });
     case 'tsel': case 'tmove': { const p = N.pel.find(x => x.id === N.pid), T = p.teams.map(t => t.slice());
       if (a === 'tsel') { if (!N.sel) { N.sel = d.id; return draw(); } if (N.sel === d.id) { N.sel = null; return draw(); }
+        // 1.25.0: quem entrou na lista depois do sorteio assume o lugar (time e número) de quem saiu
+        { const fx = fixedGk(p) || [], isNew = id => !T.some(t => t.includes(id)) && !fx.includes(id);
+          if (isNew(N.sel) || isNew(d.id)) { const s1 = N.sel, nw = isNew(s1) ? s1 : d.id, old = nw === s1 ? d.id : s1;
+            if (isNew(old)) { N.sel = d.id; return draw(); }
+            N.sel = null; let F;
+            if (fx.includes(old)) F = fx.map(x => x === old ? nw : x); else T.forEach(t => { const j = t.indexOf(old); if (j > -1) t[j] = nw; });
+            const O = p.ordem ? p.ordem.map(o => o ? o.map(x => x === old ? nw : x) : o) : null;
+            return run(async () => { await saveTeams(p, T, p.colors, O, F); toast(nameOf(nw) + ' entrou no lugar de ' + nameOf(old)); }); } }
         const f = id => { for (let i = 0; i < T.length; i++) { const j = T[i].indexOf(id); if (j > -1) return [i, j]; } }, [a1, b1] = f(N.sel), [a2, b2] = f(d.id);
-        if (a1 === a2) {   // mesmo time: só troca quem começa (titular ↔ banco) e só sem ordem de trocas
+        if (a1 === a2) {   // 1.25.0: mesmo time troca a ordem dos dois (com ordem de trocas) ou quem começa (sem ordem)
           const L = teamLayout(p, a1), on = id => !L.bench.includes(id), s1 = N.sel; N.sel = null;
-          if (on(s1) === on(d.id) || L.gk.includes(s1) || L.gk.includes(d.id)) { draw(); return toast('Para trocar, escolha jogadores de times diferentes.'); }
-          if (opts().ordem && p.ordem) { draw(); return toast('Com ordem de trocas, quem começa segue a ordem. Para mudar, use "Reordenar trocas".'); }
-          T[a1][b1] = d.id; T[a1][b2] = s1; return run(async () => { await saveTeams(p, T, p.colors, null); toast('Titular trocado'); });
+          if (L.gk.includes(s1) || L.gk.includes(d.id)) { draw(); return toast('O goleiro não entra na ordem de trocas. Para trocar o goleiro de time, toque num goleiro do outro time.'); }
+          if (opts().ordem && p.ordem && p.ordem[a1]) {
+            const ord = [...L.field, ...L.bench], i1 = ord.indexOf(s1), i2 = ord.indexOf(d.id); ord[i1] = d.id; ord[i2] = s1;
+            const O = p.ordem.map((x, k) => k === a1 ? ord : x);
+            return run(async () => { await saveTeams(p, T, p.colors, O); toast('Ordem trocada: ' + nameOf(d.id) + ' agora é o nº ' + (i1 + 1) + ' e ' + nameOf(s1) + ' o nº ' + (i2 + 1)); });
+          }
+          T[a1][b1] = d.id; T[a1][b2] = s1;
+          return run(async () => { await saveTeams(p, T, p.colors, p.ordem || null); toast(on(s1) !== on(d.id) ? 'Titular trocado' : 'Posições trocadas'); });
         }
-        T[a1][b1] = d.id; T[a2][b2] = N.sel; }
-      else { T.forEach(t => { const j = t.indexOf(N.sel); if (j > -1) t.splice(j, 1); }); T[Number(d.t)].push(N.sel); }
+        T[a1][b1] = d.id; T[a2][b2] = N.sel;
+        // 1.25.0: troca entre times mantém a ordem de trocas: cada um fica com o número de quem saiu
+        if (opts().ordem && p.ordem) { const s1 = N.sel, sw = x => x === s1 ? d.id : x === d.id ? s1 : x; N.sel = null;
+          return run(() => saveTeams(p, T, p.colors, p.ordem.map(o => o ? o.map(sw) : o))); }
+      }
+      else { const id = N.sel, fromT = T.findIndex(t => t.includes(id)), to = Number(d.t); T.forEach(t => { const j = t.indexOf(id); if (j > -1) t.splice(j, 1); }); T[to].push(id);
+        const o = opts(), lim = o.linha || 6, lnN = t => t.filter(x => posOf(x) !== 'GK').length; N.sel = null;
+        if (o.ordem) { const pl = plMap(T), P0 = p.ordem || [];
+          const O = T.map((t, k) => { if (lnN(t) <= lim) return null;
+            if (k === to) return P0[k] ? (posOf(id) === 'GK' ? P0[k] : [...P0[k], id]) : ordenar(t, pl, o.linha);
+            if (k === fromT) return P0[k] ? P0[k].filter(x => x !== id) : ordenar(t, pl, o.linha);
+            return P0[k] || ordenar(t, pl, o.linha); });
+          return run(async () => { await saveTeams(p, T, p.colors, O); toast(nameOf(id) + ' foi para o Time ' + ((p.colors || [])[to] || COLORS[to]).n); }); }
+        return run(() => saveTeams(p, T, p.colors, null)); }
       N.sel = null; const o = opts(), pl = plMap(T);
       return run(() => saveTeams(p, T, p.colors, o.ordem ? T.map(t => ordenar(t, pl, o.linha)) : null)); }
+    case 'trm': { const p = N.pel.find(x => x.id === N.pid), T = p.teams.map(t => t.slice()), o = opts(), i = T.findIndex(t => t.includes(d.id));
+      if (i < 0) return toast('Este jogador não está em nenhum time.');
+      T[i] = T[i].filter(x => x !== d.id); const ln = T[i].filter(x => posOf(x) !== 'GK').length;
+      const O = p.ordem ? p.ordem.map((x, k) => k !== i ? x : (x && ln > (o.linha || 6) ? x.filter(y => y !== d.id) : null)) : null; N.sel = null;
+      return run(async () => { await saveTeams(p, T, p.colors, O); toast(nameOf(d.id) + ' saiu do Time ' + ((p.colors || [])[i] || COLORS[i]).n); }); }
     case 'tcor': { const p = N.pel.find(x => x.id === N.pid), C = p.colors.map(c => Object.assign({}, c)), t = Number(d.t), nc = COLORS[Number(d.k)], u = C.findIndex((c, i) => i !== t && c.c === nc.c);
       if (u > -1) C[u] = C[t]; C[t] = {n: nc.n, c: nc.c}; return run(() => saveTeams(p, p.teams, C, p.ordem)); }
     case 'tdraw': { const p = N.pel.find(x => x.id === N.pid), G = gkRule(p); if (G.msg) return toast(G.msg);
@@ -1195,8 +1226,8 @@ async function act(a, el) {
     case 'rk': N.rk = d.v; return draw();
     case 'rt': N.rt2 = d.v; return draw();
     case 'reveal': if (!N.rvcf) { N.rvcf = true; return draw(); } N.rvcf = false; return run(async () => { const r = await N.sb.from('groups').update({ranking_open: true}).eq('id', N.gid); if (r.error) throw r.error; N.g.ranking_open = true; setCfg(); toast('🏆 Ranking revelado para todos'); });
-    case 'pcancel': { const why = (N.pf.cr || '').trim(); return run(async () => { const r = await N.sb.from('peladas').update({status: 'cancelada', cancel_reason: why || null}).eq('id', N.pid); if (r.error) throw r.error; N.pform = null; await loadPeladas(); toast('Pelada cancelada'); }); }
-    case 'preact': return run(async () => { const r = await N.sb.from('peladas').update({status: 'ativa', cancel_reason: null}).eq('id', N.pid); if (r.error) throw r.error; N.pform = null; await loadPeladas(); toast('Pelada reativada'); });
+    case 'pcancel': { if (!N.pccf) { N.pccf = true; return draw(); } N.pccf = false; const why = (N.pf.cr || '').trim(); return run(async () => { const r = await N.sb.from('peladas').update({status: 'cancelada', cancel_reason: why || null}).eq('id', N.pid); if (r.error) throw r.error; N.pform = null; await loadPeladas(); toast('Pelada cancelada'); }); }
+    case 'preact': return run(async () => { const r = await N.sb.from('peladas').update({status: 'ativa', cancel_reason: null}).eq('id', N.pid); if (r.error) throw r.error; N.pform = null; N.ro = false; await loadPeladas(); toast('Pelada reativada'); });
     case 'rtsave': { const f2 = N.f, hh = intOrNull(f2.rt_h, 1);
       if (!hh || hh > 168) return toast('Tempo para avaliar: de 1 a 168 horas');
       if (f2.ac_d !== '' && !f2.ac_t) return toast('Escolha o horário do encerramento automático');
@@ -1646,10 +1677,25 @@ function fieldSvg(H, quadra) {
            : `<rect x="25" y="${H - 3 - 20 * s}" width="50" height="${20 * s}"/><rect x="38" y="${H - 3 - 8 * s}" width="24" height="${8 * s}"/>`);
   return `<svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true"><g fill="none" stroke="${line}" stroke-width=".6"><rect x="3" y="3" width="94" height="${H - 6}" rx="1"/><line x1="3" y1="${m}" x2="97" y2="${m}"/><circle cx="50" cy="${m}" r="${quadra ? 10 : 12}"/>${area(true)}${area(false)}</g><circle cx="50" cy="${m}" r=".9" fill="${line}"/></svg>`;
 }
+// 1.25.0: diferença entre os times sorteados e a lista de confirmados de agora
+function teamDiff(p) {
+  if (!p || !p.teams) return {out: [], inn: []};
+  const conf = Object.keys(confPlayers(p)), inT = [...p.teams.flat(), ...(fixedGk(p) || [])];
+  return {out: inT.filter(id => !conf.includes(id)), inn: conf.filter(id => !inT.includes(id))};
+}
+function teamDiffHtml(p) {
+  const D = teamDiff(p); if (!D.out.length && !D.inn.length) return '';
+  const where = id => { const i = p.teams.findIndex(t => t.includes(id)); if (i < 0) return 'goleiro fixo'; const n = teamLayout(p, i).num[id]; return 'Time ' + ((p.colors || [])[i] || COLORS[i]).n + (n ? ' · nº ' + n : ''); };
+  const chip = (id, sub) => `<button class="chip ${N.sel === id ? 'on' : ''}" data-a="n:tsel" data-id="${id}">${esc(nameOf(id))}${sub ? ` <small>· ${esc(sub)}</small>` : ''}</button>`;
+  return `<div class="card warnbox"><b>A lista mudou depois do sorteio</b>
+    ${D.out.length ? `<div style="margin-top:8px"><small>Saíram da lista e continuam nos times:</small><div class="row" style="gap:6px;margin-top:4px">${D.out.map(id => chip(id, where(id)) + (p.teams.some(t => t.includes(id)) ? `<button class="ghost dng" style="min-height:36px" data-a="n:trm" data-id="${id}">Tirar do time</button>` : '')).join('')}</div></div>` : ''}
+    ${D.inn.length ? `<div style="margin-top:8px"><small>Entraram na lista e ainda não estão em nenhum time:</small><div class="row" style="gap:6px;margin-top:4px">${D.inn.map(id => chip(id)).join('')}</div></div>` : ''}
+    <small style="display:block;margin-top:8px">${D.inn.length && D.out.length ? 'Para colocar no lugar: toque em quem entrou e depois em quem saiu (aqui ou no campinho). Ele fica no mesmo time e com o mesmo número.' : D.inn.length ? 'Toque em quem entrou e depois em "+ Mover para cá" no time escolhido, ou sorteie de novo.' : 'Toque em "Tirar do time" ou coloque outro jogador no lugar.'}</small></div>`;
+}
 function fieldHtml(p, adm) {
-  const o = opts(), T = p.teams;
+  const o = opts(), T = p.teams, gone = adm ? teamDiff(p).out : [];
   const pl = (id, c, num, sm) => { const ph = photoOf(id), sel = adm && N.sel === id, tag = adm ? 'button' : 'div';
-    return `<${tag} class="fp${sm ? ' sm' : ''}${sel ? ' sel' : ''}" ${adm ? `data-a="n:tsel" data-id="${id}"` : ''} style="--tc:${c}"><span class="fpi"><img src="${esc(ph || SIL)}" alt="" onerror="this.src='${SIL}'"><b class="fpos">${esc(posOf(id) || defPos())}</b>${num ? `<i style="background:${c};color:${ink(c)}" aria-label="troca ${num}">${num}</i>` : ''}</span><span class="fpn">${esc(nameOf(id))}${bdTag(id)}</span></${tag}>`; };
+    return `<${tag} class="fp${sm ? ' sm' : ''}${sel ? ' sel' : ''}${gone.includes(id) ? ' gone' : ''}" ${adm ? `data-a="n:tsel" data-id="${id}"` : ''} style="--tc:${c}"><span class="fpi"><img src="${esc(ph || SIL)}" alt="" onerror="this.src='${SIL}'"><b class="fpos">${esc(posOf(id) || defPos())}</b>${num ? `<i style="background:${c};color:${ink(c)}" aria-label="troca ${num}">${num}</i>` : ''}</span><span class="fpn">${esc(nameOf(id))}${bdTag(id)}</span></${tag}>`; };
   const head = i => { const c = (p.colors || [])[i] || COLORS[i], t = T[i], avg = t.length ? (t.reduce((s, id) => s + notaS(id), 0) / t.length).toFixed(1).replace('.', ',') : '–';
     return `<div class="fh" style="--tc:${hex6(c.c)}"><span class="fdot" style="background:${hex6(c.c)}"></span><b>Time ${esc(c.n)}</b> <small>${t.length} jogadores${adm ? ' · nota média ' + avg : ''}</small>
     ${adm ? `<div class="row" style="margin:6px 0 2px;gap:6px">${COLORS.map((cc, k) => `<button class="sw ${c.c === cc.c ? 'on' : ''}" style="background:${cc.c}" data-a="n:tcor" data-t="${i}" data-k="${k}" aria-label="Cor ${cc.n}"></button>`).join('')}<input type="color" class="swc" data-np="tcor" data-t="${i}" value="${hex6(c.c)}" aria-label="Outra cor">${N.sel && !t.includes(N.sel) ? `<button class="pc" data-a="n:tmove" data-t="${i}">+ Mover para cá</button>` : ''}</div>` : ''}</div>`; };
@@ -1666,7 +1712,7 @@ function fieldHtml(p, adm) {
 function teamsHtml(p, adm) {
   if (!p.teams) return '';
   setTimeout(() => prepImg(p), 50);
-  return `<h2>Times${adm ? '' : ' sorteados'}</h2>${adm ? `<small>Toque em um jogador e depois em outro de outro time para trocá-los.${opts().ordem ? '' : ' No mesmo time, toque num titular e num reserva para escolher quem começa.'}</small>` : ''}` + (fixedGk(p) ? `<div class="note">🧤 <b>Goleiros fixos:</b> ${esc(nameOf(p.fixed_gk[0]))} (lado 1) e ${esc(nameOf(p.fixed_gk[1]))} (lado 2). Ficam no gol e defendem o time que estiver jogando daquele lado.</div>` : '') + fieldHtml(p, adm) + teamsHtmlRest(p, adm);
+  return `<h2>Times${adm ? '' : ' sorteados'}</h2>${adm ? `<small>Toque em dois jogadores de times diferentes para trocá-los de time (cada um fica com o número do outro).${opts().ordem ? ' No mesmo time, toque em dois jogadores (inclusive do banco) para trocar a ordem deles.' : ' No mesmo time, toque num titular e num reserva para escolher quem começa.'}</small>` : ''}` + (fixedGk(p) ? `<div class="note">🧤 <b>Goleiros fixos:</b> ${esc(nameOf(p.fixed_gk[0]))} (lado 1) e ${esc(nameOf(p.fixed_gk[1]))} (lado 2). Ficam no gol e defendem o time que estiver jogando daquele lado.</div>` : '') + fieldHtml(p, adm) + teamsHtmlRest(p, adm);
 }
 function teamsHtmlRest(p, adm) {
   const o = opts(); let h = '';
@@ -1683,7 +1729,7 @@ function startHtml(p) {
 function publishHtml(p) {
   if (!p.teams) return '';
   return p.teams_published ? `<div class="note">📢 <b>Times publicados.</b> Todos do grupo veem os times no app.</div>`
-    : `<div class="card warnbox"><b>Só os administradores estão vendo estes times.</b><br><small>Quando estiverem prontos, publique: os jogadores passam a ver os times e quem está confirmado recebe um aviso.</small><button class="pri" style="width:100%;margin-top:8px" data-a="n:tpub">📢 Publicar times</button></div>`;
+    : `<div class="card warnbox"><b>Só os administradores estão vendo estes times.</b><br><small>Quando estiverem prontos, publique: os jogadores passam a ver os times e quem está confirmado recebe um aviso.</small><button class="sec" style="width:100%;margin-top:8px" data-a="n:tpub">📢 Publicar times</button></div>`;
 }
 // pelada em andamento (só pode haver uma)
 const openPel = () => N.pel.find(x => x.id === N.pid && x.status === 'ativa') || N.pel.find(x => x.status === 'ativa');
@@ -1696,7 +1742,7 @@ function sorTab() {
   if (!adm) return h + (p.teams && p.teams_published ? teamsHtml(p, false) : '<div class="note">Os times ainda não foram publicados.</div>');
   h += startHtml(p);
   if (N.pres.some(inGame)) h += sorteioHtml(p); else h += '<div class="note">Ninguém confirmado ainda para sortear.</div>';
-  return h + publishHtml(p) + teamsHtml(p, true);
+  return h + publishHtml(p) + (p.teams ? teamDiffHtml(p) : '') + teamsHtml(p, true);
 }
 const imgCache = {};
 function loadImg(url) {
@@ -1803,7 +1849,7 @@ function gkRule(p) {
 function sorteioHtml(p) {
   const conf = N.pres.filter(inGame).length, G = gkRule(p), nt0 = N.nt || (p.teams ? p.teams.length : 2), nt = G.teams.includes(nt0) ? nt0 : (G.teams[0] || nt0);
   if (G.msg) return `<h2>Sorteio de times</h2><div class="note">🧤 ${esc(G.msg)}</div>`;
-  return `<h2>Sorteio de times</h2><div class="row"><label for="ntsel" style="margin:0">Times</label><select id="ntsel" style="width:auto" data-np="nt" ${G.teams.length < 2 ? 'disabled' : ''}>${G.teams.map(v => `<option value="${v}" ${nt === v ? 'selected' : ''}>${v}</option>`).join('')}</select><button class="${p.teams ? '' : 'pri '}sp" data-a="n:tdraw" ${conf < nt * 2 ? 'disabled' : ''}>${p.teams ? 'Sortear de novo' : 'Sortear times'}</button></div>${G.g === 2 ? `<small>2 goleiros confirmados: com 2 times, um em cada; com 3 times, os goleiros ficam fixos, um em cada lado, e defendem quem estiver jogando.</small><br>` : G.g === 3 ? '<small>3 goleiros confirmados: 3 times, um goleiro em cada.</small><br>' : ''}
+  return `<h2>Sorteio de times</h2><div class="row"><label for="ntsel" style="margin:0">Times</label><select id="ntsel" style="width:auto" data-np="nt" ${G.teams.length < 2 ? 'disabled' : ''}>${G.teams.map(v => `<option value="${v}" ${nt === v ? 'selected' : ''}>${v}</option>`).join('')}</select><button class="${p.teams ? 'sec ' : 'pri '}sp" data-a="n:tdraw" ${conf < nt * 2 ? 'disabled' : ''}>${p.teams ? 'Sortear de novo' : 'Sortear times'}</button></div>${G.g === 2 ? `<small>2 goleiros confirmados: com 2 times, um em cada; com 3 times, os goleiros ficam fixos, um em cada lado, e defendem quem estiver jogando.</small><br>` : G.g === 3 ? '<small>3 goleiros confirmados: 3 times, um goleiro em cada.</small><br>' : ''}
   <small>Usa os confirmados. Equilibra por posição e nota, espalha os avulsos${opts().hist ? ' e evita repetir os times dos últimos jogos' : ''}. Na ordem de trocas, quem começa no banco primeiro são os avulsos, depois os mensalistas com mensalidade atrasada que foram liberados. Opções em Ajustes.</small>`;
 }
 
@@ -2061,7 +2107,7 @@ function rodOverlay(L) {
   if (E.out == null) h += `<p><b>Empate sem critério para desempatar.</b><br><small>O app sorteia quem sai.</small></p><button class="pri big" style="width:100%" data-a="n:rdraw">🎲 Sortear quem sai</button>`;
   else { const stay = R.cur.find(x => x !== E.out);
     h += `<div class="card" style="text-align:left"><b>Sai: ${nT(E.out)}</b><br><small>${esc(E.how)}</small><br><b>Próxima partida: ${nT(stay)} × ${nT(R.wait)}</b></div><button class="pri big" style="width:100%" data-a="n:rnext">▶ Preparar a próxima partida</button>`; }
-  h += `<div class="row" style="margin-top:8px"><button class="sp" data-a="n:rback">Voltar para esta partida</button><button class="sp ${L.rcf ? 'pri' : ''}" data-a="n:rstop">${L.rcf ? 'Toque de novo para encerrar' : 'Encerrar o rodízio'}</button></div></div></div>`;
+  h += `<div class="row" style="margin-top:8px"><button class="sp" data-a="n:rback">Voltar para esta partida</button><button class="sp sec ${L.rcf ? 'pri' : ''}" data-a="n:rstop">${L.rcf ? 'Toque de novo para encerrar' : 'Encerrar o rodízio'}</button></div></div></div>`;
   return h;
 }
 function rodWaitHtml(L) {
@@ -2388,7 +2434,7 @@ function rankHead(adm, mos, nowK) {
     const sel = mos.includes(N.relm) ? N.relm : mos.includes(prev) ? prev : mos[0];
     if (relOn()) h += `<div class="note" style="margin-top:8px">📣 <b>Ranking de ${esc(mlab(g.rank_month))} divulgado.</b> Todos veem esse mês (classificação e cartas) até o início da próxima pelada.<button style="width:100%;margin-top:6px" data-a="n:relx">Encerrar a divulgação agora</button></div>`;
     h += `<label for="rel-m">Mês para divulgar</label><select id="rel-m" data-np="relm">${mos.map(k => `<option value="${k}" ${k === sel ? 'selected' : ''}>${MESC(k)}</option>`).join('')}</select>
-      <button class="${N.rlcf ? 'pri' : ''}" style="width:100%;margin-top:8px" data-a="n:rel" data-m="${sel}">${N.rlcf ? 'Toque de novo para divulgar e avisar todos' : `📣 Divulgar ranking de ${esc(mlab(sel))}`}</button>`;
+      <button class="sec ${N.rlcf ? 'pri' : ''}" style="width:100%;margin-top:8px" data-a="n:rel" data-m="${sel}">${N.rlcf ? 'Toque de novo para divulgar e avisar todos' : `📣 Divulgar ranking de ${esc(mlab(sel))}`}</button>`;
   }
   return h + `<button style="width:100%;margin-top:8px" class="${N.rvcf ? 'pri' : ''}" data-a="n:reveal">${N.rvcf ? 'Toque de novo para abrir o ranking a todos' : '🏆 Abrir o ranking para todos (sempre)'}</button></div>`;
 }
@@ -2676,8 +2722,8 @@ const bqForm = (k) => { const f = N.f; return `<label for="${k}t">Nome (ex.: Chu
   <label for="${k}p">Chave PIX para pagar</label><input type="text" id="${k}p" maxlength="140" value="${esc(f[k + 'p'] || '')}" data-nd="${k}p">
   <label for="${k}n">Observação</label><textarea id="${k}n" maxlength="500" rows="3" placeholder="ex.: Hambúrguer artesanal; cada um leva a sua bebida" data-nd="${k}n">${esc(f[k + 'n'] || '')}</textarea>`; };
 function bbqNewHtml() {
-  return `<div class="card" style="border-left:6px solid #c0392b"><b style="font-size:18px">🍖 Nenhuma lista de churrasco aberta</b><br><small>Qualquer pessoa do grupo pode abrir. Quem abre vira organizador e já entra na lista; todos recebem um aviso no celular. Os pagamentos do churrasco não têm nenhuma ligação com o caixa da pelada.</small>
-    ${bqForm('bq_')}<button class="pri" style="width:100%;margin-top:12px" data-a="n:bqopen">🍖 Abrir lista</button></div>`;
+  return `<div class="card" style="border-left:6px solid #c0392b"><b style="font-size:18px">Nenhuma lista de churrasco aberta</b><br><small>Qualquer pessoa do grupo pode abrir. Quem abre vira organizador e já entra na lista; todos recebem um aviso no celular. Os pagamentos do churrasco não têm nenhuma ligação com o caixa da pelada.</small>
+    ${bqForm('bq_')}<button class="pri" style="width:100%;margin-top:12px" data-a="n:bqopen">Abrir lista</button></div>`;
 }
 function bbqText(l) {
   const E = N.bbq.ent.filter(e => e.list_id === l.id), pg = E.filter(e => e.paid === 'pago').length;
@@ -2690,13 +2736,13 @@ function bbqOpenHtml(l) {
   const n = E.length, pg = E.filter(e => e.paid === 'pago').length, inf = E.filter(e => e.paid === 'informado').length;
   const box = (v, t) => `<div class="sp" style="background:var(--card2);border-radius:12px;padding:8px 6px;text-align:center;min-width:70px"><b style="font-size:18px">${v}</b><br><small>${t}</small></div>`;
   const pill = s => s === 'pago' ? '<span class="badge" style="background:#0a9a5c;color:#fff">✔ pago</span>' : s === 'informado' ? '<span class="badge" style="background:#e0a100;color:#111">⏳ informou</span>' : '<span class="badge">a pagar</span>';
-  let h = `<div class="card" style="border-left:6px solid #c0392b"><b style="font-size:19px">🍖 ${esc(l.title)}</b><br><small>${l.event_at ? esc(whenShort(l.event_at)) + ' · ' : ''}${brl2(pr)} por pessoa · organização: ${esc((l.organizers || []).map(mnm).join(', ') || '–')}</small>
+  let h = `<div class="card" style="border-left:6px solid #c0392b"><b style="font-size:19px">${esc(l.title)}</b><br><small>${l.event_at ? esc(whenShort(l.event_at)) + ' · ' : ''}${brl2(pr)} por pessoa · organização: ${esc((l.organizers || []).map(mnm).join(', ') || '–')}</small>
     ${l.note ? `<p style="margin:8px 0 0;white-space:pre-wrap">${esc(l.note)}</p>` : ''}
     <div class="row" style="margin-top:10px;gap:6px;flex-wrap:nowrap">${box(n, n === 1 ? 'pessoa' : 'pessoas')}${box(brl2(n * pr), 'total')}${box(brl2(pg * pr), 'pago')}${box(brl2((n - pg) * pr), 'falta')}</div>
     ${l.pix_key ? `<div class="row" style="margin-top:10px;flex-wrap:nowrap"><span class="sp"><small>Chave PIX</small><br><b style="word-break:break-all">${esc(l.pix_key)}</b></span><button data-a="n:bqpix">📋 Copiar</button></div>` : ''}
     <div class="note" style="margin-top:10px">${mine ? `✅ <b>Você está na lista.</b> ${pill(mine.paid)}${mine.paid === 'informado' ? '<br><small>Aguardando o organizador confirmar o pagamento.</small>' : ''}
       <div class="row" style="margin-top:8px">${mine.paid === 'pendente' ? `<button class="pri cta sp" data-a="n:bqpay" data-id="${mine.id}" data-v="informado">💰 Já paguei</button>` : ''}${mine.paid !== 'pago' ? `<button class="sp ${N.bqrc === 'me' ? 'dng on' : ''}" data-a="n:bqjoin" data-v="0">${N.bqrc === 'me' ? 'Toque de novo para sair' : 'Sair da lista'}</button>` : ''}</div>`
-      : `<b>Você ainda não está na lista.</b><button class="pri" style="width:100%;margin-top:8px" data-a="n:bqjoin" data-v="1">🍖 Vou participar</button>`}</div></div>`;
+      : `<b>Você ainda não está na lista.</b><button class="pri" style="width:100%;margin-top:8px" data-a="n:bqjoin" data-v="1">Vou participar</button>`}</div></div>`;
   h += `<h3>Na lista · ${n}${inf && cf ? ` <span class="badge" style="background:#e0a100;color:#111">${inf} para confirmar</span>` : ''}</h3><div class="card">${E.length ? E.map((e, i) => {
       const canRm = mg || e.added_by === me || e.member_id === me, act = [];
       if (cf) { if (e.paid === 'informado') act.push(`<button class="pri" data-a="n:bqpay" data-id="${e.id}" data-v="pago">✔ Confirmar</button><button data-a="n:bqpay" data-id="${e.id}" data-v="pendente">Não recebi</button>`);
@@ -2716,7 +2762,7 @@ function bbqOpenHtml(l) {
       ${N.bqed ? bqForm('bqe_') + `<label>Organizadores (fazem as compras, confirmam pagamentos)</label><div class="chips">${cand.map(m => `<button class="chip ${N.bqo.includes(m.id) ? 'on' : ''}" data-a="n:bqorg" data-id="${m.id}">${esc(m.display_name)}</button>`).join('')}</div>
         <div class="row" style="margin-top:10px"><button class="sp" data-a="n:bqedx">Cancelar</button><button class="pri sp" data-a="n:bqsave">Salvar</button></div>`
         : `<button style="width:100%;margin-top:8px" data-a="n:bqedit">✏️ Editar a lista e os organizadores</button>`}
-      <div class="row" style="margin-top:8px"><button class="sp ${N.bqcf === 'end' ? 'pri' : ''}" data-a="n:bqclose" data-v="end">${N.bqcf === 'end' ? 'Toque de novo para encerrar' : '🏁 Encerrar lista'}</button><button class="sp ${N.bqcf === 'cancel' ? 'dng on' : ''}" data-a="n:bqclose" data-v="cancel">${N.bqcf === 'cancel' ? 'Toque de novo para cancelar' : 'Cancelar lista'}</button></div>
+      <div class="row" style="margin-top:8px"><button class="sp sec ${N.bqcf === 'end' ? 'pri' : ''}" data-a="n:bqclose" data-v="end">${N.bqcf === 'end' ? 'Toque de novo para encerrar' : '🏁 Encerrar lista'}</button><button class="sp ${N.bqcf === 'cancel' ? 'dng on' : ''}" data-a="n:bqclose" data-v="cancel">${N.bqcf === 'cancel' ? 'Toque de novo para cancelar' : 'Cancelar lista'}</button></div>
       <small>Confirme os pagamentos antes de encerrar: encerrada, a lista vai para "Listas anteriores" (só consulta) e outra pode ser aberta.</small></div>`;
   }
   return h;
@@ -2800,7 +2846,7 @@ function wimHtml() {
     <button style="width:100%;margin-top:8px" data-a="n:wimx">Fechar</button>
     <small style="display:block;margin-top:8px;text-align:left">Tire a foto do time vencedor (ou de todos, no empate) e escolha aqui: a imagem fica pronta com o placar, os gols e as assistências. A foto não é enviada para o app, fica só neste celular. Sem foto, a imagem sai com o espaço vazio para você colocar a foto em outro app.</small></div></div>`;
 }
-function estTab() { const me = N.mem.find(m => m.user_id === N.uid), h = (N.mid ? '' : (me ? `<button class="card gbtn" data-a="n:card" data-id="${me.id}"><span style="font-size:30px">🃏</span><span class="sp"><b>Minha carta</b><br><small>${esc(cardYear())} · toque para ver, compartilhar ou baixar. No ranking, toque num nome para ver a carta dele.</small></span><span class="mut">›</span></button>` + (relOn() ? `<button class="card gbtn" data-a="n:card" data-id="${me.id}" data-m="${N.g.rank_month}"><span style="font-size:30px">🏆</span><span class="sp"><b>Minha carta de ${esc(MESC(N.g.rank_month).toLowerCase())}</b><br><small>Números e nota do mês divulgado</small></span><span class="mut">›</span></button>` : '') : '') + myRatCard()) + estTab0(); return isAdm() && !N.mid ? h + absBoard() : h; }
+function estTab() { const me = N.mem.find(m => m.user_id === N.uid), h = (N.mid ? '' : (me ? `<button class="card gbtn" data-a="n:card" data-id="${me.id}"><svg width="34" height="42" viewBox="0 0 34 42" aria-hidden="true" style="flex:none"><path d="M4 5h8l5-3 5 3h8v27c0 3.5-6.5 6.5-13 9.2C10.5 38.5 4 35.5 4 32z" fill="#E2B33C" stroke="#A07A16" stroke-width="1.6" stroke-linejoin="round"/><circle cx="17" cy="15.5" r="4.8" fill="#7A5A0E"/><path d="M9.6 27.5c1.1-3.9 4-5.9 7.4-5.9s6.3 2 7.4 5.9z" fill="#7A5A0E"/><path d="M10.5 31.5h13" stroke="#7A5A0E" stroke-width="1.6" stroke-linecap="round"/></svg><span class="sp"><b>Minha carta</b><br><small>${esc(cardYear())} · toque para ver, compartilhar ou baixar. No ranking, toque num nome para ver a carta dele.</small></span><span class="mut">›</span></button>` + (relOn() ? `<button class="card gbtn" data-a="n:card" data-id="${me.id}" data-m="${N.g.rank_month}"><span style="font-size:30px">🏆</span><span class="sp"><b>Minha carta de ${esc(MESC(N.g.rank_month).toLowerCase())}</b><br><small>Números e nota do mês divulgado</small></span><span class="mut">›</span></button>` : '') : '') + myRatCard()) + estTab0(); return isAdm() && !N.mid ? h + absBoard() : h; }
 // Quadro de faltas e desistências depois do prazo (só administradores)
 function absBoard() {
   const A = N.abs || [], yNow = spDay(Date.now()).slice(0, 4);
@@ -3027,7 +3073,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '1.24.0-teste.2',
+  ver: '1.25.0-teste.3',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,
