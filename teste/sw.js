@@ -1,6 +1,6 @@
 // DAZUM · ambiente TESTE · service worker
 // Ao publicar uma nova versão, aumente o número em VERSION.
-const VERSION = 'dazum-teste-v4';
+const VERSION = 'dazum-teste-v5';
 const SHELL = [
   './',
   './index.html',

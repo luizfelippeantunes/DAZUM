@@ -58,7 +58,7 @@ summary{cursor:pointer;padding:8px 0}
 .seg i{width:10px;height:10px;border-radius:50%;display:inline-block}
 .d-in{background:var(--ok)}.d-wait{background:var(--c)}.d-out{background:var(--b)}
 .team{border-left:6px solid var(--tc)}
-.sw{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--bd)}.swc{width:36px;height:36px;min-height:0;padding:0;border:0;background:none;border-radius:50%;cursor:pointer}.swc::-webkit-color-swatch-wrapper{padding:0}.swc::-webkit-color-swatch{border:2px solid var(--bd);border-radius:50%}.swc::-moz-color-swatch{border:2px solid var(--bd);border-radius:50%}.swc.on{outline:3px solid var(--tx);outline-offset:2px}.sw.on{outline:3px solid var(--tx);outline-offset:2px}.pc{margin:3px 4px 3px 0;border-radius:999px;padding:8px 14px;min-height:40px}.pc.sel{background:var(--pri);color:var(--prit);border-color:var(--pri)}.pc.sel small{color:inherit}input[type=checkbox]{width:22px;height:22px;accent-color:var(--pri)}
+.sw{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--bd)}.swc{width:36px;height:36px;min-height:0;padding:0;border:0;background:none;border-radius:50%;cursor:pointer}.swc::-webkit-color-swatch-wrapper{padding:0}.swc::-webkit-color-swatch{border:2px solid var(--bd);border-radius:50%}.swc::-moz-color-swatch{border:2px solid var(--bd);border-radius:50%}.swc.on{outline:3px solid var(--tx);outline-offset:2px}.sw.on{outline:3px solid var(--tx);outline-offset:2px}.swrow{display:flex;gap:6px;margin:8px 0 2px;padding:0 3px}.swrow .sw{flex:1 1 0;min-width:0;max-width:36px;width:auto;height:auto;aspect-ratio:1}.pc{margin:3px 4px 3px 0;border-radius:999px;padding:8px 14px;min-height:40px}.pc.sel{background:var(--pri);color:var(--prit);border-color:var(--pri)}.pc.sel small{color:inherit}input[type=checkbox]{width:22px;height:22px;accent-color:var(--pri)}
 table{width:100%;border-collapse:collapse}th,td{padding:9px 4px;text-align:center;border-bottom:1px solid var(--bd)}th{font-size:12px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.04em}th:first-child,td:first-child{text-align:left}tr:nth-child(even) td{background:var(--card2)}
 .hero{text-align:center;padding:14px 0 4px}.hero img{width:96px;height:96px;border-radius:24px;box-shadow:0 10px 28px rgba(0,0,0,.35)}.hero h1{margin:12px 0 2px;font-size:30px;letter-spacing:3px;font-weight:800}.hero p{margin:0;color:var(--mut)}
 .gc{display:flex;align-items:center;gap:12px;text-align:left;font-weight:400}.av{width:46px;height:46px;border-radius:14px;background:var(--pri);color:var(--prit);display:grid;place-items:center;font-weight:800;font-size:19px;flex:none}
@@ -127,7 +127,11 @@ button.ghost{background:transparent}
 /* textos: quebras de linha mais equilibradas; complemento entre parênteses na linha de baixo */
 p,small,li,label,.note,.phase{text-wrap:pretty} h1,h2,h3,b{text-wrap:balance}
 summary b + small{display:block;margin:2px 0 0 18px}
-.pos{color:var(--ok)}
+/* tamanhos mais contidos no celular */
+.big{min-height:58px;font-size:19px}
+.card .mystat b{font-size:18px}
+.card .phase{font-size:14px;line-height:1.4}
+@media (max-width:600px){button{min-height:40px;padding:8px 12px;font-size:15px}.bnav button{padding:4px 0}.big{min-height:54px;font-size:18px}}
 .hlp{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:4px 12px;margin:6px 0 2px;font-size:13px;font-weight:600;color:var(--mut);background:transparent;border:1px solid var(--bd);border-radius:999px}
 .hlp[aria-expanded="true"]{color:var(--tx)}
 .hero .lk b{color:var(--tx);font-size:34px}.hero .lk{margin-top:10px}
@@ -142,7 +146,7 @@ try { localStorage.removeItem('pelada-proto'); } catch (e) {}
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const V = {out: null};
-const COLORS = [{n: 'Branco', c: '#f2f2f2'}, {n: 'Grená', c: '#7a1f2e'}, {n: 'Preto', c: '#1c1c1c'}, {n: 'Azul', c: '#1d5fd1'}, {n: 'Amarelo', c: '#e0a800'}, {n: 'Verde', c: '#1a9a4f'}];
+const COLORS = [{n: 'Branco', c: '#f2f2f2'}, {n: 'Grená', c: '#7a1f2e'}, {n: 'Preto', c: '#1c1c1c'}, {n: 'Azul', c: '#1d5fd1'}, {n: 'Amarelo', c: '#e0a800'}, {n: 'Verde', c: '#1a9a4f'}, {n: 'Vermelho', c: '#d62828'}, {n: 'Roxo', c: '#6d28d9'}, {n: 'Rosa', c: '#e8559c'}, {n: 'Laranja', c: '#f47b20'}];
 const ink = h => { const n = parseInt(h.slice(1), 16); return 0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255) > 150 ? '#111' : '#fff'; };
 const fmtT = ms => { const t = Math.max(0, Math.floor(ms / 1000)); return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
 function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2200); }
