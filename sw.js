@@ -1,6 +1,6 @@
 // DAZUM service worker: faz o app abrir mesmo sem internet.
 // Ao publicar uma nova versão, aumente o número em VERSION.
-const VERSION = 'dazum-v38';
+const VERSION = 'dazum-v40';
 const SHELL = [
   './',
   './index.html',
@@ -9,6 +9,9 @@ const SHELL = [
   './icon-192.png',
   './icon-512.png',
   './icon-180.png',
+  './favicon.svg',
+  './favicon-64.png',
+  './badge-96.png',
   './termos.html',
   './privacidade.html'
 ];
@@ -66,7 +69,7 @@ self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = {title: 'DAZUM', body: e.data ? e.data.text() : ''}; }
   e.waitUntil(self.registration.showNotification(d.title || 'DAZUM', {
-    body: d.body || '', icon: './icon-192.png', badge: './icon-192.png', tag: d.tag || undefined, renotify: !!d.tag,
+    body: d.body || '', icon: './icon-192.png', badge: './badge-96.png', tag: d.tag || undefined, renotify: !!d.tag,
     data: {url: d.url || './'}
   }));
 });

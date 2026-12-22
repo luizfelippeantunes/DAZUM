@@ -2,13 +2,19 @@
 
 Documento oficial de funções e versões do app. **Atualizado a cada nova versão**: a parte 1 sempre descreve o app como ele está hoje, e a parte 2 ganha uma entrada nova no topo.
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
-Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = este app na nuvem, 2 = futuro app nas lojas), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
+Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = app na nuvem até a 1.24.1, 2 = relançamento como DAZUM APP, com a identidade nova), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 1.24.1 (22/12/2026)**
+**Versão atual: 2.0.0 (22/12/2026)**
 
 ---
 
 ## 1. Funções do app
+
+### Visual e navegação
+- Identidade DAZUM APP: hexágono laranja e chumbo, cores azul noite, laranja e branco, fontes Space Grotesk e Inter. Slogan no app: "Dá um banho na organização da pelada."
+- Dentro do grupo: no topo, ☰ (menu com todas as seções, trocar de grupo, convites, ajustes, perfil e sair), o logo e 🔔 (o que está pendente no grupo); embaixo, a barra com as seções principais, ao alcance do polegar: Pelada, Sorteio, Churrasco, Ranking e Financeiro (quando o grupo não usa churrasco ou financeiro, entra Jogadores; para o administrador de grupo sem os dois, também Ajustes).
+- Botões por cor: verde salva ou confirma, laranja é a ação principal da tela, vermelho exclui ou cancela. Botões que pedem confirmação começam com contorno e, no segundo toque, ficam com a cor cheia.
+- Explicações longas ficam recolhidas no botão "ⓘ Ajuda" (no computador, basta passar o mouse).
 
 ### Conta e perfil
 - Entrada com Google ou com email e senha. Quem criou a conta com o Google pode criar uma senha em "Esqueci a senha" e passar a entrar também com e-mail e senha (é a mesma conta). No iPhone, com o app na tela de início, uma dica embaixo do botão do Google explica esse caminho.
@@ -39,7 +45,7 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Mensalista em dia entra direto; avulso (e mensalista atrasado ou inativo) fica na espera até um administrador liberar a vaga, pelo botão "✔ Liberar vaga" logo abaixo do nome. Nos grupos com pagamento antecipado, o avulso liberado fica "Reservado · aguardando pagamento" por 1 hora e só entra de vez (e no sorteio) quando o pagamento é confirmado.
 - Lista de espera que anda sozinha para mensalistas, desistências (com aviso quando é depois do prazo) e faltas.
 - Administrador adiciona um avulso novo direto na pelada (nome, posição e nota de 0,5 em 0,5), que já fica cadastrado no grupo.
-- Peladas extras, edição e cancelamento com motivo. Pelada encerrada não tem mais edição: mostra o resultado de cada partida, com link para os lances (o administrador corrige por lá).
+- Peladas extras, edição e cancelamento com motivo (com confirmação). Pelada cancelada pode ser reativada ou excluída pelo administrador direto no quadro dela, inclusive em "Peladas anteriores". Pelada encerrada não tem mais edição: mostra o resultado de cada partida, com link para os lances (o administrador corrige por lá).
 - A aba Pelada mostra sempre a pelada atual: a que está em andamento ou, se não houver, a última encerrada com o resultado. As anteriores ficam em "Peladas anteriores", lá embaixo, só para consulta, com filtro por ano e mês.
 
 ### Sorteio e times
@@ -48,6 +54,9 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Sorteio pelo administrador, equilibrando posições e notas e evitando repetir os mesmos times. Com as avaliações ativadas, a nota usada no sorteio é 70% a nota do administrador e 30% a média dos colegas (só para quem tem 5 avaliações ou mais).
 - Um goleiro por time: com 1 goleiro confirmado o sorteio pede outro; com 2, sorteia 2 times, ou 3 times com os goleiros fixos (um em cada lado, defendendo quem estiver jogando); com 3, sorteia 3 times.
 - Times desenhados no campo ou na quadra, organizados por posição conforme o tipo do grupo (ex.: no Campo, laterais e zagueiros na mesma linha, com os laterais nas pontas), com fotos, selo da posição, número da troca e banco.
+- Ajustes à mão depois do sorteio: tocar em dois jogadores de times diferentes troca os dois de time, e cada um fica com o número do outro na ordem de trocas; tocar em dois jogadores do mesmo time (inclusive do banco) troca a ordem deles. A ordem dos outros times não muda.
+- Se a lista mudar depois do sorteio, o administrador vê o quadro "A lista mudou depois do sorteio", com quem saiu (apagado no campinho, com "saiu") e quem entrou. Tocando em quem entrou e depois em quem saiu, o novo jogador assume o mesmo time e o mesmo número. Também dá para tirar quem saiu do time ou mover quem entrou para um time.
+- 10 cores de time: Branco, Grená, Preto, Azul, Amarelo, Verde, Vermelho, Roxo, Rosa e Laranja.
 - Ordem de trocas (numeração) só nos times que têm banco: time que fica sem reserva não recebe números, na lista nem na imagem. Quem começa no banco primeiro são os avulsos, depois os mensalistas com mensalidade atrasada que foram liberados.
 - Trocas de jogadores entre times; sem ordem de trocas, o administrador também escolhe quem começa no mesmo time.
 - Imagem dos times para compartilhar ou baixar, e lista em texto para o WhatsApp.
@@ -91,7 +100,7 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Ativada em Ajustes → Lista de churrasco; aparece a aba "🍖 Churrasco", logo depois de Pelada e Sorteio. A lista se atualiza sozinha em todos os celulares. Não tem nenhuma ligação com o financeiro da pelada.
 - Qualquer pessoa do grupo abre a lista (nome, dia e hora, valor por pessoa, chave PIX e observação, ex.: hambúrguer). Quem abre vira organizador e já entra na lista; todos recebem o aviso "🍖 Lista de churrasco aberta". Uma lista aberta por vez; as anteriores ficam em "Listas anteriores".
 - Cada um entra ou sai da lista e qualquer um adiciona outra pessoa: alguém do grupo ou um convidado de fora, pelo nome.
-- O app mostra quantas pessoas, o total a arrecadar, quanto já foi pago e quanto falta, com a chave PIX para copiar e a lista para compartilhar no WhatsApp.
+- O app mostra quantas pessoas, o total a arrecadar, quanto já foi pago (verde) e quanto falta (vermelho), com a chave PIX e o favorecido (nome de quem recebe) para copiar e a lista para compartilhar no WhatsApp.
 - Pagamento: a pessoa toca em "Já paguei" (ou quem adicionou o convidado) e um organizador confirma ("Não recebi" volta para "a pagar"). Os organizadores recebem o aviso de pagamento informado. O "Já paguei" de um organizador já entra como pago.
 - Só os organizadores da lista (quem abriu e quem ele indicar) confirmam pagamentos. Administradores que não são organizadores mudam os dados, indicam organizadores, adicionam ou tiram quem ainda não pagou e encerram ou cancelam a lista, mas o próprio "Já paguei" deles também espera a confirmação de um organizador. Se a lista ficar sem nenhum organizador ativo, os administradores passam a confirmar, para ela não travar.
 
@@ -110,6 +119,32 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 2.0.0 · 22/12/2026
+Relançamento como DAZUM APP: identidade visual e navegação novas. A versão 2 começa aqui (a 1.x foi o app na nuvem até a 1.24.1).
+
+**Novidades**
+- Nova identidade visual DAZUM APP: logo do hexágono, cores novas, ícone novo do app e da aba do navegador, e o slogan "Dá um banho na organização da pelada."
+- Nova navegação: menu ☰ e avisos 🔔 no topo, e as seções principais numa barra embaixo da tela.
+- Sorteio: se alguém sai da lista e outro entra depois do sorteio, o quadro "A lista mudou depois do sorteio" permite colocar o novo jogador no lugar de quem saiu (mesmo time e mesmo número), sem sortear de novo.
+- Sorteio: tocar em dois jogadores do mesmo time troca a ordem de trocas deles (inclusive do banco).
+- Pelada cancelada: o administrador pode reativar ou excluir direto no quadro da pelada (também em "Peladas anteriores").
+- Churrasco: campo "Favorecido" (nome de quem recebe o PIX), ao lado da chave e no texto do WhatsApp.
+- 4 cores novas de time: Vermelho, Roxo, Rosa e Laranja.
+
+**Melhorias**
+- Botões por cor (verde confirma, laranja é a ação principal, vermelho exclui) e confirmação com dois toques em tudo que apaga ou encerra; "Cancelar pelada" agora também pede confirmação.
+- Explicações longas recolhidas no botão "ⓘ Ajuda".
+- Trocar jogadores de time mantém a ordem de trocas (antes a ordem de todos os times era refeita).
+- Financeiro: valores recebidos e entradas em verde, em aberto e saídas em vermelho; Isenções fechado ao abrir; campos de mês cabem na tela do celular.
+- Churrasco: quadros do topo do mesmo tamanho, lista mais compacta e botões com nomes claros ("Confirmar pagamento", "Desfazer pagamento", "Tirar da lista").
+- Etiqueta de faltas em vermelho na lista da pelada (administradores).
+- Textos mais enxutos e sem emojis em várias telas; botões um pouco menores no celular.
+
+**Mudanças**
+- Saiu a cor personalizada dos times (ficam só as cores com nome).
+- No iPhone, o ícone novo só aparece depois de remover o atalho da tela de início e adicionar de novo. No Android ele se atualiza sozinho com o tempo.
+- O dazum-1.25.0.sql (favorecido do churrasco; o nome do arquivo ficou com o número usado nos testes) já foi rodado no Supabase durante os testes; se ainda não tiver rodado, rode antes de subir os arquivos.
 
 ### 1.24.1 · 22/12/2026
 **Correções**
