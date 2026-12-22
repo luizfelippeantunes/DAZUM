@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = este app na nuvem, 2 = futuro app nas lojas), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 1.24.0 (21/12/2026)**
+**Versão atual: 1.24.1 (22/12/2026)**
 
 ---
 
@@ -110,6 +110,11 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 1.24.1 · 22/12/2026
+**Correções**
+- No extrato do caixa (Financeiro), a data dos lançamentos aparecia com o ano repetido (ex.: "14/12/2026/2026"). Agora aparece certo: "14/12/2026".
+- Só app (sem SQL).
 
 ### 1.24.0 · 21/12/2026
 **Novidades**

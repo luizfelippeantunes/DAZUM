@@ -1,6 +1,6 @@
-// DAZUM · ambiente TESTE · service worker
+// DAZUM service worker: faz o app abrir mesmo sem internet.
 // Ao publicar uma nova versão, aumente o número em VERSION.
-const VERSION = 'dazum-teste-v4';
+const VERSION = 'dazum-v38';
 const SHELL = [
   './',
   './index.html',
@@ -22,7 +22,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k.startsWith('dazum-teste-') && k !== VERSION).map(k => caches.delete(k))))  // só os caches do app oficial (o ambiente TESTE tem os seus)
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('dazum-v') && k !== VERSION).map(k => caches.delete(k))))  // só os caches do app oficial (o ambiente TESTE tem os seus)
       .then(() => self.clients.claim())
   );
 });
@@ -31,8 +31,8 @@ self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET') return;
   const own = url.origin === self.location.origin;
-  // Service worker do ambiente TESTE (só a pasta /teste/).
-  if (own && !url.pathname.includes('/teste/')) return;   // fora da pasta teste/: não mexe
+  // O ambiente de teste (pasta /teste/) tem o seu próprio service worker: o app oficial não mexe nele.
+  if (own && url.pathname.includes('/teste/')) return;
   // Dados do Supabase (e qualquer outro site) nunca passam pelo cache.
   if (!own && !CDN.includes(url.hostname)) return;
 

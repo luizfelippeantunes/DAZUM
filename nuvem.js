@@ -46,7 +46,7 @@ st.textContent = `.avi{width:44px;height:44px;border-radius:50%;object-fit:cover
 .fpos{position:absolute;left:-10px;top:-7px;height:16px;padding:0 4px;border-radius:8px;background:#fff;color:#111;font:800 9px/16px Inter,system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 0 0 1.5px var(--tc),0 1px 3px rgba(0,0,0,.35)}
 .fpn{font-size:12px;line-height:1.15;text-align:center;color:#fff;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 3px rgba(0,0,0,.9);max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fpn small{font-size:10px;color:#fff;font-weight:800}
 .fwrap{max-width:540px;margin:0 auto}
-.fp.sel .fpi{box-shadow:0 0 0 3px var(--tc),0 0 0 6px #ffd400,0 4px 12px rgba(0,0,0,.4)}.fp.gone .fpi img{opacity:.4;filter:grayscale(1)}.fp.gone .fpn::after{content:' · saiu';color:#ff6b6b;font-weight:700}
+.fp.sel .fpi{box-shadow:0 0 0 3px var(--tc),0 0 0 6px #ffd400,0 4px 12px rgba(0,0,0,.4)}
 .bench{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}.bench>small{font-weight:800;letter-spacing:.06em;color:var(--mut);margin-right:4px}.bench .fp{width:68px;color:var(--tx)}.bench .fpn{text-shadow:none;color:var(--tx);max-width:68px}.bench .fpn small{color:var(--tx)}.fp.sm .fpi{width:40px;height:40px}
 .fh{margin-top:10px}.fdot{display:inline-block;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 2px var(--bd);vertical-align:-1px;margin-right:6px}
 @media (max-width:460px){.fs{width:74px}.fpi{width:42px;height:42px}.fpn{font-size:11px;max-width:74px}.fp{gap:8px}}.vagas{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
@@ -74,15 +74,10 @@ st.textContent = `.avi{width:44px;height:44px;border-radius:50%;object-fit:cover
 .field.tf-natural{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 .08 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),repeating-linear-gradient(180deg,#3f9a3a 0 7.14%,#2f7f2d 7.14% 14.28%),radial-gradient(ellipse at 50% 40%,#4aa344,#2b6e29);background-blend-mode:multiply,normal,normal}
 .fsum{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 8px;margin:8px 0}.fsum small{font-size:12px}
 .mystat{margin-top:12px;border-radius:14px;padding:12px 14px;border:2px solid var(--bd);background:var(--card2)}.mystat small{display:block;font-size:12px;opacity:.8}.mystat b{display:block;font-size:24px;letter-spacing:.02em;margin:2px 0}.mystat span{font-size:13px}
-.mystat.in{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}.mystat.in b{color:var(--ok)}.mystat.wait{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}.mystat.wait b{color:var(--c)}
+.mystat.in{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 14%,transparent)}.mystat.in b{color:var(--pri)}.mystat.wait{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}.mystat.wait b{color:var(--c)}
 .mystat.out{border-color:var(--b);background:color-mix(in srgb,var(--b) 10%,transparent)}.mystat.out b{color:var(--b)}.me2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.me2 button{min-height:40px}.me2 small{width:100%}
 .npref{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:8px 0}.npref input{flex:none;width:20px;height:20px;margin:1px 0 0}.tcnt{position:absolute;top:-6px;left:calc(100% - 4px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--b);color:#fff;font:800 11px/18px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--card2)}
 .badge.st-wait{color:var(--c);border-color:var(--c);font-weight:700}.neg{color:var(--b)}.pos{color:var(--pri)}
-.bqsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}.bqbox{background:var(--card2);border-radius:12px;padding:8px 4px;text-align:center;display:flex;flex-direction:column;gap:2px;min-width:0}.bqbox b{font-size:17px;white-space:nowrap}.bqbox small{font-size:12px}
-@media (max-width:480px){.bqsum{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.bqrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:8px 0}.bqrow+.bqrow{border-top:1px solid var(--bd)}.bqn{width:20px;flex:none;color:var(--mut);font-size:14px}.bqw{flex:1 1 160px;min-width:0}.bqw small{display:block;color:var(--mut)}
-.bqa{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}.bqa button{min-height:36px;padding:6px 12px;font-size:14px}
-.chip.on small{color:inherit;opacity:.9}
 .fcash{border-left:6px solid var(--pri)}.frow{padding:10px 12px;margin:6px 0}.frow.tap{cursor:pointer}.frow .bdg:empty{display:none}
 .fgrp{margin:6px 0;border:1px solid var(--bd);border-radius:14px;background:var(--card);padding:0 10px}.fgrp>summary{display:flex;align-items:center;gap:8px;padding:12px 2px;cursor:pointer;list-style:none}.fgrp>summary::-webkit-details-marker{display:none}.fgrp[open]{padding-bottom:6px}`;
 document.head.appendChild(st);
@@ -96,29 +91,7 @@ const fail = (e, m) => { console.error(e); toast(m || (e && e.message) || 'Algo 
 const waLink = w => { let d = String(w || '').replace(/\D/g, ''); if (!d) return ''; if (d.length <= 11) d = '55' + d; return 'https://wa.me/' + d; };
 const myRole = () => (N.groups.find(x => x.group_id === N.gid) || {}).role;
 const isAdm = () => myRole() === 'admin';
-const draw = () => { const st = preDraw(); render(); helpify(); postDraw(st); };
-/* TESTE: textos longos de explicação recolhidos num botão de ajuda */
-const HLP = new Set();
-function helpify() {
-  const root = document.querySelector('main'); if (!root) return;
-  root.querySelectorAll('small, p.mut, .note, p.hint').forEach(el => {
-    if (el.dataset.hx || el.closest('.ov, .warnbox, .mystat, .drw, header, .bnav, [role=alert], .cropov, .hero, button, a, label, summary')) return;
-    if (el.querySelector('input, select, button, textarea, a, img, svg')) return;
-    if (el.parentElement && el.parentElement.closest('small, p.mut, .note, .hlpx')) return;
-    const t = el.textContent.replace(/\s+/g, ' ').trim(); if (t.length < 100 || /⚠|❌|🚫|⛔/.test(t)) return;
-    let pv = el.previousElementSibling; while (pv && pv.tagName === 'BR') { const br = pv; pv = pv.previousElementSibling; if (pv && pv.classList.contains('hlpx')) br.remove(); }
-    el.dataset.hx = 1;
-    if (pv && pv.classList.contains('hlpx')) { pv.appendChild(el); return; }   // texto seguido: entra na mesma caixa
-    const k = t.slice(0, 90), op = HLP.has(k), box = document.createElement('div'); box.className = 'hlpx' + (op ? ' open' : ''); el.before(box); box.appendChild(el);
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'hlp'; b.title = t; b.dataset.k = k; b.setAttribute('aria-expanded', op ? 'true' : 'false');
-    b.innerHTML = '<span aria-hidden="true">ⓘ</span> ' + (op ? 'Ocultar ajuda' : 'Ajuda'); box.before(b);
-  });
-}
-document.addEventListener('click', e => { const b = e.target.closest('.hlp'); if (!b) return; e.preventDefault();
-  const el = b.nextElementSibling, k = b.dataset.k, op = !HLP.has(k); op ? HLP.add(k) : HLP.delete(k);
-  if (el) el.classList.toggle('open', op);
-  b.setAttribute('aria-expanded', op ? 'true' : 'false'); b.innerHTML = '<span aria-hidden="true">ⓘ</span> ' + (op ? 'Ocultar ajuda' : 'Ajuda'); });
-
+const draw = () => { const st = preDraw(); render(); postDraw(st); };
 
 async function shrink(file, max, square, type) {
   const url = URL.createObjectURL(file);
@@ -320,9 +293,9 @@ function loginView() {
   if (m === 'esqueci') form = `<label for="le">Email</label><input type="text" id="le" inputmode="email" autocomplete="email" value="${esc(f.email || '')}" data-nd="email"><button class="pri" style="width:100%;margin-top:12px" data-a="n:reset">Enviar link para nova senha</button><button class="ghost" style="width:100%;margin-top:6px" data-a="n:mode" data-v="entrar">Voltar</button>`;
   else form = (m === 'criar' ? `<label for="ln">Nome completo</label><input type="text" id="ln" autocomplete="name" value="${esc(f.name || '')}" data-nd="name">` : '') +
     `<label for="le">Email</label><input type="text" id="le" inputmode="email" autocomplete="email" value="${esc(f.email || '')}" data-nd="email"><label for="lp">Senha${m === 'criar' ? ' (mínimo 8 caracteres)' : ''}</label><input type="password" id="lp" autocomplete="${m === 'criar' ? 'new-password' : 'current-password'}" data-nd="pass" style="width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--card);min-height:44px">` +
-    `<button class="pri cta" style="width:100%;margin-top:12px" data-a="n:${m === 'criar' ? 'signup' : 'signin'}">${m === 'criar' ? 'Criar conta' : 'Entrar'}</button>` +
+    `<button class="pri" style="width:100%;margin-top:12px" data-a="n:${m === 'criar' ? 'signup' : 'signin'}">${m === 'criar' ? 'Criar conta' : 'Entrar'}</button>` +
     `<div class="row" style="margin-top:6px">${m === 'criar' ? '<button class="ghost sp" data-a="n:mode" data-v="entrar">Já tenho conta</button>' : '<button class="ghost sp" data-a="n:mode" data-v="criar">Criar conta com email</button><button class="ghost sp" data-a="n:mode" data-v="esqueci">Esqueci a senha</button>'}</div>`;
-  return `<main><div class="hero">${hexLogo(96, true)}${lockup(30, false, true).replace(/<svg[\s\S]*?<\/svg>/, "")}<p>Sua pelada organizada · <b>ambiente de teste</b></p></div>
+  return `<main><div class="hero"><img src="icon-192.png" alt="DAZUM" width="96" height="96"><h1>DAZUM</h1><p>Sua pelada organizada</p></div>
   ${N.msg ? `<div class="note">${esc(N.msg)}</div>` : ''}
   <div class="card"><button class="gbtn-g" data-a="n:google"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar com Google</button>${isIOS && standalone() ? `<div class="note" style="margin-top:10px;text-align:left"><b>📱 No iPhone, com o app na tela de início:</b> se depois do Google você voltar para cá sem entrar, use <b>"Esqueci a senha"</b> com o mesmo e-mail da sua conta Google. Abra o link que chega no e-mail (ele abre no Safari), crie uma senha e volte aqui para entrar com <b>e-mail e senha</b>. É a mesma conta, com tudo o que você já tem. A senha do Gmail não serve aqui.</div>` : ''}
   <div class="or">ou</div>${form}</div>
@@ -355,9 +328,9 @@ function perfilView() {
 function conviteView() {
   const i = N.invInfo, already = i && N.groups.find(x => x.group_id === i.group_id);
   return head('Convite', 'home') + `<main>${i ? `<div style="text-align:center;margin:20px 0">${i.crest_path ? `<img src="${esc(pub('crests', i.crest_path))}" alt="" style="width:120px;height:120px;object-fit:contain;background:#fff;border-radius:50%;padding:10px;box-shadow:0 0 0 1px rgba(0,0,0,.08)">` : ''}<h2>${esc(i.group_name)}</h2><p class="mut">Você foi convidado para participar deste grupo no DAZUM.</p></div>` +
-    (already ? `<div class="note">${already.status === 'pendente' ? 'Seu pedido já foi enviado. Aguarde a aprovação de um administrador.' : 'Você já participa deste grupo.'}</div><button style="width:100%" data-a="n:home">Ir para o início</button>`
+    (already ? `<div class="note">${already.status === 'pendente' ? 'Seu pedido já foi enviado. Aguarde a aprovação de um administrador.' : 'Você já participa deste grupo.'}</div><button class="pri" style="width:100%" data-a="n:home">Ir para o início</button>`
       : `<button class="pri" style="width:100%" data-a="n:join">Pedir para entrar</button><small>Um administrador do grupo precisa aprovar o seu pedido.</small>`)
-    : `<div class="note">Este convite é inválido ou expirou. Peça um link novo ao administrador do grupo.</div><button style="width:100%" data-a="n:home">Ir para o início</button>`}</main>`;
+    : `<div class="note">Este convite é inválido ou expirou. Peça um link novo ao administrador do grupo.</div><button class="pri" style="width:100%" data-a="n:home">Ir para o início</button>`}</main>`;
 }
 
 const absLine = id => { const A = (N.abs || []).filter(x => x.member_id === id); if (!A.length) return '';
@@ -408,14 +381,14 @@ function jogTab() {
 function convTab() {
   return `<h2>Links de convite</h2><small>Envie o link no grupo do WhatsApp. Cada pessoa cria a conta, pede para entrar e você aprova em Jogadores.</small>
   <button class="pri" style="width:100%;margin:10px 0" data-a="n:invnew">Criar link de convite</button>` +
-    (N.inv.length ? N.inv.map(i => { const l = BASE + '?convite=' + i.code; return `<div class="card"><div class="lnk">${esc(l)}</div><small>Criado em ${new Date(i.created_at).toLocaleDateString('pt-BR')}</small><div class="row" style="margin-top:8px"><button class="sp" data-a="n:invshare" data-v="${esc(i.code)}">Compartilhar</button><button class="sp" data-a="n:invcopy" data-v="${esc(i.code)}">Copiar</button><button class="sp dng" data-a="n:invoff" data-id="${i.id}">Desativar</button></div></div>`; }).join('') : '<p class="mut">Nenhum link ativo.</p>');
+    (N.inv.length ? N.inv.map(i => { const l = BASE + '?convite=' + i.code; return `<div class="card"><div class="lnk">${esc(l)}</div><small>Criado em ${new Date(i.created_at).toLocaleDateString('pt-BR')}</small><div class="row" style="margin-top:8px"><button class="pri sp" data-a="n:invshare" data-v="${esc(i.code)}">Compartilhar</button><button class="sp" data-a="n:invcopy" data-v="${esc(i.code)}">Copiar</button><button class="sp dng" data-a="n:invoff" data-id="${i.id}">Desativar</button></div></div>`; }).join('') : '<p class="mut">Nenhum link ativo.</p>');
 }
 
 function cfgTab() {
   const g = N.g, f = N.f;
   return `<h2>Grupo</h2><div class="card">
   <div style="text-align:center">${g.crest_path ? `<img src="${esc(pub('crests', g.crest_path))}" alt="Escudo" style="width:120px;height:120px;object-fit:contain;background:#fff;border-radius:50%;padding:10px;box-shadow:0 0 0 1px rgba(0,0,0,.08)">` : '<p class="mut">Sem escudo</p>'}
-  <div class="row" style="justify-content:center;margin-top:6px"><label class="pc" style="display:inline-flex;align-items:center;cursor:pointer;margin:0;font-weight:600;border:1px solid var(--bd);background:var(--card2)">${g.crest_path ? 'Trocar escudo' : 'Enviar escudo'}<input type="file" accept="image/png,image/jpeg,image/webp" data-nf="crest" style="display:none"></label>${g.crest_path ? '<button class="ghost" data-a="n:rmcrest">Remover</button>' : ''}</div><small>Use PNG com fundo transparente para ficar melhor.</small></div>
+  <div class="row" style="justify-content:center;margin-top:6px"><label class="pc" style="display:inline-flex;align-items:center;cursor:pointer;margin:0;font-weight:600;border:1px solid var(--bd);background:var(--card2)">🛡️ ${g.crest_path ? 'Trocar escudo' : 'Enviar escudo'}<input type="file" accept="image/png,image/jpeg,image/webp" data-nf="crest" style="display:none"></label>${g.crest_path ? '<button class="ghost" data-a="n:rmcrest">Remover</button>' : ''}</div><small>Use PNG com fundo transparente para ficar melhor.</small></div>
   <label for="gc-n">Nome do grupo</label><input type="text" id="gc-n" maxlength="60" value="${esc(f.name)}" data-nd="name">
   <label>Tipo de campo ou quadra</label><div class="chips">${['Society', 'Campo', 'Futsal'].map(t => `<button class="chip ${f.field_type === t ? 'on' : ''}" data-a="n:ftipo" data-v="${t}">${t}</button>`).join('')}</div>${f.field_type !== g.field_type ? `<small>Ao salvar, os jogadores de linha por time passam para ${DEFL[f.field_type]} (dá para mudar em Partida e sorteio) e as posições passam para as do ${f.field_type}: ${POSBY[f.field_type].join(', ')}.</small>` : `<small>Posições: ${posList().join(', ')}.</small>`}
   ${f.field_type === 'Society' ? `<label>Gramado do campinho</label><div class="chips">${[['preto', '⬛ Sintético preto'], ['verde', '🟩 Sintético verde']].map(([k, l]) => `<button class="chip ${(f.turf || 'preto') === k ? 'on' : ''}" data-a="n:fturf" data-v="${k}">${l}</button>`).join('')}</div>` : ''}
@@ -424,10 +397,10 @@ function cfgTab() {
   <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:12px"><input type="checkbox" ${f.rank_monthly ? 'checked' : ''} data-nd="rank_monthly"><span><b>Divulgação mensal do ranking</b> <small>(com o ranking fechado)</small><br><small>Na aba Ranking, você divulga o ranking de um mês (ex.: o que acabou). Todos recebem um aviso e veem a classificação e as cartas daquele mês até o início da próxima pelada; depois o ranking volta a ficar fechado.</small></span></label>
   ${g.fin_enabled ? `<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:12px"><input type="checkbox" ${f.cash_visible ? 'checked' : ''} data-nd="cash_visible"><span><b>Jogadores veem o saldo do caixa</b><br><small>Cada jogador sempre vê as próprias cobranças.</small></span></label>` : ''}
   ${saveBtn('grupo', 'Salvar', 'gsave')}</div>
-  <h2>Financeiro</h2><div class="card">${g.fin_enabled ? `<p style="margin:0"><b>Ativado.</b> Valores, PIX e multas ficam na aba Financeiro.</p><small>${hasTreasurer() ? 'O tesoureiro cuida dos lançamentos; administradores só visualizam.' : 'Sem tesoureiro no grupo, os administradores cuidam dos lançamentos. Para ter um tesoureiro, mude o papel do jogador em Jogadores.'}</small>
+  <h2>Financeiro</h2><div class="card">${g.fin_enabled ? `<p style="margin:0">💰 <b>Ativado.</b> Valores, PIX e multas ficam na aba Financeiro.</p><small>${hasTreasurer() ? 'O tesoureiro cuida dos lançamentos; administradores só visualizam.' : 'Sem tesoureiro no grupo, os administradores cuidam dos lançamentos. Para ter um tesoureiro, mude o papel do jogador em Jogadores.'}</small>
     <button class="dng ${N.fdcf ? 'on' : ''}" style="width:100%;margin-top:10px" data-a="n:finena">${N.fdcf ? 'Toque de novo: o financeiro some para todos e ninguém mais fica como tesoureiro' : 'Desativar o financeiro'}</button>`
     : `<small>Mensalidades, jogos avulsos, goleiro de aluguel, campo, multas e caixa do grupo, com "Já paguei" e confirmação pelo tesoureiro. Desativado, nada disso aparece e não existe a função de tesoureiro.</small><button class="pri" style="width:100%;margin-top:10px" data-a="n:finena">Ativar o financeiro</button>`}</div>
-  <h2>Lista de churrasco</h2><div class="card">${g.bbq_on ? `<p style="margin:0"><b>Ativada.</b> A aba Churrasco aparece para todos do grupo.</p><button class="dng ${N.bbqcf ? 'on' : ''}" style="width:100%;margin-top:10px" data-a="n:bbqena">${N.bbqcf ? 'Toque de novo para desativar (a aba some para todos)' : 'Desativar a lista de churrasco'}</button>`
+  <h2>Lista de churrasco</h2><div class="card">${g.bbq_on ? `<p style="margin:0">🍖 <b>Ativada.</b> A aba Churrasco aparece para todos do grupo.</p><button class="dng ${N.bbqcf ? 'on' : ''}" style="width:100%;margin-top:10px" data-a="n:bbqena">${N.bbqcf ? 'Toque de novo para desativar (a aba some para todos)' : 'Desativar a lista de churrasco'}</button>`
     : `<small>Uma aba "Churrasco", separada do futebol: qualquer pessoa do grupo abre a lista (valor por pessoa, PIX e observação), todos confirmam e adicionam convidados, e os organizadores controlam quem pagou. Não tem nenhuma ligação com o financeiro da pelada.</small><button class="pri" style="width:100%;margin-top:10px" data-a="n:bbqena">Ativar a lista de churrasco</button>`}</div>
   <h2>Agenda e lista de presença</h2><div class="card"><small>O padrão da pelada semanal. Com a criação automática ligada, o app cria a próxima pelada sozinho com estes horários. Para exceções, crie ou edite a pelada na aba Pelada.</small>
   ${[['g', 'Dia e hora do jogo'], ['o', 'Abertura da lista'], ['c', 'Prazo para confirmar']].map(([k, l]) => `<label for="ag-${k}w">${l}</label><div class="row" style="flex-wrap:nowrap"><select id="ag-${k}w" data-nd="${k}w"><option value="">${k === 'g' ? 'Não definido' : k === 'o' ? 'Assim que for criada' : 'Até o início do jogo'}</option>${WD.map((d, i) => `<option value="${i}" ${String(f[k + 'w']) === String(i) ? 'selected' : ''}>${d}</option>`).join('')}</select><input type="time" id="ag-${k}t" value="${esc(f[k + 't'] || '')}" data-nd="${k}t" style="width:118px;flex:none"></div>`).join('')}
@@ -463,7 +436,7 @@ function pelForm() {
   <div class="row" style="margin-top:4px"><div class="sp"><label for="pf-ll">Vagas de linha</label><input type="text" id="pf-ll" inputmode="numeric" placeholder="sem limite" value="${esc(f.ll == null ? '' : f.ll)}" data-nd="pf.ll"></div><div class="sp"><label for="pf-gl">Vagas de goleiro</label><input type="text" id="pf-gl" inputmode="numeric" placeholder="sem limite" value="${esc(f.gl == null ? '' : f.gl)}" data-nd="pf.gl"></div></div>
   <div class="row" style="margin-top:12px"><button class="pri sp" data-a="n:psave">${edit ? 'Salvar alterações' : 'Criar pelada'}</button><button class="sp" data-a="n:pformx">Cancelar</button></div>
   ${edit && (N.pel.find(x => x.id === N.pid) || {}).status === 'encerrada' ? `<button style="width:100%;margin-top:8px" data-a="n:preopen">↺ Reabrir esta pelada</button><small>Só dá para reabrir se não houver outra pelada em andamento.</small>` : ''}
-  ${edit && (N.pel.find(x => x.id === N.pid) || {}).status === 'encerrada' ? '' : edit ? (N.pel.find(x => x.id === N.pid) || {}).status === 'cancelada' ? `<button style="width:100%;margin-top:8px" data-a="n:preact">↺ Reativar esta pelada</button>` : `<label for="pf-cr">Cancelar esta pelada (feriado, falta de jogadores…)</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="pf-cr" class="sp" maxlength="200" placeholder="Motivo (aparece para todos)" value="${esc(f.cr || '')}" data-nd="pf.cr"><button class="dng ${N.pccf ? 'on' : ''}" data-a="n:pcancel">${N.pccf ? 'Confirmar cancelamento' : 'Cancelar pelada'}</button></div>` : ''}
+  ${edit && (N.pel.find(x => x.id === N.pid) || {}).status === 'encerrada' ? '' : edit ? (N.pel.find(x => x.id === N.pid) || {}).status === 'cancelada' ? `<button style="width:100%;margin-top:8px" data-a="n:preact">↺ Reativar esta pelada</button>` : `<label for="pf-cr">Cancelar esta pelada (feriado, falta de jogadores…)</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="pf-cr" class="sp" maxlength="200" placeholder="Motivo (aparece para todos)" value="${esc(f.cr || '')}" data-nd="pf.cr"><button class="dng" data-a="n:pcancel">Cancelar pelada</button></div>` : ''}
   ${edit ? `<button class="dng ${N.pdcf ? 'on' : ''}" style="width:100%;margin-top:8px" data-a="n:pdel">${N.pdcf ? 'Toque de novo para excluir a pelada e a lista' : 'Excluir esta pelada'}</button>` : ''}</div>`;
 }
 
@@ -476,7 +449,7 @@ function pelTab() {
   return rateTop() + pelTab1(p);
 }
 function pelTab1(p) {
-  if (N.ro && p) return `<div class="card warnbox"><div class="row" style="flex-wrap:nowrap"><span class="sp"><b>📜 Consultando a pelada de ${esc(whenShort(p.starts_at))}</b><br><small>Só para consulta. Para corrigir partidas, use o histórico no Ranking.</small></span></div><button style="width:100%;margin-top:8px" data-a="n:histx">← Voltar para a pelada atual</button></div>` + pelTab0();
+  if (N.ro && p) return `<div class="card warnbox"><div class="row" style="flex-wrap:nowrap"><span class="sp"><b>📜 Consultando a pelada de ${esc(whenShort(p.starts_at))}</b><br><small>Só para consulta. Para corrigir partidas, use o histórico no Ranking.</small></span></div><button class="pri" style="width:100%;margin-top:8px" data-a="n:histx">← Voltar para a pelada atual</button></div>` + pelTab0();
   return pelTab0() + pelHist();
 }
 // Peladas anteriores: recolhido, só para consulta
@@ -519,7 +492,7 @@ function pelTab0() {
   if (adm) h += N.pform ? pelForm() : `<div class="row" style="margin:6px 0">${anyOpen ? '' : rateOpen() ? `<small class="sp">⭐ Avaliações da pelada de ${esc(whenShort(rateOpen().starts_at))} abertas até ${esc(whenShort(rateOpen().rate_until))}. A próxima pelada pode ser criada depois (ou encerre as avaliações).</small>` : '<button class="sp" data-a="n:pformnew">＋ Nova pelada</button>'}${p && p.status !== 'encerrada' ? '<button class="sp" data-a="n:pformedit">✎ Editar esta pelada</button>' : ''}</div>${anyOpen && !N.pform ? '<small>Só uma pelada fica em andamento por vez. Para criar outra (inclusive com data passada), encerre a atual.</small>' : ''}`;
   if (!p) return h + `<div class="note">Nenhuma pelada marcada. ${adm ? 'Crie uma pelada acima ou configure a agenda semanal em Configurações para o app criar sozinho.' : 'Aguarde um administrador marcar a próxima.'}</div>`;
 
-  if (p.status === 'cancelada') return h + `<div class="card" style="border-left:6px solid var(--b)"><div class="big2">${esc(whenLong(p.starts_at))}</div><div class="phase">❌ Pelada cancelada${p.cancel_reason ? ' · ' + esc(p.cancel_reason) : ''}</div>${isAdm() ? `<small style="display:block;margin-top:6px">Cancelou sem querer? Reative a pelada. Ou exclua, para poder criar outra no mesmo dia e horário.</small><div class="row" style="margin-top:8px"><button class="sp" data-a="n:preact">↺ Reativar esta pelada</button><button class="sp dng ${N.pdcf ? 'on' : ''}" data-a="n:pdel">${N.pdcf ? 'Toque de novo para excluir' : 'Excluir esta pelada'}</button></div>` : ''}</div>`;
+  if (p.status === 'cancelada') return h + `<div class="card" style="border-left:6px solid var(--b)"><div class="big2">${esc(whenLong(p.starts_at))}</div><div class="phase">❌ Pelada cancelada${p.cancel_reason ? ' · ' + esc(p.cancel_reason) : ''}</div>${adm ? '<small>Para reativar, toque em Editar esta pelada.</small>' : ''}</div>`;
   const st = new Date(p.starts_at).getTime(), op = new Date(p.opens_at).getTime(), cl = new Date(p.closes_at).getTime();
   const played = N.parts.filter(x => x.pelada_id === p.id && x.status === 'encerrada');
   if (p.status === 'encerrada') return h + `<div class="card pcard"><div class="big2">${esc(whenLong(p.starts_at))}</div><small>${esc(N.g.field_type)}</small><div class="phase">✅ Pelada encerrada${p.auto_closed ? ' <small>(automaticamente)</small>' : ''}</div>
@@ -545,9 +518,9 @@ function pelTab0() {
     const hold = s0 === 'confirmado' && r.hold_until, chP = hold && N.fin ? N.fin.ch.find(x => x.member_id === me.id && x.ref === 'jogo:' + p.id) : null, payP = chP && N.fin.pay.some(x => x.charge_id === chP.id && x.status === 'pendente');
     const S = hold ? ['RESERVADO', 'wait', '💰'] : s0 === 'confirmado' ? ['DENTRO', 'in', '✔'] : s0 === 'espera' ? ['LISTA DE ESPERA', 'wait', '⏳'] : s0 === 'fora' ? ['FORA', 'out', '✖'] : ['SEM RESPOSTA', 'none', '•'];
     const aluW = me.aluguel && !me.mensalista && !adm && s0 !== 'confirmado' && s0 !== 'espera';
-    const det = aluW ? (s0 === 'fora' ? 'Você avisou que não vai. ' : '') + 'Goleiro de aluguel é chamado pelo administrador. Para jogar nesta pelada, fale com um administrador.' : hold ? (payP ? 'Pagamento informado. A vaga fica garantida quando o tesoureiro confirmar.' : `Pague ${chP ? brl(Number(chP.amount) - Number(chP.paid || 0)) : 'o jogo'} pelo PIX do grupo até ${hhmm(r.hold_until)} e toque em "Já paguei" no Financeiro. Sem pagamento, a vaga é liberada.`) + (payP ? '' : ` <button class="pri cta" style="margin-top:8px;width:100%" data-a="n:tab" data-v="fin">💰 Pagar agora</button>`) : s0 === 'confirmado' ? 'Sua vaga está garantida.' : s0 === 'espera' ? `Você é o ${pos}º da espera.${me.mensalista && r.kind === 'mensalista' ? ' Se abrir vaga, você entra automaticamente.' : me.mensalista ? ' Um administrador precisa liberar a sua vaga' + (me.status === 'inativo' ? ' (seu cadastro está inativo).' : ' (mensalidade em atraso).') : ' Avulsos são liberados por um administrador.'}` : s0 === 'fora' ? 'Você avisou que não vai.' : 'Você ainda não respondeu.';
+    const det = aluW ? (s0 === 'fora' ? 'Você avisou que não vai. ' : '') + 'Goleiro de aluguel é chamado pelo administrador. Para jogar nesta pelada, fale com um administrador.' : hold ? (payP ? 'Pagamento informado. A vaga fica garantida quando o tesoureiro confirmar.' : `Pague ${chP ? brl(Number(chP.amount) - Number(chP.paid || 0)) : 'o jogo'} pelo PIX do grupo até ${hhmm(r.hold_until)} e toque em "Já paguei" no Financeiro. Sem pagamento, a vaga é liberada.`) + (payP ? '' : ` <button class="pri" style="margin-top:8px;width:100%" data-a="n:tab" data-v="fin">💰 Pagar agora</button>`) : s0 === 'confirmado' ? 'Sua vaga está garantida.' : s0 === 'espera' ? `Você é o ${pos}º da espera.${me.mensalista && r.kind === 'mensalista' ? ' Se abrir vaga, você entra automaticamente.' : me.mensalista ? ' Um administrador precisa liberar a sua vaga' + (me.status === 'inativo' ? ' (seu cadastro está inativo).' : ' (mensalidade em atraso).') : ' Avulsos são liberados por um administrador.'}` : s0 === 'fora' ? 'Você avisou que não vai.' : 'Você ainda não respondeu.';
     const mb = me.mensalista && (s0 === 'confirmado' || s0 === 'espera') ? mensBefore(me.id, p) : null, mlate = mb && mb.due_date < today();
-    const mnote = !mb ? '' : `<div class="note" style="margin-top:8px;${mlate ? 'border-color:#dc2626;color:#dc2626' : ''}">${mlate ? `⚠️ Sua mensalidade venceu em ${dm(mb.due_date)} e ainda está em aberto. Pague antes do jogo; os administradores podem rever a sua vaga.` : `💰 Sua mensalidade vence em ${dm(mb.due_date)}, antes da pelada (${dm(spDay(p.starts_at))}). Se não pagar até lá, a sua vaga pode ser revista.`} <button class="pri cta" style="margin-top:8px;width:100%" data-a="n:tab" data-v="fin">💰 Pagar agora</button></div>`;
+    const mnote = !mb ? '' : `<div class="note" style="margin-top:8px;${mlate ? 'border-color:#dc2626;color:#dc2626' : ''}">${mlate ? `⚠️ Sua mensalidade venceu em ${dm(mb.due_date)} e ainda está em aberto. Pague antes do jogo; os administradores podem rever a sua vaga.` : `💰 Sua mensalidade vence em ${dm(mb.due_date)}, antes da pelada (${dm(spDay(p.starts_at))}). Se não pagar até lá, a sua vaga pode ser revista.`} <button class="pri" style="margin-top:8px;width:100%" data-a="n:tab" data-v="fin">💰 Pagar agora</button></div>`;
     if (aluW) h += `<div class="mystat ${S[1]}"><small>Sua resposta</small><b>${s0 === 'fora' ? S[2] + ' ' + S[0] : '🧤 AGUARDANDO CHAMADA'}</b><span>${det}</span></div>`;
     else h += `<div class="mystat ${S[1]}"><small>Sua resposta</small><b>${S[2]} ${S[0]}</b><span>${det}</span></div>${mnote}<div class="me2"><small>Mudar resposta:</small>` +
       (s0 === 'confirmado' || s0 === 'espera' ? `<button class="dng" data-a="n:pno">${s0 === 'espera' ? 'Sair da espera' : 'Não vou mais'}</button>`
@@ -584,70 +557,21 @@ function pelTab0() {
     <button class="pri" style="width:100%;margin-top:10px" data-a="n:avadd">Adicionar e confirmar</button></div></details>`;
   if (p.teams && (adm || p.teams_published)) h += `<button class="card gbtn" data-a="n:tab" data-v="sor"><span class="sp"><b>🎲 ${p.teams_published ? 'Times sorteados' : 'Times sorteados (ainda não publicados)'}</b><br><small>${adm ? 'Sorteio, publicação e início das partidas na aba Sorteio.' : 'Veja os times na aba Sorteio.'}</small></span><span class="mut">›</span></button>`;
   if (!N.live || N.live.pid !== p.id || !N.live.rod) h += rodBtns(p.id);
-  if (adm && played.length) h += `<button class="sec ${N.pecf ? 'pri' : ''}" style="width:100%;margin-top:12px" data-a="n:pend">${N.pecf ? 'Toque de novo para encerrar a pelada' : '🏁 Encerrar pelada'}</button><small>Encerre depois de registrar todas as partidas. A lista fecha e a próxima pelada pode ser criada.</small>`;
+  if (adm && played.length) h += `<button class="${N.pecf ? 'dng on' : ''}" style="width:100%;margin-top:12px" data-a="n:pend">${N.pecf ? 'Toque de novo para encerrar a pelada' : '🏁 Encerrar pelada'}</button><small>Encerre depois de registrar todas as partidas. A lista fecha e a próxima pelada pode ser criada.</small>`;
   else if (adm && after && p.status === 'ativa') h += '<small style="display:block;margin-top:12px">O botão "Encerrar pelada" aparece depois da primeira partida registrada. Sem jogo, use Editar esta pelada para cancelar ou excluir.</small>';
   if (adm && after) h += `<p><small>Faltas: marque no histórico da partida (aba Ranking → partida → Faltas). As faltas ficam no histórico do jogador (só administradores veem) e não geram cobrança de avulso${N.fin && N.fin.cfg && N.fin.cfg.absence_fee_on ? '; para mensalistas, geram a multa por falta' : ''}.</small></p>`;
   if (N.warn) h += `<div class="ov"><div class="box"><h2 style="margin-top:0">Desistir depois do prazo?</h2><p>O prazo de confirmação desta pelada já terminou. A desistência agora pode gerar punição, conforme as regras do grupo.</p><p><b>Antes de confirmar, avise alguém da diretoria.</b> Os administradores serão notificados da sua desistência.</p><div class="row"><button class="sp" data-a="n:warnx">Voltar</button><button class="sp dng on" data-a="n:pnook">Confirmar desistência</button></div></div></div>`;
   return h;
 }
 
-/* ===== TESTE: navegação nova (topo ☰ · logo · 🔔, barra de baixo, menu e central de avisos) ===== */
-const NICO = {"pel": "<rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"3\"/><path d=\"M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4\"/>", "sor": "<path d=\"M4 7h3c4 0 6 10 10 10h3M4 17h3c1.6 0 2.8-1.6 3.9-3.6M14 9.6C15 8 16.1 7 17 7h3M18 4l3 3-3 3M18 14l3 3-3 3\"/>", "bbq": "<path d=\"M12 3c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-2 1-3 2-4 0 1.5 1 2.5 2 2.5 0-2.5-1-4 0-7z\"/><path d=\"M5 20h14\"/>", "est": "<path d=\"M5 20V12M12 20V5M19 20v-5\"/>", "fin": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"13\" rx=\"3\"/><path d=\"M3 10h18M16 15h2\"/>", "jog": "<circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5\"/><circle cx=\"17\" cy=\"9\" r=\"2.4\"/><path d=\"M16 14c2.4 0 4 1.5 4.6 4\"/>", "cfg": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1\"/>", "conv": "<path d=\"M10 14l4-4M8.5 11.5l-2 2a3 3 0 0 0 4.2 4.2l2-2M15.5 12.5l2-2a3 3 0 0 0-4.2-4.2l-2 2\"/>", "menu": "<path d=\"M4 7h16M4 12h16M4 17h10\"/>", "sino": "<path d=\"M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z\"/><path d=\"M10 20.5a2 2 0 0 0 4 0\"/>", "perfil": "<circle cx=\"12\" cy=\"8.5\" r=\"3.5\"/><path d=\"M5 20c1-3.5 3.8-5.5 7-5.5s6 2 7 5.5\"/>", "trocar": "<path d=\"M4 8h13l-3-3M20 16H7l3 3\"/>", "sair": "<path d=\"M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10\"/>", "voltar": "<path d=\"M15 5l-7 7 7 7\"/>", "oficial": "<path d=\"M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5\"/>"};
-const ico = (k, sz, w) => `<svg width="${sz || 24}" height="${sz || 24}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 1.8}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NICO[k]}</svg>`;
-const TABL = {pel: 'Pelada', sor: 'Sorteio', bbq: 'Churrasco', est: 'Ranking', fin: 'Financeiro', jog: 'Jogadores', conv: 'Convites', cfg: 'Ajustes'};
-function navTabs() {
-  const g = N.g || {}, adm = isAdm(), fin = !!g.fin_enabled, bbq = !!g.bbq_on;
-  const bar = fin && bbq ? ['pel', 'sor', 'bbq', 'est', 'fin'] : fin ? ['pel', 'sor', 'est', 'fin', 'jog'] : bbq ? ['pel', 'sor', 'bbq', 'est', 'jog'] : ['pel', 'sor', 'est', 'jog'].concat(adm ? ['cfg'] : []);
-  const all = ['pel', 'sor'].concat(bbq ? ['bbq'] : [], ['est'], fin ? ['fin'] : [], ['jog'], adm ? ['conv', 'cfg'] : []);
-  return {bar, all};
-}
-function navCnt() {
-  const adm = isAdm(), c = {pel: adm ? N.nts.length : 0, jog: adm ? N.mem.filter(m => m.status === 'pendente').length : 0, fin: finMgr() && N.fin ? N.fin.pay.filter(p => p.status === 'pendente').length : 0, bbq: 0};
-  const l = N.bbq && N.bbq.lists.find(x => x.status === 'aberta'); if (l && bbqConf(l)) c.bbq = N.bbq.ent.filter(e => e.list_id === l.id && e.paid === 'informado').length;
-  return c;
-}
-function avisosList() {
-  const adm = isAdm(), c = navCnt(), L = [], op = N.pel && openPel(), ro = rateOpen();
-  (adm ? N.nts : []).forEach(n => L.push(['pel', 'pel', 'Aviso da pelada', n.message]));
-  if (c.jog) L.push(['jog', 'jog', 'Pedido para entrar', c.jog === 1 ? '1 pessoa quer entrar no grupo.' : c.jog + ' pessoas querem entrar no grupo.']);
-  if (c.fin) L.push(['fin', 'fin', 'Pagamentos para confirmar', c.fin === 1 ? '1 pagamento informado aguarda confirmação.' : c.fin + ' pagamentos informados aguardam confirmação.']);
-  if (c.bbq) L.push(['bbq', 'bbq', 'Churrasco: pagamento informado', c.bbq === 1 ? '1 pagamento para você confirmar.' : c.bbq + ' pagamentos para você confirmar.']);
-  if (ro) L.push(['pel', 'est', 'Avaliações abertas', 'Pelada de ' + whenLong(ro.starts_at) + '. Avalie quem jogou com você.']);
-  if (op) { const me = (N.mem.find(m => m.user_id === N.uid) || {}).id, r = N.pres.find(x => x.member_id === me);
-    L.push(['pel', 'pel', 'Próxima pelada', whenLong(op.starts_at) + (r ? (r.status === 'confirmado' ? ' · você está DENTRO.' : r.status === 'espera' ? ' · você está na lista de espera.' : ' · você avisou que não vai.') : ' · você ainda não respondeu.')]); }
-  if (op && op.teams && op.teams_published) L.push(['sor', 'sor', 'Times publicados', 'Os times da pelada já estão no Sorteio.']);
-  return L;
-}
-function avisosHtml() {
-  const L = avisosList();
-  return `<div class="ov" role="dialog" aria-modal="true" aria-label="Avisos"><div class="box"><div class="row" style="flex-wrap:nowrap"><button class="ghost" data-a="n:avx" aria-label="Fechar">${ico('voltar')}</button><h2 class="sp" style="margin:0;text-align:center">Avisos</h2><span style="width:48px"></span></div>
-    ${L.length ? L.map(([tab, k, t, b]) => `<button class="avl" data-a="n:avgo" data-v="${tab}"><span class="ai">${ico(k, 20)}</span><span class="sp"><b>${esc(t)}</b><br><small>${esc(b)}</small></span></button>`).join('') : '<p class="mut" style="text-align:center;margin:24px 0">Nada pendente por aqui. ✨</p>'}
-    <div class="note" style="margin-top:14px"><small>Ambiente de teste: por enquanto o 🔔 mostra o que está pendente no grupo. Depois de aprovar o visual, ele passa a guardar todas as notificações recebidas, com lido/não lido e excluir.</small></div></div></div>`;
-}
-function menuHtml(t) {
-  const {all} = navTabs(), c = navCnt(), g = N.g, me = N.groups.find(x => x.group_id === N.gid);
-  const mi = (a, v, k, l, n, on) => `<button class="mi ${on ? 'on' : ''}" data-a="n:${a}" ${v ? `data-v="${v}"` : ''}>${ico(k, 22)}<span>${l}</span>${n ? `<span class="tcnt2">${n > 99 ? '99+' : n}</span>` : ''}</button>`;
-  const main = all.filter(k => !['jog', 'conv', 'cfg'].includes(k)), adm2 = all.filter(k => ['jog', 'conv', 'cfg'].includes(k));
-  return `<div class="drw"><div class="drwbg" data-a="n:menux"></div><nav aria-label="Menu">
-    <div style="padding:2px 6px 6px">${lockup(20, true, true)}</div>
-    <button class="gcard" data-a="n:home">${crest(g.crest_path, g.name, 1)}<span class="sp"><b>${esc(g.name)}</b><br><small>${esc(roleLbl(me))}</small></span>${ico('trocar', 20)}</button>
-    ${main.map(k => mi('navgo', k, k, TABL[k], c[k], t === k)).join('')}<hr>
-    ${adm2.map(k => mi('navgo', k, k, TABL[k], c[k], t === k)).join('')}${adm2.length ? '<hr>' : ''}
-    ${mi('perfil', '', 'perfil', 'Meu perfil')}${mi('oficial', '', 'oficial', 'Abrir o app oficial')}${mi('signout', '', 'sair', 'Sair')}
-    <small style="margin-top:auto;padding:10px 8px 0">DAZUM APP · versão ${NV.ver}</small></nav></div>`;
-}
 function grupoView() {
-  const g = N.g, adm = isAdm(), sp0 = g && N.pel && openPel();
+  const g = N.g, adm = isAdm(), sp0 = g && N.pel && openPel(), tabs = [['pel', '📅', 'Pelada']].concat(sp0 && (adm || (sp0.teams && sp0.teams_published)) ? [['sor', '🎲', 'Sorteio']] : [], g && g.bbq_on ? [['bbq', '🍖', 'Churrasco']] : [], [['jog', '👥', 'Jogadores'], ['est', '📊', 'Ranking']], g && g.fin_enabled ? [['fin', '💰', 'Financeiro']] : [], adm ? [['conv', '🔗', 'Convites'], ['cfg', '⚙️', 'Ajustes']] : []);
+  const cnt = {pel: adm ? N.nts.length : 0, jog: adm ? N.mem.filter(m => m.status === 'pendente').length : 0, fin: finMgr() && N.fin ? N.fin.pay.filter(p => p.status === 'pendente').length : 0};
   if (!g) return head('Carregando…', 'home') + '<main><p class="mut">Carregando o grupo…</p></main>';
-  const {bar, all} = navTabs(), c = navCnt(), t = all.includes(N.tab) ? N.tab : 'pel', bell = Object.values(c).reduce((a, b) => a + b, 0);
-  const sorOk = sp0 && (adm || (sp0.teams && sp0.teams_published));
-  const sorWait = `<div class="card" style="text-align:center;padding:28px 16px">${ico('sor', 40, 1.6)}<h2 style="margin:10px 0 4px">Times ainda não publicados</h2><small>${sp0 ? 'Quando o administrador publicar os times da pelada, eles aparecem aqui e você recebe um aviso.' : 'Não há pelada em andamento agora.'}</small></div>`;
-  const body = t === 'conv' ? convTab() : t === 'cfg' ? cfgTab() : t === 'bbq' ? bbqTab() : t === 'fin' ? finTab() : t === 'jog' ? jogTab() : t === 'est' ? estTab() : t === 'sor' ? (sorOk ? sorTab() : sorWait) : pelTab();
-  return `<header class="tb"><button class="ib" data-a="n:menu" aria-label="Abrir o menu">${ico('menu', 26)}</button>${lockup(21, true, true)}<button class="ib bell" data-a="n:avisos" aria-label="Avisos${bell ? ': ' + bell : ''}">${ico('sino', 25)}${bell ? `<span class="tcnt2">${bell > 99 ? '99+' : bell}</span>` : ''}</button></header>
-    <main class="gm"><div class="gsub">${crest(g.crest_path, g.name, 1)}<span class="sp"><b>${esc(g.name)}</b><br><small>${esc(roleLbl(N.groups.find(x => x.group_id === N.gid)))}</small></span><button class="ghost" data-a="n:home">${ico('trocar', 16)} Trocar</button></div>` +
-    body + rodSumHtml() + cardHtml() + selHtml() + rshHtml() + wimHtml() + rateCloseHtml() + '</main>' +
-    `<nav class="bnav n${bar.length}" aria-label="Seções">${bar.map(k => `<button class="${t === k ? 'on' : ''}" data-a="n:tab" data-v="${k}" ${t === k ? 'aria-current="page"' : ''}>${ico(k, 24, t === k ? 2.1 : 1.7)}<span>${TABL[k]}</span>${c[k] ? `<span class="tcnt2">${c[k] > 99 ? '99+' : c[k]}</span>` : ''}</button>`).join('')}</nav>` +
-    (N.menu ? menuHtml(t) : '') + (N.avs ? avisosHtml() : '');
+  const t = tabs.find(x => x[0] === N.tab) ? N.tab : 'pel';
+  return `<header><button class="ib" data-a="n:home" aria-label="Voltar">‹</button>${crest(g.crest_path, g.name, 1)}<h1>${esc(g.name)}</h1><span class="badge" style="background:transparent;color:#cfd8d3;border-color:rgba(255,255,255,.25)">${esc(roleLbl(N.groups.find(x => x.group_id === N.gid)))}</span></header><main>` +
+    `<div class="tabs t${tabs.length}">${tabs.map(([k, i, l]) => `<button class="${t === k ? 'on' : ''}" data-a="n:tab" data-v="${k}"><span class="ti">${i}${cnt[k] ? `<b class="tcnt">${cnt[k] > 99 ? '99+' : cnt[k]}</b>` : ''}</span><span class="tl">${l}</span></button>`).join('')}</div>` +
+    (t === 'conv' ? convTab() : t === 'cfg' ? cfgTab() : t === 'bbq' ? bbqTab() : t === 'fin' ? finTab() : t === 'jog' ? jogTab() : t === 'est' ? estTab() : t === 'sor' ? sorTab() : pelTab()) + rodSumHtml() + cardHtml() + selHtml() + rshHtml() + wimHtml() + rateCloseHtml() + '</main>';
 }
 
 /* ================= Fase 2C: financeiro ================= */
@@ -709,7 +633,7 @@ function chargeRow(c, mgr, own) {
   const open = mgr && N.fx === c.id;
   const who = own || !c.member_id && c.kind === 'campo' ? '' : `<b>${esc(memName(c.member_id))}</b> · `;
   let h = `<div class="card frow${mgr && c.status === 'aberta' ? ' tap' : ''}" ${mgr && c.status === 'aberta' ? `data-a="n:finx" data-id="${c.id}" role="button" tabindex="0"` : ''}><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><span class="sp">${who}${esc(c.description)}<br><small>${c.direction === 'out' ? 'Pagar até' : 'Vence'} ${dBR(c.due_date)}${Number(c.paid) > 0 && c.status !== 'paga' ? ' · pago ' + brl(c.paid) : ''}${c.note ? ' · ' + esc(c.note) : ''}</small><span class="bdg">${st}</span></span><b class="${c.direction === 'out' ? 'neg' : ''}" style="white-space:nowrap">${brl(c.status === 'aberta' ? left(c) : c.amount)}</b></div>`;
-  if (own && c.status === 'aberta' && c.direction === 'in') h += pend ? `<small>Você informou ${brl(pend.amount)}. O ${hasTreasurer() ? 'tesoureiro' : 'administrador'} vai confirmar.</small>` : `<button class="pri cta" style="width:100%;margin-top:8px" data-a="n:finpaid" data-id="${c.id}">✔ Já paguei</button>`;
+  if (own && c.status === 'aberta' && c.direction === 'in') h += pend ? `<small>Você informou ${brl(pend.amount)}. O ${hasTreasurer() ? 'tesoureiro' : 'administrador'} vai confirmar.</small>` : `<button class="pri" style="width:100%;margin-top:8px" data-a="n:finpaid" data-id="${c.id}">✔ Já paguei</button>`;
   h += '</div>';
   if (open) h += `<div class="apanel" data-sc="fx-${c.id}"><input type="text" inputmode="decimal" id="fx-v" style="width:110px" value="${esc(String(left(c).toFixed(2)).replace('.', ','))}" aria-label="Valor"><button class="pri" data-a="n:finreg" data-id="${c.id}">${c.direction === 'out' ? 'Registrar pagamento feito' : 'Registrar recebimento'}</button><button class="dng ${N.fcf === c.id ? 'on' : ''}" data-a="n:fincan" data-id="${c.id}">${N.fcf === c.id ? 'Confirmar cancelamento' : 'Cancelar cobrança'}</button></div>`;
   return h;
@@ -730,7 +654,7 @@ function exemptHtml(mgr) {
   const row = x => `<div class="card"><div class="row" style="flex-wrap:nowrap"><span class="sp"><b>${esc(memName(x.member_id))}</b> ${x.start_month > cur ? bd('a partir de ' + mmY(x.start_month), 'st-wait') : bd('isento', 'st-ok')}<br><small>${mmY(x.start_month)} até ${x.end_month ? mmY(x.end_month) : 'sem data para acabar'} · ${esc(x.reason)}</small></span></div>
     ${mgr && (!x.end_month || x.end_month >= cur) ? `<div class="row" style="margin-top:6px">${x.start_month <= cur && x.end_month !== cur ? `<button class="sp" data-a="n:exend" data-id="${x.id}">Encerrar neste mês</button>` : ''}<button class="sp dng" data-a="n:exdel" data-id="${x.id}">Excluir</button></div>` : ''}</div>`;
   const mens = N.mem.filter(m => m.mensalista && ['ativo', 'inativo'].includes(m.status)).sort((a, b) => a.display_name.localeCompare(b.display_name, 'pt-BR'));
-  return `<details style="margin-top:14px" ${dk('fex', false)}><summary><b>Isenções de mensalidade${act.length ? ' · ' + act.length : ''}</b></summary>
+  return `<details style="margin-top:14px" ${dk('fex', act.length > 0)}><summary><b>🎽 Isenções de mensalidade${act.length ? ' · ' + act.length : ''}</b></summary>
     <small>Mensalista isento não recebe a mensalidade nos meses do período (ex.: quem lava o uniforme). O motivo só aparece para tesoureiros e administradores; o jogador vê apenas que está isento.</small>
     ${act.length ? act.map(row).join('') : '<p class="mut">Nenhuma isenção valendo.</p>'}
     ${old.length ? `<details style="margin:8px 0"><summary><small>Encerradas · ${old.length}</small></summary>${old.map(row).join('')}</details>` : ''}
@@ -778,7 +702,7 @@ function finTab() {
     const sum = (L, f) => L.reduce((s, x) => s + f(x), 0), P = F.pay.filter(p => p.status === 'confirmado' && mk(p.pay_date) === fm);
     const pin = sum(P.filter(p => p.direction === 'in'), p => Number(p.amount)), pout = sum(P.filter(p => p.direction === 'out'), p => Number(p.amount));
     h += `<div class="card"><b>${mlab(fm)}</b><div class="fsum"><span><small>Cobrado</small><br><b>${brl(sum(cin, x => Number(x.amount)))}</b></span><span><small>Recebido</small><br><b class="pos">${brl(sum(cin, x => Number(x.paid)))}</b></span><span><small>Em aberto</small><br><b class="${sum(cin, left) > 0 ? 'neg' : ''}">${brl(sum(cin.filter(x => x.status === 'aberta'), left))}</b></span></div>
-      <div class="fsum"><span><small>Entradas no caixa</small><br><b>${brl(pin)}</b></span><span><small>Saídas do caixa</small><br><b>${brl(pout)}</b></span><span><small>Resultado</small><br><b class="${pin - pout < 0 ? 'neg' : pin - pout > 0 ? 'pos' : ''}">${brl(pin - pout)}</b></span></div>
+      <div class="fsum"><span><small>Entradas no caixa</small><br><b>${brl(pin)}</b></span><span><small>Saídas do caixa</small><br><b>${brl(pout)}</b></span><span><small>Resultado</small><br><b class="${pin - pout < 0 ? 'neg' : 'pos'}">${brl(pin - pout)}</b></span></div>
       <small>Total em aberto de todos os meses: <b>${brl(totOpenAll)}</b></small></div>`;
     h += `<h2>Jogadores · ${mlab(fm).split(' ')[0]}</h2>`;
     if (!cin.length) h += '<p class="mut">Nenhuma cobrança de jogador neste mês.</p>';
@@ -828,7 +752,7 @@ function finCfgHtml(mgr) {
   const num = (k, l, ph) => `<div class="sp"><label for="fc-${k}">${l}</label><input type="text" id="fc-${k}" inputmode="decimal" placeholder="${ph || '0,00'}" value="${esc(e[k] || '')}" data-nd="fe.${k}" ${dis}></div>`;
   const chk = (k, l, s) => `<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:12px"><input type="checkbox" ${e[k] ? 'checked' : ''} data-nd="fe.${k}" ${dis}><span><b>${l}</b>${s ? '<br><small>' + s + '</small>' : ''}</span></label>`;
   const day = (k, l) => `<div class="sp"><label for="fc-${k}">${l}</label><select id="fc-${k}" data-nd="fe.${k}" ${dis}>${Array.from({length: 28}, (_, i) => `<option ${String(i + 1) === String(e[k]) ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></div>`;
-  return `<details style="margin-top:14px" ${dk('fcfg', false)}><summary><b>Configurações do financeiro</b>${mgr ? '' : ' <small>(só o responsável altera)</small>'}</summary><div class="card">
+  return `<details style="margin-top:14px" ${dk('fcfg', false)}><summary><b>⚙️ Configurações do financeiro</b>${mgr ? '' : ' <small>(só o responsável altera)</small>'}</summary><div class="card">
   <h3 style="margin-top:0">Mensalistas</h3><div class="row">${num('mensal', 'Mensalidade')}${day('venc_day', 'Vencimento (dia)')}</div>
   ${chk('gk_pays', 'Goleiro mensalista paga mensalidade')}${e.gk_pays ? `<div class="row">${num('gk_mensal', 'Mensalidade do goleiro')}</div>` : ''}
   <label>Mensalista inativo paga</label><div class="chips">${[['integral', 'Valor integral'], ['metade', 'Metade']].map(([k, l]) => `<button class="chip ${e.inactive_mode === k ? 'on' : ''}" data-a="n:finset" data-k="inactive_mode" data-v="${k}" ${dis}>${l}</button>`).join('')}</div>
@@ -975,14 +899,7 @@ async function act(a, el) {
       return run(async () => { const r = await N.sb.rpc('create_group', {p_name: n, p_field_type: 'Society'}); if (r.error) throw r.error;
         await loadGroups(); N.gid = r.data; N.v = 'grupo'; N.tab = 'cfg'; await loadGroup(); setCfg(); toast('Grupo criado'); }); }
     case 'open': N.ro = false; N.hy = ''; N.hm = ''; N.gid = d.id; N.v = 'grupo'; N.tab = 'pel'; N.g = null; N.fin = null; N.fx = null; N.fcf = null; N.fe = {}; N.fdcf = false; N.dk = {}; N.fmes = undefined; N.pmf = ''; N.pam = false; N.plim = 5; N.ed = null; N.pid = null; N.pform = null; N.pa = null; N.mid = null; N.sel = null; N.nt = null; N.parts = []; N.evs = {}; draw(); return run(async () => { await loadGroup(); setCfg(); subscribe(); });
-    case 'menu': N.menu = true; N.avs = false; return draw();
-    case 'menux': N.menu = false; return draw();
-    case 'avisos': N.avs = true; N.menu = false; return draw();
-    case 'avx': N.avs = false; return draw();
-    case 'avgo': N.avs = false; return act('tab', {dataset: {v: d.v}});
-    case 'navgo': N.menu = false; return act('tab', {dataset: {v: d.v}});
-    case 'oficial': location.href = '../'; return;
-    case 'tab': N.menu = false; N.avs = false; if (N.ro) { N.ro = false; const c0 = curPelId(); if (c0 && c0 !== N.pid) { N.pid = c0; run(loadPres); } } N.tab = d.v; N.ed = null; N.pa = null; N.fx = null; N.fcf = null; N.pecf = false; if (d.v === 'sor') { const op2 = openPel(); if (op2) N.pid = op2.id; } if (d.v === 'cfg') setCfg(); if (d.v === 'fin') { draw(); return run(async () => { await loadFin(); setFinCfg(); }); } if (d.v === 'bbq') { N.bqed = false; N.bqcf = null; N.bqrc = null; draw(); return run(async () => { await loadBbq(); bqInit(); }); } return draw();
+    case 'tab': if (N.ro) { N.ro = false; const c0 = curPelId(); if (c0 && c0 !== N.pid) { N.pid = c0; run(loadPres); } } N.tab = d.v; N.ed = null; N.pa = null; N.fx = null; N.fcf = null; N.pecf = false; if (d.v === 'sor') { const op2 = openPel(); if (op2) N.pid = op2.id; } if (d.v === 'cfg') setCfg(); if (d.v === 'fin') { draw(); return run(async () => { await loadFin(); setFinCfg(); }); } if (d.v === 'bbq') { N.bqed = false; N.bqcf = null; N.bqrc = null; draw(); return run(async () => { await loadBbq(); bqInit(); }); } return draw();
     case 'pyes': return run(async () => {
       const r = await N.sb.rpc('set_presence', {p_pelada: N.pid, p_going: true}); if (r.error) throw r.error;
       await loadPres(); const p0 = N.pel.find(x => x.id === N.pid), me0 = N.mem.find(m => m.user_id === N.uid), mb = me0 && me0.mensalista ? mensBefore(me0.id, p0) : null;
@@ -1014,8 +931,8 @@ async function act(a, el) {
     case 'pformnew': { const g = N.g, today = spParts(Date.now()), gt = g.game_time ? String(g.game_time).slice(0, 5) : '21:00';
       N.pf = {sd: today.d, st: gt, od: today.d, ot: today.t, cd: today.d, ct: gt, ll: g.line_limit, gl: g.gk_limit}; N.pform = 'new'; N.pdcf = false; return draw(); }
     case 'pformedit': { const p = N.pel.find(x => x.id === N.pid), a = spParts(p.starts_at), o = spParts(p.opens_at), c = spParts(p.closes_at);
-      N.pf = {sd: a.d, st: a.t, od: o.d, ot: o.t, cd: c.d, ct: c.t, ll: p.line_limit, gl: p.gk_limit, cr: p.cancel_reason || ''}; N.pform = 'edit'; N.pdcf = false; N.pccf = false; return draw(); }
-    case 'pformx': N.pform = null; N.pdcf = false; N.pccf = false; return draw();
+      N.pf = {sd: a.d, st: a.t, od: o.d, ot: o.t, cd: c.d, ct: c.t, ll: p.line_limit, gl: p.gk_limit, cr: p.cancel_reason || ''}; N.pform = 'edit'; N.pdcf = false; return draw(); }
+    case 'pformx': N.pform = null; N.pdcf = false; return draw();
     case 'pend': { if (!N.pecf) { N.pecf = true; return draw(); } N.pecf = false;
       if (N.live && N.live.pid === N.pid) return toast('Há uma partida desta pelada aberta neste aparelho. Encerre-a antes.');
       return run(async () => { const r = await N.sb.from('peladas').update({status: 'encerrada'}).eq('id', N.pid); if (r.error) throw r.error; await loadPeladas(); toast('Pelada encerrada'); }); }
@@ -1037,49 +954,17 @@ async function act(a, el) {
     });
     case 'tsel': case 'tmove': { const p = N.pel.find(x => x.id === N.pid), T = p.teams.map(t => t.slice());
       if (a === 'tsel') { if (!N.sel) { N.sel = d.id; return draw(); } if (N.sel === d.id) { N.sel = null; return draw(); }
-        // 1.25.0: quem entrou na lista depois do sorteio assume o lugar (time e número) de quem saiu
-        { const fx = fixedGk(p) || [], isNew = id => !T.some(t => t.includes(id)) && !fx.includes(id);
-          if (isNew(N.sel) || isNew(d.id)) { const s1 = N.sel, nw = isNew(s1) ? s1 : d.id, old = nw === s1 ? d.id : s1;
-            if (isNew(old)) { N.sel = d.id; return draw(); }
-            N.sel = null; let F;
-            if (fx.includes(old)) F = fx.map(x => x === old ? nw : x); else T.forEach(t => { const j = t.indexOf(old); if (j > -1) t[j] = nw; });
-            const O = p.ordem ? p.ordem.map(o => o ? o.map(x => x === old ? nw : x) : o) : null;
-            return run(async () => { await saveTeams(p, T, p.colors, O, F); toast(nameOf(nw) + ' entrou no lugar de ' + nameOf(old)); }); }
-          const gone = teamDiff(p).out; if (gone.includes(N.sel) || gone.includes(d.id)) { N.sel = null; draw(); return toast('Quem saiu da lista só pode ser tirado do time ou trocado por quem entrou na lista.'); } } 
         const f = id => { for (let i = 0; i < T.length; i++) { const j = T[i].indexOf(id); if (j > -1) return [i, j]; } }, [a1, b1] = f(N.sel), [a2, b2] = f(d.id);
-        if (a1 === a2) {   // 1.25.0: mesmo time troca a ordem dos dois (com ordem de trocas) ou quem começa (sem ordem)
+        if (a1 === a2) {   // mesmo time: só troca quem começa (titular ↔ banco) e só sem ordem de trocas
           const L = teamLayout(p, a1), on = id => !L.bench.includes(id), s1 = N.sel; N.sel = null;
-          if (L.gk.includes(s1) || L.gk.includes(d.id)) { draw(); return toast('O goleiro não entra na ordem de trocas. Para trocar o goleiro de time, toque num goleiro do outro time.'); }
-          if (opts().ordem && p.ordem && p.ordem[a1]) {
-            const ord = [...L.field, ...L.bench], i1 = ord.indexOf(s1), i2 = ord.indexOf(d.id); ord[i1] = d.id; ord[i2] = s1;
-            const O = p.ordem.map((x, k) => k === a1 ? ord : x);
-            return run(async () => { await saveTeams(p, T, p.colors, O); toast('Ordem trocada: ' + nameOf(d.id) + ' agora é o nº ' + (i1 + 1) + ' e ' + nameOf(s1) + ' o nº ' + (i2 + 1)); });
-          }
-          T[a1][b1] = d.id; T[a1][b2] = s1;
-          return run(async () => { await saveTeams(p, T, p.colors, p.ordem || null); toast(on(s1) !== on(d.id) ? 'Titular trocado' : 'Posições trocadas'); });
+          if (on(s1) === on(d.id) || L.gk.includes(s1) || L.gk.includes(d.id)) { draw(); return toast('Para trocar, escolha jogadores de times diferentes.'); }
+          if (opts().ordem && p.ordem) { draw(); return toast('Com ordem de trocas, quem começa segue a ordem. Para mudar, use "Reordenar trocas".'); }
+          T[a1][b1] = d.id; T[a1][b2] = s1; return run(async () => { await saveTeams(p, T, p.colors, null); toast('Titular trocado'); });
         }
-        T[a1][b1] = d.id; T[a2][b2] = N.sel;
-        // 1.25.0: troca entre times mantém a ordem de trocas: cada um fica com o número de quem saiu
-        if (opts().ordem && p.ordem) { const s1 = N.sel, sw = x => x === s1 ? d.id : x === d.id ? s1 : x; N.sel = null;
-          return run(() => saveTeams(p, T, p.colors, p.ordem.map(o => o ? o.map(sw) : o))); }
-      }
-      else { if (teamDiff(p).out.includes(N.sel)) { N.sel = null; draw(); return toast('Quem saiu da lista só pode ser tirado do time ou trocado por quem entrou na lista.'); }
-        const id = N.sel, fromT = T.findIndex(t => t.includes(id)), to = Number(d.t); T.forEach(t => { const j = t.indexOf(id); if (j > -1) t.splice(j, 1); }); T[to].push(id);
-        const o = opts(), lim = o.linha || 6, lnN = t => t.filter(x => posOf(x) !== 'GK').length; N.sel = null;
-        if (o.ordem) { const pl = plMap(T), P0 = p.ordem || [];
-          const O = T.map((t, k) => { if (lnN(t) <= lim) return null;
-            if (k === to) return P0[k] ? (posOf(id) === 'GK' ? P0[k] : [...P0[k], id]) : ordenar(t, pl, o.linha);
-            if (k === fromT) return P0[k] ? P0[k].filter(x => x !== id) : ordenar(t, pl, o.linha);
-            return P0[k] || ordenar(t, pl, o.linha); });
-          return run(async () => { await saveTeams(p, T, p.colors, O); toast(nameOf(id) + ' foi para o Time ' + ((p.colors || [])[to] || COLORS[to]).n); }); }
-        return run(() => saveTeams(p, T, p.colors, null)); }
+        T[a1][b1] = d.id; T[a2][b2] = N.sel; }
+      else { T.forEach(t => { const j = t.indexOf(N.sel); if (j > -1) t.splice(j, 1); }); T[Number(d.t)].push(N.sel); }
       N.sel = null; const o = opts(), pl = plMap(T);
       return run(() => saveTeams(p, T, p.colors, o.ordem ? T.map(t => ordenar(t, pl, o.linha)) : null)); }
-    case 'trm': { const p = N.pel.find(x => x.id === N.pid), T = p.teams.map(t => t.slice()), o = opts(), i = T.findIndex(t => t.includes(d.id));
-      if (i < 0) return toast('Este jogador não está em nenhum time.');
-      T[i] = T[i].filter(x => x !== d.id); const ln = T[i].filter(x => posOf(x) !== 'GK').length;
-      const O = p.ordem ? p.ordem.map((x, k) => k !== i ? x : (x && ln > (o.linha || 6) ? x.filter(y => y !== d.id) : null)) : null; N.sel = null;
-      return run(async () => { await saveTeams(p, T, p.colors, O); toast(nameOf(d.id) + ' saiu do Time ' + ((p.colors || [])[i] || COLORS[i]).n); }); }
     case 'tcor': { const p = N.pel.find(x => x.id === N.pid), C = p.colors.map(c => Object.assign({}, c)), t = Number(d.t), nc = COLORS[Number(d.k)], u = C.findIndex((c, i) => i !== t && c.c === nc.c);
       if (u > -1) C[u] = C[t]; C[t] = {n: nc.n, c: nc.c}; return run(() => saveTeams(p, p.teams, C, p.ordem)); }
     case 'tdraw': { const p = N.pel.find(x => x.id === N.pid), G = gkRule(p); if (G.msg) return toast(G.msg);
@@ -1233,8 +1118,8 @@ async function act(a, el) {
     case 'rk': N.rk = d.v; return draw();
     case 'rt': N.rt2 = d.v; return draw();
     case 'reveal': if (!N.rvcf) { N.rvcf = true; return draw(); } N.rvcf = false; return run(async () => { const r = await N.sb.from('groups').update({ranking_open: true}).eq('id', N.gid); if (r.error) throw r.error; N.g.ranking_open = true; setCfg(); toast('🏆 Ranking revelado para todos'); });
-    case 'pcancel': { if (!N.pccf) { N.pccf = true; return draw(); } N.pccf = false; const why = (N.pf.cr || '').trim(); return run(async () => { const r = await N.sb.from('peladas').update({status: 'cancelada', cancel_reason: why || null}).eq('id', N.pid); if (r.error) throw r.error; N.pform = null; await loadPeladas(); toast('Pelada cancelada'); }); }
-    case 'preact': return run(async () => { const r = await N.sb.from('peladas').update({status: 'ativa', cancel_reason: null}).eq('id', N.pid); if (r.error) throw r.error; N.pform = null; N.ro = false; await loadPeladas(); toast('Pelada reativada'); });
+    case 'pcancel': { const why = (N.pf.cr || '').trim(); return run(async () => { const r = await N.sb.from('peladas').update({status: 'cancelada', cancel_reason: why || null}).eq('id', N.pid); if (r.error) throw r.error; N.pform = null; await loadPeladas(); toast('Pelada cancelada'); }); }
+    case 'preact': return run(async () => { const r = await N.sb.from('peladas').update({status: 'ativa', cancel_reason: null}).eq('id', N.pid); if (r.error) throw r.error; N.pform = null; await loadPeladas(); toast('Pelada reativada'); });
     case 'rtsave': { const f2 = N.f, hh = intOrNull(f2.rt_h, 1);
       if (!hh || hh > 168) return toast('Tempo para avaliar: de 1 a 168 horas');
       if (f2.ac_d !== '' && !f2.ac_t) return toast('Escolha o horário do encerramento automático');
@@ -1684,28 +1569,13 @@ function fieldSvg(H, quadra) {
            : `<rect x="25" y="${H - 3 - 20 * s}" width="50" height="${20 * s}"/><rect x="38" y="${H - 3 - 8 * s}" width="24" height="${8 * s}"/>`);
   return `<svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true"><g fill="none" stroke="${line}" stroke-width=".6"><rect x="3" y="3" width="94" height="${H - 6}" rx="1"/><line x1="3" y1="${m}" x2="97" y2="${m}"/><circle cx="50" cy="${m}" r="${quadra ? 10 : 12}"/>${area(true)}${area(false)}</g><circle cx="50" cy="${m}" r=".9" fill="${line}"/></svg>`;
 }
-// 1.25.0: diferença entre os times sorteados e a lista de confirmados de agora
-function teamDiff(p) {
-  if (!p || !p.teams) return {out: [], inn: []};
-  const conf = Object.keys(confPlayers(p)), inT = [...p.teams.flat(), ...(fixedGk(p) || [])];
-  return {out: inT.filter(id => !conf.includes(id)), inn: conf.filter(id => !inT.includes(id))};
-}
-function teamDiffHtml(p) {
-  const D = teamDiff(p); if (!D.out.length && !D.inn.length) return '';
-  const where = id => { const i = p.teams.findIndex(t => t.includes(id)); if (i < 0) return 'goleiro fixo'; const n = teamLayout(p, i).num[id]; return 'Time ' + ((p.colors || [])[i] || COLORS[i]).n + (n ? ' · nº ' + n : ''); };
-  const chip = (id, sub) => `<button class="chip ${N.sel === id ? 'on' : ''}" data-a="n:tsel" data-id="${id}">${esc(nameOf(id))}${sub ? ` <small>· ${esc(sub)}</small>` : ''}</button>`;
-  return `<div class="card warnbox"><b>A lista mudou depois do sorteio</b>
-    ${D.out.length ? `<div style="margin-top:8px"><small>Saíram da lista e continuam nos times:</small><div class="row" style="gap:6px;margin-top:4px">${D.out.map(id => chip(id, where(id)) + (p.teams.some(t => t.includes(id)) ? `<button class="ghost dng" style="min-height:36px" data-a="n:trm" data-id="${id}">Tirar do time</button>` : '')).join('')}</div></div>` : ''}
-    ${D.inn.length ? `<div style="margin-top:8px"><small>Entraram na lista e ainda não estão em nenhum time:</small><div class="row" style="gap:6px;margin-top:4px">${D.inn.map(id => chip(id)).join('')}</div></div>` : ''}
-    <small style="display:block;margin-top:8px">${D.inn.length && D.out.length ? 'Para colocar no lugar: toque em quem entrou e depois em quem saiu (aqui ou no campinho). Ele fica no mesmo time e com o mesmo número.' : D.inn.length ? 'Toque em quem entrou e depois em "+ Mover para cá" no time escolhido, ou sorteie de novo.' : 'Toque em "Tirar do time" ou coloque outro jogador no lugar.'}</small></div>`;
-}
 function fieldHtml(p, adm) {
-  const o = opts(), T = p.teams, gone = adm ? teamDiff(p).out : [];
+  const o = opts(), T = p.teams;
   const pl = (id, c, num, sm) => { const ph = photoOf(id), sel = adm && N.sel === id, tag = adm ? 'button' : 'div';
-    return `<${tag} class="fp${sm ? ' sm' : ''}${sel ? ' sel' : ''}${gone.includes(id) ? ' gone' : ''}" ${adm ? `data-a="n:tsel" data-id="${id}"` : ''} style="--tc:${c}"><span class="fpi"><img src="${esc(ph || SIL)}" alt="" onerror="this.src='${SIL}'"><b class="fpos">${esc(posOf(id) || defPos())}</b>${num ? `<i style="background:${c};color:${ink(c)}" aria-label="troca ${num}">${num}</i>` : ''}</span><span class="fpn">${esc(nameOf(id))}${bdTag(id)}</span></${tag}>`; };
+    return `<${tag} class="fp${sm ? ' sm' : ''}${sel ? ' sel' : ''}" ${adm ? `data-a="n:tsel" data-id="${id}"` : ''} style="--tc:${c}"><span class="fpi"><img src="${esc(ph || SIL)}" alt="" onerror="this.src='${SIL}'"><b class="fpos">${esc(posOf(id) || defPos())}</b>${num ? `<i style="background:${c};color:${ink(c)}" aria-label="troca ${num}">${num}</i>` : ''}</span><span class="fpn">${esc(nameOf(id))}${bdTag(id)}</span></${tag}>`; };
   const head = i => { const c = (p.colors || [])[i] || COLORS[i], t = T[i], avg = t.length ? (t.reduce((s, id) => s + notaS(id), 0) / t.length).toFixed(1).replace('.', ',') : '–';
     return `<div class="fh" style="--tc:${hex6(c.c)}"><span class="fdot" style="background:${hex6(c.c)}"></span><b>Time ${esc(c.n)}</b> <small>${t.length} jogadores${adm ? ' · nota média ' + avg : ''}</small>
-    ${adm ? `<div class="row" style="margin:6px 0 2px;gap:6px">${COLORS.map((cc, k) => `<button class="sw ${c.c === cc.c ? 'on' : ''}" style="background:${cc.c}" data-a="n:tcor" data-t="${i}" data-k="${k}" aria-label="Cor ${cc.n}"></button>`).join('')}${N.sel && !t.includes(N.sel) && !gone.includes(N.sel) ? `<button class="pc" data-a="n:tmove" data-t="${i}">+ Mover para cá</button>` : ''}</div>` : ''}</div>`; };
+    ${adm ? `<div class="row" style="margin:6px 0 2px;gap:6px">${COLORS.map((cc, k) => `<button class="sw ${c.c === cc.c ? 'on' : ''}" style="background:${cc.c}" data-a="n:tcor" data-t="${i}" data-k="${k}" aria-label="Cor ${cc.n}"></button>`).join('')}<input type="color" class="swc" data-np="tcor" data-t="${i}" value="${hex6(c.c)}" aria-label="Outra cor">${N.sel && !t.includes(N.sel) ? `<button class="pc" data-a="n:tmove" data-t="${i}">+ Mover para cá</button>` : ''}</div>` : ''}</div>`; };
   const bench = (i, lay) => lay.bench.length ? `<div class="bench"><small>Banco</small>${lay.bench.map(id => pl(id, hex6(((p.colors || [])[i] || {}).c), lay.num[id], 1)).join('')}</div>` : '';
   const half = (i, top, only) => { const lay = teamLayout(p, i), c = hex6(((p.colors || [])[i] || {}).c); return {lay, html: spots(lay, top).map(sp => `<div class="fs" style="left:${sp.x}%;top:${only ? sp.y * 2 : sp.y}%">${pl(sp.id, c, lay.num[sp.id])}</div>`).join('')}; };
   let h = '';
@@ -1719,7 +1589,7 @@ function fieldHtml(p, adm) {
 function teamsHtml(p, adm) {
   if (!p.teams) return '';
   setTimeout(() => prepImg(p), 50);
-  return `<h2>Times${adm ? '' : ' sorteados'}</h2>${adm ? `<small>Toque em dois jogadores de times diferentes para trocá-los de time (cada um fica com o número do outro).${opts().ordem ? ' No mesmo time, toque em dois jogadores (inclusive do banco) para trocar a ordem deles.' : ' No mesmo time, toque num titular e num reserva para escolher quem começa.'}</small>` : ''}` + (fixedGk(p) ? `<div class="note">🧤 <b>Goleiros fixos:</b> ${esc(nameOf(p.fixed_gk[0]))} (lado 1) e ${esc(nameOf(p.fixed_gk[1]))} (lado 2). Ficam no gol e defendem o time que estiver jogando daquele lado.</div>` : '') + fieldHtml(p, adm) + teamsHtmlRest(p, adm);
+  return `<h2>Times${adm ? '' : ' sorteados'}</h2>${adm ? `<small>Toque em um jogador e depois em outro de outro time para trocá-los.${opts().ordem ? '' : ' No mesmo time, toque num titular e num reserva para escolher quem começa.'}</small>` : ''}` + (fixedGk(p) ? `<div class="note">🧤 <b>Goleiros fixos:</b> ${esc(nameOf(p.fixed_gk[0]))} (lado 1) e ${esc(nameOf(p.fixed_gk[1]))} (lado 2). Ficam no gol e defendem o time que estiver jogando daquele lado.</div>` : '') + fieldHtml(p, adm) + teamsHtmlRest(p, adm);
 }
 function teamsHtmlRest(p, adm) {
   const o = opts(); let h = '';
@@ -1736,7 +1606,7 @@ function startHtml(p) {
 function publishHtml(p) {
   if (!p.teams) return '';
   return p.teams_published ? `<div class="note">📢 <b>Times publicados.</b> Todos do grupo veem os times no app.</div>`
-    : `<div class="card warnbox"><b>Só os administradores estão vendo estes times.</b><br><small>Quando estiverem prontos, publique: os jogadores passam a ver os times e quem está confirmado recebe um aviso.</small><button class="sec" style="width:100%;margin-top:8px" data-a="n:tpub">📢 Publicar times</button></div>`;
+    : `<div class="card warnbox"><b>Só os administradores estão vendo estes times.</b><br><small>Quando estiverem prontos, publique: os jogadores passam a ver os times e quem está confirmado recebe um aviso.</small><button class="pri" style="width:100%;margin-top:8px" data-a="n:tpub">📢 Publicar times</button></div>`;
 }
 // pelada em andamento (só pode haver uma)
 const openPel = () => N.pel.find(x => x.id === N.pid && x.status === 'ativa') || N.pel.find(x => x.status === 'ativa');
@@ -1749,7 +1619,7 @@ function sorTab() {
   if (!adm) return h + (p.teams && p.teams_published ? teamsHtml(p, false) : '<div class="note">Os times ainda não foram publicados.</div>');
   h += startHtml(p);
   if (N.pres.some(inGame)) h += sorteioHtml(p); else h += '<div class="note">Ninguém confirmado ainda para sortear.</div>';
-  return h + publishHtml(p) + (p.teams ? teamDiffHtml(p) : '') + teamsHtml(p, true);
+  return h + publishHtml(p) + teamsHtml(p, true);
 }
 const imgCache = {};
 function loadImg(url) {
@@ -1766,12 +1636,12 @@ async function drawTeams(p) {
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
   try { await document.fonts.ready; } catch (e) {}
   const F = (w, sz) => `${w} ${sz}px Inter, system-ui, sans-serif`;
-  x.fillStyle = '#0B192C'; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#0e1113'; x.fillRect(0, 0, W, H);
   const crest = N.g.crest_path ? await loadImg(pub('crests', N.g.crest_path)) : null;
   let tx = pad;
   if (crest) { x.save(); x.beginPath(); x.arc(pad + 48, 75, 48, 0, 7); x.fillStyle = '#fff'; x.fill(); x.clip(); const k = Math.min(80 / crest.width, 80 / crest.height); x.drawImage(crest, pad + 48 - crest.width * k / 2, 75 - crest.height * k / 2, crest.width * k, crest.height * k); x.restore(); tx = pad + 116; }
   x.fillStyle = '#fff'; x.font = F(800, 44); x.textBaseline = 'alphabetic'; x.fillText(N.g.name, tx, 68);
-  x.fillStyle = '#94A3B8'; x.font = F(600, 30); x.fillText(whenLong(p.starts_at), tx, 112);
+  x.fillStyle = '#9fb0a8'; x.font = F(600, 30); x.fillText(whenLong(p.starts_at), tx, 112);
   const sil = await loadImg(SIL);
   const photos = {}; await Promise.all(T.flat().map(async id => { photos[id] = (await loadImg(photoOf(id))) || sil; }));
   const player = (id, cx, cy, r, c, num, nameSz) => {
@@ -1790,7 +1660,7 @@ async function drawTeams(p) {
   const headRow = (i, y) => { const c = (p.colors || [])[i] || COLORS[i]; x.beginPath(); x.arc(pad + 16, y + 30, 16, 0, 7); x.fillStyle = hex6(c.c); x.fill(); x.lineWidth = 3; x.strokeStyle = '#fff'; x.stroke();
     x.fillStyle = '#fff'; x.font = F(800, 36); x.fillText('Time ' + c.n, pad + 46, y + 43); return y + headH; };
   const benchRow = (i, y) => { const L = lays[i]; if (!L.bench.length) return y; const c = hex6(((p.colors || [])[i] || {}).c);
-    x.fillStyle = '#94A3B8'; x.font = F(700, 24); x.fillText('BANCO', pad, y + 58); L.bench.forEach((id, k) => player(id, pad + 170 + k * 150, y + 40, 32, c, L.num[id], 22)); return y + benchH(i); };
+    x.fillStyle = '#9fb0a8'; x.font = F(700, 24); x.fillText('BANCO', pad, y + 58); L.bench.forEach((id, k) => player(id, pad + 170 + k * 150, y + 40, 32, c, L.num[id], 22)); return y + benchH(i); };
   const field = (y, h, list) => {
     const C0 = {quadra: ['#2b6cb0', '#245d99'], preto: ['#262928', '#1a1c1b'], verde: ['#2f8f46', '#24763a'], natural: ['#3d9638', '#2c742a']}[TF];
     const g = x.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, C0[0]); g.addColorStop(1, C0[1]); x.fillStyle = g; x.beginPath(); x.roundRect ? x.roundRect(pad, y, FW, h, 18) : x.rect(pad, y, FW, h); x.fill();
@@ -1856,7 +1726,7 @@ function gkRule(p) {
 function sorteioHtml(p) {
   const conf = N.pres.filter(inGame).length, G = gkRule(p), nt0 = N.nt || (p.teams ? p.teams.length : 2), nt = G.teams.includes(nt0) ? nt0 : (G.teams[0] || nt0);
   if (G.msg) return `<h2>Sorteio de times</h2><div class="note">🧤 ${esc(G.msg)}</div>`;
-  return `<h2>Sorteio de times</h2><div class="row"><label for="ntsel" style="margin:0">Times</label><select id="ntsel" style="width:auto" data-np="nt" ${G.teams.length < 2 ? 'disabled' : ''}>${G.teams.map(v => `<option value="${v}" ${nt === v ? 'selected' : ''}>${v}</option>`).join('')}</select><button class="${p.teams ? 'sec ' : 'pri '}sp" data-a="n:tdraw" ${conf < nt * 2 ? 'disabled' : ''}>${p.teams ? 'Sortear de novo' : 'Sortear times'}</button></div>${G.g === 2 ? `<small>2 goleiros confirmados: com 2 times, um em cada; com 3 times, os goleiros ficam fixos, um em cada lado, e defendem quem estiver jogando.</small><br>` : G.g === 3 ? '<small>3 goleiros confirmados: 3 times, um goleiro em cada.</small><br>' : ''}
+  return `<h2>Sorteio de times</h2><div class="row"><label for="ntsel" style="margin:0">Times</label><select id="ntsel" style="width:auto" data-np="nt" ${G.teams.length < 2 ? 'disabled' : ''}>${G.teams.map(v => `<option value="${v}" ${nt === v ? 'selected' : ''}>${v}</option>`).join('')}</select><button class="pri sp" data-a="n:tdraw" ${conf < nt * 2 ? 'disabled' : ''}>${p.teams ? 'Sortear de novo' : 'Sortear times'}</button></div>${G.g === 2 ? `<small>2 goleiros confirmados: com 2 times, um em cada; com 3 times, os goleiros ficam fixos, um em cada lado, e defendem quem estiver jogando.</small><br>` : G.g === 3 ? '<small>3 goleiros confirmados: 3 times, um goleiro em cada.</small><br>' : ''}
   <small>Usa os confirmados. Equilibra por posição e nota, espalha os avulsos${opts().hist ? ' e evita repetir os times dos últimos jogos' : ''}. Na ordem de trocas, quem começa no banco primeiro são os avulsos, depois os mensalistas com mensalidade atrasada que foram liberados. Opções em Ajustes.</small>`;
 }
 
@@ -1960,7 +1830,7 @@ function trocasHtml(L) {
       ${gk.length ? `<p><small>🧤 ${gk.map(id => esc(nm(id))).join(', ')}</small></p>` : ''}
       <p><b>Em ${cq()}</b><br>${r.field.map(id => esc(n(id))).join('<br>')}</p>${r.bench.length ? `<p><b>Banco</b> <small>(entra primeiro quem está fora há mais tempo)</small><br>${r.bench.map(id => esc(n(id))).join('<br>')}</p>` : ''}
       ${r.inj.length ? `<p><b>🤕 Machucado</b><br>${r.inj.map(id => esc(nm(id))).join('<br>')}</p>` : ''}<small>O número é a ordem do sorteio. Sai primeiro quem está em ${cq()} há mais tempo.</small>
-      <button style="width:100%;margin-top:12px" data-a="n:ordx">Fechar</button></div></div>`; }
+      <button class="pri" style="width:100%;margin-top:12px" data-a="n:ordx">Fechar</button></div></div>`; }
   // pop-up da troca
   const W = N.lsw; if (W && act) { const side = W.side, ids = side === 'a' ? L.a : L.b, c = side === 'a' ? L.ca : L.cb, r = rotation(ids, L, k);
     const inn = W.inn && r.bench.includes(W.inn) ? W.inn : r.bench[0];
@@ -2114,7 +1984,7 @@ function rodOverlay(L) {
   if (E.out == null) h += `<p><b>Empate sem critério para desempatar.</b><br><small>O app sorteia quem sai.</small></p><button class="pri big" style="width:100%" data-a="n:rdraw">🎲 Sortear quem sai</button>`;
   else { const stay = R.cur.find(x => x !== E.out);
     h += `<div class="card" style="text-align:left"><b>Sai: ${nT(E.out)}</b><br><small>${esc(E.how)}</small><br><b>Próxima partida: ${nT(stay)} × ${nT(R.wait)}</b></div><button class="pri big" style="width:100%" data-a="n:rnext">▶ Preparar a próxima partida</button>`; }
-  h += `<div class="row" style="margin-top:8px"><button class="sp" data-a="n:rback">Voltar para esta partida</button><button class="sp sec ${L.rcf ? 'pri' : ''}" data-a="n:rstop">${L.rcf ? 'Toque de novo para encerrar' : 'Encerrar o rodízio'}</button></div></div></div>`;
+  h += `<div class="row" style="margin-top:8px"><button class="sp" data-a="n:rback">Voltar para esta partida</button><button class="sp ${L.rcf ? 'pri' : ''}" data-a="n:rstop">${L.rcf ? 'Toque de novo para encerrar' : 'Encerrar o rodízio'}</button></div></div></div>`;
   return h;
 }
 function rodWaitHtml(L) {
@@ -2141,7 +2011,7 @@ function rodBtns(pid) { return rodsOf(pid).map((S, k) => { const top = rodChampi
 async function drawRodSum(S) {
   const T = rodTable(S), top = rodChampion(S), W = 1080, rowH = 74, H = 420 + T.length * rowH + 60 + S.res.length * 44 + 90 + 56;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
-  g.fillStyle = '#0B192C'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#0f172a'; g.fillRect(0, 0, W, H);
   const pl = N.pel.find(x => x.id === S.pid);
   g.textAlign = 'center'; g.fillStyle = '#94a3b8'; g.font = '600 34px Inter, system-ui, sans-serif';
   g.fillText(((N.g && N.g.name) || 'DAZUM') + (pl ? ' · ' + whenShort(pl.starts_at) : ''), W / 2, 70);
@@ -2189,7 +2059,7 @@ function rodSumHtml() {
     <small style="display:block;margin-top:8px">Vitória vale 3 pontos e empate 1. Desempate: vitórias, saldo de gols e gols marcados.</small>
     <div class="row" style="margin-top:12px"><button class="sp" data-a="n:rsumsh">📤 Compartilhar</button><button class="sp" data-a="n:rsumdl">⬇️ Baixar imagem</button></div>
     <small style="display:block;margin-top:6px">A classificação fica guardada na pelada: dá para abrir de novo depois.</small>
-    <button style="width:100%;margin-top:10px" data-a="n:rsumx">Fechar</button></div></div>`;
+    <button class="pri" style="width:100%;margin-top:10px" data-a="n:rsumx">Fechar</button></div></div>`;
 }
 function rodAct(a, d) {
   const L = N.live, R = L && L.rod; if (!R) return;
@@ -2330,7 +2200,7 @@ function matchDetail(p) {
   ${adm ? `<button style="width:100%;margin-top:8px" data-a="n:eedit" data-c="${p.id}" data-id="">＋ Adicionar lance</button>` : ''}
   ${N.ee && N.ee.ctx === p.id ? `<div class="card" data-sc="ee-${N.ee.id || 'novo'}">${eeForm()}</div>` : ''}
   ${faltaHtml(p)}
-  <button class="pri cta" style="width:100%;margin-top:14px" data-a="n:mshare" data-id="${p.id}">📤 Compartilhar resumo da partida</button>
+  <button class="pri" style="width:100%;margin-top:14px" data-a="n:mshare" data-id="${p.id}">📤 Compartilhar resumo da partida</button>
   <div class="row" style="margin-top:8px;flex-wrap:nowrap"><button class="sp" data-a="n:mdl" data-id="${p.id}">⬇️ Baixar imagem</button><button class="sp" data-a="n:mcopy" data-id="${p.id}">📋 Copiar texto</button></div>
   <button style="width:100%;margin-top:8px" data-a="n:wim" data-id="${p.id}">📸 Imagem com a foto do ${sa === sb ? 'time' : 'vencedor'}</button>
   ${adm ? `<button style="width:100%;margin-top:8px" data-a="n:mcount" data-id="${p.id}">${p.counts ? 'Tornar amistoso (não contar para o ranking)' : 'Voltar a contar para o ranking'}</button>
@@ -2359,7 +2229,7 @@ async function drawMatch(p) {
   const H = 400 + (gl.length ? 70 + gl.length * 50 : 0) + (dl.length ? 80 : 0) + 120 + rows * rowH + 100 + 56;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
   const fit = (t, w) => { t = String(t); if (g.measureText(t).width <= w) return t; while (t.length > 1 && g.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; };
-  g.fillStyle = '#0B192C'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#0f172a'; g.fillRect(0, 0, W, H);
   g.textAlign = 'center'; g.fillStyle = '#94a3b8'; g.font = '600 32px ' + F; g.fillText(fit(((N.g && N.g.name) || 'DAZUM') + ' · ' + pelWhen(p), W - 120), W / 2, 66);
   const dot = (x, y, c, r) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 2; g.stroke(); };
   // placar
@@ -2441,7 +2311,7 @@ function rankHead(adm, mos, nowK) {
     const sel = mos.includes(N.relm) ? N.relm : mos.includes(prev) ? prev : mos[0];
     if (relOn()) h += `<div class="note" style="margin-top:8px">📣 <b>Ranking de ${esc(mlab(g.rank_month))} divulgado.</b> Todos veem esse mês (classificação e cartas) até o início da próxima pelada.<button style="width:100%;margin-top:6px" data-a="n:relx">Encerrar a divulgação agora</button></div>`;
     h += `<label for="rel-m">Mês para divulgar</label><select id="rel-m" data-np="relm">${mos.map(k => `<option value="${k}" ${k === sel ? 'selected' : ''}>${MESC(k)}</option>`).join('')}</select>
-      <button class="sec ${N.rlcf ? 'pri' : ''}" style="width:100%;margin-top:8px" data-a="n:rel" data-m="${sel}">${N.rlcf ? 'Toque de novo para divulgar e avisar todos' : `📣 Divulgar ranking de ${esc(mlab(sel))}`}</button>`;
+      <button class="${N.rlcf ? 'pri' : ''}" style="width:100%;margin-top:8px" data-a="n:rel" data-m="${sel}">${N.rlcf ? 'Toque de novo para divulgar e avisar todos' : `📣 Divulgar ranking de ${esc(mlab(sel))}`}</button>`;
   }
   return h + `<button style="width:100%;margin-top:8px" class="${N.rvcf ? 'pri' : ''}" data-a="n:reveal">${N.rvcf ? 'Toque de novo para abrir o ranking a todos' : '🏆 Abrir o ranking para todos (sempre)'}</button></div>`;
 }
@@ -2474,7 +2344,7 @@ async function drawCard(id, mk) {
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
   try { await document.fonts.ready; } catch (e) {}
   const F = (wt, sz) => `${wt} ${sz}px Inter, system-ui, sans-serif`;
-  g.fillStyle = '#0B192C'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#0e1113'; g.fillRect(0, 0, W, H);
   const shape = (ix) => { const a = x0 + ix, b = y0 + ix, ww = w - ix * 2, hh = h - ix * 2; g.beginPath(); g.moveTo(a + 90, b); g.lineTo(a + ww - 90, b);
     g.quadraticCurveTo(a + ww - 40, b + 50, a + ww, b + 50); g.lineTo(a + ww, b + hh - 210); g.quadraticCurveTo(a + ww, b + hh - 90, a + ww / 2, b + hh);
     g.quadraticCurveTo(a, b + hh - 90, a, b + hh - 210); g.lineTo(a, b + 50); g.quadraticCurveTo(a + 40, b + 50, a + 90, b); g.closePath(); };
@@ -2521,7 +2391,7 @@ function cardClose() { if (N.card && N.card.url) URL.revokeObjectURL(N.card.url)
 function cardHtml() {
   const c = N.card; if (!c) return ''; const D0 = cardData(c.id, c.mk);
   return `<div class="ov" style="z-index:40"><div class="box" style="max-width:420px;text-align:center">${c.url ? `<img src="${c.url}" alt="Carta de ${esc(D0.m.display_name)}" style="width:100%;border-radius:14px">` : '<p style="margin:40px 0">Gerando a carta…</p>'}
-    <div class="row" style="margin-top:10px"><button class="pri cta sp" data-a="n:cardsh" ${c.url ? '' : 'disabled'}>📤 Compartilhar</button><button class="sp" data-a="n:carddl" ${c.url ? '' : 'disabled'}>⬇️ Baixar</button></div>
+    <div class="row" style="margin-top:10px"><button class="pri sp" data-a="n:cardsh" ${c.url ? '' : 'disabled'}>📤 Compartilhar</button><button class="sp" data-a="n:carddl" ${c.url ? '' : 'disabled'}>⬇️ Baixar</button></div>
     <button style="width:100%;margin-top:8px" data-a="n:cardx">Fechar</button>
     <small style="display:block;margin-top:8px;text-align:left">O número grande é a média das avaliações dos colegas (de 1 a 5) vezes 20, ${D0.mk ? 'só nas peladas do mês' : 'nas peladas do ano'}, a partir de 5 avaliações (notas fora do padrão não contam); sem isso aparece "–". A cor vem do número: bronze até 64, prata de 65 a 79 e ouro a partir de 80; o 1º do ranking ganha a carta especial. Estatísticas de ${esc(D0.mk ? D0.lbl.toLowerCase() : D0.y)} (só o que conta no ranking): jogos = partidas jogadas (vitórias + empates + derrotas).</small></div></div>`;
 }
@@ -2555,16 +2425,16 @@ async function drawSel(mk, fmt) {
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
   try { await document.fonts.ready; } catch (e) {}
   const F = (w, sz) => `${w} ${sz}px Inter, system-ui, sans-serif`, GOLD = '#f2cf63';
-  const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0B192C'); bg.addColorStop(1, '#13243B'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0b0f0d'); bg.addColorStop(1, '#14231b'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
   const crest = N.g.crest_path ? await loadImg(pub('crests', N.g.crest_path)) : null;
   const crestAt = (cx, cy, r) => { if (!crest) return; x.save(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fillStyle = '#fff'; x.fill(); x.clip(); const k = Math.min(r * 1.6 / crest.width, r * 1.6 / crest.height); x.drawImage(crest, cx - crest.width * k / 2, cy - crest.height * k / 2, crest.width * k, crest.height * k); x.restore(); };
   const fit = (t, sz, wt, max) => { x.font = F(wt, sz); while (x.measureText(t).width > max && sz > 18) { sz -= 2; x.font = F(wt, sz); } return sz; };
   let px0, FW, fy, fh, f0, bh;
   x.textBaseline = 'alphabetic';
-  if (story) { crestAt(W / 2, 140, 64); x.textAlign = 'center'; x.fillStyle = '#94A3B8'; fit(N.g.name.toUpperCase(), 32, 700, 960); x.fillText(N.g.name.toUpperCase(), W / 2, 254);
+  if (story) { crestAt(W / 2, 140, 64); x.textAlign = 'center'; x.fillStyle = '#9fb0a8'; fit(N.g.name.toUpperCase(), 32, 700, 960); x.fillText(N.g.name.toUpperCase(), W / 2, 254);
     x.fillStyle = '#fff'; fit(TIT, 90, 900, 1000); x.fillText(TIT, W / 2, 352); x.fillStyle = GOLD; x.font = F(800, 44); x.fillText(perLab(mk).toUpperCase(), W / 2, 418);
     px0 = 20; FW = W - 40; fy = 452; fh = 1206; f0 = 0; bh = 170; }
-  else { const tx = crest ? 186 : 40; crestAt(98, 110, 62); x.textAlign = 'left'; x.fillStyle = '#94A3B8'; fit(N.g.name.toUpperCase(), 28, 700, W - tx - 40); x.fillText(N.g.name.toUpperCase(), tx, 64);
+  else { const tx = crest ? 186 : 40; crestAt(98, 110, 62); x.textAlign = 'left'; x.fillStyle = '#9fb0a8'; fit(N.g.name.toUpperCase(), 28, 700, W - tx - 40); x.fillText(N.g.name.toUpperCase(), tx, 64);
     x.fillStyle = '#fff'; fit(TIT, 66, 900, W - tx - 40); x.fillText(TIT, tx, 144); x.fillStyle = GOLD; x.font = F(800, 34); x.fillText(perLab(mk).toUpperCase(), tx, 198);
     px0 = 24; FW = W - 48; fy = 224; fh = 912; f0 = .36; bh = 132; }
   // campo: parte visível de um campo inteiro (de f0 até o gol de baixo; o goleiro fica embaixo)
@@ -2612,7 +2482,7 @@ async function drawSel(mk, fmt) {
   if (boxes.length < 3) boxes.push(['📅 PARTIDAS', String(M.PP.length), yr ? 'no ano' : 'no mês']);
   const by0 = fy + fh + 16, gap = 16, nb = Math.min(3, boxes.length), bw = (W - 2 * px0 - gap * (nb - 1)) / nb;
   boxes.slice(0, 3).forEach(([lb, nm, v], i) => { const bx = px0 + i * (bw + gap); x.fillStyle = 'rgba(255,255,255,.08)'; x.beginPath(); x.roundRect ? x.roundRect(bx, by0, bw, bh, 20) : x.rect(bx, by0, bw, bh); x.fill();
-    x.textAlign = 'center'; x.fillStyle = '#94A3B8'; x.font = F(800, story ? 26 : 22); x.fillText(lb, bx + bw / 2, by0 + (story ? 46 : 36));
+    x.textAlign = 'center'; x.fillStyle = '#9fb0a8'; x.font = F(800, story ? 26 : 22); x.fillText(lb, bx + bw / 2, by0 + (story ? 46 : 36));
     x.fillStyle = '#fff'; fit(nm, story ? 42 : 34, 900, bw - 28); x.fillText(nm, bx + bw / 2, by0 + (story ? 108 : 82)); x.fillStyle = GOLD; x.font = F(800, story ? 30 : 26); x.fillText(v, bx + bw / 2, by0 + (story ? 154 : 118)); });
   await stamp(x, W, H - 30);
   return await new Promise(res => cv.toBlob(res, 'image/png'));
@@ -2641,13 +2511,13 @@ async function drawRankImg(key, tab) {
   const body = secs.reduce((h, s) => h + (s.t ? SH : 14) + TH + s.rows.length * RH + 22, 0), H = Math.max(1080, HH + body + 40 + NL.length * 30 + 120);
   cv.height = H; const x = cv.getContext('2d');
   try { await document.fonts.ready; } catch (e) {}
-  const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0B192C'); bg.addColorStop(1, '#13243B'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0b0f0d'); bg.addColorStop(1, '#14231b'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
   const rr = (a, b, w, h, r) => { x.beginPath(); x.roundRect ? x.roundRect(a, b, w, h, r) : x.rect(a, b, w, h); };
   const fit = (t, sz, wt, max) => { x.font = F(wt, sz); while (x.measureText(t).width > max && sz > 16) { sz -= 2; x.font = F(wt, sz); } return sz; };
   const crest = N.g.crest_path ? await loadImg(pub('crests', N.g.crest_path)) : null, tx = crest ? 196 : 44;
   if (crest) { x.save(); x.beginPath(); x.arc(104, 122, 66, 0, 7); x.fillStyle = '#fff'; x.fill(); x.clip(); const k = Math.min(106 / crest.width, 106 / crest.height); x.drawImage(crest, 104 - crest.width * k / 2, 122 - crest.height * k / 2, crest.width * k, crest.height * k); x.restore(); }
   x.textBaseline = 'alphabetic'; x.textAlign = 'left';
-  x.fillStyle = '#94A3B8'; fit(N.g.name.toUpperCase(), 28, 700, W - tx - 40); x.fillText(N.g.name.toUpperCase(), tx, 74);
+  x.fillStyle = '#9fb0a8'; fit(N.g.name.toUpperCase(), 28, 700, W - tx - 40); x.fillText(N.g.name.toUpperCase(), tx, 74);
   const tt = 'RANKING · ' + RSH_T[tab].toUpperCase(); x.fillStyle = '#fff'; fit(tt, 56, 900, W - tx - 40); x.fillText(tt, tx, 146);
   x.fillStyle = GOLD; x.font = F(800, 34); x.fillText(perLab(key).toUpperCase(), tx, 198);
   const sil = await loadImg(SIL), photos = {};
@@ -2658,13 +2528,13 @@ async function drawRankImg(key, tab) {
     const wt = sec.head.map(h => /^(%|SG|Média.*|Peladas)$/.test(h) ? 1.4 : 1), sw = wt.reduce((a, b) => a + b, 0), base = Math.min(130, Math.max(52, (W - 70 - 420) / sw)), CW = wt.map(w2 => w2 * base);
     const cx0 = W - 40 - CW.reduce((a, b) => a + b, 0), ccx = k => cx0 + CW.slice(0, k).reduce((a, b) => a + b, 0) + CW[k] / 2;
     x.fillStyle = 'rgba(255,255,255,.09)'; rr(30, y, W - 60, TH, 14); x.fill();
-    x.fillStyle = '#94A3B8'; x.font = F(800, 22); x.textBaseline = 'middle'; x.textAlign = 'center'; x.fillText('#', 70, y + TH / 2);
+    x.fillStyle = '#9fb0a8'; x.font = F(800, 22); x.textBaseline = 'middle'; x.textAlign = 'center'; x.fillText('#', 70, y + TH / 2);
     x.textAlign = 'left'; x.fillText('JOGADOR', 170, y + TH / 2); x.textAlign = 'center'; sec.head.forEach((h, i) => x.fillText(h.toUpperCase(), ccx(i), y + TH / 2));
     y += TH;
     sec.rows.forEach((r, i) => { const cy = y + RH / 2;
       if (i % 2) { x.fillStyle = 'rgba(255,255,255,.035)'; x.fillRect(30, y, W - 60, RH); }
       const rk = i + 1, med = ['#f2cf63', '#d5dbe0', '#d39a63'][rk - 1];
-      if (med) { x.beginPath(); x.arc(70, cy, 22, 0, 7); x.fillStyle = med; x.fill(); x.fillStyle = '#111'; } else x.fillStyle = '#94A3B8';
+      if (med) { x.beginPath(); x.arc(70, cy, 22, 0, 7); x.fillStyle = med; x.fill(); x.fillStyle = '#111'; } else x.fillStyle = '#9fb0a8';
       x.font = F(900, 24); x.textAlign = 'center'; x.fillText(String(rk), 70, cy + 1);
       const im = photos[r.id]; x.save(); x.beginPath(); x.arc(132, cy, 29, 0, 7); x.fillStyle = '#fff'; x.fill(); x.beginPath(); x.arc(132, cy, 27, 0, 7); x.clip();
       if (im) { const s2 = Math.min(im.width, im.height); x.drawImage(im, (im.width - s2) / 2, (im.height - s2) / 2, s2, s2, 105, cy - 27, 54, 54); } x.restore();
@@ -2689,7 +2559,7 @@ function rshHtml() {
     <div class="chips" style="margin:8px 0;justify-content:center">${tabs.map(t => `<button class="chip ${S.tab === t ? 'on' : ''}" data-a="n:rsht" data-v="${t}">${RSH_T[t].split(' ·')[0]}</button>`).join('')}<button class="chip ${S.tab === 'todos' ? 'on' : ''}" data-a="n:rsht" data-v="todos">Todos</button></div>
     ${ims.map(t => `<img src="${S.imgs[t].url}" alt="Ranking ${esc(RSH_T[t])}" style="width:100%;border-radius:12px;margin-bottom:8px">`).join('')}
     ${!ready ? '<p style="margin:30px 0">Gerando…</p>' : ims.length ? '' : '<p class="mut" style="margin:30px 0">Nada para mostrar neste ranking no período.</p>'}
-    <div class="row" style="margin-top:6px"><button class="pri cta sp" data-a="n:rshsh" ${ready && ims.length ? '' : 'disabled'}>📤 Compartilhar${ims.length > 1 ? ` (${ims.length})` : ''}</button><button class="sp" data-a="n:rshdl" ${ready && ims.length ? '' : 'disabled'}>⬇️ Baixar</button></div>
+    <div class="row" style="margin-top:6px"><button class="pri sp" data-a="n:rshsh" ${ready && ims.length ? '' : 'disabled'}>📤 Compartilhar${ims.length > 1 ? ` (${ims.length})` : ''}</button><button class="sp" data-a="n:rshdl" ${ready && ims.length ? '' : 'disabled'}>⬇️ Baixar</button></div>
     <button style="width:100%;margin-top:8px" data-a="n:rshx">Fechar</button></div></div>`;
 }
 function selClose() { const S = N.selx; if (S) ['feed', 'story'].forEach(k => S[k] && URL.revokeObjectURL(S[k].url)); N.selx = null; }
@@ -2698,7 +2568,7 @@ function selHtml() {
   return `<div class="ov" style="z-index:40"><div class="box" style="max-width:440px;text-align:center"><b>📸 Seleção de ${esc(perLab(S.mk).toLowerCase())}</b>
     <div class="row" style="margin:8px 0;justify-content:center"><button class="chip ${S.fmt === 'feed' ? 'on' : ''}" data-a="n:self" data-v="feed">Feed (4:5)</button><button class="chip ${S.fmt === 'story' ? 'on' : ''}" data-a="n:self" data-v="story">Story (9:16)</button></div>
     ${im ? `<img src="${im.url}" alt="Seleção" style="width:${S.fmt === 'story' ? '70%' : '100%'};border-radius:12px">` : '<p style="margin:40px 0">Gerando as imagens…</p>'}
-    <div class="row" style="margin-top:10px"><button class="pri cta sp" data-a="n:selsh" ${im ? '' : 'disabled'}>📤 Compartilhar</button><button class="sp" data-a="n:seldl" ${im ? '' : 'disabled'}>⬇️ Baixar</button></div>
+    <div class="row" style="margin-top:10px"><button class="pri sp" data-a="n:selsh" ${im ? '' : 'disabled'}>📤 Compartilhar</button><button class="sp" data-a="n:seldl" ${im ? '' : 'disabled'}>⬇️ Baixar</button></div>
     <button style="width:100%;margin-top:8px" data-a="n:selx">Fechar</button>
     <small style="display:block;margin-top:8px;text-align:left">Goleiro líder e os ${Math.max(1, opts().linha || 6)} primeiros do ranking de linha ${S.mk.length === 4 ? 'do ano' : 'do mês'}, nas posições em que mais jogaram. A nota no círculo dourado é a média dos colegas × 20 (com 5 avaliações ou mais): ${S.mk.length === 4 ? 'nas peladas do ano' : 'nas peladas do mês'}. Só mensalistas, como no ranking.</small></div></div>`;
 }
@@ -2729,8 +2599,8 @@ const bqForm = (k) => { const f = N.f; return `<label for="${k}t">Nome (ex.: Chu
   <label for="${k}p">Chave PIX para pagar</label><input type="text" id="${k}p" maxlength="140" value="${esc(f[k + 'p'] || '')}" data-nd="${k}p">
   <label for="${k}n">Observação</label><textarea id="${k}n" maxlength="500" rows="3" placeholder="ex.: Hambúrguer artesanal; cada um leva a sua bebida" data-nd="${k}n">${esc(f[k + 'n'] || '')}</textarea>`; };
 function bbqNewHtml() {
-  return `<div class="card" style="border-left:6px solid #c0392b"><b style="font-size:18px">Nenhuma lista de churrasco aberta</b><br><small>Qualquer pessoa do grupo pode abrir. Quem abre vira organizador e já entra na lista; todos recebem um aviso no celular. Os pagamentos do churrasco não têm nenhuma ligação com o caixa da pelada.</small>
-    ${bqForm('bq_')}<button class="pri" style="width:100%;margin-top:12px" data-a="n:bqopen">Abrir lista</button></div>`;
+  return `<div class="card" style="border-left:6px solid #c0392b"><b style="font-size:18px">🍖 Nenhuma lista de churrasco aberta</b><br><small>Qualquer pessoa do grupo pode abrir. Quem abre vira organizador e já entra na lista; todos recebem um aviso no celular. Os pagamentos do churrasco não têm nenhuma ligação com o caixa da pelada.</small>
+    ${bqForm('bq_')}<button class="pri" style="width:100%;margin-top:12px" data-a="n:bqopen">🍖 Abrir lista</button></div>`;
 }
 function bbqText(l) {
   const E = N.bbq.ent.filter(e => e.list_id === l.id), pg = E.filter(e => e.paid === 'pago').length;
@@ -2741,22 +2611,22 @@ function bbqText(l) {
 function bbqOpenHtml(l) {
   const E = N.bbq.ent.filter(e => e.list_id === l.id), me = bbqMe(), mine = E.find(e => e.member_id === me), mg = bbqMgr(l), cf = bbqConf(l), pr = Number(l.price) || 0;
   const n = E.length, pg = E.filter(e => e.paid === 'pago').length, inf = E.filter(e => e.paid === 'informado').length;
-  const box = (v, t) => `<div class="bqbox"><b>${v}</b><small>${t}</small></div>`;
+  const box = (v, t) => `<div class="sp" style="background:var(--card2);border-radius:12px;padding:8px 6px;text-align:center;min-width:70px"><b style="font-size:18px">${v}</b><br><small>${t}</small></div>`;
   const pill = s => s === 'pago' ? '<span class="badge" style="background:#0a9a5c;color:#fff">✔ pago</span>' : s === 'informado' ? '<span class="badge" style="background:#e0a100;color:#111">⏳ informou</span>' : '<span class="badge">a pagar</span>';
-  let h = `<div class="card" style="border-left:6px solid #c0392b"><b style="font-size:19px">${esc(l.title)}</b><br><small>${l.event_at ? esc(whenShort(l.event_at)) + ' · ' : ''}${brl2(pr)} por pessoa · organização: ${esc((l.organizers || []).map(mnm).join(', ') || '–')}</small>
+  let h = `<div class="card" style="border-left:6px solid #c0392b"><b style="font-size:19px">🍖 ${esc(l.title)}</b><br><small>${l.event_at ? esc(whenShort(l.event_at)) + ' · ' : ''}${brl2(pr)} por pessoa · organização: ${esc((l.organizers || []).map(mnm).join(', ') || '–')}</small>
     ${l.note ? `<p style="margin:8px 0 0;white-space:pre-wrap">${esc(l.note)}</p>` : ''}
-    <div class="bqsum">${box(n, n === 1 ? 'pessoa' : 'pessoas')}${box(brl2(n * pr), 'total')}${box(brl2(pg * pr), 'pago')}${box(brl2((n - pg) * pr), 'falta')}</div>
+    <div class="row" style="margin-top:10px;gap:6px;flex-wrap:nowrap">${box(n, n === 1 ? 'pessoa' : 'pessoas')}${box(brl2(n * pr), 'total')}${box(brl2(pg * pr), 'pago')}${box(brl2((n - pg) * pr), 'falta')}</div>
     ${l.pix_key ? `<div class="row" style="margin-top:10px;flex-wrap:nowrap"><span class="sp"><small>Chave PIX</small><br><b style="word-break:break-all">${esc(l.pix_key)}</b></span><button data-a="n:bqpix">📋 Copiar</button></div>` : ''}
-    <div class="note" style="margin-top:10px">${mine ? `<b>Você está na lista.</b> ${pill(mine.paid)}${mine.paid === 'informado' ? '<br><small>Aguardando o organizador confirmar o pagamento.</small>' : ''}
-      <div class="row" style="margin-top:8px">${mine.paid === 'pendente' ? `<button class="pri sp" data-a="n:bqpay" data-id="${mine.id}" data-v="informado">Já paguei</button>` : ''}${mine.paid !== 'pago' ? `<button class="sp ${N.bqrc === 'me' ? 'dng on' : ''}" data-a="n:bqjoin" data-v="0">${N.bqrc === 'me' ? 'Toque de novo para sair' : 'Sair da lista'}</button>` : ''}</div>`
-      : `<b>Você ainda não está na lista.</b><button class="pri" style="width:100%;margin-top:8px" data-a="n:bqjoin" data-v="1">Vou participar</button>`}</div></div>`;
+    <div class="note" style="margin-top:10px">${mine ? `✅ <b>Você está na lista.</b> ${pill(mine.paid)}${mine.paid === 'informado' ? '<br><small>Aguardando o organizador confirmar o pagamento.</small>' : ''}
+      <div class="row" style="margin-top:8px">${mine.paid === 'pendente' ? `<button class="pri sp" data-a="n:bqpay" data-id="${mine.id}" data-v="informado">💰 Já paguei</button>` : ''}${mine.paid !== 'pago' ? `<button class="sp ${N.bqrc === 'me' ? 'dng on' : ''}" data-a="n:bqjoin" data-v="0">${N.bqrc === 'me' ? 'Toque de novo para sair' : 'Sair da lista'}</button>` : ''}</div>`
+      : `<b>Você ainda não está na lista.</b><button class="pri" style="width:100%;margin-top:8px" data-a="n:bqjoin" data-v="1">🍖 Vou participar</button>`}</div></div>`;
   h += `<h3>Na lista · ${n}${inf && cf ? ` <span class="badge" style="background:#e0a100;color:#111">${inf} para confirmar</span>` : ''}</h3><div class="card">${E.length ? E.map((e, i) => {
       const canRm = mg || e.added_by === me || e.member_id === me, act = [];
-      if (cf) { if (e.paid === 'informado') act.push(`<button class="pri" data-a="n:bqpay" data-id="${e.id}" data-v="pago">Confirmar pagamento</button><button data-a="n:bqpay" data-id="${e.id}" data-v="pendente">Não recebi</button>`);
-        else if (e.paid === 'pendente') act.push(`<button data-a="n:bqpay" data-id="${e.id}" data-v="pago">Marcar como pago</button>`); else act.push(`<button data-a="n:bqpay" data-id="${e.id}" data-v="pendente">Desfazer pagamento</button>`); }
-      else if (e.paid === 'pendente' && ((e.guest_name && e.added_by === me) || (mg && e.added_by === me))) act.push(`<button data-a="n:bqpay" data-id="${e.id}" data-v="informado">Já paguei</button>`);
-      if (canRm && e.member_id !== me && (e.paid !== 'pago' || cf)) act.push(`<button class="dng ${N.bqrc === e.id ? 'on' : ''}" data-a="n:bqrm" data-id="${e.id}">${N.bqrc === e.id ? 'Confirmar retirada' : 'Tirar da lista'}</button>`);
-      return `<div class="bqrow"><span class="bqn">${i + 1}</span><span class="bqw"><b>${esc(bbqNm(e))}</b> ${pill(e.paid)}${e.guest_name ? `<small>convidado de ${esc(mnm(e.added_by))}</small>` : e.added_by && e.added_by !== e.member_id ? `<small>adicionado por ${esc(mnm(e.added_by))}</small>` : ''}</span>${act.length ? `<span class="bqa">${act.join('')}</span>` : ''}</div>`; }).join('') : '<p class="mut">Ninguém na lista ainda.</p>'}</div>`;
+      if (cf) { if (e.paid === 'informado') act.push(`<button class="pri" data-a="n:bqpay" data-id="${e.id}" data-v="pago">✔ Confirmar</button><button data-a="n:bqpay" data-id="${e.id}" data-v="pendente">Não recebi</button>`);
+        else if (e.paid === 'pendente') act.push(`<button data-a="n:bqpay" data-id="${e.id}" data-v="pago">Marcar pago</button>`); else act.push(`<button data-a="n:bqpay" data-id="${e.id}" data-v="pendente">Desfazer</button>`); }
+      else if (e.paid === 'pendente' && ((e.guest_name && e.added_by === me) || (mg && e.added_by === me))) act.push(`<button data-a="n:bqpay" data-id="${e.id}" data-v="informado">💰 Já paguei</button>`);
+      const rm = canRm && e.member_id !== me && (e.paid !== 'pago' || cf) ? `<button class="${N.bqrc === e.id ? 'dng on' : ''}" style="flex:none" data-a="n:bqrm" data-id="${e.id}" aria-label="Tirar da lista">${N.bqrc === e.id ? 'Tirar?' : '✕'}</button>` : '';
+      return `<div style="padding:8px 0;${i ? 'border-top:1px solid var(--bd)' : ''}"><div class="row" style="flex-wrap:nowrap"><span style="width:22px;flex:none;color:var(--mut)">${i + 1}</span><span class="sp"><b>${esc(bbqNm(e))}</b> ${pill(e.paid)}${e.guest_name ? `<br><small class="mut">convidado de ${esc(mnm(e.added_by))}</small>` : e.added_by && e.added_by !== e.member_id ? `<br><small class="mut">adicionado por ${esc(mnm(e.added_by))}</small>` : ''}</span>${rm}</div>${act.length ? `<div class="row" style="justify-content:flex-end;gap:6px;margin-top:6px">${act.join('')}</div>` : ''}</div>`; }).join('') : '<p class="mut">Ninguém na lista ainda.</p>'}</div>`;
   const out = N.mem.filter(m => m.status === 'ativo' && !E.some(e => e.member_id === m.id)).sort((a, b) => a.display_name.localeCompare(b.display_name, 'pt-BR'));
   h += `<details class="card" style="margin-top:8px"${N.bqadd ? ' open' : ''} data-dk="bqadd"><summary><b>＋ Adicionar outra pessoa</b></summary>
     ${out.length ? `<label for="bq-am">Alguém do grupo</label><div class="row" style="flex-wrap:nowrap"><select id="bq-am" class="sp" data-nd="bq_am"><option value="">Escolha…</option>${out.map(m => `<option value="${m.id}" ${N.f.bq_am === m.id ? 'selected' : ''}>${esc(m.display_name)}</option>`).join('')}</select><button data-a="n:bqadd" data-v="m">Adicionar</button></div>` : ''}
@@ -2769,7 +2639,7 @@ function bbqOpenHtml(l) {
       ${N.bqed ? bqForm('bqe_') + `<label>Organizadores (fazem as compras, confirmam pagamentos)</label><div class="chips">${cand.map(m => `<button class="chip ${N.bqo.includes(m.id) ? 'on' : ''}" data-a="n:bqorg" data-id="${m.id}">${esc(m.display_name)}</button>`).join('')}</div>
         <div class="row" style="margin-top:10px"><button class="sp" data-a="n:bqedx">Cancelar</button><button class="pri sp" data-a="n:bqsave">Salvar</button></div>`
         : `<button style="width:100%;margin-top:8px" data-a="n:bqedit">✏️ Editar a lista e os organizadores</button>`}
-      <div class="row" style="margin-top:8px"><button class="sp sec ${N.bqcf === 'end' ? 'pri' : ''}" data-a="n:bqclose" data-v="end">${N.bqcf === 'end' ? 'Toque de novo para encerrar' : '🏁 Encerrar lista'}</button><button class="sp ${N.bqcf === 'cancel' ? 'dng on' : ''}" data-a="n:bqclose" data-v="cancel">${N.bqcf === 'cancel' ? 'Toque de novo para cancelar' : 'Cancelar lista'}</button></div>
+      <div class="row" style="margin-top:8px"><button class="sp ${N.bqcf === 'end' ? 'pri' : ''}" data-a="n:bqclose" data-v="end">${N.bqcf === 'end' ? 'Toque de novo para encerrar' : '🏁 Encerrar lista'}</button><button class="sp ${N.bqcf === 'cancel' ? 'dng on' : ''}" data-a="n:bqclose" data-v="cancel">${N.bqcf === 'cancel' ? 'Toque de novo para cancelar' : 'Cancelar lista'}</button></div>
       <small>Confirme os pagamentos antes de encerrar: encerrada, a lista vai para "Listas anteriores" (só consulta) e outra pode ser aberta.</small></div>`;
   }
   return h;
@@ -2788,7 +2658,7 @@ async function drawWin(p, fmt, photo) {
   const win = sa > sb ? 'a' : sb > sa ? 'b' : null, wn = win ? p['name_' + win] : null;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
   try { await document.fonts.ready; } catch (e) {}
-  const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0B192C'); bg.addColorStop(1, '#13243B'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0b0f0d'); bg.addColorStop(1, '#14231b'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
   const rr = (a, b, w, h, r) => { x.beginPath(); x.roundRect ? x.roundRect(a, b, w, h, r) : x.rect(a, b, w, h); };
   const fit = (t, sz, wt, max) => { x.font = F(wt, sz); while (x.measureText(t).width > max && sz > 16) { sz -= 2; x.font = F(wt, sz); } return sz; };
   const crest = N.g.crest_path ? await loadImg(pub('crests', N.g.crest_path)) : null;
@@ -2797,9 +2667,9 @@ async function drawWin(p, fmt, photo) {
   if (crest) { const cx = story ? W / 2 : 92, cr = story ? 62 : 56; x.save(); x.beginPath(); x.arc(cx, cy0, cr, 0, 7); x.fillStyle = '#fff'; x.fill(); x.clip(); const k = Math.min(cr * 1.6 / crest.width, cr * 1.6 / crest.height); x.drawImage(crest, cx - crest.width * k / 2, cy0 - crest.height * k / 2, crest.width * k, crest.height * k); x.restore(); }
   const ttl = win ? 'VITÓRIA DO ' + wn.toUpperCase() : 'EMPATE', sub = pelWhen(p) + (p.counts ? '' : ' · amistoso');
   x.textBaseline = 'alphabetic';
-  if (story) { x.textAlign = 'center'; x.fillStyle = '#94A3B8'; fit(N.g.name.toUpperCase(), 32, 700, 960); x.fillText(N.g.name.toUpperCase(), W / 2, 262);
+  if (story) { x.textAlign = 'center'; x.fillStyle = '#9fb0a8'; fit(N.g.name.toUpperCase(), 32, 700, 960); x.fillText(N.g.name.toUpperCase(), W / 2, 262);
     x.fillStyle = '#fff'; fit(ttl, 84, 900, 1000); x.fillText(ttl, W / 2, 352); x.fillStyle = GOLD; x.font = F(700, 38); x.fillText(sub, W / 2, 412); }
-  else { x.textAlign = 'left'; x.fillStyle = '#94A3B8'; fit(N.g.name.toUpperCase(), 28, 700, W - tx - 40); x.fillText(N.g.name.toUpperCase(), tx, 62);
+  else { x.textAlign = 'left'; x.fillStyle = '#9fb0a8'; fit(N.g.name.toUpperCase(), 28, 700, W - tx - 40); x.fillText(N.g.name.toUpperCase(), tx, 62);
     x.fillStyle = '#fff'; fit(ttl, 62, 900, W - tx - 40); x.fillText(ttl, tx, 130); x.fillStyle = GOLD; x.font = F(700, 32); x.fillText(sub, tx, 178); }
   // resumo agrupado por jogador: nome + ⚽N 🅰️N 🧤N; gol contra em vermelho (🔴), no time que ganhou o gol
   const GL = {a: [], b: []};
@@ -2831,7 +2701,7 @@ async function drawWin(p, fmt, photo) {
   const gy = sy + sh + gap + fsG;
   [['a', px + 20, 'left'], ['b', W - px - 20, 'right']].forEach(([sd, gx, al]) => { x.textAlign = al; x.font = F(700, fsG); x.fillStyle = '#e8eeeb';
     GL[sd].slice(0, nl).forEach((t, k) => { let tt = t; while (x.measureText(tt).width > pw / 2 - 40 && tt.length > 4) tt = tt.slice(0, -2) + '…'; x.fillText(tt, gx, gy + k * lhG); });
-    if (GL[sd].length > nl) { x.font = F(600, fsG - 6); x.fillStyle = '#94A3B8'; x.fillText('e mais ' + (GL[sd].length - nl), gx, gy + nl * lhG); } });
+    if (GL[sd].length > nl) { x.font = F(600, fsG - 6); x.fillStyle = '#9fb0a8'; x.fillText('e mais ' + (GL[sd].length - nl), gx, gy + nl * lhG); } });
   await stamp(x, W, H - 34);
   return await new Promise(res => cv.toBlob(res, 'image/png'));
 }
@@ -2849,11 +2719,11 @@ function wimHtml() {
     <div class="row" style="margin:8px 0;justify-content:center"><button class="chip ${S.fmt === 'feed' ? 'on' : ''}" data-a="n:wimf" data-v="feed">Feed (4:5)</button><button class="chip ${S.fmt === 'story' ? 'on' : ''}" data-a="n:wimf" data-v="story">Story (9:16)</button></div>
     ${im ? `<img src="${im.url}" alt="Imagem do vencedor" style="width:${S.fmt === 'story' ? '70%' : '100%'};border-radius:12px">` : '<p style="margin:40px 0">Gerando…</p>'}
     <div class="row" style="margin-top:8px"><label class="sp" style="margin:0;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--bd);border-radius:12px;min-height:44px;cursor:pointer;font-weight:700">📷 ${S.photo ? 'Trocar a foto' : 'Escolher a foto'}<input type="file" accept="image/*" data-np="wimp" style="display:none"></label>${S.photo ? '<button class="sp" data-a="n:wimrm">Sem foto</button>' : ''}</div>
-    <div class="row" style="margin-top:8px"><button class="pri cta sp" data-a="n:wimsh" ${im ? '' : 'disabled'}>📤 Compartilhar</button><button class="sp" data-a="n:wimdl" ${im ? '' : 'disabled'}>⬇️ Baixar</button></div>
+    <div class="row" style="margin-top:8px"><button class="pri sp" data-a="n:wimsh" ${im ? '' : 'disabled'}>📤 Compartilhar</button><button class="sp" data-a="n:wimdl" ${im ? '' : 'disabled'}>⬇️ Baixar</button></div>
     <button style="width:100%;margin-top:8px" data-a="n:wimx">Fechar</button>
     <small style="display:block;margin-top:8px;text-align:left">Tire a foto do time vencedor (ou de todos, no empate) e escolha aqui: a imagem fica pronta com o placar, os gols e as assistências. A foto não é enviada para o app, fica só neste celular. Sem foto, a imagem sai com o espaço vazio para você colocar a foto em outro app.</small></div></div>`;
 }
-function estTab() { const me = N.mem.find(m => m.user_id === N.uid), h = (N.mid ? '' : (me ? `<button class="card gbtn" data-a="n:card" data-id="${me.id}"><svg width="34" height="42" viewBox="0 0 34 42" aria-hidden="true" style="flex:none"><path d="M4 5h8l5-3 5 3h8v27c0 3.5-6.5 6.5-13 9.2C10.5 38.5 4 35.5 4 32z" fill="#E2B33C" stroke="#A07A16" stroke-width="1.6" stroke-linejoin="round"/><circle cx="17" cy="15.5" r="4.8" fill="#7A5A0E"/><path d="M9.6 27.5c1.1-3.9 4-5.9 7.4-5.9s6.3 2 7.4 5.9z" fill="#7A5A0E"/><path d="M10.5 31.5h13" stroke="#7A5A0E" stroke-width="1.6" stroke-linecap="round"/></svg><span class="sp"><b>Minha carta</b><br><small>${esc(cardYear())} · toque para ver, compartilhar ou baixar. No ranking, toque num nome para ver a carta dele.</small></span><span class="mut">›</span></button>` + (relOn() ? `<button class="card gbtn" data-a="n:card" data-id="${me.id}" data-m="${N.g.rank_month}"><span style="font-size:30px">🏆</span><span class="sp"><b>Minha carta de ${esc(MESC(N.g.rank_month).toLowerCase())}</b><br><small>Números e nota do mês divulgado</small></span><span class="mut">›</span></button>` : '') : '') + myRatCard()) + estTab0(); return isAdm() && !N.mid ? h + absBoard() : h; }
+function estTab() { const me = N.mem.find(m => m.user_id === N.uid), h = (N.mid ? '' : (me ? `<button class="card gbtn" data-a="n:card" data-id="${me.id}"><span style="font-size:30px">🃏</span><span class="sp"><b>Minha carta</b><br><small>${esc(cardYear())} · toque para ver, compartilhar ou baixar. No ranking, toque num nome para ver a carta dele.</small></span><span class="mut">›</span></button>` + (relOn() ? `<button class="card gbtn" data-a="n:card" data-id="${me.id}" data-m="${N.g.rank_month}"><span style="font-size:30px">🏆</span><span class="sp"><b>Minha carta de ${esc(MESC(N.g.rank_month).toLowerCase())}</b><br><small>Números e nota do mês divulgado</small></span><span class="mut">›</span></button>` : '') : '') + myRatCard()) + estTab0(); return isAdm() && !N.mid ? h + absBoard() : h; }
 // Quadro de faltas e desistências depois do prazo (só administradores)
 function absBoard() {
   const A = N.abs || [], yNow = spDay(Date.now()).slice(0, 4);
@@ -2937,7 +2807,7 @@ function estTab0() {
 /* ================= Notificações no celular ================= */
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-const pushOk = () => false;   // TESTE: as notificações ficam só no app oficial
+const pushOk = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 N.push = {st: 'checando'};
 async function pushCheck() {
   if (!pushOk()) { N.push.st = isIOS && !standalone() ? 'ios-instalar' : 'sem-suporte'; return; }
@@ -2974,7 +2844,7 @@ async function pushOff() {
 function pushCard() {
   const st = N.push.st;
   const txt = {ativo: '🔔 Ativadas neste aparelho.', inativo: 'Desativadas neste aparelho.', bloqueado: 'Bloqueadas nas configurações do navegador. Para liberar: toque no cadeado ao lado do endereço (ou nas configurações do app) → Notificações → Permitir.',
-    'ios-instalar': 'No iPhone, as notificações só funcionam com o app instalado: Safari → Compartilhar → Adicionar à Tela de Início, e abra o DAZUM pelo ícone.', 'sem-suporte': 'No ambiente de teste as notificações ficam desligadas, para não chegarem em dobro. Elas continuam funcionando no app oficial.', 'x-old': 'Este navegador não aceita notificações. No Android, use o Chrome.', checando: 'Verificando…'}[st] || '';
+    'ios-instalar': 'No iPhone, as notificações só funcionam com o app instalado: Safari → Compartilhar → Adicionar à Tela de Início, e abra o DAZUM pelo ícone.', 'sem-suporte': 'Este navegador não aceita notificações. No Android, use o Chrome.', checando: 'Verificando…'}[st] || '';
   return `<h2>Notificações</h2><div class="card"><small>Avisos de pedidos para entrar e desistências (administradores), aprovação no grupo, vaga confirmada, pelada cancelada e financeiro (vencimento, atraso e pagamentos).</small><p style="margin:8px 0 0">${txt}</p>
   ${st === 'inativo' ? '<button class="pri" style="width:100%;margin-top:10px" data-a="n:pushon">🔔 Ativar notificações</button>' : st === 'ativo' ? '<button style="width:100%;margin-top:10px" data-a="n:pushoff">Desativar neste aparelho</button>' : ''}${pushPrefs()}</div>`;
 }
@@ -3013,8 +2883,6 @@ function navLevel() {
 N.hist = false;
 function navSync() { try { if (navLevel() > 0 && !N.hist) { history.pushState({dz: 1}, ''); N.hist = true; } } catch (e) {} }
 function goBack() {
-  if (N.menu) { N.menu = false; return draw(); }
-  if (N.avs) { N.avs = false; return draw(); }
   if (N.rsum) { N.rsum = null; return draw(); }
   if (N.card) { cardClose(); return draw(); }
   if (N.selx) { selClose(); return draw(); }
@@ -3080,7 +2948,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '1.25.0-teste.4',
+  ver: '1.24.1',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,
