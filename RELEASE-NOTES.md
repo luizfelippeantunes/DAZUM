@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = app na nuvem até a 1.24.1, 2 = relançamento como DAZUM APP, com a identidade nova), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 2.2.0 (22/12/2026)**
+**Versão atual: 2.2.2 (22/12/2026)**
 
 ---
 
@@ -94,7 +94,7 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Assiduidade, médias da artilharia e do garçom e média de gols sofridos dos goleiros contam peladas, e não partidas (no rodízio com 3 times, a pelada conta uma vez).
 - Ranking aberto ou fechado. Fechado, o grupo pode usar a divulgação mensal (Ajustes): na aba Ranking, o administrador escolhe o mês e toca em "Divulgar ranking"; todos recebem um aviso e veem a classificação e as cartas daquele mês até o início da próxima pelada, quando o ranking volta a ficar fechado (o administrador também pode encerrar antes). O botão para abrir o ranking a todos, de vez, continua.
 - Seleção do mês e Seleção do ano (administradores, no ranking Mensal ou Geral): imagem pronta para o Instagram, em formato de feed (4:5) e de story (9:16), com o goleiro líder e os primeiros do ranking de linha do mês espalhados pelo campo (inteiro no story; no feed, do meio-campo para trás), com foto, posição e nota, mais os destaques (destaque, artilheiro e garçom).
-- Compartilhar ranking: botão "📤 Compartilhar ranking (imagem)" no Ranking (mensal ou do ano), para quem pode ver o ranking completo. Gera uma imagem com escudo, tabela e a foto de cada jogador, de um ranking (Pontos, Assiduidade, Artilharia, Garçom, Goleiros) ou de todos de uma vez, para compartilhar ou baixar.
+- Compartilhar ranking: cartão "📤 Compartilhar ranking" no Ranking, junto da Seleção (mensal ou do ano), para quem pode ver o ranking completo. Gera uma imagem com escudo, tabela e a foto de cada jogador, de um ranking (Pontos, Assiduidade, Artilharia, Garçom, Goleiros) ou de todos de uma vez, para compartilhar ou baixar.
 - Histórico de partidas com filtro por mês e opção de esconder amistosos.
 - Cartinha do jogador, estilo álbum de futebol: botão "Minha carta" no topo do Ranking e, com o ranking aberto, toque no nome de qualquer jogador nas tabelas para ver a carta dele. A carta traz a foto, a posição, o escudo do grupo, o número grande (média das avaliações dos colegas vezes 20, de 0 a 99, a partir de 5 avaliações; sem isso aparece "–"), 6 números do ano, 3 de cada lado (jogos, gols e assistências; vitórias, empates e derrotas; goleiros: jogos, defesas e gols sofridos). Jogos = partidas jogadas (vitórias + empates + derrotas) e a posição no ranking. A cor muda com o número: bronze até 64, prata de 65 a 79, ouro a partir de 80, e o 1º de cada ranking (linha e goleiros) ganha a carta preta e dourada de líder. Dá para compartilhar ou baixar a imagem. Carta do mês: no ranking Mensal, tocar no nome abre a carta com os números e a nota daquele mês (média dos colegas só nas peladas do mês, a partir de 5 avaliações). Com o ranking fechado, cada jogador vê só a própria carta, sem a posição no ranking (no mês divulgado, vê as de todos, com a posição); os administradores veem todas.
 
@@ -121,6 +121,18 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 2.2.2 · 22/12/2026
+**Melhorias**
+- Ranking: com um mês já divulgado, o quadro mostra só a divulgação em andamento e o botão "Encerrar a divulgação agora" (contorno vermelho, pede confirmação); a escolha do mês e o botão de divulgar voltam depois de encerrar.
+- Ranking: "Seleção" e "Compartilhar ranking" ficam juntos, no mesmo formato, logo abaixo do quadro do ranking fechado; os filtros (mensal/ano, período e Pontos, Assiduidade…) ficam juntos logo depois.
+- Ranking: a lista de partidas começa fechada, como "Faltas e desistências" (que perdeu o emoji da bandeira).
+- Só app (sem SQL).
+
+### 2.2.1 · 22/12/2026
+**Correções**
+- Salvar o local do jogo nos Ajustes (ou numa pelada) dava o erro "permission denied for table groups". Faltava liberar no banco as colunas novas do local.
+- Só banco (dazum-2.2.1.sql); o app continua mostrando 2.2.0 no rodapé.
 
 ### 2.2.0 · 22/12/2026
 **Novidades**

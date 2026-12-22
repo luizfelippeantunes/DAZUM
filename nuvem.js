@@ -1198,7 +1198,7 @@ async function act(a, el) {
     case 'rkosave': { const ro = JSON.parse(JSON.stringify(N.rko)); return run(async () => { const r = await N.sb.from('groups').update({rank_order: ro}).eq('id', N.gid); if (r.error) throw r.error; N.g.rank_order = ro; toast('Critérios de desempate salvos'); }); }
     case 'rel': { if (!N.rlcf) { N.rlcf = true; return draw(); } N.rlcf = false; const mk = d.m; return run(async () => { const r = await N.sb.rpc('rank_release', {p_group: N.gid, p_month: mk}); if (r.error) throw r.error;
       N.g.rank_month = mk; N.g.rank_released_at = new Date().toISOString(); N.rel = true; toast('📣 Ranking de ' + MESC(mk).toLowerCase() + ' divulgado'); }); }
-    case 'relx': return run(async () => { const r = await N.sb.rpc('rank_unrelease', {p_group: N.gid}); if (r.error) throw r.error; N.rel = false; N.g.rank_released_at = null; toast('Divulgação encerrada'); });
+    case 'relx': if (!N.rxcf) { N.rxcf = true; return draw(); } N.rxcf = false; return run(async () => { const r = await N.sb.rpc('rank_unrelease', {p_group: N.gid}); if (r.error) throw r.error; N.rel = false; N.g.rank_released_at = null; toast('Divulgação encerrada'); });
     case 'rsh': rshClose(); N.rsh = {key: d.m, tab: d.v || 'pts', imgs: {}}; rshGen(); return;
     case 'rsht': if (N.rsh) { N.rsh.tab = d.v; rshGen(); } return;
     case 'rshx': rshClose(); return draw();
@@ -2489,8 +2489,8 @@ function rankHead(adm, mos, nowK) {
   if (g.rank_monthly && mos.length) {
     const prev = (() => { const [y, m] = nowK.split('-').map(Number); return m === 1 ? (y - 1) + '-12' : y + '-' + String(m - 1).padStart(2, '0'); })();
     const sel = mos.includes(N.relm) ? N.relm : mos.includes(prev) ? prev : mos[0];
-    if (relOn()) h += `<div class="note" style="margin-top:8px">📣 <b>Ranking de ${esc(mlab(g.rank_month))} divulgado.</b> Todos veem esse mês (classificação e cartas) até o início da próxima pelada.<button style="width:100%;margin-top:6px" data-a="n:relx">Encerrar a divulgação agora</button></div>`;
-    h += `<label for="rel-m">Mês para divulgar</label><select id="rel-m" data-np="relm">${mos.map(k => `<option value="${k}" ${k === sel ? 'selected' : ''}>${MESC(k)}</option>`).join('')}</select>
+    if (relOn()) h += `<div class="note" style="margin-top:8px"><b>Ranking de ${esc(mlab(g.rank_month))} divulgado.</b> Todos veem esse mês (classificação e cartas) até o início da próxima pelada.<button class="dng ${N.rxcf ? 'on' : ''}" style="width:100%;margin-top:8px" data-a="n:relx">${N.rxcf ? 'Confirmar: encerrar a divulgação' : 'Encerrar a divulgação agora'}</button></div>`;
+    else h += `<label for="rel-m">Mês para divulgar</label><select id="rel-m" data-np="relm">${mos.map(k => `<option value="${k}" ${k === sel ? 'selected' : ''}>${MESC(k)}</option>`).join('')}</select>
       <button class="sec ${N.rlcf ? 'pri' : ''}" style="width:100%;margin-top:8px" data-a="n:rel" data-m="${sel}">${N.rlcf ? 'Toque de novo para divulgar e avisar todos' : `📣 Divulgar ranking de ${esc(mlab(sel))}`}</button>`;
   }
   return h + `<button style="width:100%;margin-top:8px" class="${N.rvcf ? 'pri' : ''}" data-a="n:reveal">${N.rvcf ? 'Toque de novo para abrir o ranking a todos' : '🏆 Abrir o ranking para todos (sempre)'}</button></div>`;
@@ -2916,7 +2916,7 @@ function absBoard() {
   const L = Object.values(per).sort((a, b) => (b.f.length + b.d.length) - (a.f.length + a.d.length) || b.f.length - a.f.length || nameOf(a.id).localeCompare(nameOf(b.id), 'pt-BR'));
   const dts = a => a.sort().map(t => spDay(t).split('-').reverse().join('/')).join(', ');
   const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
-  return `<details class="absb" style="margin-top:18px" ${dk('absb', false)}><summary><b>🚩 Faltas e desistências</b> <small>(só administradores)</small></summary>
+  return `<details class="absb" style="margin-top:18px" ${dk('absb', false)}><summary><b>Faltas e desistências</b> <small>(só administradores)</small></summary>
     <div class="row" style="margin:8px 0"><select data-np="absy" aria-label="Ano" style="width:auto">${yrs.map(y => `<option ${y === ay ? 'selected' : ''}>${y}</option>`).join('')}</select>
     <select data-np="absm" aria-label="Mês" class="sp"><option value="">Ano inteiro</option>${MES.map((m, i) => { const v = String(i + 1).padStart(2, '0'); return `<option value="${v}" ${v === am ? 'selected' : ''}>${m}</option>`; }).join('')}</select></div>
     ${L.length ? `<div style="overflow-x:auto"><table><tr><th>Jogador</th><th>Faltas</th><th>Desistências</th></tr>${L.map(r => `<tr><td><b>${esc(nameOf(r.id))}</b>${r.f.length ? `<br><small>Faltas: ${dts(r.f)}</small>` : ''}${r.d.length ? `<br><small>Desistências: ${dts(r.d)}</small>` : ''}</td><td>${r.f.length}</td><td>${r.d.length}</td></tr>`).join('')}</table></div>` : '<p class="mut">Nenhuma falta ou desistência neste período.</p>'}
@@ -2955,8 +2955,11 @@ function estTab0() {
   let h = '';
   h += rankHead(adm, mos, nowK);
   if (PP.length) {
-    h += (relV ? `<h2>Ranking de ${esc(mlabel(rm))}</h2>` : `<div class="row" style="margin:6px 0"><button class="chip ${mode === 'mes' ? 'on' : ''}" data-a="n:rk" data-v="mes">Mensal</button><button class="chip ${mode === 'ano' ? 'on' : ''}" data-a="n:rk" data-v="ano">Geral (ano)</button><select class="sp" data-np="rkp" aria-label="Período">${(mode === 'mes' ? mos : yrs).map(k => `<option value="${k}" ${k === (mode === 'mes' ? rm : ry) ? 'selected' : ''}>${mode === 'mes' ? mlabel(k) : k}</option>`).join('')}</select></div>`) + (adm ? `<button class="card gbtn" data-a="n:sel" data-m="${mode === 'mes' ? rm : ry}"><span style="font-size:28px">📸</span><span class="sp"><b>Seleção de ${esc(mode === 'mes' ? mlabel(rm) : ry)}</b><br><small>Imagem com os melhores ${mode === 'mes' ? 'do mês' : 'do ano'} para o Instagram (feed e story)</small></span><span class="mut">›</span></button>` : '') + `
-    <div class="chips" style="margin:6px 0">${tabs.map(([k, l]) => `<button class="chip ${rt === k ? 'on' : ''}" data-a="n:rt" data-v="${k}">${l}</button>`).join('')}</div>` + (open || adm ? `<button style="width:100%;margin:2px 0 6px" data-a="n:rsh" data-m="${mode === 'mes' ? rm : ry}" data-v="${rt}">📤 Compartilhar ranking (imagem)</button>` : '');
+    const pk = mode === 'mes' ? rm : ry, plab = mode === 'mes' ? mlabel(rm) : ry;
+    h += (adm ? `<button class="card gbtn" data-a="n:sel" data-m="${pk}"><span style="font-size:28px">📸</span><span class="sp"><b>Seleção de ${esc(plab)}</b><br><small>Imagem com os melhores ${mode === 'mes' ? 'do mês' : 'do ano'} para o Instagram (feed e story)</small></span><span class="mut">›</span></button>` : '') +
+      (open || adm ? `<button class="card gbtn" data-a="n:rsh" data-m="${pk}" data-v="${rt}"><span style="font-size:28px">📤</span><span class="sp"><b>Compartilhar ranking de ${esc(plab)}</b><br><small>Imagem com a tabela e as fotos (um ranking ou todos)</small></span><span class="mut">›</span></button>` : '') +
+      (relV ? `<h2>Ranking de ${esc(mlabel(rm))}</h2>` : `<div class="row" style="margin:6px 0"><button class="chip ${mode === 'mes' ? 'on' : ''}" data-a="n:rk" data-v="mes">Mensal</button><button class="chip ${mode === 'ano' ? 'on' : ''}" data-a="n:rk" data-v="ano">Geral (ano)</button><select class="sp" data-np="rkp" aria-label="Período">${(mode === 'mes' ? mos : yrs).map(k => `<option value="${k}" ${k === (mode === 'mes' ? rm : ry) ? 'selected' : ''}>${mode === 'mes' ? mlabel(k) : k}</option>`).join('')}</select></div>`) + `
+    <div class="chips" style="margin:6px 0">${tabs.map(([k, l]) => `<button class="chip ${rt === k ? 'on' : ''}" data-a="n:rt" data-v="${k}">${l}</button>`).join('')}</div>`;
     if (rt === 'pts') {
       const apv = s => s.j ? Math.round(100 * s.pts / (3 * s.j)) + '%' : '–', gkH = ['P', 'J', 'V', 'E', 'D', '%', 'GS'].concat(hasA ? ['🧤'] : []);
       const lnH = ['P', 'J', 'V', 'E', 'D', 'GP', 'GC', 'SG', '%'].concat(hasG ? ['⚽'] : []).concat(hasA ? ['🅰️'] : []);
@@ -2976,11 +2979,11 @@ function estTab0() {
   }
   const pm = [...new Set(done.map(mk))].sort().reverse(), pf = pm.includes(N.pmf) ? N.pmf : '';
   const PL = [...done].reverse().filter(p => (!pf || mk(p) === pf) && (!N.pam || p.counts)), lim = N.plim || 5;
-  h += `<h2>Partidas</h2><div class="row" style="margin:6px 0"><select class="sp" data-np="pmf" aria-label="Mês das partidas"><option value="">Todos os meses</option>${pm.map(k => `<option value="${k}" ${pf === k ? 'selected' : ''}>${mlabel(k)}</option>`).join('')}</select><button class="chip ${N.pam ? 'on' : ''}" data-a="n:pam">Sem amistosos</button></div>`;
+  h += `<details style="margin-top:18px" ${dk('parts', false)}><summary><b>Partidas</b> <small>(${done.length})</small></summary><div class="row" style="margin:6px 0"><select class="sp" data-np="pmf" aria-label="Mês das partidas"><option value="">Todos os meses</option>${pm.map(k => `<option value="${k}" ${pf === k ? 'selected' : ''}>${mlabel(k)}</option>`).join('')}</select><button class="chip ${N.pam ? 'on' : ''}" data-a="n:pam">Sem amistosos</button></div>`;
   h += (PL.length ? '' : '<p class="mut">Nenhuma partida com esse filtro.</p>') + PL.slice(0, lim).map(p => { const [a, b] = score(N.evs[p.id]);
     return `<button class="card" style="width:100%;text-align:left" data-a="n:mdet" data-id="${p.id}"><b><span style="color:${p.color_a}">●</span> ${esc(p.name_a)} ${a} × ${b} ${esc(p.name_b)} <span style="color:${p.color_b}">●</span></b>${p.counts ? '' : ' ' + bd('amistoso')}<br><small>${esc(whenShort(p.started_at || p.created_at))}</small></button>`; }).join('');
   if (PL.length > lim) h += `<button style="width:100%" data-a="n:pmore">Ver mais partidas (${PL.length - lim})</button>`;
-  return h;
+  return h + '</details>';
 }
 
 /* ---------- importar partidas do app antigo ---------- */
@@ -3131,7 +3134,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '2.2.0',
+  ver: '2.2.2',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,
