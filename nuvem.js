@@ -928,7 +928,34 @@ function homeBlock0() {
 }
 
 /* ---------------- ações ---------------- */
-async function act(a, el) {
+// Confirmação em dois toques: o 1º toque arma (N.xxcf / N.bqrc). Qualquer toque em outro botão,
+// fora dos botões, voltar ou 6 s parado desarma, para evitar dois toques acidentais.
+const CFK = k => /cf$/.test(k) || k === 'bqrc';
+const cfOn = () => Object.keys(N).some(k => CFK(k) && N[k]);
+const cfSig = (a, el) => a + '|' + JSON.stringify(Object.assign({}, el.dataset));
+let cfT = null;
+function cfOff(redraw) {
+  let ch = false; for (const k of Object.keys(N)) if (CFK(k) && N[k]) { N[k] = typeof N[k] === 'boolean' ? false : null; ch = true; }
+  N.cfS = null; clearTimeout(cfT); cfT = null; if (ch && redraw) draw(); return ch;
+}
+function cfTimer() {
+  clearTimeout(cfT); if (!cfOn()) { N.cfS = null; return; }
+  cfT = setTimeout(function tick() { const ae = document.activeElement;
+    if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) { cfT = setTimeout(tick, 3000); return; }   // digitando: espera
+    cfOff(true); }, 6000);
+}
+function act(a, el) {
+  const sig = cfSig(a, el);
+  if (N.cfS && N.cfS !== sig) cfOff(false);   // tocou em outro botão: desiste da confirmação pendente
+  const was = cfOn(), r = act0(a, el);
+  if (cfOn()) { if (!was || N.cfS !== sig) { N.cfS = sig; cfTimer(); } } else { N.cfS = null; clearTimeout(cfT); }
+  return r;
+}
+document.addEventListener('click', e => {
+  if (!N.cfS || e.target.closest('[data-a], .hlp, input, select, textarea, label, .ov')) return;
+  cfOff(true);
+});
+async function act0(a, el) {
   if (a.startsWith('fin')) return finAct(a, el);
   const d = el.dataset, f = N.f;
   if (a !== 'delacc') N.dcf = false;
@@ -2493,7 +2520,7 @@ function rankHead(adm, mos, nowK) {
     else h += `<label for="rel-m">Mês para divulgar</label><select id="rel-m" data-np="relm">${mos.map(k => `<option value="${k}" ${k === sel ? 'selected' : ''}>${MESC(k)}</option>`).join('')}</select>
       <button class="sec ${N.rlcf ? 'pri' : ''}" style="width:100%;margin-top:8px" data-a="n:rel" data-m="${sel}">${N.rlcf ? 'Toque de novo para divulgar e avisar todos' : `📣 Divulgar ranking de ${esc(mlab(sel))}`}</button>`;
   }
-  return h + `<button style="width:100%;margin-top:8px" class="${N.rvcf ? 'pri' : ''}" data-a="n:reveal">${N.rvcf ? 'Toque de novo para abrir o ranking a todos' : '🏆 Abrir o ranking para todos (sempre)'}</button></div>`;
+  return h + `<button style="width:100%;margin-top:8px" class="${N.rvcf ? 'pri' : ''}" data-a="n:reveal">${N.rvcf ? 'Toque de novo para divulgar o ranking completo' : '🏆 Divulgar o ranking completo para todos'}</button></div>`;
 }
 function cardYear() { const ys = [...new Set(N.parts.filter(p => p.status === 'encerrada' && p.counts).map(p => spDay(p.started_at || p.created_at).slice(0, 4)))].sort().reverse(), y = spDay(Date.now()).slice(0, 4); return ys.includes(y) ? y : (ys[0] || y); }
 function cardData(id, mk) {
@@ -2932,6 +2959,9 @@ function estTab0() {
   const relV = relOn() && !adm, mode = relV || N.rk === 'mes' ? 'mes' : 'ano', ry = yrs.includes(N.ry) ? N.ry : yrs[0], rm = relV ? N.g.rank_month : mos.includes(N.rm) ? N.rm : (mos.includes(nowK) ? nowK : mos[0]);
   const PP = counted.filter(p => mode === 'mes' ? mk(p) === rm : mk(p).slice(0, 4) === ry);
   const mlabel = k => { const [y, m] = k.split('-'); return new Date(+y, +m - 1, 1).toLocaleDateString('pt-BR', {month: 'long', year: 'numeric'}); };
+  const MF = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+  const small = window.matchMedia && matchMedia('(max-width: 600px)').matches;
+  const mopt = k => { const [y, m] = k.split('-'); const n = MF[+m - 1]; return (small ? n.slice(0, 3) : n) + ' ' + y; };
   const open = N.g.ranking_open || (relOn() && mode === 'mes' && rm === N.g.rank_month), me = N.mem.find(m => m.user_id === N.uid), cm = mode === 'mes' ? rm : '';
   const R = {ln: {}, gk: {}}, A = {};
   PP.forEach(p => { const t = tally(N.evs[p.id]), [sa, sb] = score(N.evs[p.id]);
@@ -2955,10 +2985,12 @@ function estTab0() {
   let h = '';
   h += rankHead(adm, mos, nowK);
   if (PP.length) {
-    const pk = mode === 'mes' ? rm : ry, plab = mode === 'mes' ? mlabel(rm) : ry;
-    h += (adm ? `<button class="card gbtn" data-a="n:sel" data-m="${pk}"><span style="font-size:28px">📸</span><span class="sp"><b>Seleção de ${esc(plab)}</b><br><small>Imagem com os melhores ${mode === 'mes' ? 'do mês' : 'do ano'} para o Instagram (feed e story)</small></span><span class="mut">›</span></button>` : '') +
-      (open || adm ? `<button class="card gbtn" data-a="n:rsh" data-m="${pk}" data-v="${rt}"><span style="font-size:28px">📤</span><span class="sp"><b>Compartilhar ranking de ${esc(plab)}</b><br><small>Imagem com a tabela e as fotos (um ranking ou todos)</small></span><span class="mut">›</span></button>` : '') +
-      (relV ? `<h2>Ranking de ${esc(mlabel(rm))}</h2>` : `<div class="row" style="margin:6px 0"><button class="chip ${mode === 'mes' ? 'on' : ''}" data-a="n:rk" data-v="mes">Mensal</button><button class="chip ${mode === 'ano' ? 'on' : ''}" data-a="n:rk" data-v="ano">Geral (ano)</button><select class="sp" data-np="rkp" aria-label="Período">${(mode === 'mes' ? mos : yrs).map(k => `<option value="${k}" ${k === (mode === 'mes' ? rm : ry) ? 'selected' : ''}>${mode === 'mes' ? mlabel(k) : k}</option>`).join('')}</select></div>`) + `
+    const pk = mode === 'mes' ? rm : ry, plab = mode === 'mes' ? MF[+rm.split('-')[1] - 1] + ' ' + rm.split('-')[0] : ry, per = mode === 'mes' ? 'mensal' : 'anual';
+    const showSel = adm, showSh = open || adm;
+    h += (showSel ? `<button class="card gbtn" data-a="n:sel" data-m="${pk}"><span style="font-size:28px">📸</span><span class="sp"><b>Seleção ${mode === 'mes' ? 'do mês' : 'do ano'}</b><br><small>${esc(plab)}</small></span><span class="mut">›</span></button>` : '') +
+      (showSh ? `<button class="card gbtn" data-a="n:rsh" data-m="${pk}" data-v="${rt}"><span style="font-size:28px">📤</span><span class="sp"><b>Compartilhar ranking ${per}</b><br><small>${esc(plab)}</small></span><span class="mut">›</span></button>` : '') +
+      (showSel || showSh ? `<p class="mut">${showSel ? `Seleção: imagem com os melhores ${mode === 'mes' ? 'do mês' : 'do ano'} para o Instagram, nos formatos feed e story. ` : ''}${showSh ? 'Compartilhar ranking: imagem com a tabela e as fotos, de um ranking ou de todos. ' : ''}O período segue o filtro escolhido logo abaixo.</p>` : '') +
+      (relV ? `<h2>Ranking de ${esc(mlabel(rm))}</h2>` : `<div class="row" style="margin:6px 0"><button class="chip ${mode === 'mes' ? 'on' : ''}" data-a="n:rk" data-v="mes">Mensal</button><button class="chip ${mode === 'ano' ? 'on' : ''}" data-a="n:rk" data-v="ano">Anual</button><select class="sp" data-np="rkp" aria-label="Período">${(mode === 'mes' ? mos : yrs).map(k => `<option value="${k}" ${k === (mode === 'mes' ? rm : ry) ? 'selected' : ''}>${mode === 'mes' ? mopt(k) : k}</option>`).join('')}</select></div>`) + `
     <div class="chips" style="margin:6px 0">${tabs.map(([k, l]) => `<button class="chip ${rt === k ? 'on' : ''}" data-a="n:rt" data-v="${k}">${l}</button>`).join('')}</div>`;
     if (rt === 'pts') {
       const apv = s => s.j ? Math.round(100 * s.pts / (3 * s.j)) + '%' : '–', gkH = ['P', 'J', 'V', 'E', 'D', '%', 'GS'].concat(hasA ? ['🧤'] : []);
@@ -3092,7 +3124,7 @@ function goBack() {
   return false;
 }
 window.addEventListener('popstate', () => {
-  N.hist = false;
+  N.hist = false; cfOff(false);
   if (navLevel() === 0) { try { history.back(); } catch (e) {} return; }   // na tela inicial: o voltar sai do app normalmente
   goBack();
 });
@@ -3134,7 +3166,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '2.2.2',
+  ver: '2.2.3',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,

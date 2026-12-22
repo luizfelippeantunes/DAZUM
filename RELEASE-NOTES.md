@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = app na nuvem até a 1.24.1, 2 = relançamento como DAZUM APP, com a identidade nova), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 2.2.2 (22/12/2026)**
+**Versão atual: 2.2.3 (22/12/2026)**
 
 ---
 
@@ -121,6 +121,14 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 2.2.3 · 22/12/2026
+**Melhorias**
+- Botões que pedem confirmação (dois toques): a confirmação pendente agora é desfeita sozinha ao tocar em outro botão ou fora dos botões, ao voltar ou trocar de menu, ou depois de 6 segundos sem confirmar. Evita confirmar sem querer.
+- Ranking: botões "Seleção do mês/do ano" e "Compartilhar ranking mensal/anual", com o mês ou ano embaixo; a explicação foi para um botão "Ajuda".
+- Ranking: "Geral (ano)" virou "Anual"; no celular o período aparece abreviado (ex.: "Dez 2026"), em telas maiores aparece completo.
+- Ranking: "Abrir o ranking para todos (sempre)" virou "Divulgar o ranking completo para todos".
+- Só app (sem SQL).
 
 ### 2.2.2 · 22/12/2026
 **Melhorias**
