@@ -4,15 +4,16 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = este app na nuvem, 2 = futuro app nas lojas), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 1.23.2 (20/12/2026)**
+**Versão atual: 1.24.0 (21/12/2026)**
 
 ---
 
 ## 1. Funções do app
 
 ### Conta e perfil
-- Entrada com Google ou com email e senha.
-- Perfil com foto, nome, apelido, posição (sugestão usada ao entrar num grupo), WhatsApp (só os administradores e os tesoureiros dos seus grupos veem) e data de nascimento (opcional; os colegas veem só o dia e o mês).
+- Entrada com Google ou com email e senha. Quem criou a conta com o Google pode criar uma senha em "Esqueci a senha" e passar a entrar também com e-mail e senha (é a mesma conta). No iPhone, com o app na tela de início, uma dica embaixo do botão do Google explica esse caminho.
+- Datas e horários sempre no mesmo formato, no app, nos avisos, nos textos do WhatsApp e nas imagens: "Terça, 22/12/2026 às 21:15h" (dia da semana sem "-feira", ano com 4 dígitos e "h" depois da hora).
+- Perfil com foto (ao escolher a foto, abre uma prévia com o círculo do app para arrastar e dar zoom, e só o recorte escolhido é enviado), nome, apelido, posição (sugestão usada ao entrar num grupo), WhatsApp (só os administradores e os tesoureiros dos seus grupos veem) e data de nascimento (opcional; os colegas veem só o dia e o mês).
 - No mês do aniversário, aparece 🎂 com o dia ao lado do nome do jogador (ex.: "LiPe 🎂 21/12") nas listas, no campinho, na partida ao vivo e no ranking.
 - Apelido diferente em cada grupo.
 - Notificações no celular, com escolha dos tipos de aviso por função (administrador, tesoureiro e jogador), incluindo "Lista aberta" (na hora em que a lista da pelada abre), "Lista de churrasco aberta", "Churrasco: pagamento informado", "Avaliações abertas", "Todos já avaliaram" (administradores), "Ranking do mês divulgado" e o aviso de aniversário dos colegas de grupo, no dia.
@@ -25,7 +26,7 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Posições de acordo com o tipo do grupo: Futsal (GK, FIXO, ALA, PIVÔ), Society (GK, ZAG, ALA, MEI, ATA) e Campo (GK, LAT, ZAG, VOL, MEI, ATA). Ao trocar o tipo, o app converte as posições e mostra quem mudou.
 - Jogadores organizados em Mensalistas, Avulsos, Goleiros de aluguel e Inativos.
 - Para os administradores: etiqueta com as faltas do ano ao lado do nome, as datas de faltas e desistências na edição do jogador, e o quadro "Faltas e desistências" no Ranking, com filtro por mês e ano e histórico de todos os anos.
-- Foto do jogador no grupo definida pelo administrador (ex.: com o uniforme do time), inclusive para quem ainda não tem conta; ela continua depois que o jogador cria a conta.
+- Foto do jogador no grupo definida pelo administrador (ex.: com o uniforme do time), inclusive para quem ainda não tem conta, com a mesma prévia de recorte; ela continua depois que o jogador cria a conta.
 
 ### Lista de presença
 - Uma pelada em andamento por vez: criada automaticamente pela agenda do grupo na hora em que a lista abre, ou à mão pelo administrador (inclusive com data passada, para registrar um jogo que já aconteceu).
@@ -91,8 +92,8 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Qualquer pessoa do grupo abre a lista (nome, dia e hora, valor por pessoa, chave PIX e observação, ex.: hambúrguer). Quem abre vira organizador e já entra na lista; todos recebem o aviso "🍖 Lista de churrasco aberta". Uma lista aberta por vez; as anteriores ficam em "Listas anteriores".
 - Cada um entra ou sai da lista e qualquer um adiciona outra pessoa: alguém do grupo ou um convidado de fora, pelo nome.
 - O app mostra quantas pessoas, o total a arrecadar, quanto já foi pago e quanto falta, com a chave PIX para copiar e a lista para compartilhar no WhatsApp.
-- Pagamento: a pessoa toca em "Já paguei" (ou quem adicionou o convidado) e o organizador confirma ("Não recebi" volta para "a pagar"). Os organizadores recebem o aviso de pagamento informado.
-- Organizadores (quem abriu, quem ele indicar e os administradores) mudam os dados, indicam outros organizadores, confirmam pagamentos e encerram ou cancelam a lista.
+- Pagamento: a pessoa toca em "Já paguei" (ou quem adicionou o convidado) e um organizador confirma ("Não recebi" volta para "a pagar"). Os organizadores recebem o aviso de pagamento informado. O "Já paguei" de um organizador já entra como pago.
+- Só os organizadores da lista (quem abriu e quem ele indicar) confirmam pagamentos. Administradores que não são organizadores mudam os dados, indicam organizadores, adicionam ou tiram quem ainda não pagou e encerram ou cancelam a lista, mas o próprio "Já paguei" deles também espera a confirmação de um organizador. Se a lista ficar sem nenhum organizador ativo, os administradores passam a confirmar, para ela não travar.
 
 ### Financeiro (opcional por grupo)
 - Mensalidades, jogos avulsos, goleiro de aluguel e campo gerados sozinhos.
@@ -109,6 +110,16 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 1.24.0 · 21/12/2026
+**Novidades**
+- Recorte da foto: ao escolher a foto do perfil (ou a foto de um jogador, pelo administrador), abre uma prévia com o círculo do app. Arraste para posicionar e use o zoom (ou o movimento de pinça) antes de salvar. Acabou a foto cortada no lugar errado.
+- No iPhone, com o app na tela de início, aparece uma dica embaixo de "Entrar com Google": se o login do Google voltar sem entrar, use "Esqueci a senha" com o mesmo e-mail, crie uma senha pelo link do e-mail e entre com e-mail e senha. É a mesma conta, com tudo o que já existe.
+
+**Mudanças**
+- Datas e horários no formato "Terça, 22/12/2026 às 21:15h" em todo o app, nos avisos do celular, nos textos do WhatsApp e nas imagens: dia da semana sem "-feira", ano com 4 dígitos e "h" depois da hora (os lances também: "21:43h"). Cronômetros e durações continuam como antes.
+- Churrasco: só os organizadores da lista confirmam pagamentos. Administrador que não é organizador continua cuidando da lista (dados, organizadores, encerrar), mas o "Já paguei" dele fica "⏳ informou" e os organizadores recebem o aviso para confirmar. Se a lista ficar sem organizador ativo, os administradores confirmam.
+- Precisa rodar o dazum-1.24.0.sql no Supabase (as mensagens do banco também ganham o formato novo de data e hora) e subir também o index.html.
 
 ### 1.23.2 · 20/12/2026
 **Melhorias**

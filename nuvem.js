@@ -19,10 +19,14 @@ const N = {sb: null, off: false, gate: 'loading', uid: null, me: null, wa: '', o
   pel: [], pid: null, pres: [], fal: {}, falP: {}, nts: [], pf: {}, pform: null, pa: null, warn: false, pdcf: false, rt: null};
 const TZ = 'America/Sao_Paulo';
 const DIAS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+const WD = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const fdt = (ts, o) => new Date(ts).toLocaleString('pt-BR', Object.assign({timeZone: TZ}, o));
-const hm = ts => fdt(ts, {hour: '2-digit', minute: '2-digit'});
-const whenLong = ts => { const s = fdt(ts, {weekday: 'long', day: 'numeric', month: 'long'}); return s.charAt(0).toUpperCase() + s.slice(1) + ' · ' + hm(ts); };
-const whenShort = ts => fdt(ts, {weekday: 'short', day: '2-digit', month: '2-digit'}).replace('.', '') + ' às ' + hm(ts);
+// padrão de data e hora (1.24.0): "Terça, 22/12/2026 às 21:15h"
+const hm = ts => fdt(ts, {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}) + 'h';
+const dmy = ts => fdt(ts, {day: '2-digit', month: '2-digit', year: 'numeric'});
+const wdOf = ts => WD[new Date(new Date(ts).toLocaleString('en-US', {timeZone: TZ})).getDay()];
+const whenLong = ts => wdOf(ts) + ', ' + dmy(ts) + ' às ' + hm(ts);
+const whenShort = whenLong;
 const spParts = ts => { const p = {}; new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(new Date(ts)).forEach(x => p[x.type] = x.value); return {d: p.year + '-' + p.month + '-' + p.day, t: p.hour + ':' + p.minute}; };
 const toTs = (d, t) => new Date(d + 'T' + t + ':00-03:00').toISOString();
 const until = ts => { let m = Math.max(0, Math.round((new Date(ts) - Date.now()) / 60000)); const d = Math.floor(m / 1440); m -= d * 1440; const h = Math.floor(m / 60); m -= h * 60; return (d ? d + 'd ' : '') + (h ? h + 'h ' : '') + (d ? '' : m + 'min'); };
@@ -293,7 +297,7 @@ function loginView() {
     `<div class="row" style="margin-top:6px">${m === 'criar' ? '<button class="ghost sp" data-a="n:mode" data-v="entrar">Já tenho conta</button>' : '<button class="ghost sp" data-a="n:mode" data-v="criar">Criar conta com email</button><button class="ghost sp" data-a="n:mode" data-v="esqueci">Esqueci a senha</button>'}</div>`;
   return `<main><div class="hero"><img src="icon-192.png" alt="DAZUM" width="96" height="96"><h1>DAZUM</h1><p>Sua pelada organizada</p></div>
   ${N.msg ? `<div class="note">${esc(N.msg)}</div>` : ''}
-  <div class="card"><button class="gbtn-g" data-a="n:google"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar com Google</button>
+  <div class="card"><button class="gbtn-g" data-a="n:google"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar com Google</button>${isIOS && standalone() ? `<div class="note" style="margin-top:10px;text-align:left"><b>📱 No iPhone, com o app na tela de início:</b> se depois do Google você voltar para cá sem entrar, use <b>"Esqueci a senha"</b> com o mesmo e-mail da sua conta Google. Abra o link que chega no e-mail (ele abre no Safari), crie uma senha e volte aqui para entrar com <b>e-mail e senha</b>. É a mesma conta, com tudo o que você já tem. A senha do Gmail não serve aqui.</div>` : ''}
   <div class="or">ou</div>${form}</div>
 ${legal}</main>`;
 }
@@ -399,7 +403,7 @@ function cfgTab() {
   <h2>Lista de churrasco</h2><div class="card">${g.bbq_on ? `<p style="margin:0">🍖 <b>Ativada.</b> A aba Churrasco aparece para todos do grupo.</p><button class="dng ${N.bbqcf ? 'on' : ''}" style="width:100%;margin-top:10px" data-a="n:bbqena">${N.bbqcf ? 'Toque de novo para desativar (a aba some para todos)' : 'Desativar a lista de churrasco'}</button>`
     : `<small>Uma aba "Churrasco", separada do futebol: qualquer pessoa do grupo abre a lista (valor por pessoa, PIX e observação), todos confirmam e adicionam convidados, e os organizadores controlam quem pagou. Não tem nenhuma ligação com o financeiro da pelada.</small><button class="pri" style="width:100%;margin-top:10px" data-a="n:bbqena">Ativar a lista de churrasco</button>`}</div>
   <h2>Agenda e lista de presença</h2><div class="card"><small>O padrão da pelada semanal. Com a criação automática ligada, o app cria a próxima pelada sozinho com estes horários. Para exceções, crie ou edite a pelada na aba Pelada.</small>
-  ${[['g', 'Dia e hora do jogo'], ['o', 'Abertura da lista'], ['c', 'Prazo para confirmar']].map(([k, l]) => `<label for="ag-${k}w">${l}</label><div class="row" style="flex-wrap:nowrap"><select id="ag-${k}w" data-nd="${k}w"><option value="">${k === 'g' ? 'Não definido' : k === 'o' ? 'Assim que for criada' : 'Até o início do jogo'}</option>${DIAS.map((d, i) => `<option value="${i}" ${String(f[k + 'w']) === String(i) ? 'selected' : ''}>${d}</option>`).join('')}</select><input type="time" id="ag-${k}t" value="${esc(f[k + 't'] || '')}" data-nd="${k}t" style="width:118px;flex:none"></div>`).join('')}
+  ${[['g', 'Dia e hora do jogo'], ['o', 'Abertura da lista'], ['c', 'Prazo para confirmar']].map(([k, l]) => `<label for="ag-${k}w">${l}</label><div class="row" style="flex-wrap:nowrap"><select id="ag-${k}w" data-nd="${k}w"><option value="">${k === 'g' ? 'Não definido' : k === 'o' ? 'Assim que for criada' : 'Até o início do jogo'}</option>${WD.map((d, i) => `<option value="${i}" ${String(f[k + 'w']) === String(i) ? 'selected' : ''}>${d}</option>`).join('')}</select><input type="time" id="ag-${k}t" value="${esc(f[k + 't'] || '')}" data-nd="${k}t" style="width:118px;flex:none"></div>`).join('')}
   <small>Exemplos: abre domingo 18:00 e o prazo é quarta 23:59 (meia-noite do dia anterior) ou quinta 12:00 (meio-dia do dia do jogo).</small>
   <div class="row" style="margin-top:4px"><div class="sp"><label for="ag-ll">Vagas de linha</label><input type="text" id="ag-ll" inputmode="numeric" placeholder="sem limite" value="${esc(f.ll == null ? '' : f.ll)}" data-nd="ll"></div><div class="sp"><label for="ag-gl">Vagas de goleiro</label><input type="text" id="ag-gl" inputmode="numeric" placeholder="sem limite" value="${esc(f.gl == null ? '' : f.gl)}" data-nd="gl"></div></div>
   <small>Mensalistas entram direto enquanto houver vaga; com a lista cheia, vão para a espera na frente dos avulsos e sobem sozinhos quando alguém desiste. Avulsos sempre vão para a espera e são liberados por um administrador.</small>
@@ -574,7 +578,7 @@ function grupoView() {
 const brl = v => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
 const money = s => { const n = parseFloat(String(s == null ? '' : s).replace(/\s|R\$/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return Number.isFinite(n) ? Math.round(n * 100) / 100 : NaN; };
 const today = () => spParts(Date.now()).d;
-const dBR = d => d ? d.slice(8, 10) + '/' + d.slice(5, 7) : '';
+const dBR = d => d ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : '';
 const KIND = {mensal: 'Mensalidade', avulso: 'Jogo avulso', aluguel: 'Goleiro de aluguel', campo: 'Campo', multa: 'Multa', outro: 'Outro'};
 N.fin = null; N.fx = null; N.fcf = null; N.fe = {};
 const finOn = () => !!(N.g && N.g.fin_enabled);
@@ -1255,19 +1259,20 @@ async function stamp(x, W, y, col) { const ic = await icoP(), t = 'Imagem gerada
 const pelWhen = p => { const pl = (N.pel || []).find(x => x.id === p.pelada_id) || (N.pidx || []).find(x => x.id === p.pelada_id); return whenShort(pl ? pl.starts_at : (p.started_at || p.created_at)); };
 const shuf = a => a.map(x => [Math.random(), x]).sort((u, v) => u[0] - v[0]).map(x => x[1]);
 
-async function onFile(kind, file) {
+async function onFile(kind, file, cropped) {
   if (!file) return;
-  if (!/^image\//.test(file.type)) return toast('Escolha uma imagem');
+  if (!cropped && !/^image\//.test(file.type)) return toast('Escolha uma imagem');
+  if (!cropped && kind !== 'crest') return cropOpen(kind, file);
   return run(async () => {
     toast('Enviando imagem…');
     if (kind === 'avatar') {
-      const blob = await shrink(file, 512, true, 'image/jpeg'), path = N.uid + '/' + Date.now() + '.jpg', old = N.me.photo_path;
+      const blob = cropped || await shrink(file, 512, true, 'image/jpeg'), path = N.uid + '/' + Date.now() + '.jpg', old = N.me.photo_path;
       const u = await N.sb.storage.from('avatars').upload(path, blob, {contentType: 'image/jpeg'}); if (u.error) throw u.error;
       const r = await N.sb.from('profiles').update({photo_path: path}).eq('id', N.uid); if (r.error) throw r.error;
       N.me.photo_path = path; if (old) await N.sb.storage.from('avatars').remove([old]); toast('Foto atualizada');
     } else if (kind.startsWith('mphoto:')) {
       const mid = kind.slice(7), m = N.mem.find(x => x.id === mid), old = m && m.photo_path;
-      const blob = await shrink(file, 512, true, 'image/jpeg'), path = N.gid + '/jogadores/' + mid + '-' + Date.now() + '.jpg';
+      const blob = cropped || await shrink(file, 512, true, 'image/jpeg'), path = N.gid + '/jogadores/' + mid + '-' + Date.now() + '.jpg';
       const u = await N.sb.storage.from('crests').upload(path, blob, {contentType: 'image/jpeg'}); if (u.error) throw u.error;
       const r = await N.sb.from('group_members').update({photo_path: path}).eq('id', mid); if (r.error) throw r.error;
       if (old) await N.sb.storage.from('crests').remove([old]); await loadGroup(); toast('Foto do jogador atualizada');
@@ -1279,6 +1284,49 @@ async function onFile(kind, file) {
       if (old) await N.sb.storage.from('crests').remove([old]); await loadGroup(); await loadGroups(); setCfg(); toast('Escudo atualizado');
     }
   });
+}
+
+/* recorte da foto antes de enviar (1.24.0): arrastar, pinça e zoom; envia 512×512 */
+function cropOpen(kind, file) {
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => cropUi(kind, file, img, url);
+  img.onerror = () => { URL.revokeObjectURL(url); toast('Não foi possível abrir esta imagem'); };
+  img.src = url;
+}
+function cropUi(kind, file, img, url) {
+  const V = Math.min(300, window.innerWidth - 64), iw = img.naturalWidth, ih = img.naturalHeight, base = V / Math.min(iw, ih), st = {z: 1, x: 0, y: 0}, D = 2;
+  const ov = document.createElement('div'); ov.className = 'cropov';
+  ov.innerHTML = `<div class="cropbox" role="dialog" aria-modal="true" aria-labelledby="crop-t"><b id="crop-t" style="font-size:18px">Ajuste a foto</b>
+    <small>Arraste para posicionar e use o zoom (ou o movimento de pinça). O que fica dentro do círculo é o que aparece no app.</small>
+    <canvas class="cropcv" width="${V * D}" height="${V * D}" style="width:${V}px;height:${V}px"></canvas>
+    <div class="row" style="flex-wrap:nowrap;align-items:center;gap:10px;width:${V}px"><span aria-hidden="true">−</span><input type="range" class="sp" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><span aria-hidden="true">+</span></div>
+    <div class="row" style="width:${V}px"><button class="sp" data-c="x">Cancelar</button><button class="pri sp" data-c="ok">Salvar foto</button></div></div>`;
+  document.body.appendChild(ov);
+  const cv = ov.querySelector('canvas'), g = cv.getContext('2d'), rng = ov.querySelector('input[type=range]');
+  const clamp = () => { const sc = base * st.z, mx = Math.max(0, (iw * sc - V) / 2), my = Math.max(0, (ih * sc - V) / 2); st.x = Math.min(mx, Math.max(-mx, st.x)); st.y = Math.min(my, Math.max(-my, st.y)); };
+  const put = (ctx, S) => { const k = S / V, sc = base * st.z * k; ctx.drawImage(img, S / 2 - iw * sc / 2 + st.x * k, S / 2 - ih * sc / 2 + st.y * k, iw * sc, ih * sc); };
+  const paint = () => { clamp(); const S = V * D; g.fillStyle = '#000'; g.fillRect(0, 0, S, S); put(g, S);
+    g.fillStyle = 'rgba(0,0,0,.6)'; g.beginPath(); g.rect(0, 0, S, S); g.arc(S / 2, S / 2, S / 2 - 3, 0, Math.PI * 2); g.fill('evenodd');
+    g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(S / 2, S / 2, S / 2 - 3, 0, Math.PI * 2); g.stroke(); };
+  const P = new Map(); let last = null;
+  const two = () => { const [a, b] = [...P.values()]; return {d: Math.hypot(a.x - b.x, a.y - b.y)}; };
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); P.set(e.pointerId, {x: e.clientX, y: e.clientY}); last = P.size === 2 ? two() : null; });
+  cv.addEventListener('pointermove', e => { const o = P.get(e.pointerId); if (!o) return; const n = {x: e.clientX, y: e.clientY};
+    if (P.size === 1) { st.x += n.x - o.x; st.y += n.y - o.y; } P.set(e.pointerId, n);
+    if (P.size === 2 && last) { const t = two(); if (last.d > 0) { st.z = Math.min(4, Math.max(1, st.z * t.d / last.d)); rng.value = st.z; } last = t; }
+    paint(); });
+  const up = e => { P.delete(e.pointerId); last = P.size === 2 ? two() : null; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('wheel', e => { e.preventDefault(); st.z = Math.min(4, Math.max(1, st.z * (e.deltaY < 0 ? 1.08 : 0.93))); rng.value = st.z; paint(); }, {passive: false});
+  rng.addEventListener('input', () => { st.z = Number(rng.value) || 1; paint(); });
+  const close = () => { ov.remove(); URL.revokeObjectURL(url); document.removeEventListener('keydown', key); };
+  const key = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', key);
+  ov.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return;
+    if (b.dataset.c === 'x') return close();
+    clamp(); const S = 512, oc = document.createElement('canvas'); oc.width = oc.height = S; const og = oc.getContext('2d'); og.fillStyle = '#fff'; og.fillRect(0, 0, S, S); put(og, S);
+    oc.toBlob(bl => { close(); if (bl) onFile(kind, file, bl); else toast('Não foi possível preparar a foto'); }, 'image/jpeg', 0.88); });
+  paint(); rng.focus();
 }
 
 /* ================= Fase 2B: sorteio, partida ao vivo, estatísticas ================= */
@@ -1441,9 +1489,9 @@ function plMap(T) {
 // mensalidade em aberto que vence antes do dia da pelada (referência: vencimento e data da pelada)
 const mensBefore = (mid, p) => { if (!N.fin || !finOn() || !p) return null; const pd = spDay(p.starts_at);
   return (N.fin.ch || []).filter(x => x.member_id === mid && x.kind === 'mensal' && x.status === 'aberta' && x.due_date < pd).sort((a, b) => a.due_date.localeCompare(b.due_date))[0] || null; };
-const dm = d => d.slice(8, 10) + '/' + d.slice(5, 7);
+const dm = d => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4);
 const inGame = r => r.status === 'confirmado' && !r.hold_until;
-const hhmm = t => new Date(t).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo'});
+const hhmm = t => new Date(t).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'America/Sao_Paulo'}) + 'h';
 function confPlayers(p) {
   const out = {};
   N.pres.filter(inGame).forEach(r => { const m = N.mem.find(x => x.id === r.member_id); if (m) out[m.id] = {id: m.id, nota: notaS(m.id), pos: r.position || m.position, mensal: r.kind === 'mensalista'}; });
@@ -2219,7 +2267,7 @@ async function drawMatch(p) {
 async function matchShare(p, down) {
   if (!p) return;
   let blob; try { blob = await drawMatch(p); } catch (e) { return toast('Não foi possível gerar a imagem'); }
-  const file = new File([blob], 'partida-' + spParts(new Date(p.started_at || p.created_at).getTime()).d + '-' + hhmm(p.started_at || p.created_at).replace(':', 'h') + '.png', {type: 'image/png'});
+  const file = new File([blob], 'partida-' + spParts(new Date(p.started_at || p.created_at).getTime()).d + '-' + hhmm(p.started_at || p.created_at).replace(':', 'h').replace(/h$/, '') + '.png', {type: 'image/png'});
   if (!down && navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file], text: matchText(p)}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   if (!down) copyText(matchText(p)); toast(down ? 'Imagem baixada' : 'Imagem baixada. O resumo foi copiado para colar no WhatsApp.');
@@ -2535,6 +2583,8 @@ async function loadBbq() {
 }
 const bbqMe = () => (N.mem.find(m => m.user_id === N.uid) || {}).id;
 const bbqMgr = l => isAdm() || (l.organizers || []).includes(bbqMe());
+// confirma pagamento (1.24.0): só os organizadores; administrador só se a lista não tiver organizador ativo com conta
+const bbqConf = l => (l.organizers || []).includes(bbqMe()) || (isAdm() && !(l.organizers || []).some(id => N.mem.some(m => m.id === id && m.status === 'ativo' && m.user_id)));
 const bbqNm = e => e.guest_name || (N.mem.find(m => m.id === e.member_id) || {}).display_name || '?';
 const mnm = id => (N.mem.find(m => m.id === id) || {}).display_name || '?';
 function bqInit() {
@@ -2559,7 +2609,7 @@ function bbqText(l) {
       ['', 'Total: ' + E.length + (E.length === 1 ? ' pessoa' : ' pessoas') + ' · ' + brl2(E.length * l.price) + ' · pago ' + brl2(pg * l.price), '✅ pago · ⏳ pagamento informado', 'Confirme pelo app DAZUM: ' + BASE]).join('\n');
 }
 function bbqOpenHtml(l) {
-  const E = N.bbq.ent.filter(e => e.list_id === l.id), me = bbqMe(), mine = E.find(e => e.member_id === me), mg = bbqMgr(l), pr = Number(l.price) || 0;
+  const E = N.bbq.ent.filter(e => e.list_id === l.id), me = bbqMe(), mine = E.find(e => e.member_id === me), mg = bbqMgr(l), cf = bbqConf(l), pr = Number(l.price) || 0;
   const n = E.length, pg = E.filter(e => e.paid === 'pago').length, inf = E.filter(e => e.paid === 'informado').length;
   const box = (v, t) => `<div class="sp" style="background:var(--card2);border-radius:12px;padding:8px 6px;text-align:center;min-width:70px"><b style="font-size:18px">${v}</b><br><small>${t}</small></div>`;
   const pill = s => s === 'pago' ? '<span class="badge" style="background:#0a9a5c;color:#fff">✔ pago</span>' : s === 'informado' ? '<span class="badge" style="background:#e0a100;color:#111">⏳ informou</span>' : '<span class="badge">a pagar</span>';
@@ -2570,12 +2620,12 @@ function bbqOpenHtml(l) {
     <div class="note" style="margin-top:10px">${mine ? `✅ <b>Você está na lista.</b> ${pill(mine.paid)}${mine.paid === 'informado' ? '<br><small>Aguardando o organizador confirmar o pagamento.</small>' : ''}
       <div class="row" style="margin-top:8px">${mine.paid === 'pendente' ? `<button class="pri sp" data-a="n:bqpay" data-id="${mine.id}" data-v="informado">💰 Já paguei</button>` : ''}${mine.paid !== 'pago' ? `<button class="sp ${N.bqrc === 'me' ? 'dng on' : ''}" data-a="n:bqjoin" data-v="0">${N.bqrc === 'me' ? 'Toque de novo para sair' : 'Sair da lista'}</button>` : ''}</div>`
       : `<b>Você ainda não está na lista.</b><button class="pri" style="width:100%;margin-top:8px" data-a="n:bqjoin" data-v="1">🍖 Vou participar</button>`}</div></div>`;
-  h += `<h3>Na lista · ${n}${inf && mg ? ` <span class="badge" style="background:#e0a100;color:#111">${inf} para confirmar</span>` : ''}</h3><div class="card">${E.length ? E.map((e, i) => {
+  h += `<h3>Na lista · ${n}${inf && cf ? ` <span class="badge" style="background:#e0a100;color:#111">${inf} para confirmar</span>` : ''}</h3><div class="card">${E.length ? E.map((e, i) => {
       const canRm = mg || e.added_by === me || e.member_id === me, act = [];
-      if (mg) { if (e.paid === 'informado') act.push(`<button class="pri" data-a="n:bqpay" data-id="${e.id}" data-v="pago">✔ Confirmar</button><button data-a="n:bqpay" data-id="${e.id}" data-v="pendente">Não recebi</button>`);
+      if (cf) { if (e.paid === 'informado') act.push(`<button class="pri" data-a="n:bqpay" data-id="${e.id}" data-v="pago">✔ Confirmar</button><button data-a="n:bqpay" data-id="${e.id}" data-v="pendente">Não recebi</button>`);
         else if (e.paid === 'pendente') act.push(`<button data-a="n:bqpay" data-id="${e.id}" data-v="pago">Marcar pago</button>`); else act.push(`<button data-a="n:bqpay" data-id="${e.id}" data-v="pendente">Desfazer</button>`); }
-      else if (e.paid === 'pendente' && e.guest_name && e.added_by === me) act.push(`<button data-a="n:bqpay" data-id="${e.id}" data-v="informado">💰 Já paguei</button>`);
-      const rm = canRm && e.member_id !== me && (e.paid !== 'pago' || mg) ? `<button class="${N.bqrc === e.id ? 'dng on' : ''}" style="flex:none" data-a="n:bqrm" data-id="${e.id}" aria-label="Tirar da lista">${N.bqrc === e.id ? 'Tirar?' : '✕'}</button>` : '';
+      else if (e.paid === 'pendente' && ((e.guest_name && e.added_by === me) || (mg && e.added_by === me))) act.push(`<button data-a="n:bqpay" data-id="${e.id}" data-v="informado">💰 Já paguei</button>`);
+      const rm = canRm && e.member_id !== me && (e.paid !== 'pago' || cf) ? `<button class="${N.bqrc === e.id ? 'dng on' : ''}" style="flex:none" data-a="n:bqrm" data-id="${e.id}" aria-label="Tirar da lista">${N.bqrc === e.id ? 'Tirar?' : '✕'}</button>` : '';
       return `<div style="padding:8px 0;${i ? 'border-top:1px solid var(--bd)' : ''}"><div class="row" style="flex-wrap:nowrap"><span style="width:22px;flex:none;color:var(--mut)">${i + 1}</span><span class="sp"><b>${esc(bbqNm(e))}</b> ${pill(e.paid)}${e.guest_name ? `<br><small class="mut">convidado de ${esc(mnm(e.added_by))}</small>` : e.added_by && e.added_by !== e.member_id ? `<br><small class="mut">adicionado por ${esc(mnm(e.added_by))}</small>` : ''}</span>${rm}</div>${act.length ? `<div class="row" style="justify-content:flex-end;gap:6px;margin-top:6px">${act.join('')}</div>` : ''}</div>`; }).join('') : '<p class="mut">Ninguém na lista ainda.</p>'}</div>`;
   const out = N.mem.filter(m => m.status === 'ativo' && !E.some(e => e.member_id === m.id)).sort((a, b) => a.display_name.localeCompare(b.display_name, 'pt-BR'));
   h += `<details class="card" style="margin-top:8px"${N.bqadd ? ' open' : ''} data-dk="bqadd"><summary><b>＋ Adicionar outra pessoa</b></summary>
@@ -2585,7 +2635,7 @@ function bbqOpenHtml(l) {
     <button style="width:100%;margin-top:8px" data-a="n:bqshare">📤 Compartilhar lista</button>`;
   if (mg) {
     const cand = N.mem.filter(m => m.status === 'ativo' && m.user_id).sort((a, b) => a.display_name.localeCompare(b.display_name, 'pt-BR'));
-    h += `<h3>Organização</h3><div class="card"><small>Você organiza esta lista${isAdm() && !(l.organizers || []).includes(me) ? ' (como administrador)' : ''}: muda os dados, confirma os pagamentos e encerra a lista.</small>
+    h += `<h3>Organização</h3><div class="card"><small>${(l.organizers || []).includes(me) ? 'Você organiza esta lista: muda os dados, confirma os pagamentos e encerra a lista.' : cf ? 'Como administrador, você cuida desta lista: ela está sem organizador ativo, então você também confirma os pagamentos.' : 'Como administrador, você pode mudar os dados e os organizadores e encerrar a lista. Os pagamentos são confirmados só pelos organizadores.'}</small>
       ${N.bqed ? bqForm('bqe_') + `<label>Organizadores (fazem as compras, confirmam pagamentos)</label><div class="chips">${cand.map(m => `<button class="chip ${N.bqo.includes(m.id) ? 'on' : ''}" data-a="n:bqorg" data-id="${m.id}">${esc(m.display_name)}</button>`).join('')}</div>
         <div class="row" style="margin-top:10px"><button class="sp" data-a="n:bqedx">Cancelar</button><button class="pri sp" data-a="n:bqsave">Salvar</button></div>`
         : `<button style="width:100%;margin-top:8px" data-a="n:bqedit">✏️ Editar a lista e os organizadores</button>`}
@@ -2683,7 +2733,7 @@ function absBoard() {
   const per = {};
   rows.forEach(x => { const r = per[x.member_id] || (per[x.member_id] = {id: x.member_id, f: [], d: []}); r[x.kind === 'falta' ? 'f' : 'd'].push(x.starts_at); });
   const L = Object.values(per).sort((a, b) => (b.f.length + b.d.length) - (a.f.length + a.d.length) || b.f.length - a.f.length || nameOf(a.id).localeCompare(nameOf(b.id), 'pt-BR'));
-  const dts = a => a.sort().map(t => spDay(t).slice(8, 10) + '/' + spDay(t).slice(5, 7)).join(', ');
+  const dts = a => a.sort().map(t => spDay(t).split('-').reverse().join('/')).join(', ');
   const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   return `<details class="absb" style="margin-top:18px" ${dk('absb', false)}><summary><b>🚩 Faltas e desistências</b> <small>(só administradores)</small></summary>
     <div class="row" style="margin:8px 0"><select data-np="absy" aria-label="Ano" style="width:auto">${yrs.map(y => `<option ${y === ay ? 'selected' : ''}>${y}</option>`).join('')}</select>
@@ -2898,7 +2948,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '1.23.2',
+  ver: '1.24.0',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,
