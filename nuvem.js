@@ -1190,7 +1190,13 @@ async function act0(a, el) {
     case 'bbqena': { const on = !N.g.bbq_on; if (!on && !N.bbqcf) { N.bbqcf = true; return draw(); } N.bbqcf = false;
       return run(async () => { const r = await N.sb.from('groups').update({bbq_on: on}).eq('id', N.gid); if (r.error) throw r.error; N.g.bbq_on = on; toast(on ? 'Lista de churrasco ativada: veja a aba Churrasco' : 'Lista de churrasco desativada'); }); }
     case 'bqopen': { const f = N.f, v = bqNum(f.bq_v); if (v == null) return toast('Valor por pessoa: use só números (ex.: 30 ou 27,50)');
-      return run(async () => { const r = await N.sb.rpc('bbq_open', {p_group: N.gid, p_title: f.bq_t, p_event_at: f.bq_d ? toTs(f.bq_d, f.bq_h || '12:00') : null, p_price: v, p_pix: f.bq_p, p_note: f.bq_n, p_pix_name: f.bq_f || ''}); if (r.error) throw r.error; await loadBbq(); toast('🍖 Lista aberta. Todos do grupo foram avisados.'); }); }
+      return run(async () => { const r = await N.sb.rpc('bbq_open', {p_group: N.gid, p_title: f.bq_t, p_event_at: f.bq_d ? toTs(f.bq_d, f.bq_h || '12:00') : null, p_price: v, p_pix: f.bq_p, p_note: f.bq_n, p_pix_name: f.bq_f || ''}); if (r.error) throw r.error; N.bqnew = false; await loadBbq(); toast('🍖 Lista aberta. Todos do grupo foram avisados.'); }); }
+    case 'bqnew': N.bqnew = true; return draw();
+    case 'bqnewx': N.bqnew = false; return draw();
+    case 'bqreat': { if (N.bbq && N.bbq.lists.some(x => x.status === 'aberta')) return toast('Já existe uma lista aberta. Encerre ou cancele a atual antes de reativar outra.');
+      return run(async () => { const r = await N.sb.rpc('bbq_reopen', {p_list: d.id}); if (r.error) throw r.error; await loadBbq(); window.scrollTo(0, 0); toast('Lista reativada'); }); }
+    case 'bqdel': if (N.bqdcf !== d.id) { N.bqdcf = d.id; return draw(); } N.bqdcf = null;
+      return run(async () => { const r = await N.sb.rpc('bbq_delete', {p_list: d.id}); if (r.error) throw r.error; await loadBbq(); toast('Lista excluída'); });
     case 'bqjoin': { const l = N.bbq && N.bbq.lists.find(x => x.status === 'aberta'); if (!l) return; if (d.v === '0' && N.bqrc !== 'me') { N.bqrc = 'me'; return draw(); } N.bqrc = null;
       return run(async () => { const r = await N.sb.rpc('bbq_join', {p_list: l.id, p_going: d.v === '1'}); if (r.error) throw r.error; await loadBbq(); toast(d.v === '1' ? '🍖 Você está na lista' : 'Você saiu da lista'); }); }
     case 'bqadd': { const l = N.bbq && N.bbq.lists.find(x => x.status === 'aberta'); if (!l) return; const f = N.f, mem = d.v === 'm' ? f.bq_am : null, nm = d.v === 'g' ? String(f.bq_an || '').trim() : null;
@@ -2807,8 +2813,10 @@ const bqForm = (k) => { const f = N.f; return `<label for="${k}t">Nome (ex.: Chu
   <label for="${k}f">Favorecido (nome de quem recebe o PIX)</label><input type="text" id="${k}f" maxlength="80" placeholder="ex.: Luiz Felippe Antunes" value="${esc(f[k + 'f'] || '')}" data-nd="${k}f">
   <label for="${k}n">Observação</label><textarea id="${k}n" maxlength="500" rows="3" placeholder="ex.: Hambúrguer artesanal; cada um leva a sua bebida" data-nd="${k}n">${esc(f[k + 'n'] || '')}</textarea>`; };
 function bbqNewHtml() {
-  return `<div class="card" style="border-left:6px solid #c0392b"><b style="font-size:18px">Nenhuma lista de churrasco aberta</b><br><small>Qualquer pessoa do grupo pode abrir. Quem abre vira organizador e já entra na lista; todos recebem um aviso no celular. Os pagamentos do churrasco não têm nenhuma ligação com o caixa da pelada.</small>
-    ${bqForm('bq_')}<button class="pri" style="width:100%;margin-top:12px" data-a="n:bqopen">Abrir lista</button></div>`;
+  const help = `<p class="mut">Qualquer pessoa do grupo pode abrir uma lista. Quem abre vira organizador e já entra na lista; todos do grupo recebem um aviso no celular. Os pagamentos do churrasco não têm nenhuma ligação com o caixa da pelada.</p>`;
+  if (!N.bqnew) return `<div class="card" style="border-left:6px solid #c0392b"><div><b style="font-size:18px">Nenhuma lista de churrasco aberta</b></div>${help}<button class="big cta" style="width:100%;margin-top:10px" data-a="n:bqnew">Abrir nova lista</button></div>`;
+  return `<div class="card" style="border-left:6px solid #c0392b"><div><b style="font-size:18px">Nova lista de churrasco</b></div>${help}
+    ${bqForm('bq_')}<div class="row" style="margin-top:12px"><button class="sp" data-a="n:bqnewx">Cancelar</button><button class="pri sp" data-a="n:bqopen">Abrir lista</button></div></div>`;
 }
 function bbqText(l) {
   const E = N.bbq.ent.filter(e => e.list_id === l.id), pg = E.filter(e => e.paid === 'pago').length;
@@ -2857,7 +2865,7 @@ function bbqTab() {
   const open = B.lists.find(l => l.status === 'aberta'), old = B.lists.filter(l => l.status !== 'aberta');
   let h = open ? bbqOpenHtml(open) : bbqNewHtml();
   if (old.length) h += `<details style="margin-top:14px"><summary><b>📜 Listas anteriores · ${old.length}</b></summary>${old.map(l => { const E = B.ent.filter(e => e.list_id === l.id), pg = E.filter(e => e.paid === 'pago').length, pr = Number(l.price) || 0;
-    return `<div class="card"><b>${esc(l.title)}</b>${l.event_at ? ' · ' + esc(whenShort(l.event_at)) : ''}<br><small>${l.status === 'cancelada' ? 'Cancelada' : 'Encerrada'} · ${E.length} ${E.length === 1 ? 'pessoa' : 'pessoas'} · ${brl2(pr)} cada · pagaram ${pg} de ${E.length} (${brl2(pg * pr)} de ${brl2(E.length * pr)})</small></div>`; }).join('')}</details>`;
+    return `<div class="card"><b>${esc(l.title)}</b>${l.event_at ? ' · ' + esc(whenShort(l.event_at)) : ''}<br><small>${l.status === 'cancelada' ? 'Cancelada' : 'Encerrada'} · ${E.length} ${E.length === 1 ? 'pessoa' : 'pessoas'} · ${brl2(pr)} cada · pagaram ${pg} de ${E.length} (${brl2(pg * pr)} de ${brl2(E.length * pr)})</small>${isAdm() ? `<div class="row" style="margin-top:8px"><button class="sp" data-a="n:bqreat" data-id="${l.id}" ${open ? 'disabled' : ''}>↺ Reativar</button><button class="sp dng ${N.bqdcf === l.id ? 'on' : ''}" data-a="n:bqdel" data-id="${l.id}">${N.bqdcf === l.id ? 'Confirmar exclusão' : 'Excluir'}</button></div>` : ''}</div>`; }).join('')}${isAdm() && open ? '<small>Para reativar uma lista anterior, encerre ou cancele a lista aberta.</small>' : ''}</details>`;
   return h;
 }
 // 1.23.0: imagem do vencedor (foto do time escolhida no celular; a foto não é enviada para o app)
@@ -3167,7 +3175,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '2.2.4',
+  ver: '2.3.0',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,

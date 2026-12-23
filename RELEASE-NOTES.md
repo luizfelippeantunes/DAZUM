@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = app na nuvem até a 1.24.1, 2 = relançamento como DAZUM APP, com a identidade nova), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 2.2.4 (22/12/2026)**
+**Versão atual: 2.3.0 (23/12/2026)**
 
 ---
 
@@ -121,6 +121,12 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 2.3.0 · 23/12/2026
+**Novidades**
+- Churrasco: sem lista aberta, a tela mostra só o aviso e o botão "Abrir nova lista"; os campos aparecem depois do toque, com "Cancelar" e "Abrir lista".
+- Churrasco: em "Listas anteriores", o administrador pode reativar uma lista encerrada ou cancelada por engano (se não houver outra aberta) e excluir uma lista (pede confirmação; os nomes saem junto).
+- **Banco:** rodar `dazum-2.3.0.sql` (funções `bbq_reopen` e `bbq_delete`, só administradores).
 
 ### 2.2.4 · 22/12/2026
 **Melhorias**
