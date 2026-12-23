@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = app na nuvem até a 1.24.1, 2 = relançamento como DAZUM APP, com a identidade nova), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 2.3.0 (23/12/2026)**
+**Versão atual: 2.3.1 (23/12/2026)**
 
 ---
 
@@ -121,6 +121,11 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 2.3.1 · 23/12/2026
+**Correção**
+- Churrasco: o botão "Excluir" das listas anteriores fechava o menu no primeiro toque e a confirmação não aparecia. Agora "Listas anteriores" continua aberto e mostra "Confirmar exclusão".
+- Só app (sem SQL).
 
 ### 2.3.0 · 23/12/2026
 **Novidades**

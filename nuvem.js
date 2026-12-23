@@ -2864,7 +2864,7 @@ function bbqTab() {
   const B = N.bbq; if (!B) return '<p class="mut">Carregando a lista…</p>';
   const open = B.lists.find(l => l.status === 'aberta'), old = B.lists.filter(l => l.status !== 'aberta');
   let h = open ? bbqOpenHtml(open) : bbqNewHtml();
-  if (old.length) h += `<details style="margin-top:14px"><summary><b>📜 Listas anteriores · ${old.length}</b></summary>${old.map(l => { const E = B.ent.filter(e => e.list_id === l.id), pg = E.filter(e => e.paid === 'pago').length, pr = Number(l.price) || 0;
+  if (old.length) h += `<details style="margin-top:14px" ${dk('bqold', false)}><summary><b>📜 Listas anteriores · ${old.length}</b></summary>${old.map(l => { const E = B.ent.filter(e => e.list_id === l.id), pg = E.filter(e => e.paid === 'pago').length, pr = Number(l.price) || 0;
     return `<div class="card"><b>${esc(l.title)}</b>${l.event_at ? ' · ' + esc(whenShort(l.event_at)) : ''}<br><small>${l.status === 'cancelada' ? 'Cancelada' : 'Encerrada'} · ${E.length} ${E.length === 1 ? 'pessoa' : 'pessoas'} · ${brl2(pr)} cada · pagaram ${pg} de ${E.length} (${brl2(pg * pr)} de ${brl2(E.length * pr)})</small>${isAdm() ? `<div class="row" style="margin-top:8px"><button class="sp" data-a="n:bqreat" data-id="${l.id}" ${open ? 'disabled' : ''}>↺ Reativar</button><button class="sp dng ${N.bqdcf === l.id ? 'on' : ''}" data-a="n:bqdel" data-id="${l.id}">${N.bqdcf === l.id ? 'Confirmar exclusão' : 'Excluir'}</button></div>` : ''}</div>`; }).join('')}${isAdm() && open ? '<small>Para reativar uma lista anterior, encerre ou cancele a lista aberta.</small>' : ''}</details>`;
   return h;
 }
@@ -3175,7 +3175,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '2.3.0',
+  ver: '2.3.1',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,
