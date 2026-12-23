@@ -445,11 +445,11 @@ function cfgTab() {
   <div style="text-align:center">${g.crest_path ? `<img src="${esc(pub('crests', g.crest_path))}" alt="Escudo" style="width:120px;height:120px;object-fit:contain;background:#fff;border-radius:50%;padding:10px;box-shadow:0 0 0 1px rgba(0,0,0,.08)">` : '<p class="mut">Sem escudo</p>'}
   <div class="row" style="justify-content:center;margin-top:6px"><label class="pc" style="display:inline-flex;align-items:center;cursor:pointer;margin:0;font-weight:600;border:1px solid var(--bd);background:var(--card2)">${g.crest_path ? 'Trocar escudo' : 'Enviar escudo'}<input type="file" accept="image/png,image/jpeg,image/webp" data-nf="crest" style="display:none"></label>${g.crest_path ? '<button class="ghost" data-a="n:rmcrest">Remover</button>' : ''}</div><small>Use PNG com fundo transparente para ficar melhor.</small></div>
   <label for="gc-n">Nome do grupo</label><input type="text" id="gc-n" maxlength="60" value="${esc(f.name)}" data-nd="name">
-  <label>Tipo de campo ou quadra</label><div class="chips">${['Society', 'Campo', 'Futsal'].map(t => `<button class="chip ${f.field_type === t ? 'on' : ''}" data-a="n:ftipo" data-v="${t}">${t}</button>`).join('')}</div>${f.field_type !== g.field_type ? `<small>Ao salvar, os jogadores de linha por time passam para ${DEFL[f.field_type]} (dá para mudar em Partida e sorteio) e as posições passam para as do ${f.field_type}: ${POSBY[f.field_type].join(', ')}.</small>` : `<small>Posições: ${posList().join(', ')}.</small>`}
+  <label>Tipo de campo ou quadra</label><div class="chips">${['Society', 'Campo', 'Futsal'].map(t => `<button class="chip ${f.field_type === t ? 'on' : ''}" data-a="n:ftipo" data-v="${t}">${t}</button>`).join('')}</div><small style="display:block">Posições: ${POSBY[f.field_type].join(', ')}.</small>${f.field_type !== g.field_type ? `<small style="display:block;color:var(--pri)">Ao salvar: ${DEFL[f.field_type]} de linha por time e posições do ${f.field_type}.</small>` : ''}
   ${f.field_type === 'Society' ? `<label>Gramado do campinho</label><div class="chips">${[['preto', '⬛ Sintético preto'], ['verde', '🟩 Sintético verde']].map(([k, l]) => `<button class="chip ${(f.turf || 'preto') === k ? 'on' : ''}" data-a="n:fturf" data-v="${k}">${l}</button>`).join('')}</div>` : ''}
   ${N.posch && N.posch.length ? `<div class="note"><b>Posições convertidas · ${N.posch.length}</b><br><small>${N.posch.map(x => esc(x[0]) + ': ' + x[1] + ' → ' + x[2]).join(' · ')}</small><br><small>Confira e ajuste em Jogadores se precisar.</small> <button class="ghost" style="min-height:32px" data-a="n:poschx">OK</button></div>` : ''}
   <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:16px"><input type="checkbox" ${f.ranking_open ? 'checked' : ''} data-nd="ranking_open"><span><b>Ranking aberto</b><br><small>Desmarcado: cada jogador vê só os próprios números, sem a posição no ranking. Administradores sempre veem tudo.</small></span></label>
-  <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:12px"><input type="checkbox" ${f.rank_monthly ? 'checked' : ''} data-nd="rank_monthly"><span><b>Divulgação mensal do ranking</b> <small>(com o ranking fechado)</small><br><small>Na aba Ranking, você divulga o ranking de um mês (ex.: o que acabou). Todos recebem um aviso e veem a classificação e as cartas daquele mês até o início da próxima pelada; depois o ranking volta a ficar fechado.</small></span></label>
+  ${f.ranking_open ? '' : `<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:12px"><input type="checkbox" ${f.rank_monthly ? 'checked' : ''} data-nd="rank_monthly"><span><b>Divulgação mensal do ranking</b> <small>(com o ranking fechado)</small><br><small>Na aba Ranking, você divulga o ranking de um mês (ex.: o que acabou). Todos recebem um aviso e veem a classificação e as cartas daquele mês até o início da próxima pelada; depois o ranking volta a ficar fechado.</small></span></label>`}
   ${g.fin_enabled ? `<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:12px"><input type="checkbox" ${f.cash_visible ? 'checked' : ''} data-nd="cash_visible"><span><b>Jogadores veem o saldo do caixa</b><br><small>Cada jogador sempre vê as próprias cobranças.</small></span></label>` : ''}
   ${saveBtn('grupo', 'Salvar', 'gsave')}</div>
   <h2>Financeiro</h2><div class="card">${g.fin_enabled ? `<p style="margin:0"><b>Ativado.</b> Valores, PIX e multas ficam na aba Financeiro.</p><small>${hasTreasurer() ? 'O tesoureiro cuida dos lançamentos; administradores só visualizam.' : 'Sem tesoureiro no grupo, os administradores cuidam dos lançamentos. Para ter um tesoureiro, mude o papel do jogador em Jogadores.'}</small>
@@ -478,13 +478,13 @@ function cfgTab() {
   <label for="rm-l">Jogadores de linha em ${f.field_type === 'Futsal' ? 'quadra' : 'campo'} (sem o goleiro)</label><input type="text" id="rm-l" inputmode="numeric" value="${esc(f.ol == null ? '' : f.ol)}" data-nd="ol">
   ${saveBtn('partida', 'Salvar', 'jsave')}</div>
   ${rkCfgHtml()}
-  ${remCfgHtml()}
   <h2>Avaliações entre jogadores</h2><div class="card">
   <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:0"><input type="checkbox" ${f.rt_on ? 'checked' : ''} data-nd="rt_on"><span><b>Ativar avaliações</b><br><small>Quando a pelada é encerrada, quem jogou dá de 1 a 5 estrelas para quem jogou alguma partida com ele. As notas são anônimas. Cada jogador vê só a própria média (a partir de 5 avaliações) e os administradores veem a média de todos. No sorteio, a média dos colegas vale 30% e a nota do administrador 70%. Enquanto as avaliações estiverem abertas, a próxima pelada não é criada.</small></span></label>
   <label for="rt-h">Tempo para avaliar (horas)</label><input type="text" id="rt-h" inputmode="numeric" value="${esc(f.rt_h == null ? '' : f.rt_h)}" data-nd="rt_h"><small>Conta a partir do encerramento da pelada. Padrão: 24 horas. O administrador pode encerrar antes.</small>
   <label for="ac-d">Encerrar a pelada automaticamente</label><div class="row" style="flex-wrap:nowrap"><select id="ac-d" data-nd="ac_d"><option value="" ${f.ac_d === '' ? 'selected' : ''}>Não (o administrador encerra)</option><option value="0" ${f.ac_d === '0' ? 'selected' : ''}>No dia do jogo</option><option value="1" ${f.ac_d === '1' ? 'selected' : ''}>No dia seguinte</option></select><input type="time" id="ac-t" value="${esc(f.ac_t || '')}" data-nd="ac_t" style="width:118px;flex:none" aria-label="Horário do encerramento automático"></div>
   <small>Ex.: jogo às 21:00 e encerramento no dia do jogo às 23:30. Só encerra se pelo menos uma partida foi registrada e nenhuma estiver ao vivo; ao encerrar, abrem as avaliações (se estiverem ativadas). Sem isso, a pelada é encerrada pelo administrador (ou sozinha quando a lista da próxima abre).</small>
   ${saveBtn('aval', 'Salvar', 'rtsave')}</div>
+  ${remCfgHtml()}
   <h2>Zona de perigo</h2><button class="dng ${N.gdcf ? 'on' : ''}" style="width:100%" data-a="n:gdel">${N.gdcf ? 'Toque de novo para excluir o grupo e todos os dados' : 'Excluir grupo'}</button>`;
 }
 
@@ -515,7 +515,7 @@ const AW_ICO = {crq: '🏆', gk: '🧤', pos: '⭐', art: '⚽', gar: '🅰️',
 const awList = () => (N.aw && N.aw.ready && Array.isArray(N.aw.awards) ? N.aw.awards : []);
 const awVal = a => a.avg != null ? 'nota ' + Number(a.avg).toFixed(1).replace('.', ',') : a.qt != null ? a.qt + ' ' + (a.k === 'art' ? (a.qt === 1 ? 'gol' : 'gols') : a.k === 'gar' ? (a.qt === 1 ? 'assistência' : 'assistências') : (a.qt === 1 ? 'defesa' : 'defesas')) : '';
 function awBoard() {
-  const L = awList(); if (!L.length) return '';
+  const L = awList(); if (!L.length || !(N.g && N.g.ratings_on)) return '';
   const rows = L.map((a, i) => (a.ids || []).map(id => { const m = N.mem.find(x => x.id === id) || {display_name: '?'};
     return `<button class="awr" data-a="n:awimg" data-k="${i}" data-id="${id}">${avatar(memPhoto(m), m.display_name)}<span class="sp" style="text-align:left"><small class="mut">${AW_ICO[a.k] || '🏅'} ${esc(a.t)}${(a.ids || []).length > 1 ? ' (dividido)' : ''}</small><br><b>${esc(m.display_name)}</b></span><span class="awv">${awVal(a)}</span></button>`; }).join('')).join('');
   return `<div class="card awb"><div><b style="font-size:18px">🏆 Destaques da rodada</b><br><small class="mut">Pelada de ${esc(whenShort(N.aw.at))}</small></div>
@@ -1433,7 +1433,7 @@ async function act0(a, el) {
     case 'ftipo': if (f.field_type !== d.v) { f.field_type = d.v; f.ol = DEFL[d.v] || 6; } return draw();
     case 'gsave': return run(async () => {
       const n = (f.name || '').trim(); if (n.length < 2) return toast('Digite o nome do grupo');
-      const up = {name: n, field_type: f.field_type, ranking_open: !!f.ranking_open, rank_monthly: !!f.rank_monthly, cash_visible: !!f.cash_visible};
+      const up = {name: n, field_type: f.field_type, ranking_open: !!f.ranking_open, rank_monthly: !!f.rank_monthly && !f.ranking_open, cash_visible: !!f.cash_visible};
       const posBefore = f.field_type !== N.g.field_type ? N.mem.map(m => [m.id, m.display_name, m.position]) : null;
       if (f.field_type !== N.g.field_type) up.draw_opts = Object.assign({}, opts(), {linha: DEFL[f.field_type] || 6});
       if ((f.turf || 'preto') !== (opts().turf === 'verde' ? 'verde' : 'preto')) up.draw_opts = Object.assign({}, up.draw_opts || opts(), {turf: f.turf === 'verde' ? 'verde' : 'preto'});   // novo tipo: jogadores de linha no padrão (pode mudar em Partida e sorteio)
@@ -1466,7 +1466,7 @@ function setCfg() {
   const g = N.g; if (!g) return;
   if (!N.rko || N.rkoG !== N.gid) { N.rko = {ln: rkOrder('ln').slice(), gk: rkOrder('gk').slice()}; N.rkoG = N.gid; }
   const t = x => x ? String(x).slice(0, 5) : '', w = x => x == null ? '' : String(x);
-  N.f = {name: g.name, field_type: g.field_type, turf: (g.draw_opts && g.draw_opts.turf) === 'verde' ? 'verde' : 'preto', ranking_open: g.ranking_open, rank_monthly: !!g.rank_monthly, cash_visible: g.cash_visible,
+  N.f = {name: g.name, field_type: g.field_type, turf: (g.draw_opts && g.draw_opts.turf) === 'verde' ? 'verde' : 'preto', ranking_open: g.ranking_open, rank_monthly: !!g.rank_monthly && !g.ranking_open, cash_visible: g.cash_visible,
     ln: g.field_name || '', lu: g.field_url || '', lo: g.field_obs || '',
     gw: w(g.game_weekday), gt: t(g.game_time), ow: w(g.open_weekday), ot: t(g.open_time), cw: w(g.close_weekday), ct: t(g.close_time),
     ll: g.line_limit, gl: g.gk_limit, auto: g.auto_pelada,
@@ -1489,16 +1489,15 @@ function remCfgHtml() {
   const f = N.f, g = N.g, sel = (k, lab, opts, unit) => `<label for="rr-${k}">${lab}</label><select id="rr-${k}" data-nd="rr_${k}">${opts.map(v => `<option value="${v}" ${String(f['rr_' + k]) === String(v) ? 'selected' : ''}>${v === 0 ? 'Desligado' : v + ' ' + (unit === 'd' ? (v === 1 ? 'dia antes' : 'dias antes') : (v === 1 ? 'hora antes' : 'horas antes'))}</option>`).join('')}</select>`;
   return `<h2>Lembretes automáticos</h2><div class="card">
   <p class="mut" style="margin-top:0">Cada lembrete sai uma vez só e vai apenas para quem ainda não fez a ação. Cada jogador pode desligar os lembretes no próprio perfil, em "Escolher quais avisos receber".</p>
-  ${sel('rate', 'Avaliações: antes de fecharem (para quem ainda não avaliou todos)', [0, 1, 2, 3, 6, 12], 'h')}
+  ${g.ratings_on ? sel('rate', 'Avaliações: antes de fecharem (para quem ainda não avaliou todos)', [0, 1, 2, 3, 6, 12], 'h') : ''}
   ${sel('list', 'Lista: antes do fechamento da lista (para mensalistas que ainda não responderam)', [0, 1, 2, 3, 6, 12, 24], 'h')}
   ${g.fin_enabled ? sel('mens', 'Mensalidade e cobranças: antes do vencimento (a partir das 10h)', [0, 1, 2, 3, 5], 'd') : ''}
   ${g.bbq_on ? sel('bbq', 'Churrasco: antes do horário, para quem está com pagamento pendente', [0, 1, 2, 3, 6, 12, 24], 'h') : ''}
   ${saveBtn('lemb', 'Salvar lembretes', 'remsave')}</div>
-  <h2>Destaques da rodada</h2><div class="card">
+  ${g.ratings_on ? `<h2>Destaques da rodada</h2><div class="card">
   <p class="mut" style="margin-top:0">Quando as avaliações da pelada fecham, o app escolhe os destaques e avisa o grupo. O quadro fica na aba Pelada até a próxima pelada abrir, com imagem para compartilhar. Prêmios por nota usam só as notas que valem e exigem pelo menos ${awMin()} votos (${esc(g.field_type || 'Society')}: Futsal 3, Society 5, Campo 7). Empate na nota: ganha quem recebeu mais votos, depois quem fez mais pontos no dia; se continuar empatado, o prêmio é dividido. Em gols, assistências e defesas, empate divide o prêmio.</p>
   ${AW_K.map(([k, t, d]) => `<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:8px"><input type="checkbox" ${f['aw_' + k] ? 'checked' : ''} data-nd="aw_${k}"><span><b>${t}</b><br><small>${d}</small></span></label>`).join('')}
-  ${g.ratings_on ? '' : '<small>As avaliações estão desligadas neste grupo: só saem artilheiro, garçom e paredão.</small>'}
-  ${saveBtn('dest', 'Salvar destaques', 'awsave')}</div>`;
+  ${saveBtn('dest', 'Salvar destaques', 'awsave')}</div>` : ''}`;
 }
 
 // 1.23.2: rodapé padrão de todas as imagens: ícone do app + "Imagem gerada pelo DAZUM"
@@ -3301,7 +3300,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '2.5.0',
+  ver: '2.5.1',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,
@@ -3312,6 +3311,7 @@ const keep = t => { const k = t.dataset && t.dataset.nd; if (!k) return; const v
   if (k.startsWith('pf.')) N.pf[k.slice(3)] = v; else if (k.startsWith('ee.')) N.ee[k.slice(3)] = v; else if (k.startsWith('rf.')) N.rf[k.slice(3)] = v;
   else if (k.startsWith('fe.')) { N.fe[k.slice(3)] = v; if (t.type === 'checkbox' || t.tagName === 'SELECT') draw(); else { const b = document.querySelector('[data-a="n:fincfg"]'), dt = N.fe0 !== JSON.stringify(Object.assign({}, N.fe, {lk: undefined})); if (b) { b.disabled = !dt; b.classList.toggle('pri', dt); b.textContent = dt ? 'Salvar configurações' : '✓ Salvo'; } } return; }
   else N.f[k] = v;
+  if (k === 'ranking_open') { N.f.rank_monthly = false; updSave(); return draw(); }
   updSave(); if (k === 'ee.member_id' || k === 'ee.kind') draw(); };
 document.addEventListener('input', e => keep(e.target));
 document.addEventListener('change', e => {

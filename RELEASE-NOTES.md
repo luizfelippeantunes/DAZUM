@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = app na nuvem até a 1.24.1, 2 = relançamento como DAZUM APP, com a identidade nova), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 2.5.0 (23/12/2026)**
+**Versão atual: 2.5.1 (23/12/2026)**
 
 ---
 
@@ -121,6 +121,14 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 2.5.1 · 23/12/2026
+**Ajustes**
+- Ajustes › Grupo: o tipo de campo ou quadra mostra sempre a linha "Posições: …" do tipo escolhido; ao trocar o tipo aparece um aviso curto ("Ao salvar: 4 de linha por time e posições do Futsal."), sem ficar escondido em "Ajuda".
+- Ajustes › Grupo: "Divulgação mensal do ranking" só aparece com o "Ranking aberto" desmarcado. Marcar o ranking aberto esconde a opção na hora e ela é salva desligada; ao desmarcar, volta desmarcada.
+- Ajustes: "Avaliações entre jogadores" vem antes de "Lembretes automáticos" e "Destaques da rodada". O lembrete das avaliações e a seção "Destaques da rodada" só aparecem com as avaliações ativas (e salvas).
+- Destaques da rodada só em grupos com avaliações ativas (quadro e aviso).
+- **Banco:** rodar `dazum-2.5.1.sql`.
 
 ### 2.5.0 · 23/12/2026
 **Novidades**
