@@ -1224,7 +1224,9 @@ async function act0(a, el) {
     case 'bqnewx': N.bqnew = false; return draw();
     case 'bqreat': { if (N.bbq && N.bbq.lists.some(x => x.status === 'aberta')) return toast('Já existe uma lista aberta. Encerre ou cancele a atual antes de reativar outra.');
       return run(async () => { const r = await N.sb.rpc('bbq_reopen', {p_list: d.id}); if (r.error) throw r.error; await loadBbq(); window.scrollTo(0, 0); toast('Lista reativada'); }); }
-    case 'bqdel': if (N.bqdcf !== d.id) { N.bqdcf = d.id; return draw(); } N.bqdcf = null;
+    case 'bqdel': { const pg = N.bbq ? N.bbq.ent.filter(e => e.list_id === d.id && e.paid === 'pago').length : 0;
+      if (pg) { N.bqdcf = null; draw(); return toast(`Esta lista tem ${pg} pagamento${pg > 1 ? 's' : ''} confirmado${pg > 1 ? 's' : ''}. Reative a lista e desfaça os pagamentos confirmados antes de excluir.`); } }
+      if (N.bqdcf !== d.id) { N.bqdcf = d.id; return draw(); } N.bqdcf = null;
       return run(async () => { const r = await N.sb.rpc('bbq_delete', {p_list: d.id}); if (r.error) throw r.error; await loadBbq(); toast('Lista excluída'); });
     case 'bqjoin': { const l = N.bbq && N.bbq.lists.find(x => x.status === 'aberta'); if (!l) return; if (d.v === '0' && N.bqrc !== 'me') { N.bqrc = 'me'; return draw(); } N.bqrc = null;
       return run(async () => { const r = await N.sb.rpc('bbq_join', {p_list: l.id, p_going: d.v === '1'}); if (r.error) throw r.error; await loadBbq(); toast(d.v === '1' ? '🍖 Você está na lista' : 'Você saiu da lista'); }); }
@@ -1242,11 +1244,17 @@ async function act0(a, el) {
     case 'bqorg': { const i = N.bqo.indexOf(d.id); if (i >= 0) { if (N.bqo.length === 1) return toast('A lista precisa de pelo menos um organizador'); N.bqo.splice(i, 1); } else N.bqo.push(d.id); return draw(); }
     case 'bqsave': { const l = N.bbq && N.bbq.lists.find(x => x.status === 'aberta'); if (!l) return; const f = N.f, v = bqNum(f.bqe_v); if (v == null) return toast('Valor por pessoa: use só números (ex.: 30 ou 27,50)');
       return run(async () => { const r = await N.sb.rpc('bbq_update', {p_list: l.id, p_title: f.bqe_t, p_event_at: f.bqe_d ? toTs(f.bqe_d, f.bqe_h || '12:00') : null, p_price: v, p_pix: f.bqe_p, p_note: f.bqe_n, p_organizers: N.bqo, p_pix_name: f.bqe_f || ''}); if (r.error) throw r.error; N.bqed = false; await loadBbq(); toast('Lista atualizada'); }); }
-    case 'bqclose': { const l = N.bbq && N.bbq.lists.find(x => x.status === 'aberta'); if (!l) return; if (N.bqcf !== d.v) { N.bqcf = d.v; return draw(); } N.bqcf = null;
+    case 'bqclose': { const l = N.bbq && N.bbq.lists.find(x => x.status === 'aberta'); if (!l) return;
+      { const E = N.bbq.ent.filter(e => e.list_id === l.id), ab = E.filter(e => e.paid !== 'pago').length, pg = E.filter(e => e.paid === 'pago').length;   // 2.6.0
+        if (d.v !== 'cancel' && ab) { N.bqcf = null; draw(); return toast(`Ainda há ${ab} pessoa${ab > 1 ? 's' : ''} com pagamento em aberto. Confirme os pagamentos ou tire da lista antes de encerrar.`); }
+        if (d.v === 'cancel' && pg) { N.bqcf = null; draw(); return toast(`Esta lista tem ${pg} pagamento${pg > 1 ? 's' : ''} confirmado${pg > 1 ? 's' : ''}. Desfaça os pagamentos confirmados antes de cancelar.`); } }
+      if (N.bqcf !== d.v) { N.bqcf = d.v; return draw(); } N.bqcf = null;
       return run(async () => { const r = await N.sb.rpc('bbq_close', {p_list: l.id, p_cancel: d.v === 'cancel'}); if (r.error) throw r.error; N.f.bq_g = null; await loadBbq(); bqInit(); toast(d.v === 'cancel' ? 'Lista cancelada' : '🏁 Lista encerrada'); }); }
     case 'wim': wimClose(); N.wim = {pid: d.id, fmt: 'feed', photo: null}; wimGen(); return;
     case 'wimf': if (N.wim) { N.wim.fmt = d.v === 'story' ? 'story' : 'feed'; draw(); } return;
-    case 'wimrm': if (N.wim) { if (N.wim.purl) URL.revokeObjectURL(N.wim.purl); N.wim.photo = null; N.wim.purl = null; wimGen(); } return;
+    case 'wimcrop': { const S = N.wim; if (!S || !S.photo) return; const fm = S.fmt, fr = WINFR[fm] || [1032, 700];
+      return cropRect(S.photo, fr[0] / fr[1], (S.crop || {})[fm], c => { if (N.wim !== S) return; S.crop = Object.assign({}, S.crop, {[fm]: c}); wimGen(); }); }
+    case 'wimrm': if (N.wim) { N.wim.crop = null; if (N.wim.purl) URL.revokeObjectURL(N.wim.purl); N.wim.photo = null; N.wim.purl = null; wimGen(); } return;
     case 'wimx': wimClose(); return draw();
     case 'wimsh': case 'wimdl': { const S = N.wim, im = S && S[S.fmt]; if (!im) return; const p = N.parts.find(x => x.id === S.pid);
       const file = new File([im.blob], 'vencedor-' + (p ? spParts(new Date(p.started_at || p.created_at).getTime()).d : 'partida') + '-' + S.fmt + '.png', {type: 'image/png'});
@@ -1256,7 +1264,7 @@ async function act0(a, el) {
     case 'rko': { const L = N.rko[d.k], i = L.indexOf(d.c);
       if (d.v === 'add') { if (i < 0) L.push(d.c); } else if (i >= 0) { if (d.v === 'rm') L.splice(i, 1); else { const j = d.v === 'up' ? i - 1 : i + 1; if (j >= 0 && j < L.length) [L[i], L[j]] = [L[j], L[i]]; } }
       return draw(); }
-    case 'remsave': { const f = N.f, rm = {rate: +f.rr_rate || 0, list: +f.rr_list || 0, mens: +f.rr_mens || 0, bbq: +f.rr_bbq || 0};
+    case 'remsave': { const f = N.f, rm = {rate: +f.rr_rate || 0, list: +f.rr_list || 0, mens: +f.rr_mens || 0, bbq: +f.rr_bbq || 0, bbqd: f.rr_bbqd === '0' ? 0 : 1};
       return run(async () => { const r = await N.sb.from('groups').update({reminders: rm}).eq('id', N.gid); if (r.error) throw r.error; N.g.reminders = rm; markSaved('lemb'); toast('Lembretes salvos'); }); }
     case 'awsave': { const aw = {}; AW_K.forEach(([k]) => aw[k] = !!N.f['aw_' + k]);
       return run(async () => { const r = await N.sb.from('groups').update({awards: aw}).eq('id', N.gid); if (r.error) throw r.error; N.g.awards = aw; markSaved('dest'); await loadAw(); toast('Destaques salvos'); }); }
@@ -1460,7 +1468,7 @@ async function act0(a, el) {
   }
 }
 const FORMS = {aval: ['rt_on', 'rt_h', 'ac_d', 'ac_t'], grupo: ['name', 'field_type', 'turf', 'ranking_open', 'rank_monthly', 'cash_visible'], agenda: ['gw', 'gt', 'ow', 'ot', 'cw', 'ct', 'll', 'gl', 'auto', 'ln', 'lu', 'lo'],
-  partida: ['rm', 'al', 'dc0', 'dc1', 'dc2', 'oh', 'oo', 'ol'], lemb: ['rr_rate', 'rr_list', 'rr_mens', 'rr_bbq'], dest: ['aw_crq', 'aw_gk', 'aw_pos', 'aw_art', 'aw_gar', 'aw_par', 'aw_per'], perfil: ['full_name', 'nickname', 'position', 'whatsapp', 'birth']};
+  partida: ['rm', 'al', 'dc0', 'dc1', 'dc2', 'oh', 'oo', 'ol'], lemb: ['rr_rate', 'rr_list', 'rr_mens', 'rr_bbq', 'rr_bbqd'], dest: ['aw_crq', 'aw_gk', 'aw_pos', 'aw_art', 'aw_gar', 'aw_par', 'aw_per'], perfil: ['full_name', 'nickname', 'position', 'whatsapp', 'birth']};
 N.sv = {};
 const snap = k => JSON.stringify(FORMS[k].map(x => N.f[x] == null ? '' : String(N.f[x])));
 const isDirty = k => N.sv[k] !== snap(k);
@@ -1479,12 +1487,12 @@ function setCfg() {
   defColors().forEach((c, i) => { const k = COLORS.findIndex(x => x.c === c.c); N.f['dc' + i] = k < 0 ? 0 : k; });
   Object.assign(N.f, {rt_on: !!g.ratings_on, rt_h: g.rating_hours || 24, ac_d: g.auto_close_day == null ? '' : String(g.auto_close_day), ac_t: t(g.auto_close_time)});
   const RR = remCfg(), AW = awCfg();
-  Object.assign(N.f, {rr_rate: String(RR.rate), rr_list: String(RR.list), rr_mens: String(RR.mens), rr_bbq: String(RR.bbq)});
+  Object.assign(N.f, {rr_rate: String(RR.rate), rr_list: String(RR.list), rr_mens: String(RR.mens), rr_bbq: String(RR.bbq), rr_bbqd: String(RR.bbqd)});
   AW_K.forEach(([k]) => N.f['aw_' + k] = !!AW[k]);
   markSaved('grupo', 'agenda', 'partida', 'aval', 'lemb', 'dest');
 }
 // 2.5.0: lembretes automáticos (groups.reminders) e destaques da rodada (groups.awards)
-const REM_DEF = {rate: 2, list: 3, mens: 2, bbq: 3};
+const REM_DEF = {rate: 2, list: 3, mens: 2, bbq: 3, bbqd: 1};
 const remCfg = () => Object.assign({}, REM_DEF, (N.g && N.g.reminders) || {});
 const AW_K = [['crq', 'Craque da rodada', 'maior média de notas'], ['gk', 'Melhor goleiro', 'maior média entre os goleiros, mesmo sem ter vencido'], ['pos', 'Melhor por posição', 'zagueiro, meia, atacante… pela posição na pelada'],
   ['art', 'Artilheiro da rodada', 'mais gols'], ['gar', 'Garçom da rodada', 'mais assistências'], ['par', 'Paredão da rodada', 'goleiro com mais defesas difíceis'], ['per', 'Pereba da rodada', 'menor média de notas']];
@@ -1498,6 +1506,7 @@ function remCfgHtml() {
   ${sel('list', 'Lista: antes do fechamento da lista (para mensalistas que ainda não responderam)', [0, 1, 2, 3, 6, 12, 24], 'h')}
   ${g.fin_enabled ? sel('mens', 'Mensalidade e cobranças: antes do vencimento (a partir das 10h)', [0, 1, 2, 3, 5], 'd') : ''}
   ${g.bbq_on ? sel('bbq', 'Churrasco: antes do horário, para quem está com pagamento pendente', [0, 1, 2, 3, 6, 12, 24], 'h') : ''}
+  ${g.bbq_on ? `<label for="rr-bbqd">Churrasco: no dia seguinte, com a lista ainda aberta (a partir das 10h)</label><select id="rr-bbqd" data-nd="rr_bbqd"><option value="1" ${String(f.rr_bbqd) === '1' ? 'selected' : ''}>Ligado: lembra quem não pagou e, se todos já pagaram, avisa os organizadores para encerrar</option><option value="0" ${String(f.rr_bbqd) === '0' ? 'selected' : ''}>Desligado</option></select>` : ''}
   ${saveBtn('lemb', 'Salvar lembretes', 'remsave')}</div>
   ${g.ratings_on ? `<h2>Destaques da rodada</h2><div class="card">
   <p class="mut" style="margin-top:0">Quando as avaliações da pelada fecham, o app escolhe os destaques e avisa o grupo. O quadro fica na aba Pelada até a próxima pelada abrir, com imagem para compartilhar. Prêmios por nota usam só as notas que valem e exigem pelo menos ${awMin()} votos (${esc(g.field_type || 'Society')}: Futsal 3, Society 5, Campo 7). Empate na nota: ganha quem recebeu mais votos, depois quem fez mais pontos no dia; se continuar empatado, o prêmio é dividido. Em gols, assistências e defesas, empate divide o prêmio.</p>
@@ -1506,10 +1515,10 @@ function remCfgHtml() {
 }
 
 // 1.23.2: rodapé padrão de todas as imagens: ícone do app + "Imagem gerada pelo DAZUM"
-let ICO = null; const icoP = () => ICO || (ICO = loadImg('icones/icon-192-v2.png'));
+let ICO = null; const icoP = () => ICO || (ICO = loadImg('data:image/svg+xml;utf8,' + encodeURIComponent(hexLogo(128, true).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace(' style="flex:none"', ''))));
 async function stamp(x, W, y, col) { const ic = await icoP(), t = 'Imagem gerada pelo DAZUM', s2 = 36, gap = 10; x.save(); x.font = '700 24px Inter, system-ui, sans-serif'; x.textBaseline = 'middle'; x.textAlign = 'left';
   const tw = x.measureText(t).width, x0 = (W - tw - s2 - gap) / 2;
-  if (ic) { x.save(); x.beginPath(); x.roundRect ? x.roundRect(x0, y - s2 / 2, s2, s2, 9) : x.rect(x0, y - s2 / 2, s2, s2); x.clip(); x.drawImage(ic, x0, y - s2 / 2, s2, s2); x.restore(); }
+  if (ic) x.drawImage(ic, x0, y - s2 / 2, s2, s2);
   x.fillStyle = col || '#8a9a93'; x.fillText(t, x0 + s2 + gap, y + 1); x.restore(); }
 // data/hora da pelada (a marcada), usada no topo das imagens de partida
 // 2.2.0: local do jogo (pelada pode ter o seu; senão vale o do grupo). Link só para endereços https.
@@ -1590,6 +1599,41 @@ function cropUi(kind, file, img, url) {
     if (b.dataset.c === 'x') return close();
     clamp(); const S = 512, oc = document.createElement('canvas'); oc.width = oc.height = S; const og = oc.getContext('2d'); og.fillStyle = '#fff'; og.fillRect(0, 0, S, S); put(og, S);
     oc.toBlob(bl => { close(); if (bl) onFile(kind, file, bl); else toast('Não foi possível preparar a foto'); }, 'image/jpeg', 0.88); });
+  paint(); rng.focus();
+}
+
+// 2.6.0: recorte retangular (foto do vencedor): arrastar e zoom/pinça na proporção da moldura; devolve {z, x, y} (x e y em fração da moldura)
+function cropRect(img, ar, st0, done) {
+  let Vw = Math.min(340, window.innerWidth - 64), Vh = Vw / ar; const maxH = Math.max(220, window.innerHeight * .5); if (Vh > maxH) { Vh = maxH; Vw = Vh * ar; }
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, base = Math.max(Vw / iw, Vh / ih), D = 2, st = {z: (st0 && st0.z) || 1, x: st0 ? st0.x * Vw : 0, y: st0 ? st0.y * Vh : 0};
+  const ov = document.createElement('div'); ov.className = 'cropov'; ov.style.zIndex = 60;
+  ov.innerHTML = `<div class="cropbox" role="dialog" aria-modal="true" aria-labelledby="cropr-t"><b id="cropr-t" style="font-size:18px">Ajuste a foto</b>
+    <small>Arraste para posicionar e use o zoom (ou o movimento de pinça). O que aparece no quadro é o que entra na imagem.</small>
+    <canvas class="cropcv" width="${Math.round(Vw * D)}" height="${Math.round(Vh * D)}" style="width:${Vw}px;height:${Vh}px;border-radius:12px"></canvas>
+    <div class="row" style="flex-wrap:nowrap;align-items:center;gap:10px;width:${Math.max(Vw, 240)}px"><span aria-hidden="true">−</span><input type="range" class="sp" min="1" max="4" step="0.01" value="${st.z}" aria-label="Zoom"><span aria-hidden="true">+</span></div>
+    <div class="row" style="width:${Math.max(Vw, 240)}px"><button class="sp" data-c="x">Cancelar</button><button class="pri sp" data-c="ok">Usar este ajuste</button></div></div>`;
+  document.body.appendChild(ov);
+  const cv = ov.querySelector('canvas'), g = cv.getContext('2d'), rng = ov.querySelector('input[type=range]');
+  const clamp = () => { const sc = base * st.z, mx = Math.max(0, (iw * sc - Vw) / 2), my = Math.max(0, (ih * sc - Vh) / 2); st.x = Math.min(mx, Math.max(-mx, st.x)); st.y = Math.min(my, Math.max(-my, st.y)); };
+  const paint = () => { clamp(); const sc = base * st.z * D; g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height);
+    g.drawImage(img, cv.width / 2 - iw * sc / 2 + st.x * D, cv.height / 2 - ih * sc / 2 + st.y * D, iw * sc, ih * sc); g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, cv.width - 3, cv.height - 3); };
+  const P = new Map(); let last = null;
+  const two = () => { const [a, b] = [...P.values()]; return {d: Math.hypot(a.x - b.x, a.y - b.y)}; };
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); P.set(e.pointerId, {x: e.clientX, y: e.clientY}); last = P.size === 2 ? two() : null; });
+  cv.addEventListener('pointermove', e => { const o = P.get(e.pointerId); if (!o) return; const n = {x: e.clientX, y: e.clientY};
+    if (P.size === 1) { st.x += n.x - o.x; st.y += n.y - o.y; } P.set(e.pointerId, n);
+    if (P.size === 2 && last) { const t = two(); if (last.d > 0) { st.z = Math.min(4, Math.max(1, st.z * t.d / last.d)); rng.value = st.z; } last = t; }
+    paint(); });
+  const up = e => { P.delete(e.pointerId); last = P.size === 2 ? two() : null; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('wheel', e => { e.preventDefault(); st.z = Math.min(4, Math.max(1, st.z * (e.deltaY < 0 ? 1.08 : 0.93))); rng.value = st.z; paint(); }, {passive: false});
+  rng.addEventListener('input', () => { st.z = Number(rng.value) || 1; paint(); });
+  const close = () => { ov.remove(); document.removeEventListener('keydown', key); };
+  const key = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', key);
+  ov.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return;
+    if (b.dataset.c === 'x') return close();
+    clamp(); close(); done({z: st.z, x: st.x / Vw, y: st.y / Vh}); });
   paint(); rng.focus();
 }
 
@@ -2629,7 +2673,7 @@ function cardData(id, mk) {
   const st = (gk ? [PL('JOGO', 'JOGOS', s.j), PL('DEFESA', 'DEFESAS', s.def), PL('GOL SOF.', 'GOLS SOF.', s.gkc)] : [PL('JOGO', 'JOGOS', s.j), PL('GOL', 'GOLS', s.g), PL('ASSIST.', 'ASSIST.', s.a)]).concat([PL('VITÓRIA', 'VITÓRIAS', s.v), PL('EMPATE', 'EMPATES', s.e), PL('DERROTA', 'DERROTAS', s.l)]);
   if (rod && PP.length === 1 && s.j === 1) { const res = s.v ? (s.gp - s.gc > 0 ? 'VITÓRIA' : 'VITÓRIA') : s.e ? 'EMPATE' : 'DERROTA', pl = s.gp + '×' + s.gc;
     st.length = 0; st.push([res, pl]); if (gk) st.push(PL('DEFESA', 'DEFESAS', s.def)); else st.push(PL('GOL', 'GOLS', s.g), PL('ASSIST.', 'ASSIST.', s.a)); }
-  return {m, y, mk, lbl, ov, rank, tier, gk, st, pos: gk ? 'GK' : (m.position === 'GK' ? 'MEI' : m.position || 'MEI'), wide: rank != null && R[gk ? 'gk' : 'ln'] ? Object.keys(R[gk ? 'gk' : 'ln']).length : 0};
+  return {raw: s, nPP: PP.length, m, y, mk, lbl, ov, rank, tier, gk, st, pos: gk ? 'GK' : (m.position === 'GK' ? 'MEI' : m.position || 'MEI'), wide: rank != null && R[gk ? 'gk' : 'ln'] ? Object.keys(R[gk ? 'gk' : 'ln']).length : 0};
 }
 const CARD_T = {ouro: ['#8a6410', '#f6dc7a', '#fff1b8', '#3a2804', '#7a5a0d'], prata: ['#7d8a93', '#e6ebee', '#ffffff', '#1f2a33', '#5c6a73'], bronze: ['#6e3f1c', '#d39a63', '#f3c99c', '#2e1607', '#6e3f1c'],
   esp: ['#050505', '#1c1c1c', '#3d3216', '#f2cf63', '#c9a43e'], base: ['#1f3a30', '#4f7566', '#9cc2b2', '#ffffff', '#2f5a4a']};
@@ -2687,39 +2731,87 @@ async function drawCard(id, mk, A) {
   return await new Promise(r => cv.toBlob(r, 'image/png'));
 }
 // 2.5.0: imagens dos destaques: individual (a carta do premiado) e coletiva (todas as cartas); sem nota
-const awTier = k => k === 'crq' ? 'esp' : k === 'per' ? 'bronze' : 'ouro';
-const awTop = a => a.k === 'crq' ? '★ ' + a.t + ' ★' : a.t;
+// 2.6.0: carta própria dos destaques, com tema e número principal de cada prêmio (sem bronze/prata/ouro)
+const AW_TH = {
+  crq: {bg: ['#2a1d05', '#0a0806'], ac: '#f2cf63', gl: '★', hero: 'ov'},
+  gk: {bg: ['#06403d', '#03181a'], ac: '#5eead4', gl: '🧤', hero: 'ov'},
+  pos: {bg: ['#17307a', '#0a1236'], ac: '#93c5fd', gl: '⭐', hero: 'ov'},
+  art: {bg: ['#6b1a08', '#1f0702'], ac: '#ff8a4c', gl: '⚽', hero: 'g'},
+  gar: {bg: ['#45177a', '#14072a'], ac: '#c9a7ff', gl: '🅰️', hero: 'a'},
+  par: {bg: ['#22313f', '#0b1118'], ac: '#9fd3ff', gl: '🧱', hero: 'def'},
+  per: {bg: ['#4d3d17', '#1a1408'], ac: '#e2c97a', gl: '🥴', hero: 'ov'}};
 const awPos = a => a.k === 'pos' ? a.pos : a.k === 'gk' || a.k === 'par' ? 'GK' : null;
-async function awCardCv(a, id) { const ov = N.aw.ov && N.aw.ov[id]; return await drawCard(id, 'p:' + N.aw.pid, {tier: awTier(a.k), top: awTop(a), pos: awPos(a), ov: ov == null ? null : Number(ov), cv: true}); }
-function awHead(x, W, t2) {
-  const F = (w, sz) => `${w} ${sz}px Inter, system-ui, sans-serif`;
-  x.textAlign = 'center'; x.textBaseline = 'alphabetic';
-  x.fillStyle = '#94A3B8'; x.font = F(700, 30); let gn = N.g.name.toUpperCase(); while (x.measureText(gn).width > W - 120 && gn.length > 6) gn = gn.slice(0, -2) + '…'; x.fillText(gn, W / 2, 70);
-  x.fillStyle = '#f2cf63'; x.font = F(900, 34); x.fillText('DESTAQUES DA RODADA · ' + dmy(N.aw.at), W / 2, 122);
-  if (t2) { let sz = 72; x.font = F(900, sz); while (x.measureText(t2).width > W - 80 && sz > 36) { sz -= 4; x.font = F(900, sz); } x.fillStyle = '#fff'; x.fillText(t2, W / 2, 210); }
+async function awCardCv(a, id) {
+  const T = AW_TH[a.k] || AW_TH.pos, D = cardData(id, 'p:' + N.aw.pid), s0 = D.raw, ovr = N.aw.ov && N.aw.ov[id], ov = ovr == null ? null : Number(ovr);
+  const W = 1080, H = 1480, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  try { await document.fonts.ready; } catch (e) {}
+  const F = (w, sz) => `${w} ${sz}px Inter, system-ui, sans-serif`, fit = (t, sz, wt, max, min) => { x.font = F(wt, sz); while (x.measureText(t).width > max && sz > (min || 20)) { sz -= 2; x.font = F(wt, sz); } return sz; };
+  const rr = (a0, b0, w0, h0, r0) => { x.beginPath(); x.roundRect ? x.roundRect(a0, b0, w0, h0, r0) : x.rect(a0, b0, w0, h0); };
+  // fundo da carta: gradiente do tema, faixas diagonais e o símbolo do prêmio bem grande, apagado
+  x.save(); rr(24, 24, W - 48, H - 48, 64); x.clip();
+  const bg = x.createLinearGradient(0, 0, W * .4, H); bg.addColorStop(0, T.bg[0]); bg.addColorStop(1, T.bg[1]); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  const glow = x.createRadialGradient(W / 2, 600, 40, W / 2, 600, 620); glow.addColorStop(0, T.ac + '55'); glow.addColorStop(1, T.ac + '00'); x.fillStyle = glow; x.fillRect(0, 0, W, H);
+  x.fillStyle = 'rgba(255,255,255,.035)'; [[-200, 0], [260, 0], [720, 0]].forEach(([ox]) => { x.beginPath(); x.moveTo(ox, H); x.lineTo(ox + 170, H); x.lineTo(ox + 170 + 700, 0); x.lineTo(ox + 700, 0); x.closePath(); x.fill(); });
+  x.save(); x.globalAlpha = .10; x.translate(W - 170, H - 300); x.rotate(-.22); x.font = F(400, 520); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = T.ac; x.fillText(T.gl, 0, 0); x.restore();
+  x.restore();
+  rr(24, 24, W - 48, H - 48, 64); x.lineWidth = 8; x.strokeStyle = T.ac; x.stroke();
+  rr(48, 48, W - 96, H - 96, 46); x.lineWidth = 2; x.strokeStyle = T.ac + '66'; x.stroke();
+  // topo: escudo, grupo e data
+  const crest = N.g.crest_path ? await loadImg(pub('crests', N.g.crest_path)) : null, tx = crest ? 196 : 96;
+  if (crest) { x.save(); x.beginPath(); x.arc(136, 128, 46, 0, 7); x.fillStyle = '#fff'; x.fill(); x.clip(); const k = Math.min(74 / crest.width, 74 / crest.height); x.drawImage(crest, 136 - crest.width * k / 2, 128 - crest.height * k / 2, crest.width * k, crest.height * k); x.restore(); }
+  x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.fillStyle = 'rgba(255,255,255,.72)'; fit(N.g.name.toUpperCase(), 30, 800, W - tx - 96); x.fillText(N.g.name.toUpperCase(), tx, 118);
+  x.fillStyle = T.ac; x.font = F(800, 28); x.fillText('DESTAQUES DA RODADA · ' + dmy(N.aw.at), tx, 160);
+  // título do prêmio
+  const tt = a.t.toUpperCase(); x.textAlign = 'center'; x.fillStyle = '#fff'; fit(tt, 88, 900, W - 160, 44); x.fillText(tt, W / 2, 284);
+  x.fillStyle = T.ac; x.fillRect(W / 2 - 70, 308, 140, 8);
+  // foto num círculo com anel do tema e a posição
+  const cy = 610, R = 250, sil = await loadImg(SIL), im = (await loadImg(photoOf(id))) || sil;
+  x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 40; x.beginPath(); x.arc(W / 2, cy, R + 16, 0, 7); x.fillStyle = T.ac; x.fill(); x.restore();
+  x.beginPath(); x.arc(W / 2, cy, R + 6, 0, 7); x.fillStyle = T.bg[1]; x.fill();
+  x.save(); x.beginPath(); x.arc(W / 2, cy, R, 0, 7); x.clip(); if (im) { const s2 = Math.min(im.width, im.height); x.drawImage(im, (im.width - s2) / 2, (im.height - s2) / 2, s2, s2, W / 2 - R, cy - R, R * 2, R * 2); } x.restore();
+  const ps = awPos(a) || D.pos; if (ps) { x.font = F(900, 38); const pw = x.measureText(ps).width + 56; rr(W / 2 - pw / 2, cy + R - 10, pw, 64, 32); x.fillStyle = T.ac; x.fill(); x.fillStyle = T.bg[1]; x.textBaseline = 'middle'; x.fillText(ps, W / 2, cy + R + 23); x.textBaseline = 'alphabetic'; }
+  // nome
+  const nm = (N.mem.find(m => m.id === id) || {display_name: '?'}).display_name.toUpperCase(); x.fillStyle = '#fff'; fit(nm, 96, 900, W - 160, 44); x.fillText(nm, W / 2, 1000);
+  // número principal do prêmio
+  const one = D.nPP === 1 && s0.j === 1, PL = (n, a1, b1) => n + ' ' + (n === 1 ? a1 : b1);
+  let hv, hl;
+  if (T.hero === 'ov') { hv = ov != null ? String(ov) : '★'; hl = ov != null ? 'NOTA DA RODADA' : 'DESTAQUE'; }
+  else { const n = a.qt != null ? a.qt : (s0[T.hero] || 0); hv = String(n); hl = {g: n === 1 ? 'GOL NA RODADA' : 'GOLS NA RODADA', a: n === 1 ? 'ASSISTÊNCIA' : 'ASSISTÊNCIAS', def: n === 1 ? 'DEFESA DIFÍCIL' : 'DEFESAS DIFÍCEIS'}[T.hero]; }
+  x.save(); x.shadowColor = T.ac + '88'; x.shadowBlur = 30; x.fillStyle = T.ac; x.font = F(900, 210); x.fillText(hv, W / 2, 1222); x.restore();
+  x.fillStyle = 'rgba(255,255,255,.88)'; x.font = F(800, 36); x.fillText(hl, W / 2, 1276);
+  // complementos: resultado da partida (ou jogos do rodízio) e os números que não são o principal
+  const res = s0.v ? 'VITÓRIA' : s0.e ? 'EMPATE' : 'DERROTA', chips = [];
+  if (s0.j) chips.push(one ? `${s0.gp}×${s0.gc} ${res}` : `${PL(s0.j, 'JOGO', 'JOGOS')} · ${s0.v}V ${s0.e}E ${s0.l}D`);
+  const gk = awPos(a) === 'GK' || D.gk;
+  if (gk) { const p2 = []; if (T.hero !== 'def') p2.push(PL(s0.def, 'DEFESA', 'DEFESAS')); p2.push(PL(s0.gkc || 0, 'GOL SOF.', 'GOLS SOF.')); chips.push(p2.join(' · ')); }
+  else { const p2 = []; if (T.hero !== 'g') p2.push(PL(s0.g, 'GOL', 'GOLS')); if (T.hero !== 'a') p2.push(PL(s0.a, 'ASSIST.', 'ASSIST.')); if (p2.length) chips.push(p2.join(' · ')); }
+  if (T.hero !== 'ov' && ov != null) chips.push('NOTA ' + ov);
+  x.font = F(800, 30); const cw = chips.map(c => x.measureText(c).width + 48), gap = 16; let tot = cw.reduce((q, w0) => q + w0, 0) + gap * (chips.length - 1), sc = Math.min(1, (W - 140) / tot);
+  let cx0 = W / 2 - tot * sc / 2; chips.forEach((c, i) => { const w0 = cw[i] * sc; rr(cx0, 1318, w0, 66, 33); x.fillStyle = 'rgba(255,255,255,.10)'; x.fill(); x.lineWidth = 2; x.strokeStyle = T.ac + '99'; x.stroke();
+    x.fillStyle = '#fff'; x.font = F(800, Math.round(30 * sc)); x.textBaseline = 'middle'; x.fillText(c, cx0 + w0 / 2, 1352); x.textBaseline = 'alphabetic'; cx0 += w0 + gap * sc; });
+  return cv;
 }
 async function drawAwOne(a, id) {
   const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
-  try { await document.fonts.ready; } catch (e) {}
-  const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0B192C'); bg.addColorStop(1, '#13243B'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
-  awHead(x, W, a.t.toUpperCase());
-  const c = await awCardCv(a, id), ch = 1020, cw = c.width * ch / c.height; x.drawImage(c, (W - cw) / 2, 250, cw, ch);
-  await stamp(x, W, H - 30);
+  const T = AW_TH[a.k] || AW_TH.pos, bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0B192C'); bg.addColorStop(1, '#13243B'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  const glow = x.createRadialGradient(W / 2, H / 2, 60, W / 2, H / 2, 700); glow.addColorStop(0, T.ac + '33'); glow.addColorStop(1, T.ac + '00'); x.fillStyle = glow; x.fillRect(0, 0, W, H);
+  const c = await awCardCv(a, id), ch = 1250, cw = c.width * ch / c.height; x.drawImage(c, (W - cw) / 2, 18, cw, ch);
+  await stamp(x, W, H - 40);
   return await new Promise(r => cv.toBlob(r, 'image/png'));
 }
 async function drawAwAll() {
   const L = awList(), cells = []; L.forEach(a => (a.ids || []).forEach(id => cells.push([a, id])));
-  const W = 1080, cols = cells.length <= 4 ? 2 : 3, cw = cols === 2 ? 440 : 320, chh = Math.round(cw * 1480 / 1080), gap = 20, lab = 64, rows = Math.ceil(cells.length / cols);
-  const H = 260 + rows * (chh + lab + gap) + 110, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  const W = 1080, cols = cells.length <= 4 ? 2 : 3, cw = cols === 2 ? 470 : 320, chh = Math.round(cw * 1480 / 1080), gap = 22, rows = Math.ceil(cells.length / cols);
+  const H = 210 + rows * (chh + gap) + 100, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
   try { await document.fonts.ready; } catch (e) {}
   const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0B192C'); bg.addColorStop(1, '#13243B'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
-  awHead(x, W, null);
+  x.textAlign = 'center'; x.fillStyle = '#94A3B8'; x.font = '700 30px Inter, system-ui, sans-serif'; x.fillText(N.g.name.toUpperCase(), W / 2, 72);
+  x.fillStyle = '#fff'; x.font = '900 60px Inter, system-ui, sans-serif'; x.fillText('DESTAQUES DA RODADA', W / 2, 140);
+  x.fillStyle = '#f2cf63'; x.font = '800 32px Inter, system-ui, sans-serif'; x.fillText(whenShort(N.aw.at), W / 2, 184);
   const C = await Promise.all(cells.map(([a, id]) => awCardCv(a, id)));
-  cells.forEach(([a], i) => { const r = Math.floor(i / cols), k = i % cols, n = Math.min(cols, cells.length - r * cols), x0 = (W - (n * cw + (n - 1) * gap)) / 2 + k * (cw + gap), y0 = 170 + r * (chh + lab + gap);
-    x.drawImage(C[i], x0, y0, cw, chh);
-    x.fillStyle = '#f2cf63'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; let sz = cols === 2 ? 30 : 24, t = a.t.toUpperCase(); x.font = `900 ${sz}px Inter, system-ui, sans-serif`;
-    while (x.measureText(t).width > cw - 10 && sz > 16) { sz -= 2; x.font = `900 ${sz}px Inter, system-ui, sans-serif`; } x.fillText(t, x0 + cw / 2, y0 + chh + 40); });
-  await stamp(x, W, H - 30);
+  cells.forEach((c0, i) => { const r = Math.floor(i / cols), k = i % cols, n = Math.min(cols, cells.length - r * cols), x0 = (W - (n * cw + (n - 1) * gap)) / 2 + k * (cw + gap), y0 = 210 + r * (chh + gap);
+    x.drawImage(C[i], x0, y0, cw, chh); });
+  await stamp(x, W, H - 44);
   return await new Promise(r => cv.toBlob(r, 'image/png'));
 }
 function awiClose() { if (N.awi && N.awi.url) URL.revokeObjectURL(N.awi.url); N.awi = null; }
@@ -3009,7 +3101,8 @@ function bbqTab() {
   return h;
 }
 // 1.23.0: imagem do vencedor (foto do time escolhida no celular; a foto não é enviada para o app)
-async function drawWin(p, fmt, photo) {
+const WINFR = {};   // 2.6.0: tamanho da moldura da foto em cada formato (para o recorte)
+async function drawWin(p, fmt, photo, crop) {
   const story = fmt === 'story', W = 1080, H = story ? 1920 : 1350, evs = N.evs[p.id] || [], [sa, sb] = score(evs), S = tally(evs), F = (w, sz) => `${w} ${sz}px Inter, system-ui, sans-serif`, GOLD = '#f2cf63';
   const win = sa > sb ? 'a' : sb > sa ? 'b' : null, wn = win ? p['name_' + win] : null;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
@@ -3038,8 +3131,10 @@ async function drawWin(p, fmt, photo) {
   const fsG = story ? 36 : 30, lhG = Math.round(fsG * 1.4), nl = Math.min(story ? 9 : 6, Math.max(GL.a.length, GL.b.length)), gH = nl ? nl * lhG + 24 : 0;
   // foto
   const px = 24, pw = W - 48, py = story ? 450 : 206, sh = story ? 170 : 150, gap = story ? 36 : 24, ph = H - py - gap - sh - gap - gH - 84;
+  WINFR[fmt] = [pw, ph];
   x.save(); rr(px, py, pw, ph, 28); x.clip();
-  if (photo) { const k = Math.max(pw / photo.width, ph / photo.height); x.drawImage(photo, px + (pw - photo.width * k) / 2, py + (ph - photo.height * k) / 2, photo.width * k, photo.height * k);
+  if (photo) { const c = crop || {z: 1, x: 0, y: 0}, k = Math.max(pw / photo.width, ph / photo.height) * c.z;
+    x.drawImage(photo, px + (pw - photo.width * k) / 2 + c.x * pw, py + (ph - photo.height * k) / 2 + c.y * ph, photo.width * k, photo.height * k);
     const fd = x.createLinearGradient(0, py + ph * .7, 0, py + ph); fd.addColorStop(0, 'rgba(0,0,0,0)'); fd.addColorStop(1, 'rgba(0,0,0,.45)'); x.fillStyle = fd; x.fillRect(px, py, pw, ph); }
   else { x.fillStyle = 'rgba(255,255,255,.05)'; x.fillRect(px, py, pw, ph); }
   x.restore();
@@ -3065,7 +3160,7 @@ function wimClose() { const S = N.wim; if (S) ['feed', 'story'].forEach(k => S[k
 async function wimGen() {
   const S = N.wim; if (!S) return; const p = N.parts.find(x => x.id === S.pid); if (!p) return;
   ['feed', 'story'].forEach(k => { if (S[k]) URL.revokeObjectURL(S[k].url); S[k] = null; }); draw();
-  try { const [a, b] = await Promise.all([drawWin(p, 'feed', S.photo), drawWin(p, 'story', S.photo)]); if (N.wim !== S) return;
+  try { const [a, b] = await Promise.all([drawWin(p, 'feed', S.photo, S.crop && S.crop.feed), drawWin(p, 'story', S.photo, S.crop && S.crop.story)]); if (N.wim !== S) return;
     S.feed = {blob: a, url: URL.createObjectURL(a)}; S.story = {blob: b, url: URL.createObjectURL(b)}; } catch (e) { toast('Não foi possível gerar a imagem'); }
   draw();
 }
@@ -3075,9 +3170,10 @@ function wimHtml() {
     <div class="row" style="margin:8px 0;justify-content:center"><button class="chip ${S.fmt === 'feed' ? 'on' : ''}" data-a="n:wimf" data-v="feed">Feed (4:5)</button><button class="chip ${S.fmt === 'story' ? 'on' : ''}" data-a="n:wimf" data-v="story">Story (9:16)</button></div>
     ${im ? `<img src="${im.url}" alt="Imagem do vencedor" style="width:${S.fmt === 'story' ? '70%' : '100%'};border-radius:12px">` : '<p style="margin:40px 0">Gerando…</p>'}
     <div class="row" style="margin-top:8px"><label class="sp" style="margin:0;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--bd);border-radius:12px;min-height:44px;cursor:pointer;font-weight:700">📷 ${S.photo ? 'Trocar a foto' : 'Escolher a foto'}<input type="file" accept="image/*" data-np="wimp" style="display:none"></label>${S.photo ? '<button class="sp" data-a="n:wimrm">Sem foto</button>' : ''}</div>
+    ${S.photo ? `<button style="width:100%;margin-top:8px" data-a="n:wimcrop">✂️ Ajustar a foto no ${S.fmt === 'story' ? 'story' : 'feed'}</button>` : ''}
     <div class="row" style="margin-top:8px"><button class="pri cta sp" data-a="n:wimsh" ${im ? '' : 'disabled'}>📤 Compartilhar</button><button class="sp" data-a="n:wimdl" ${im ? '' : 'disabled'}>⬇️ Baixar</button></div>
     <button style="width:100%;margin-top:8px" data-a="n:wimx">Fechar</button>
-    <small style="display:block;margin-top:8px;text-align:left">Tire a foto do time vencedor (ou de todos, no empate) e escolha aqui: a imagem fica pronta com o placar, os gols e as assistências. A foto não é enviada para o app, fica só neste celular. Sem foto, a imagem sai com o espaço vazio para você colocar a foto em outro app.</small></div></div>`;
+    <small style="display:block;margin-top:8px;text-align:left">Tire a foto do time vencedor (ou de todos, no empate) e escolha aqui: a imagem fica pronta com o placar, os gols e as assistências. Depois de escolher, ajuste o enquadramento (o feed e o story têm molduras diferentes: use "Ajustar a foto" em cada um). A foto não é enviada para o app, fica só neste celular. Sem foto, a imagem sai com o espaço vazio para você colocar a foto em outro app.</small></div></div>`;
 }
 const cardMes = k => { const t = MESC(k); return window.matchMedia && matchMedia('(max-width: 360px)').matches ? t.slice(0, 3) + ' ' + t.split(' ').pop() : t; };
 function estTab() { const me = N.mem.find(m => m.user_id === N.uid), h = (N.mid ? '' : (me ? `<button class="card gbtn" data-a="n:card" data-id="${me.id}"><svg width="34" height="42" viewBox="0 0 34 42" aria-hidden="true" style="flex:none"><path d="M4 5h8l5-3 5 3h8v27c0 3.5-6.5 6.5-13 9.2C10.5 38.5 4 35.5 4 32z" fill="#E2B33C" stroke="#A07A16" stroke-width="1.6" stroke-linejoin="round"/><circle cx="17" cy="15.5" r="4.8" fill="#7A5A0E"/><path d="M9.6 27.5c1.1-3.9 4-5.9 7.4-5.9s6.3 2 7.4 5.9z" fill="#7A5A0E"/><path d="M10.5 31.5h13" stroke="#7A5A0E" stroke-width="1.6" stroke-linecap="round"/></svg><span class="sp"><b>Minha carta (${esc(cardYear())})</b></span><span class="mut">›</span></button>` + (relOn() ? `<button class="card gbtn" data-a="n:card" data-id="${me.id}" data-m="${N.g.rank_month}"><span style="font-size:30px">🏆</span><span class="sp"><b>Minha carta (${esc(cardMes(N.g.rank_month))})</b><br><small>Números e nota do mês divulgado</small></span><span class="mut">›</span></button>` : '') + `<p class="mut">Toque em "Minha carta" para ver, compartilhar ou baixar a sua carta com os números do ano. No ranking, toque no nome de um colega para ver a carta dele.</p>` : '') + myRatCard()) + estTab0(); return isAdm() && !N.mid ? h + absBoard() : h; }
@@ -3323,7 +3419,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '2.5.3',
+  ver: '2.6.0',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,
@@ -3342,7 +3438,7 @@ document.addEventListener('change', e => {
   if (t.dataset && t.dataset.nf) { onFile(t.dataset.nf, t.files[0]); t.value = ''; }
   if (t.dataset && t.dataset.np === 'sel') { N.pid = t.value; N.pform = null; N.pa = null; run(loadPres); }
   if (t.dataset && t.dataset.np === 'wimp' && N.wim) { const fl = t.files && t.files[0]; t.value = ''; if (!fl || !/^image\//.test(fl.type)) { if (fl) toast('Escolha uma imagem'); }
-    else { const S = N.wim, u = URL.createObjectURL(fl), im = new Image(); im.onload = () => { if (N.wim !== S) return URL.revokeObjectURL(u); if (S.purl) URL.revokeObjectURL(S.purl); S.photo = im; S.purl = u; wimGen(); }; im.onerror = () => toast('Não foi possível abrir a foto'); im.src = u; } }
+    else { const S = N.wim, u = URL.createObjectURL(fl), im = new Image(); im.onload = () => { if (N.wim !== S) return URL.revokeObjectURL(u); if (S.purl) URL.revokeObjectURL(S.purl); S.photo = im; S.purl = u; S.crop = null; wimGen().then(() => { if (N.wim === S && S.photo === im) act('wimcrop', {dataset: {}}); }); }; im.onerror = () => toast('Não foi possível abrir a foto'); im.src = u; } }
   if (t.dataset && t.dataset.np === 'phy') { N.hy = t.value; N.hm = ''; draw(); }
   if (t.dataset && t.dataset.np === 'phm') { N.hm = t.value; draw(); }
   if (t.dataset && t.dataset.np === 'nt') { N.nt = Number(t.value); draw(); }

@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = app na nuvem até a 1.24.1, 2 = relançamento como DAZUM APP, com a identidade nova), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 2.5.3 (23/12/2026)**
+**Versão atual: 2.6.0 (23/12/2026)**
 
 ---
 
@@ -121,6 +121,17 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 2.6.0 · 23/12/2026
+**Novidades**
+- Destaques da rodada com carta nova, própria de cada prêmio (não segue mais bronze/prata/ouro): cada prêmio tem sua cor e símbolo — Craque (preto e dourado, ★), Melhor goleiro (verde-água, 🧤), Melhor por posição (azul, ⭐), Artilheiro (laranja, ⚽), Garçom (roxo, 🅰️), Paredão (aço, 🧱) e Pereba (oliva, 🥴). O número grande é o do prêmio: nota da rodada (craque, goleiro, posição, pereba), gols (artilheiro), assistências (garçom) ou defesas difíceis (paredão). Embaixo, o placar com o resultado (ou jogos do rodízio) e os outros números da partida. A imagem coletiva usa as mesmas cartas.
+- Imagem do vencedor: depois de escolher a foto, abre o ajuste (arrastar e zoom/pinça) na proporção da moldura. Feed e story têm molduras diferentes: use "Ajustar a foto" em cada um.
+- Churrasco: no dia seguinte ao churrasco (a partir das 10h), com a lista ainda aberta, quem não pagou recebe um lembrete; se todos já pagaram, os organizadores recebem o lembrete para encerrar a lista. Liga e desliga em Ajustes › Lembretes automáticos.
+
+**Mudanças**
+- Churrasco: só dá para encerrar a lista quando todos tiverem pago (confirme os pagamentos ou tire a pessoa da lista). Só dá para cancelar ou excluir uma lista sem nenhum pagamento confirmado (desfaça os pagamentos antes). O app avisa o motivo, e o banco também confere.
+- Carimbo "Imagem gerada pelo DAZUM" com o logo sem fundo.
+- **Banco:** rodar `dazum-2.6.0.sql`.
 
 ### 2.5.3 · 23/12/2026
 **Correções**
