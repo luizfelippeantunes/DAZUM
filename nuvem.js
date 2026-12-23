@@ -2677,57 +2677,79 @@ function cardData(id, mk) {
 }
 const CARD_T = {ouro: ['#8a6410', '#f6dc7a', '#fff1b8', '#3a2804', '#7a5a0d'], prata: ['#7d8a93', '#e6ebee', '#ffffff', '#1f2a33', '#5c6a73'], bronze: ['#6e3f1c', '#d39a63', '#f3c99c', '#2e1607', '#6e3f1c'],
   esp: ['#050505', '#1c1c1c', '#3d3216', '#f2cf63', '#c9a43e'], base: ['#1f3a30', '#4f7566', '#9cc2b2', '#ffffff', '#2f5a4a']};
+// 2.7.0: carta do mês/ano no estilo das cartas atuais dos jogos de futebol (desenho próprio).
+// Bronze/prata/ouro/base: metálica, foto grande no topo, nome e 6 números em linha. Especial (líder): escura com raios dourados e moldura ornamentada.
+const ST3 = {JOGO: 'JOG', JOGOS: 'JOG', GOL: 'GOL', GOLS: 'GOL', 'ASSIST.': 'AST', 'VITÓRIA': 'VIT', 'VITÓRIAS': 'VIT', EMPATE: 'EMP', EMPATES: 'EMP', 'DERROTA': 'DER', 'DERROTAS': 'DER', DEFESA: 'DEF', DEFESAS: 'DEF', 'GOL SOF.': 'GS', 'GOLS SOF.': 'GS'};
 async function drawCard(id, mk, A) {
   const D0 = cardData(id, mk); if (A) { D0.ov = A.ov != null ? A.ov : null; D0.rank = null; D0.tier = A.tier || 'ouro'; if (A.pos) D0.pos = A.pos; }
-  const [c1, c2, c3, ink, line] = CARD_T[D0.tier], W = 1080, H = 1480, x0 = 90, y0 = 50, w = 900, h = 1360;
+  const esp = D0.tier === 'esp', [c1, c2, c3, ink, line] = CARD_T[D0.tier], W = 1080, H = 1480, x0 = 110, y0 = 40, w = 860, h = 1330;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
   try { await document.fonts.ready; } catch (e) {}
-  const F = (wt, sz) => `${wt} ${sz}px Inter, system-ui, sans-serif`;
-  if (!(A && A.cv)) { g.fillStyle = '#0B192C'; g.fillRect(0, 0, W, H); }
-  const shape = (ix) => { const a = x0 + ix, b = y0 + ix, ww = w - ix * 2, hh = h - ix * 2; g.beginPath(); g.moveTo(a + 90, b); g.lineTo(a + ww - 90, b);
-    g.quadraticCurveTo(a + ww - 40, b + 50, a + ww, b + 50); g.lineTo(a + ww, b + hh - 210); g.quadraticCurveTo(a + ww, b + hh - 90, a + ww / 2, b + hh);
-    g.quadraticCurveTo(a, b + hh - 90, a, b + hh - 210); g.lineTo(a, b + 50); g.quadraticCurveTo(a + 40, b + 50, a + 90, b); g.closePath(); };
-  const gr = g.createLinearGradient(x0, y0, x0 + w, y0 + h); gr.addColorStop(0, c2); gr.addColorStop(0.45, c3); gr.addColorStop(1, c1);
-  g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 40; shape(0); g.fillStyle = gr; g.fill(); g.restore();
+  const F = (wt, sz) => `${wt} ${sz}px Inter, system-ui, sans-serif`, fit = (t, sz, wt, max, min) => { g.font = F(wt, sz); while (g.measureText(t).width > max && sz > (min || 20)) { sz -= 2; g.font = F(wt, sz); } return sz; };
+  if (!(A && A.cv)) { const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0B192C'); bg.addColorStop(1, '#13243B'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    const gl = g.createRadialGradient(W / 2, H * .42, 40, W / 2, H * .42, 640); gl.addColorStop(0, (esp ? '#f2cf63' : line) + '40'); gl.addColorStop(1, '#00000000'); g.fillStyle = gl; g.fillRect(0, 0, W, H); }
+  // formato: cantos de cima recortados para dentro, laterais retas e base em escudo
+  const shape = ix => { const a = x0 + ix, b = y0 + ix, ww = w - ix * 2, hh = h - ix * 2, r = 92 - ix * .6;
+    g.beginPath(); g.moveTo(a + r, b); g.lineTo(a + ww / 2 - 70, b); g.quadraticCurveTo(a + ww / 2, b + 26, a + ww / 2 + 70, b); g.lineTo(a + ww - r, b);
+    g.arc(a + ww, b, r, Math.PI, Math.PI / 2, true); g.lineTo(a + ww, b + hh - 250);
+    g.bezierCurveTo(a + ww, b + hh - 120, a + ww * .62, b + hh - 40, a + ww / 2, b + hh); g.bezierCurveTo(a + ww * .38, b + hh - 40, a, b + hh - 120, a, b + hh - 250);
+    g.lineTo(a, b + r); g.arc(a, b, r, Math.PI / 2, 0, true); g.closePath(); };
+  // fundo da carta
+  g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 50; g.shadowOffsetY = 16; shape(0);
+  if (esp) { const gr = g.createLinearGradient(x0, y0, x0 + w, y0 + h); gr.addColorStop(0, '#26200f'); gr.addColorStop(.5, '#0d0c0a'); gr.addColorStop(1, '#1c1608'); g.fillStyle = gr; }
+  else { const gr = g.createLinearGradient(x0, y0, x0 + w * .8, y0 + h); gr.addColorStop(0, c3); gr.addColorStop(.35, c2); gr.addColorStop(.7, c3); gr.addColorStop(1, c1); g.fillStyle = gr; }
+  g.fill(); g.restore();
   g.save(); shape(0); g.clip();
-  for (let i = -6; i < 14; i++) { g.fillStyle = i % 2 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.04)'; g.beginPath(); g.moveTo(x0 + i * 120, y0); g.lineTo(x0 + i * 120 + 60, y0); g.lineTo(x0 + i * 120 - 340, y0 + h); g.lineTo(x0 + i * 120 - 400, y0 + h); g.fill(); }
+  if (esp) { // raios dourados saindo de trás da foto
+    const cx = x0 + w * .62, cy = y0 + 330; for (let k = 0; k < 28; k++) { const a0 = k * Math.PI * 2 / 28, a1 = a0 + .07; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a0) * 1600, cy + Math.sin(a0) * 1600); g.lineTo(cx + Math.cos(a1) * 1600, cy + Math.sin(a1) * 1600); g.closePath(); g.fillStyle = k % 2 ? 'rgba(242,207,99,.07)' : 'rgba(242,207,99,.025)'; g.fill(); }
+    const gl = g.createRadialGradient(cx, cy, 20, cx, cy, 520); gl.addColorStop(0, 'rgba(242,207,99,.38)'); gl.addColorStop(1, 'rgba(242,207,99,0)'); g.fillStyle = gl; g.fillRect(x0, y0, w, h);
+    g.strokeStyle = 'rgba(242,207,99,.18)'; g.lineWidth = 3; for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(x0 - 100 + k * 60, y0 + h * .78 + k * 22); g.lineTo(x0 + w + 100, y0 + h * .42 + k * 22); g.stroke(); } }
+  else { // faixas metálicas em diagonal e linhas finas geométricas
+    for (let k = -4; k < 12; k++) { g.fillStyle = k % 3 ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.05)'; g.beginPath(); g.moveTo(x0 + k * 140, y0); g.lineTo(x0 + k * 140 + 46, y0); g.lineTo(x0 + k * 140 - 520, y0 + h); g.lineTo(x0 + k * 140 - 566, y0 + h); g.fill(); }
+    g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 2; [[.15, .52], [.08, .6], [.9, .22]].forEach(([fx, fy]) => { g.beginPath(); g.moveTo(x0 + w * fx - 300, y0 + h * fy + 160); g.lineTo(x0 + w * fx + 300, y0 + h * fy - 160); g.stroke(); });
+    const sh = g.createLinearGradient(x0, y0, x0 + w, y0 + h * .5); sh.addColorStop(0, 'rgba(255,255,255,.28)'); sh.addColorStop(.4, 'rgba(255,255,255,0)'); g.fillStyle = sh; g.fillRect(x0, y0, w, h); }
+  // foto grande, saindo do topo e se fundindo com a carta embaixo e à esquerda
+  const im = (await loadImg(photoOf(id))) || (await loadImg(SIL)), PX = x0 + 210, PY = y0 + 40, PW = w - 210 + 10, PH = 700;
+  if (im) { const oc = document.createElement('canvas'); oc.width = PW; oc.height = PH; const o = oc.getContext('2d');
+    const k = Math.max(PW / im.width, PH / im.height); o.drawImage(im, (PW - im.width * k) / 2, Math.min(0, (PH - im.height * k) / 2), im.width * k, im.height * k);
+    o.globalCompositeOperation = 'destination-in'; const fb = o.createLinearGradient(0, 0, 0, PH); fb.addColorStop(0, 'rgba(0,0,0,0)'); fb.addColorStop(.1, 'rgba(0,0,0,1)'); fb.addColorStop(.7, 'rgba(0,0,0,1)'); fb.addColorStop(1, 'rgba(0,0,0,0)'); o.fillStyle = fb; o.fillRect(0, 0, PW, PH);
+    const rm = o.createRadialGradient(PW * .55, PH * .4, PW * .22, PW * .55, PH * .45, PW * .62); rm.addColorStop(0, 'rgba(0,0,0,1)'); rm.addColorStop(.62, 'rgba(0,0,0,1)'); rm.addColorStop(1, 'rgba(0,0,0,0)'); o.fillStyle = rm; o.fillRect(0, 0, PW, PH);
+    g.drawImage(oc, PX, PY); }
   g.restore();
-  shape(18); g.lineWidth = 5; g.strokeStyle = line; g.stroke();
-  // foto
-  const im = (await loadImg(photoOf(id))) || (await loadImg(SIL)), px = x0 + 330, py = y0 + 110, pw = w - 330 - 70, ph = 560;
-  if (im) { g.save(); g.beginPath(); g.roundRect ? g.roundRect(px, py, pw, ph, 36) : g.rect(px, py, pw, ph); g.clip();
-    const k = Math.max(pw / im.width, ph / im.height); g.drawImage(im, px + (pw - im.width * k) / 2, py + (ph - im.height * k) / 2, im.width * k, im.height * k);
-    const fd = g.createLinearGradient(0, py + ph * .6, 0, py + ph); fd.addColorStop(0, 'rgba(0,0,0,0)'); fd.addColorStop(1, 'rgba(0,0,0,.35)'); g.fillStyle = fd; g.fillRect(px, py, pw, ph); g.restore();
-    g.save(); g.beginPath(); g.roundRect ? g.roundRect(px, py, pw, ph, 36) : g.rect(px, py, pw, ph); g.lineWidth = 6; g.strokeStyle = line; g.stroke(); g.restore(); }
-  // overall, posição, escudo
-  g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  g.font = F(900, D0.ov == null ? 150 : 170); g.fillText(D0.ov == null ? (A ? '★' : '–') : String(D0.ov), x0 + 175, y0 + 285);
-  g.font = F(800, 66); g.fillText(D0.pos, x0 + 175, y0 + 370);
-  g.fillRect(x0 + 115, y0 + 400, 120, 5);
+  // molduras
+  if (esp) { shape(0); g.lineWidth = 10; const gb = g.createLinearGradient(x0, y0, x0 + w, y0 + h); gb.addColorStop(0, '#fff1b8'); gb.addColorStop(.3, '#c9a43e'); gb.addColorStop(.6, '#f6dc7a'); gb.addColorStop(1, '#8a6410'); g.strokeStyle = gb; g.stroke();
+    shape(22); g.lineWidth = 3; g.strokeStyle = 'rgba(242,207,99,.7)'; g.stroke(); shape(32); g.lineWidth = 1.5; g.strokeStyle = 'rgba(242,207,99,.35)'; g.stroke(); }
+  else { shape(0); g.lineWidth = 6; g.strokeStyle = line; g.stroke(); shape(20); g.lineWidth = 2.5; g.globalAlpha = .55; g.strokeStyle = line; g.stroke(); g.globalAlpha = 1; }
+  const tx = esp ? '#f2cf63' : ink;
+  // faixa de cima da especial
+  if (esp) { const lb = '★ LÍDER DO RANKING ★'; g.font = F(900, 30); const lw = g.measureText(lb).width + 70; g.beginPath(); g.roundRect ? g.roundRect(x0 + w / 2 - lw / 2, y0 - 26, lw, 56, 28) : g.rect(x0 + w / 2 - lw / 2, y0 - 26, lw, 56);
+    const rb = g.createLinearGradient(0, y0 - 26, 0, y0 + 30); rb.addColorStop(0, '#f6dc7a'); rb.addColorStop(1, '#b8860b'); g.fillStyle = rb; g.fill(); g.fillStyle = '#1a1206'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(lb, x0 + w / 2, y0 + 3); g.textBaseline = 'alphabetic'; }
+  // overall, posição e escudo (coluna da esquerda)
+  g.textAlign = 'center'; g.fillStyle = tx; const cx0 = x0 + 150;
+  if (esp) { g.save(); g.shadowColor = 'rgba(242,207,99,.55)'; g.shadowBlur = 24; }
+  g.font = F(900, D0.ov == null ? 150 : 176); g.fillText(D0.ov == null ? (A ? '★' : '–') : String(D0.ov), cx0, y0 + 270); if (esp) g.restore();
+  g.font = F(800, 64); g.fillText(D0.pos, cx0, y0 + 350);
+  g.globalAlpha = .7; g.fillRect(cx0 - 52, y0 + 380, 104, 4); g.globalAlpha = 1;
   const crest = N.g.crest_path ? await loadImg(pub('crests', N.g.crest_path)) : null;
-  if (crest) { const cx = x0 + 175, cy = y0 + 500; g.save(); g.beginPath(); g.arc(cx, cy, 66, 0, 7); g.fillStyle = '#fff'; g.fill(); g.clip(); const k = Math.min(104 / crest.width, 104 / crest.height); g.drawImage(crest, cx - crest.width * k / 2, cy - crest.height * k / 2, crest.width * k, crest.height * k); g.restore(); }
-  if (A) { let tt = A.top.toUpperCase(), fz = 34; g.font = F(800, fz); while (g.measureText(tt).width > w - 260 && fz > 22) { fz -= 2; g.font = F(800, fz); } g.fillStyle = ink; g.fillText(tt, x0 + w / 2, y0 + 78); }
-  else if (D0.tier === 'esp') { g.font = F(800, 34); g.fillStyle = ink; g.fillText('★ LÍDER DO RANKING ★', x0 + w / 2, y0 + 78); g.fillStyle = ink; }
+  if (crest) { const cy = y0 + 470; g.save(); g.beginPath(); g.arc(cx0, cy, 58, 0, 7); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 4; g.strokeStyle = esp ? '#c9a43e' : line; g.stroke(); g.clip(); const k = Math.min(92 / crest.width, 92 / crest.height); g.drawImage(crest, cx0 - crest.width * k / 2, cy - crest.height * k / 2, crest.width * k, crest.height * k); g.restore(); }
+  if (D0.rank) { const rt = D0.rank + 'º', cy = y0 + 590; g.font = F(900, 40); const rw = Math.max(96, g.measureText(rt).width + 40); g.beginPath(); g.roundRect ? g.roundRect(cx0 - rw / 2, cy - 30, rw, 60, 30) : g.rect(cx0 - rw / 2, cy - 30, rw, 60);
+    g.fillStyle = esp ? '#f2cf63' : ink; g.fill(); g.fillStyle = esp ? '#1a1206' : c3; g.textBaseline = 'middle'; g.fillText(rt, cx0, cy + 2); g.textBaseline = 'alphabetic'; g.font = F(800, 22); g.fillStyle = tx; g.fillText('NO RANKING', cx0, cy + 58); }
   // nome
-  let nm = (D0.m.display_name || '').toUpperCase(), fs = 92; g.font = F(900, fs);
-  while (g.measureText(nm).width > w - 120 && fs > 48) { fs -= 4; g.font = F(900, fs); }
-  g.fillText(nm, x0 + w / 2, y0 + 775);
-  g.fillStyle = line; g.globalAlpha = .55; g.fillRect(x0 + 90, y0 + 815, w - 180, 4); g.globalAlpha = 1;
-  // estatísticas 2 x 2
-  const one = D0.st.length <= 3, nS = D0.st.length;
-  D0.st.forEach(([lb, v], i) => { const cx = one ? x0 + w * .46 : x0 + (i < 3 ? w * .27 : w * .7), cy = one ? y0 + 925 + i * 100 + (3 - nS) * 50 : y0 + 925 + (i % 3) * 100;
-    if (typeof v === 'string') { g.fillStyle = ink; g.font = F(900, 76); g.textAlign = 'right'; g.fillText(v, cx, cy); }
-    else { // número com 2 dígitos (02, 08) e algarismos de largura fixa, para ficarem alinhados
-    const t = String(v).padStart(2, '0'); g.fillStyle = ink; g.font = F(900, 76); g.textAlign = 'center'; const adv = Math.max(...'0123456789'.split('').map(c => g.measureText(c).width));
-    t.split('').forEach((c, k) => g.fillText(c, cx - (t.length - k - .5) * adv, cy)); }
-    g.textAlign = 'left'; g.font = F(800, 30); g.globalAlpha = .85; g.fillText(lb, cx + 14, cy - 6); g.globalAlpha = 1; });
-  g.textAlign = 'center'; g.fillStyle = line; g.globalAlpha = .5; g.fillRect(x0 + w / 2 - 1.5, y0 + 852, 3, 290); g.globalAlpha = 1;
-  // rodapé
-  g.fillStyle = ink; g.font = F(800, 40);
-  g.fillText(D0.rank ? `${D0.rank}º no ranking · ${D0.lbl}` : D0.mk ? D0.lbl : `Temporada ${D0.y}`, x0 + w / 2, y0 + 1212);
-  g.font = F(600, 30); g.globalAlpha = .85; let gn = N.g.name; while (g.measureText(gn).width > w - 260 && gn.length > 6) gn = gn.slice(0, -2) + '…'; g.fillText(gn, x0 + w / 2, y0 + 1256); g.globalAlpha = 1;
+  const nm = (D0.m.display_name || '').toUpperCase(); g.fillStyle = tx; fit(nm, 96, 900, w - 140, 46);
+  if (esp) { g.save(); g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 18; } g.fillText(nm, x0 + w / 2, y0 + 830); if (esp) g.restore();
+  // 6 números em linha: sigla em cima, valor embaixo
+  const SX = x0 + 70, SW = w - 140, n = D0.st.length, cw = SW / n, sy = y0 + 900;
+  if (esp) { g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.roundRect ? g.roundRect(SX - 20, sy - 10, SW + 40, 170, 26) : g.rect(SX - 20, sy - 10, SW + 40, 170); g.fill(); g.lineWidth = 2; g.strokeStyle = 'rgba(242,207,99,.5)'; g.stroke(); }
+  else { g.globalAlpha = .4; g.fillStyle = line; g.fillRect(SX, sy - 18, SW, 3); g.globalAlpha = 1; }
+  D0.st.forEach(([lb, v], i) => { const cx = SX + cw * i + cw / 2, lab = ST3[lb] || String(lb).slice(0, 3), val = typeof v === 'string' ? v : String(v);
+    g.fillStyle = esp ? 'rgba(242,207,99,.85)' : tx; g.globalAlpha = esp ? 1 : .8; g.font = F(800, 30); g.fillText(lab, cx, sy + 44); g.globalAlpha = 1;
+    g.fillStyle = esp ? '#fff' : tx; fit(val, 74, 900, cw - 10, 36); g.fillText(val, cx, sy + 128); });
+  // rodapé: período e grupo
+  g.fillStyle = tx; g.globalAlpha = .45; g.fillRect(x0 + w / 2 - 160, y0 + 1100, 320, 3); g.globalAlpha = 1;
+  g.font = F(800, 36); g.fillText(D0.mk ? D0.lbl : `Temporada ${D0.y}`, x0 + w / 2, y0 + 1160);
+  g.font = F(600, 28); g.globalAlpha = .85; let gn = N.g.name; while (g.measureText(gn).width > w - 300 && gn.length > 6) gn = gn.slice(0, -2) + '…'; g.fillText(gn, x0 + w / 2, y0 + 1204); g.globalAlpha = 1;
   if (A && A.cv) return cv;
-  await stamp(g, W, H - 34);
+  await stamp(g, W, H - 30);
   return await new Promise(r => cv.toBlob(r, 'image/png'));
 }
 // 2.5.0: imagens dos destaques: individual (a carta do premiado) e coletiva (todas as cartas); sem nota
@@ -2741,8 +2763,13 @@ const AW_TH = {
   par: {bg: ['#22313f', '#0b1118'], ac: '#9fd3ff', gl: '🧱', hero: 'def'},
   per: {bg: ['#4d3d17', '#1a1408'], ac: '#e2c97a', gl: '🥴', hero: 'ov'}};
 const awPos = a => a.k === 'pos' ? a.pos : a.k === 'gk' || a.k === 'par' ? 'GK' : null;
+// 2.7.0: melhor por posição com cor e símbolo de cada posição (society, campo e futsal)
+const AW_POS = {ZAG: {bg: ['#17307a', '#0a1236'], ac: '#93c5fd', gl: '🛡️'}, FIXO: {bg: ['#17307a', '#0a1236'], ac: '#93c5fd', gl: '🛡️'},
+  LAT: {bg: ['#0b4a6e', '#04192a'], ac: '#67e8f9', gl: '⚡'}, VOL: {bg: ['#312e81', '#11102e'], ac: '#a5b4fc', gl: '⚙️'},
+  MEI: {bg: ['#14532d', '#05200f'], ac: '#86efac', gl: '🧠'}, ALA: {bg: ['#3f6212', '#152306'], ac: '#d9f99d', gl: '💨'},
+  'PIVÔ': {bg: ['#831843', '#2a0716'], ac: '#f9a8d4', gl: '🎯'}, ATA: {bg: ['#7f1d1d', '#260707'], ac: '#fca5a5', gl: '🔥'}};
 async function awCardCv(a, id) {
-  const T = AW_TH[a.k] || AW_TH.pos, D = cardData(id, 'p:' + N.aw.pid), s0 = D.raw, ovr = N.aw.ov && N.aw.ov[id], ov = ovr == null ? null : Number(ovr);
+  const T = a.k === 'pos' ? Object.assign({hero: 'ov'}, AW_POS[a.pos] || AW_TH.pos) : AW_TH[a.k] || AW_TH.pos, D = cardData(id, 'p:' + N.aw.pid), s0 = D.raw, ovr = N.aw.ov && N.aw.ov[id], ov = ovr == null ? null : Number(ovr);
   const W = 1080, H = 1480, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
   try { await document.fonts.ready; } catch (e) {}
   const F = (w, sz) => `${w} ${sz}px Inter, system-ui, sans-serif`, fit = (t, sz, wt, max, min) => { x.font = F(wt, sz); while (x.measureText(t).width > max && sz > (min || 20)) { sz -= 2; x.font = F(wt, sz); } return sz; };
@@ -3419,7 +3446,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '2.6.0',
+  ver: '2.7.0',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,

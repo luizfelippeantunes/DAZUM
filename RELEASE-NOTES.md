@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = app na nuvem até a 1.24.1, 2 = relançamento como DAZUM APP, com a identidade nova), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 2.6.0 (23/12/2026)**
+**Versão atual: 2.7.0 (23/12/2026)**
 
 ---
 
@@ -121,6 +121,13 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 2.7.0 · 23/12/2026
+**Novidades**
+- Carta do mês e do ano com visual novo, no estilo das cartas atuais dos jogos de futebol: overall e posição no canto de cima, escudo e posição no ranking logo abaixo, foto grande do jogador saindo do topo e se fundindo com a carta, nome centralizado e os 6 números em linha (sigla em cima, valor embaixo: JOG, GOL, AST, VIT, EMP, DER; goleiro: JOG, DEF, GS, VIT, EMP, DER).
+- Bronze, prata e ouro (e a carta sem nota) seguem o mesmo desenho, metálico. O líder do ranking ganha uma carta especial de verdade, com outro desenho: fundo escuro com raios dourados atrás da foto, moldura dourada dupla, faixa "★ LÍDER DO RANKING ★" no topo e os números num painel escuro.
+- Destaques da rodada: "Melhor por posição" com cor e símbolo de cada posição — zagueiro e fixo (azul), lateral (ciano), volante (índigo), meia (verde), ala (verde-limão), pivô (rosa) e atacante (vermelho).
+- Só app (sem SQL).
 
 ### 2.6.0 · 23/12/2026
 **Novidades**
