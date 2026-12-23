@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = app na nuvem até a 1.24.1, 2 = relançamento como DAZUM APP, com a identidade nova), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 2.5.2 (23/12/2026)**
+**Versão atual: 2.5.3 (23/12/2026)**
 
 ---
 
@@ -121,6 +121,20 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 2.5.3 · 23/12/2026
+**Correções**
+- O ícone do DAZUM voltou ao rodapé das imagens geradas (sumiu na organização das pastas da 2.5.2).
+
+**Melhorias**
+- Empates: quem empata em todos os critérios fica na mesma posição (ex.: 1º, 2º, 2º, 4º), com medalhas repetidas e a palavra "empate" na tabela; ninguém é desempatado pela ordem alfabética. Vale para todos os rankings, a carta (posição) e o craque do mês/ano (se o melhor goleiro e o melhor de linha empatarem, os dois são craques).
+- Seleção do mês/ano: se o empate passar do 6º lugar da linha (ou houver mais de um goleiro empatado em 1º), todos os empatados entram — na tela, na imagem do ranking e na imagem da Seleção — com um aviso explicando o empate.
+- Imagens do ranking: sem o rodapé "Só mensalistas · amistosos não contam"; legenda organizada em linhas (posições em dourado, legenda, desempate dos goleiros e da linha); legenda completa com 🧤 defesas difíceis, ⚽ gols e 🅰️ assistências.
+- Goleiros · menos vazado: "Média de gols sofridos por pelada jogada na posição de goleiro."
+- Carta da rodada: com uma partida só, mostra o placar com o resultado (ex.: "1×0 VITÓRIA"), gols e assistências (goleiro: placar e defesas); com várias partidas (rodízio), continuam jogos, gols, assistências, vitórias, empates e derrotas.
+- Pelada encerrada sem partidas: o administrador pode excluí-la (dois toques). Cobranças em aberto geradas por ela são canceladas. Com partidas registradas, é preciso excluir as partidas antes.
+- Destaques da rodada: uma pelada encerrada sem partidas não esconde mais o quadro da pelada anterior.
+- **Banco:** rodar `dazum-2.5.3.sql`.
 
 ### 2.5.2 · 23/12/2026
 **Organização do repositório**

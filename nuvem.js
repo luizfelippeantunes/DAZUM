@@ -210,9 +210,10 @@ async function loadGroup() {
 }
 // 2.5.0: destaques da última pelada encerrada, até a próxima pelada abrir
 function awPel() {
-  const now = Date.now(), L = N.pel.filter(x => x.status === 'encerrada').sort((a, b) => new Date(b.starts_at) - new Date(a.starts_at)), p = L[0];
+  const now = Date.now(), L = N.pel.filter(x => x.status === 'encerrada' && N.parts.some(m => m.pelada_id === x.id && m.status === 'encerrada')).sort((a, b) => new Date(b.starts_at) - new Date(a.starts_at)), p = L[0];
   if (!p) return null;
-  if (N.pel.some(x => x.status !== 'cancelada' && new Date(x.starts_at) > new Date(p.starts_at) && new Date(x.opens_at) <= now)) return null;
+  const empty = x => x.status === 'encerrada' && !N.parts.some(m => m.pelada_id === x.id);   // pelada encerrada sem partidas não esconde os destaques
+  if (N.pel.some(x => x.status !== 'cancelada' && !empty(x) && new Date(x.starts_at) > new Date(p.starts_at) && new Date(x.opens_at) <= now)) return null;
   return p;
 }
 async function loadAw() {
@@ -571,7 +572,7 @@ function pelTab0() {
   const played = N.parts.filter(x => x.pelada_id === p.id && x.status === 'encerrada');
   if (p.status === 'encerrada') return h + `<div class="card pcard"><div class="big2">${esc(whenLong(p.starts_at))}</div><small>${esc(N.g.field_type)}</small>${locHtml(p)}<div class="phase">✅ Pelada encerrada${p.auto_closed ? ' <small>(automaticamente)</small>' : ''}</div>
     ${played.length ? played.sort((a, b) => new Date(a.started_at) - new Date(b.started_at)).map(x => { const [a, b] = score(N.evs[x.id]); return `<button class="card pmatch" data-a="n:pmdet" data-id="${x.id}"><span class="sp"><span style="color:${x.color_a}">●</span> ${esc(x.name_a)} <b>${a} × ${b}</b> ${esc(x.name_b)} <span style="color:${x.color_b}">●</span></span>${x.counts ? '' : bd('amistoso')}<span aria-hidden="true">›</span></button>`; }).join('') : '<small>Nenhuma partida registrada.</small>'}
-    ${played.length ? `<small style="display:block;margin-top:8px">Toque numa partida para ver os lances${adm ? ' e editar' : ''}.</small>` : ''}${rodBtns(p.id)}</div>` + rateCard(p);
+    ${played.length ? `<small style="display:block;margin-top:8px">Toque numa partida para ver os lances${adm ? ' e editar' : ''}.</small>` : ''}${rodBtns(p.id)}${adm && !N.parts.some(x => x.pelada_id === p.id) ? `<button class="dng ${N.pdcf ? 'on' : ''}" style="width:100%;margin-top:10px" data-a="n:pdele" data-id="${p.id}">${N.pdcf ? 'Toque de novo para excluir a pelada' : 'Excluir esta pelada'}</button>` : ''}</div>` + rateCard(p);
   const phase = now < op ? `🔒 A lista abre ${whenShort(p.opens_at)} (em ${until(p.opens_at)})` : now <= cl ? `✅ Lista aberta · confirmações até ${whenShort(p.closes_at)}` : now < st ? `⏰ Prazo de confirmação encerrado` : played.length ? `🏁 Pelada realizada · ${played.length} ${played.length > 1 ? 'partidas' : 'partida'}` : `⚽ Hora do jogo`;
   const by = id => N.mem.find(m => m.id === id) || {display_name: '?', position: 'MEI'};
   const conf = N.pres.filter(r => r.status === 'confirmado').sort((a, b) => new Date(a.queued_at) - new Date(b.queued_at));
@@ -1121,6 +1122,10 @@ async function act0(a, el) {
         if (r.error) throw r.error.code === '23505' ? new Error('Já existe uma pelada neste mesmo dia e horário.') : /em andamento/.test(r.error.message || '') ? new Error('Já existe uma pelada em andamento. Encerre-a antes de criar outra.') : r.error;
         N.pform = null; await loadPeladas(); toast('Pelada salva');
       }); }
+    case 'pdele': if (!N.pdcf) { N.pdcf = true; return draw(); } N.pdcf = false; return run(async () => {
+      const r = await N.sb.rpc('pelada_delete', {p_pelada: d.id}); if (r.error) throw r.error;
+      N.pid = null; N.ro = false; await loadPeladas(); await loadAw(); toast('Pelada excluída');
+    });
     case 'pdel': if (!N.pdcf) { N.pdcf = true; return draw(); } N.pdcf = false; return run(async () => {
       const r = await N.sb.from('peladas').delete().eq('id', N.pid); if (r.error) throw r.error;
       N.pform = null; N.pid = null; await loadPeladas(); toast('Pelada excluída');
@@ -1501,7 +1506,7 @@ function remCfgHtml() {
 }
 
 // 1.23.2: rodapé padrão de todas as imagens: ícone do app + "Imagem gerada pelo DAZUM"
-let ICO = null; const icoP = () => ICO || (ICO = loadImg('icon-192.png'));
+let ICO = null; const icoP = () => ICO || (ICO = loadImg('icones/icon-192-v2.png'));
 async function stamp(x, W, y, col) { const ic = await icoP(), t = 'Imagem gerada pelo DAZUM', s2 = 36, gap = 10; x.save(); x.font = '700 24px Inter, system-ui, sans-serif'; x.textBaseline = 'middle'; x.textAlign = 'left';
   const tw = x.measureText(t).width, x0 = (W - tw - s2 - gap) / 2;
   if (ic) { x.save(); x.beginPath(); x.roundRect ? x.roundRect(x0, y - s2 / 2, s2, s2, 9) : x.rect(x0, y - s2 / 2, s2, s2); x.clip(); x.drawImage(ic, x0, y - s2 / 2, s2, s2); x.restore(); }
@@ -2557,11 +2562,15 @@ const rkVal = (s, c) => c === 'apv' ? (s.j ? s.pts / (3 * s.j) : 0) : c === 'sg'
 const rkTxt = k => ['pontos'].concat(rkOrder(k).map(c => (l => l[0].toLowerCase() + l.slice(1))(RK_CRIT[k].find(x => x[0] === c)[1]))).join(' › ');
 // 2.4.0: craque do período = 1º goleiro × 1º de linha: pontos e depois os critérios comuns (na ordem da linha)
 const RK_COMMON = ['v', 'j', 'apv', 'l', 'e'];
-function crqPick(g0, l0) { if (!g0 || !l0) return (g0 || l0 || {}).id || null;
+function crqPick(G, L) { const g0 = G[0], l0 = L[0]; if (!g0 || !l0) return g0 ? topIds(G, true) : topIds(L, false);
   const O = rkOrder('ln').filter(c => RK_COMMON.includes(c)), C = (O.length ? O : ['v', 'j', 'apv']).map(c => [c, RK_CRIT.ln.find(x => x[0] === c)[2]]);
-  const d = (l0.pts - g0.pts) || C.reduce((r, [c, k]) => r || k * (rkVal(l0, c) - rkVal(g0, c)), 0) || g0.n.localeCompare(l0.n, 'pt-BR');
-  return d > 0 ? l0.id : g0.id; }
+  const d = (l0.pts - g0.pts) || C.reduce((r, [c, k]) => r || k * (rkVal(l0, c) - rkVal(g0, c)), 0);
+  return d > 0 ? topIds(L, false) : d < 0 ? topIds(G, true) : topIds(G, true).concat(topIds(L, false)); }
 const selN = () => Math.max(1, opts().linha || 6);
+// 2.5.3: empate em tudo repete a posição (1, 2, 2, 4…); nunca desempata por nome
+const tieRank = (arr, same) => { const r = []; arr.forEach((x, i) => r.push(i && same(arr[i - 1], x) ? r[i - 1] : i + 1)); return r; };
+const rkSame = gk => { const O = rkOrder(gk ? 'gk' : 'ln'); return (a, b) => a.pts === b.pts && O.every(c => rkVal(a, c) === rkVal(b, c)); };
+const topIds = (A, gk) => A.length ? A.filter(x => rkSame(gk)(A[0], x)).map(x => x.id) : [];
 function rkSort(arr, gk) { const k = gk ? 'gk' : 'ln', O = rkOrder(k).map(c => [c, RK_CRIT[k].find(x => x[0] === c)[2]]);
   return arr.map(x => ({...x, sg: x.gp - x.gc})).sort((x, y) => (y.pts - x.pts) || O.reduce((r, [c, d]) => r || d * (rkVal(y, c) - rkVal(x, c)), 0) || x.n.localeCompare(y.n, 'pt-BR')); }
 function rkCfgHtml() {
@@ -2612,12 +2621,14 @@ function cardData(id, mk) {
   const gk = s.j ? s.gkj * 2 >= s.j : m.position === 'GK';
   let rank = null;
   if (!rod && rankVis(mk)) { const k = gk ? 'gk' : 'ln', L = rkSort(Object.values(R[k]), gk);
-    const i = L.findIndex(x => x.id === id); if (i >= 0) rank = i + 1; }
+    const i = L.findIndex(x => x.id === id); if (i >= 0) rank = tieRank(L, rkSame(gk))[i]; }
   const OV = rod ? {} : mk ? (N.cardM && N.cardM[mk]) || {} : (N.cardY && N.cardY[y]) || {}, ov = OV[id] != null ? OV[id] : null;
   const tier = rank === 1 ? 'esp' : ov == null ? 'base' : ov >= 80 ? 'ouro' : ov >= 65 ? 'prata' : 'bronze';
   // 1.21.0: 6 números (3 de cada lado); JOGOS = partidas (V + E + D = JOGOS)
   const PL = (s1, s2, v) => [v === 0 || v === 1 ? s1 : s2, v];
   const st = (gk ? [PL('JOGO', 'JOGOS', s.j), PL('DEFESA', 'DEFESAS', s.def), PL('GOL SOF.', 'GOLS SOF.', s.gkc)] : [PL('JOGO', 'JOGOS', s.j), PL('GOL', 'GOLS', s.g), PL('ASSIST.', 'ASSIST.', s.a)]).concat([PL('VITÓRIA', 'VITÓRIAS', s.v), PL('EMPATE', 'EMPATES', s.e), PL('DERROTA', 'DERROTAS', s.l)]);
+  if (rod && PP.length === 1 && s.j === 1) { const res = s.v ? (s.gp - s.gc > 0 ? 'VITÓRIA' : 'VITÓRIA') : s.e ? 'EMPATE' : 'DERROTA', pl = s.gp + '×' + s.gc;
+    st.length = 0; st.push([res, pl]); if (gk) st.push(PL('DEFESA', 'DEFESAS', s.def)); else st.push(PL('GOL', 'GOLS', s.g), PL('ASSIST.', 'ASSIST.', s.a)); }
   return {m, y, mk, lbl, ov, rank, tier, gk, st, pos: gk ? 'GK' : (m.position === 'GK' ? 'MEI' : m.position || 'MEI'), wide: rank != null && R[gk ? 'gk' : 'ln'] ? Object.keys(R[gk ? 'gk' : 'ln']).length : 0};
 }
 const CARD_T = {ouro: ['#8a6410', '#f6dc7a', '#fff1b8', '#3a2804', '#7a5a0d'], prata: ['#7d8a93', '#e6ebee', '#ffffff', '#1f2a33', '#5c6a73'], bronze: ['#6e3f1c', '#d39a63', '#f3c99c', '#2e1607', '#6e3f1c'],
@@ -2659,10 +2670,12 @@ async function drawCard(id, mk, A) {
   g.fillText(nm, x0 + w / 2, y0 + 775);
   g.fillStyle = line; g.globalAlpha = .55; g.fillRect(x0 + 90, y0 + 815, w - 180, 4); g.globalAlpha = 1;
   // estatísticas 2 x 2
-  D0.st.forEach(([lb, v], i) => { const cx = x0 + (i < 3 ? w * .27 : w * .7), cy = y0 + 925 + (i % 3) * 100;
-    // número com 2 dígitos (02, 08) e algarismos de largura fixa, para ficarem alinhados
+  const one = D0.st.length <= 3, nS = D0.st.length;
+  D0.st.forEach(([lb, v], i) => { const cx = one ? x0 + w * .46 : x0 + (i < 3 ? w * .27 : w * .7), cy = one ? y0 + 925 + i * 100 + (3 - nS) * 50 : y0 + 925 + (i % 3) * 100;
+    if (typeof v === 'string') { g.fillStyle = ink; g.font = F(900, 76); g.textAlign = 'right'; g.fillText(v, cx, cy); }
+    else { // número com 2 dígitos (02, 08) e algarismos de largura fixa, para ficarem alinhados
     const t = String(v).padStart(2, '0'); g.fillStyle = ink; g.font = F(900, 76); g.textAlign = 'center'; const adv = Math.max(...'0123456789'.split('').map(c => g.measureText(c).width));
-    t.split('').forEach((c, k) => g.fillText(c, cx - (t.length - k - .5) * adv, cy));
+    t.split('').forEach((c, k) => g.fillText(c, cx - (t.length - k - .5) * adv, cy)); }
     g.textAlign = 'left'; g.font = F(800, 30); g.globalAlpha = .85; g.fillText(lb, cx + 14, cy - 6); g.globalAlpha = 1; });
   g.textAlign = 'center'; g.fillStyle = line; g.globalAlpha = .5; g.fillRect(x0 + w / 2 - 1.5, y0 + 852, 3, 290); g.globalAlpha = 1;
   // rodapé
@@ -2748,9 +2761,10 @@ const selOV = key => key.length === 4 ? (N.cardY && N.cardY[key]) || {} : (N.car
 async function drawSel(mk, fmt) {
   const M = periodRank(mk), yr = mk.length === 4, TIT = yr ? 'SELEÇÃO DO ANO' : 'SELEÇÃO DO MÊS'; if (!M.PP.length || !(M.ln.length || M.gk.length)) return null;
   const story = fmt === 'story', W = 1080, H = story ? 1920 : 1350, n = Math.max(1, opts().linha || 6), OV = selOV(mk);
-  const gk = M.gk[0], line = M.ln.slice(0, n), lay = {gk: gk ? [gk.id] : [], field: line.map(s => s.id), bench: [], num: {}, pos: {}};
-  line.forEach(s => lay.pos[s.id] = M.posM(s.id)); if (gk) lay.pos[gk.id] = 'GK';
-  const ptsOf = {}; line.concat(gk ? [gk] : []).forEach(s => ptsOf[s.id] = s.pts);
+  const lR = tieRank(M.ln, rkSame(false)), gR = tieRank(M.gk, rkSame(true)), gks = M.gk.filter((s, i) => gR[i] === 1), gk = gks[0], line = M.ln.filter((s, i) => lR[i] <= n);
+  const lay = {gk: gks.map(s => s.id), field: line.map(s => s.id), bench: [], num: {}, pos: {}};
+  line.forEach(s => lay.pos[s.id] = M.posM(s.id)); gks.forEach(s => lay.pos[s.id] = 'GK');
+  const ptsOf = {}; line.concat(gks).forEach(s => ptsOf[s.id] = s.pts);
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
   try { await document.fonts.ready; } catch (e) {}
   const F = (w, sz) => `${w} ${sz}px Inter, system-ui, sans-serif`, GOLD = '#f2cf63';
@@ -2821,23 +2835,31 @@ const RSH_T = {pts: 'Pontos', ass: 'Assiduidade', art: 'Artilharia', gar: 'Garç
 const rshTabs = key => { const M = periodRank(key); return ['pts', 'ass'].concat(M.hasG ? ['art'] : [], M.hasA ? ['gar'] : [], ['gk']); };
 function rankSections(key, tab) {
   const M = periodRank(key), f2 = n => n.toFixed(2).replace('.', ','), sgf = n => (n > 0 ? '+' : '') + n, apv = s => s.j ? Math.round(100 * s.pts / (3 * s.j)) + '%' : '–', nm_ = (a, b) => a.n.localeCompare(b.n, 'pt-BR');
-  const rows = (arr, f) => arr.map(s => ({id: s.id, n: s.n, c: f(s)}));
-  if (tab === 'pts') return {M, crq: crqPick(M.gk[0], M.ln[0]), secs: [
-    {t: 'Goleiros', sel: 1, head: ['P', 'J', 'V', 'E', 'D', '%', 'GS'].concat(M.hasA ? ['🧤'] : []), rows: rows(M.gk, s => [s.pts, s.j, s.v, s.e, s.l, apv(s), s.gc].concat(M.hasA ? [s.def] : []))},
-    {t: 'Jogadores de linha', sel: selN(), head: ['P', 'J', 'V', 'E', 'D', 'GP', 'GC', 'SG', '%'].concat(M.hasG ? ['⚽'] : [], M.hasA ? ['🅰️'] : []), rows: rows(M.ln, s => [s.pts, s.j, s.v, s.e, s.l, s.gp, s.gc, sgf(s.sg), apv(s)].concat(M.hasG ? [s.g] : [], M.hasA ? [s.a] : []))}].filter(x => x.rows.length),
-    note: 'Dourado: seleção ' + (key.length === 4 ? 'do ano' : 'do mês') + ' (1º goleiro e ' + selN() + ' primeiros de linha). ' + 'P pontos · J jogos · V vitórias · E empates · D derrotas · GP/GC gols pró e contra · SG saldo · % aproveitamento · GS gols sofridos. Desempate · goleiros: ' + rkTxt('gk') + ' · linha: ' + rkTxt('ln') + '.'};
-  if (tab === 'ass') return {M, secs: [{t: '', head: ['Peladas', '%'], rows: rows(M.A.slice().sort((x, y) => y.np - x.np || nm_(x, y)), s => [s.np, Math.round(100 * s.np / M.NP) + '%'])}].filter(x => x.rows.length), note: `Percentual sobre as ${M.NP} pelada(s) do período.`};
+  const rows = (arr, f, same) => { const R = tieRank(arr, same || (() => false)); return arr.map((s, i) => ({id: s.id, n: s.n, c: f(s), rk: R[i]})); };
+  if (tab === 'pts') { const per = key.length === 4 ? 'do ano' : 'do mês', sn = selN();
+    const lR0 = tieRank(M.ln, rkSame(false)), nSel = lR0.filter(r0 => r0 <= sn).length, nGk = tieRank(M.gk, rkSame(true)).filter(r0 => r0 === 1).length, tAt = lR0[sn - 1];
+    const leg = 'Legenda: P pontos · J jogos · V vitórias · E empates · D derrotas · GP gols pró · GC gols contra · SG saldo de gols · % aproveitamento · GS gols sofridos' + (M.hasA ? ' · 🧤 defesas difíceis' : '') + (M.hasG ? ' · ⚽ gols' : '') + (M.hasA ? ' · 🅰️ assistências' : '') + '.';
+    return {M, crq: crqPick(M.gk, M.ln), secs: [
+    {t: 'Goleiros', sel: 1, head: ['P', 'J', 'V', 'E', 'D', '%', 'GS'].concat(M.hasA ? ['🧤'] : []), rows: rows(M.gk, s => [s.pts, s.j, s.v, s.e, s.l, apv(s), s.gc].concat(M.hasA ? [s.def] : []), rkSame(true))},
+    {t: 'Jogadores de linha', sel: sn, head: ['P', 'J', 'V', 'E', 'D', 'GP', 'GC', 'SG', '%'].concat(M.hasG ? ['⚽'] : [], M.hasA ? ['🅰️'] : []), rows: rows(M.ln, s => [s.pts, s.j, s.v, s.e, s.l, s.gp, s.gc, sgf(s.sg), apv(s)].concat(M.hasG ? [s.g] : [], M.hasA ? [s.a] : []), rkSame(false))}].filter(x => x.rows.length),
+    note: ['Posições em dourado: seleção ' + per + ' (1º goleiro e ' + sn + ' primeiros de linha).' + (nSel > sn || nGk > 1 ? ' Empate' + (nGk > 1 ? ' entre ' + nGk + ' goleiros' : '') + (nGk > 1 && nSel > sn ? ' e' : '') + (nSel > sn ? ' no ' + tAt + 'º lugar da linha' : '') + ': a seleção fica com ' + nGk + ' goleiro' + (nGk > 1 ? 's' : '') + ' e ' + Math.max(nSel, sn) + ' de linha.' : ''),
+      leg, 'Desempate:', '· Goleiros: ' + rkTxt('gk') + '.', '· Linha: ' + rkTxt('ln') + '.']}; }
+  if (tab === 'ass') return {M, secs: [{t: '', head: ['Peladas', '%'], rows: rows(M.A.slice().sort((x, y) => y.np - x.np || nm_(x, y)), s => [s.np, Math.round(100 * s.np / M.NP) + '%'], (a, b) => a.np === b.np)}].filter(x => x.rows.length), note: [`Percentual sobre as ${M.NP} pelada(s) do período.`, 'Empate: mesma posição.']};
   if (tab === 'art' || tab === 'gar') { const f = tab === 'art' ? 'g' : 'a';
-    return {M, secs: [{t: '', head: [tab === 'art' ? 'Gols' : 'Assist.', 'Peladas', 'Média'], rows: rows(M.A.filter(s => s[f] > 0).sort((x, y) => y[f] - x[f] || x.np - y.np || nm_(x, y)), s => [s[f], s.np, f2(s[f] / s.np)])}].filter(x => x.rows.length), note: 'Média por pelada. Em caso de empate, quem jogou menos peladas fica na frente.'}; }
+    return {M, secs: [{t: '', head: [tab === 'art' ? 'Gols' : 'Assist.', 'Peladas', 'Média'], rows: rows(M.A.filter(s => s[f] > 0).sort((x, y) => y[f] - x[f] || x.np - y.np || nm_(x, y)), s => [s[f], s.np, f2(s[f] / s.np)], (a, b) => a[f] === b[f] && a.np === b.np)}].filter(x => x.rows.length), note: ['Média por pelada.', 'Desempate: quem jogou menos peladas fica na frente; se empatar também nisso, mesma posição.']}; }
   const yr = key.length === 4, mn = Math.floor(M.NP / 2) + 1, L = M.gk.filter(s => !yr || s.np >= mn).map(s => ({...s, med: s.gc / s.np})).sort((x, y) => x.med - y.med || y.def - x.def || nm_(x, y));
-  return {M, secs: [{t: '', head: ['Média GS', 'Peladas', 'GS'].concat(M.hasA ? ['🧤'] : []), rows: rows(L, s => [f2(s.med), s.np, s.gc].concat(M.hasA ? [s.def] : []))}].filter(x => x.rows.length), note: 'Média de gols sofridos por pelada jogada no gol.' + (yr ? ' No ano, entra quem jogou no gol em mais da metade das peladas.' : '')};
+  return {M, secs: [{t: '', head: ['Média GS', 'Peladas', 'GS'].concat(M.hasA ? ['🧤'] : []), rows: rows(L, s => [f2(s.med), s.np, s.gc].concat(M.hasA ? [s.def] : []), (a, b) => a.med === b.med && a.def === b.def)}].filter(x => x.rows.length),
+    note: ['Média de gols sofridos por pelada jogada na posição de goleiro.' + (yr ? ' No ano, entra quem jogou no gol em mais da metade das peladas (mínimo de ' + mn + ').' : '')].concat(M.hasA ? ['Desempate: mais defesas difíceis (🧤); se empatar também nisso, mesma posição.'] : [])};
 }
 async function drawRankImg(key, tab) {
   const {secs, note, crq} = rankSections(key, tab); if (!secs.length) return null;
   const W = 1080, RH = 80, HH = 250, SH = 66, TH = 52, F = (w, sz) => `${w} ${sz}px Inter, system-ui, sans-serif`, GOLD = '#f2cf63';
   const cv = document.createElement('canvas'); cv.width = W; const x0c = cv.getContext('2d'); x0c.font = F(600, 22);
-  const NL = []; { let ln = ''; note.split(' ').forEach(wd => { const t = ln ? ln + ' ' + wd : wd; if (x0c.measureText(t).width > W - 80) { NL.push(ln); ln = wd; } else ln = t; }); if (ln) NL.push(ln); }
-  const body = secs.reduce((h, s) => h + (s.t ? SH : 14) + TH + s.rows.length * RH + 22, 0), H = Math.max(1080, HH + body + 40 + NL.length * 30 + 120);
+  // legenda: um parágrafo por assunto, cada um quebrando linha sozinho
+  const NL = []; [].concat(note).forEach((par, pi) => { let ln = '', first = true; const push = t => { NL.push([t, first && pi && !/^·/.test(par) ? 12 : 0]); first = false; };
+    par.split(' ').forEach(wd => { const t = ln ? ln + ' ' + wd : wd; if (x0c.measureText(t).width > W - 80) { push(ln); ln = wd; } else ln = t; }); if (ln) push(ln); });
+  const NH = NL.reduce((a, [, g]) => a + 30 + g, 0);
+  const body = secs.reduce((h, s) => h + (s.t ? SH : 14) + TH + s.rows.length * RH + 22, 0), H = Math.max(1080, HH + body + 40 + NH + 80);
   cv.height = H; const x = cv.getContext('2d');
   try { await document.fonts.ready; } catch (e) {}
   const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0B192C'); bg.addColorStop(1, '#13243B'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
@@ -2862,7 +2884,7 @@ async function drawRankImg(key, tab) {
     y += TH;
     sec.rows.forEach((r, i) => { const cy = y + RH / 2;
       if (i % 2) { x.fillStyle = 'rgba(255,255,255,.035)'; x.fillRect(30, y, W - 60, RH); }
-      const rk = i + 1, isC = crq && r.id === crq, med = sec.sel ? (rk <= sec.sel ? GOLD : null) : ['#f2cf63', '#d5dbe0', '#d39a63'][rk - 1];
+      const rk = r.rk, isC = crq && crq.includes(r.id), med = sec.sel ? (rk <= sec.sel ? GOLD : null) : ['#f2cf63', '#d5dbe0', '#d39a63'][rk - 1];
       if (isC) { x.fillStyle = 'rgba(242,207,99,.16)'; x.fillRect(30, y, W - 60, RH); x.fillStyle = GOLD; x.fillRect(30, y, 6, RH); }
       if (med) { x.beginPath(); x.arc(70, cy, 22, 0, 7); x.fillStyle = med; x.fill(); x.fillStyle = '#111'; } else x.fillStyle = '#94A3B8';
       x.font = F(900, 24); x.textAlign = 'center'; x.fillText(String(rk), 70, cy + 1);
@@ -2875,8 +2897,8 @@ async function drawRankImg(key, tab) {
     y += 22; });
   // legenda
   x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.fillStyle = '#7f8f88'; x.font = F(600, 22);
-  NL.forEach((t, k) => x.fillText(t, 40, y + 24 + k * 30));
-  x.textAlign = 'center'; x.fillStyle = '#5f6f68'; x.font = F(800, 22); x.fillText('Só mensalistas · amistosos não contam', W / 2, H - 80); await stamp(x, W, H - 34);
+  let ly = y + 24; NL.forEach(([t, g2]) => { ly += g2; x.fillText(t, 40, ly); ly += 30; });
+  await stamp(x, W, H - 34);
   return await new Promise(res => cv.toBlob(res, 'image/png'));
 }
 function rshClose() { const S = N.rsh; if (S) Object.values(S.imgs).forEach(v => v && URL.revokeObjectURL(v.url)); N.rsh = null; }
@@ -3106,9 +3128,9 @@ function estTab0() {
   // hl: 'top3' (medalhas) | {sel: n, crq: id} (ranking de pontos: seleção e craque) | null; a linha do próprio jogador fica destacada (só na tela)
   const tbl = (head, rows, hl) => { rows = mine(rows); const rk = open || adm;
     const badge = r => { if (!rk) return ''; if (hl === 'top3') return r.rank <= 3 ? `<span class="rkb m${r.rank}">${r.rank}</span>` : r.rank;
-      if (hl && r[0] === hl.crq) return `<span class="rkb c" title="Craque">${r.rank}</span>`; if (hl && r.rank <= hl.sel) return `<span class="rkb s" title="Seleção">${r.rank}</span>`; return r.rank; };
-    return rows.length ? `<div style="overflow-x:auto"><table><tr>${rk ? '<th>#</th>' : ''}<th>Jogador</th>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(r => `<tr${me && r[0] === me.id ? ' class="rkme"' : ''}>${rk ? `<td>${badge(r)}</td>` : ''}<td>${canCard(r[0], cm) ? `<span role="button" tabindex="0" data-a="n:card" data-id="${r[0]}" data-m="${cm}" style="cursor:pointer;font-weight:600;text-decoration:underline dotted;text-underline-offset:3px">${esc(r[1])}</span>` : esc(r[1])}${rk && hl && hl.crq && r[0] === hl.crq ? '<span class="crq">Craque</span>' : ''}</td>${r.slice(2).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>` : '<p class="mut">Você não aparece neste ranking no período.</p>'; };
-  const rows = (arr, f) => arr.map((s, i) => { const r = [s.id, s.n, ...f(s)]; r.rank = i + 1; return r; });
+      if (hl && hl.crq.includes(r[0])) return `<span class="rkb c" title="Craque">${r.rank}</span>`; if (hl && r.rank <= hl.sel) return `<span class="rkb s" title="Seleção">${r.rank}</span>`; return r.rank; };
+    return rows.length ? `<div style="overflow-x:auto"><table><tr>${rk ? '<th>#</th>' : ''}<th>Jogador</th>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(r => `<tr${me && r[0] === me.id ? ' class="rkme"' : ''}>${rk ? `<td>${badge(r)}</td>` : ''}<td>${canCard(r[0], cm) ? `<span role="button" tabindex="0" data-a="n:card" data-id="${r[0]}" data-m="${cm}" style="cursor:pointer;font-weight:600;text-decoration:underline dotted;text-underline-offset:3px">${esc(r[1])}</span>` : esc(r[1])}${rk && hl && hl.crq && hl.crq.includes(r[0]) ? '<span class="crq">Craque</span>' : ''}${rk && r.tie ? '<small class="mut" style="margin-left:6px">empate</small>' : ''}</td>${r.slice(2).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>` : '<p class="mut">Você não aparece neste ranking no período.</p>'; };
+  const rows = (arr, f, same) => { const R = tieRank(arr, same || (() => false)); return arr.map((s, i) => { const r = [s.id, s.n, ...f(s)]; r.rank = R[i]; r.tie = (i && R[i - 1] === R[i]) || (i + 1 < arr.length && R[i + 1] === R[i]); return r; }); };
   const none = t => `<p class="mut">${t}</p>`;
   const lnA = Object.values(R.ln), gkA = Object.values(R.gk), AA = Object.values(A);
   const tabs = [['pts', 'Pontos'], ['ass', 'Assiduidade']].concat(hasG ? [['art', 'Artilharia']] : []).concat(hasA ? [['gar', 'Garçom']] : []).concat([['gk', 'Goleiros']]);
@@ -3126,19 +3148,20 @@ function estTab0() {
     if (rt === 'pts') {
       const apv = s => s.j ? Math.round(100 * s.pts / (3 * s.j)) + '%' : '–', gkH = ['P', 'J', 'V', 'E', 'D', '%', 'GS'].concat(hasA ? ['🧤'] : []);
       const lnH = ['P', 'J', 'V', 'E', 'D', 'GP', 'GC', 'SG', '%'].concat(hasG ? ['⚽'] : []).concat(hasA ? ['🅰️'] : []);
-      const GS = srt(gkA, true), LS = srt(lnA, false), crq = crqPick(GS[0], LS[0]), sn = selN(), per = mode === 'mes' ? 'do mês' : 'do ano';
-      h += `<h2>Goleiros</h2>` + (gkA.length ? tbl(gkH, rows(GS, s => [`<b>${s.pts}</b>`, s.j, s.v, s.e, s.l, apv(s), s.gc].concat(hasA ? [s.def] : [])), {sel: 1, crq}) : none('Nenhum goleiro mensalista jogou neste período.')) +
-        `<h2>Jogadores de linha</h2>` + (lnA.length ? tbl(lnH, rows(LS, s => [`<b>${s.pts}</b>`, s.j, s.v, s.e, s.l, s.gp, s.gc, sgf(s.sg), apv(s)].concat(hasG ? [s.g] : []).concat(hasA ? [s.a] : [])), {sel: sn, crq}) : none('Nenhum jogador de linha mensalista jogou neste período.')) +
-        (open || adm ? `<p class="row" style="gap:6px 14px;margin:8px 0 0"><small><span class="rkb c">1</span> Craque ${per}</small><small><span class="rkb s">2</span> Seleção ${per}: 1º goleiro e ${sn} primeiros de linha</small></p>` : '') +
+      const GS = srt(gkA, true), LS = srt(lnA, false), crq = crqPick(GS, LS), sn = selN(), per = mode === 'mes' ? 'do mês' : 'do ano';
+      const lnR = tieRank(LS, rkSame(false)), nSel = lnR.filter(r0 => r0 <= sn).length, nGk = tieRank(GS, rkSame(true)).filter(r0 => r0 === 1).length, tAt = lnR[sn - 1];
+      h += `<h2>Goleiros</h2>` + (gkA.length ? tbl(gkH, rows(GS, s => [`<b>${s.pts}</b>`, s.j, s.v, s.e, s.l, apv(s), s.gc].concat(hasA ? [s.def] : []), rkSame(true)), {sel: 1, crq}) : none('Nenhum goleiro mensalista jogou neste período.')) +
+        `<h2>Jogadores de linha</h2>` + (lnA.length ? tbl(lnH, rows(LS, s => [`<b>${s.pts}</b>`, s.j, s.v, s.e, s.l, s.gp, s.gc, sgf(s.sg), apv(s)].concat(hasG ? [s.g] : []).concat(hasA ? [s.a] : []), rkSame(false)), {sel: sn, crq}) : none('Nenhum jogador de linha mensalista jogou neste período.')) +
+        (open || adm ? `<p class="row" style="gap:6px 14px;margin:8px 0 0"><small><span class="rkb c">1</span> Craque ${per}</small><small><span class="rkb s">2</span> Seleção ${per}: 1º goleiro e ${sn} primeiros de linha</small></p>${nSel > sn || nGk > 1 ? `<p style="margin:4px 0 0"><small>Empate${nGk > 1 ? ` entre ${nGk} goleiros no 1º lugar` : ''}${nGk > 1 && nSel > sn ? ' e' : ''}${nSel > sn ? ` no ${tAt}º lugar da linha` : ''}: a seleção fica com ${nGk} goleiro${nGk > 1 ? 's' : ''} e ${Math.max(nSel, sn)} de linha.</small></p>` : ''}` : '') +
         `<p><small>P pontos (3 por vitória, 1 por empate) · J jogos (partidas) · V vitórias · E empates · D derrotas · GP gols pró e GC gols contra do time nas partidas do jogador · SG saldo de gols (GP − GC) · % aproveitamento (pontos ganhos sobre os possíveis) · GS gols sofridos pelo goleiro${hasG ? ' · ⚽ gols' : ''}${hasA ? ' · 🅰️ assistências · 🧤 defesas difíceis' : ''}. Deslize a tabela para o lado para ver todas as colunas.<br><b>Desempate</b> · goleiros: ${esc(rkTxt('gk'))} · linha: ${esc(rkTxt('ln'))}.</small></p>`;
     } else if (rt === 'ass') {
-      h += `<h2>Assiduidade</h2>` + tbl(['Peladas', '% das peladas'], rows(AA.sort((x, y) => y.np - x.np || nm_(x, y)), s => [`<b>${s.np}</b>`, Math.round(100 * s.np / NP) + '%']), 'top3') + `<p><small>Percentual sobre as ${NP} pelada(s) do período com partidas que contam (no rodízio com 3 times, a pelada conta uma vez só).</small></p>`;
+      h += `<h2>Assiduidade</h2>` + tbl(['Peladas', '% das peladas'], rows(AA.sort((x, y) => y.np - x.np || nm_(x, y)), s => [`<b>${s.np}</b>`, Math.round(100 * s.np / NP) + '%'], (a, b) => a.np === b.np), 'top3') + `<p><small>Percentual sobre as ${NP} pelada(s) do período com partidas que contam (no rodízio com 3 times, a pelada conta uma vez só).</small></p>`;
     } else if (rt === 'art' || rt === 'gar') {
       const f = rt === 'art' ? 'g' : 'a', L = AA.filter(s => s[f] > 0).sort((x, y) => y[f] - x[f] || x.np - y.np || nm_(x, y));
-      h += `<h2>${rt === 'art' ? 'Artilharia' : 'Garçom'}</h2>` + (L.length ? tbl([rt === 'art' ? '⚽' : '🅰️', 'Peladas', 'Média'], rows(L, s => [`<b>${s[f]}</b>`, s.np, f2(s[f] / s.np)]), 'top3') : none('Ninguém pontuou neste período.')) + `<p><small>Média por pelada. Em caso de empate, quem jogou menos peladas fica na frente.</small></p>`;
+      h += `<h2>${rt === 'art' ? 'Artilharia' : 'Garçom'}</h2>` + (L.length ? tbl([rt === 'art' ? '⚽' : '🅰️', 'Peladas', 'Média'], rows(L, s => [`<b>${s[f]}</b>`, s.np, f2(s[f] / s.np)], (a, b) => a[f] === b[f] && a.np === b.np), 'top3') : none('Ninguém pontuou neste período.')) + `<p><small>Média por pelada. Em caso de empate, quem jogou menos peladas fica na frente.</small></p>`;
     } else {
       const mn = Math.floor(NP / 2) + 1, L = gkA.filter(s => mode === 'mes' || s.np >= mn).map(s => ({...s, med: s.gc / s.np})).sort((x, y) => x.med - y.med || y.def - x.def || nm_(x, y));
-      h += `<h2>Goleiros · menos vazado</h2>` + (L.length ? tbl(['Média GS/pelada', 'Peladas', 'GS'].concat(hasA ? ['🧤'] : []), rows(L, s => [`<b>${f2(s.med)}</b>`, s.np, s.gc].concat(hasA ? [s.def] : [])), 'top3') : none(mode === 'mes' ? 'Nenhum goleiro mensalista jogou neste mês.' : `Nenhum goleiro jogou mais de 50% das peladas do ano (mínimo de ${mn}).`)) + `<p><small>Média de gols sofridos por pelada jogada no gol.${mode === 'mes' ? '' : ' No ano, entra quem jogou no gol em mais da metade das peladas.'}</small></p>`;
+      h += `<h2>Goleiros · menos vazado</h2>` + (L.length ? tbl(['Média GS/pelada', 'Peladas', 'GS'].concat(hasA ? ['🧤'] : []), rows(L, s => [`<b>${f2(s.med)}</b>`, s.np, s.gc].concat(hasA ? [s.def] : []), (a, b) => a.med === b.med && a.def === b.def), 'top3') : none(mode === 'mes' ? 'Nenhum goleiro mensalista jogou neste mês.' : `Nenhum goleiro jogou mais de 50% das peladas do ano (mínimo de ${mn}).`)) + `<p><small>Média de gols sofridos por pelada jogada na posição de goleiro.${mode === 'mes' ? '' : ' No ano, entra quem jogou no gol em mais da metade das peladas.'}</small></p>`;
     }
     h += `<p><small>Só mensalistas entram nos rankings. Amistosos não contam.</small></p>`;
   }
@@ -3300,7 +3323,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '2.5.2',
+  ver: '2.5.3',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,
