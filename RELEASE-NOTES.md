@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = app na nuvem até a 1.24.1, 2 = relançamento como DAZUM APP, com a identidade nova), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 2.3.1 (23/12/2026)**
+**Versão atual: 2.5.0 (23/12/2026)**
 
 ---
 
@@ -121,6 +121,31 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 2.5.0 · 23/12/2026
+**Novidades**
+- **Lembretes automáticos** (Ajustes › Lembretes automáticos; cada um com antecedência escolhida ou desligado). Cada lembrete sai uma vez e só para quem ainda não fez a ação:
+  - Avaliações: antes de fecharem (padrão 2h), para quem ainda não avaliou todos com quem jogou.
+  - Lista: antes do fechamento da lista (padrão 3h), só para mensalistas que ainda não responderam.
+  - Mensalidade e cobranças: dias antes do vencimento (padrão 2 dias, a partir das 10h). "Vence hoje" e "atrasada" continuam como antes.
+  - Churrasco: antes do horário (padrão 3h), para quem está com pagamento pendente (convidado: avisa quem adicionou).
+  - No perfil, novo tipo de aviso "Lembretes" para quem não quiser receber.
+- **Destaques da rodada**: quando as avaliações fecham, o app escolhe os premiados e avisa o grupo ("🏆 Destaques da rodada"). O quadro fica no topo da aba Pelada até a próxima pelada abrir, com a nota média (na tela) ou a quantidade de gols/assistências/defesas.
+  - Prêmios (cada um liga/desliga em Ajustes › Destaques da rodada; todos ligados de início): Craque da rodada, Melhor goleiro, Melhor por posição (zagueiro, meia, atacante… pela posição na pelada), Artilheiro, Garçom, Paredão e Pereba.
+  - Prêmios por nota usam só as notas que valem e exigem um mínimo de votos pelo tipo: Futsal 3, Society 5, Campo 7.
+  - Empate: na nota ganha quem recebeu mais votos, depois quem fez mais pontos no dia; se continuar, o prêmio é dividido. Em gols, assistências e defesas, empate divide.
+  - Imagens: tocar num premiado gera a carta dele com o prêmio; "Compartilhar todos os destaques" gera uma imagem com todas as cartas. O número grande da carta é o overall daquela pelada (média das notas × 20, máximo 99, com o mínimo de votos; sem isso aparece ★). As imagens não mostram posição no ranking.
+  - Novo tipo de aviso "Destaques da rodada" no perfil.
+- **Banco:** rodar `dazum-2.5.0.sql` (colunas `reminders` e `awards` em groups, rotina `dazum-lembretes` a cada 5 minutos, funções dos destaques).
+
+### 2.4.0 · 23/12/2026
+**Novidades**
+- Ranking: a linha do próprio jogador fica destacada (laranja) em todas as tabelas, só na tela.
+- Ranking de pontos: o 1º goleiro e os primeiros de linha (6, ou o número de jogadores de linha do grupo) ganham um selo dourado, mostrando quem forma a Seleção do mês ou do ano. Vale na tela e na imagem compartilhada.
+- Craque do mês/ano: o 1º do ranking de pontos entre o melhor goleiro e o melhor de linha (pontos e depois os critérios de desempate comuns aos dois, na ordem configurada para a linha) ganha selo dourado cheio e a etiqueta "Craque"; na imagem, linha destacada e "★ CRAQUE DO MÊS/ANO".
+- Demais rankings (assiduidade, artilharia, garçom, goleiros): medalhas de ouro, prata e bronze para os 3 primeiros também na tela.
+- Ranking: sem o 🎂 do aniversário (continua na pelada e em Jogadores).
+- Só app (sem SQL).
 
 ### 2.3.1 · 23/12/2026
 **Correção**

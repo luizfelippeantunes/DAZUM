@@ -54,7 +54,7 @@ st.textContent = `.avi{width:44px;height:44px;border-radius:50%;object-fit:cover
 .gbtn-g{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fff;color:#1f1f1f;border:1px solid #dadce0;font-weight:700}
 .note{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:10px 0;color:var(--mut);font-size:14px}.err{color:var(--b);font-weight:600}
 .mrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font-weight:400;padding:10px 12px}.mrow .sp b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rtab{width:100%;border-collapse:collapse;font-size:14px}.rtab td,.rtab th{padding:6px 4px;text-align:center;border-bottom:1px solid var(--bd)}.rtab tr.win td{font-weight:800;background:rgba(245,158,11,.12)}
+.rtab{width:100%;border-collapse:collapse;font-size:14px}.awb{border-left:6px solid #f2cf63}.awr{display:flex;align-items:center;gap:10px;width:100%;padding:8px 6px;margin-top:6px;background:transparent;border:0;border-top:1px solid var(--bd);border-radius:0;min-height:0;font-weight:400}.awr .avi{width:42px;height:42px}.awv{font-weight:800;white-space:nowrap;font-size:14px;color:#b8860b}tr.rkme>td{background-color:rgba(255,90,31,.14)}tr.rkme>td:first-child{border-left:4px solid var(--pri)}tr.rkme td b,tr.rkme td span[data-a]{font-weight:800}.rkb{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border-radius:13px;font-weight:800;font-size:13px;padding:0 4px;box-sizing:border-box}.rkb.s{border:2px solid #d4a514;color:#c08f00}.rkb.c{background:#f2cf63;color:#111;border:2px solid #b8860b}.rkb.m1{background:#f2cf63;color:#111}.rkb.m2{background:#d5dbe0;color:#111}.rkb.m3{background:#d39a63;color:#111}.crq{display:inline-block;margin-left:6px;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:#f2cf63;color:#111;border-radius:6px;padding:2px 6px;vertical-align:middle}.rtab td,.rtab th{padding:6px 4px;text-align:center;border-bottom:1px solid var(--bd)}.rtab tr.win td{font-weight:800;background:rgba(245,158,11,.12)}
 .evdot{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:7px;vertical-align:-1px;box-shadow:0 0 0 1.5px rgba(0,0,0,.35);font-style:normal}
 .libb{display:block;width:100%;margin:-4px 0 8px;padding:8px;border:1px dashed #16a34a;background:transparent;color:#16a34a;font-weight:700;border-radius:12px}
 .nxo{color:#dc2626;font-weight:700}
@@ -163,8 +163,8 @@ function ntfSub() {
   try { N.ntfCh = N.sb.channel('ntf-' + N.uid).on('postgres_changes', {event: 'INSERT', schema: 'public', table: 'notifications', filter: 'user_id=eq.' + N.uid}, ev => {
       if (!ev.new || (N.ntf || []).some(x => x.id === ev.new.id)) return; N.ntf = [ev.new].concat(N.ntf || []).slice(0, 100); if (N.v === 'grupo' && !N.busy) draw(); }).subscribe(); } catch (e) {}
 }
-const NTF_TAB = {pedido: 'jog', aviso: 'pel', avaliacao_adm: 'pel', churrasco: 'bbq', churrasco_pag: 'bbq', pag_informado: 'fin', pag_resultado: 'fin', cobranca: 'fin', entrada: 'pel', vaga: 'pel', cancelada: 'pel', times: 'sor', aniversario: 'jog', lista: 'pel', avaliacao: 'pel', ranking: 'est'};
-const NTF_ICO = {pedido: 'jog', aviso: 'pel', avaliacao_adm: 'pel', churrasco: 'bbq', churrasco_pag: 'bbq', pag_informado: 'fin', pag_resultado: 'fin', cobranca: 'fin', entrada: 'jog', vaga: 'pel', cancelada: 'pel', times: 'sor', aniversario: 'jog', lista: 'pel', avaliacao: 'est', ranking: 'est'};
+const NTF_TAB = {pedido: 'jog', aviso: 'pel', avaliacao_adm: 'pel', churrasco: 'bbq', churrasco_pag: 'bbq', pag_informado: 'fin', pag_resultado: 'fin', cobranca: 'fin', entrada: 'pel', vaga: 'pel', cancelada: 'pel', times: 'sor', aniversario: 'jog', lista: 'pel', avaliacao: 'pel', ranking: 'est', lembrete: 'pel', destaques: 'pel'};
+const NTF_ICO = {pedido: 'jog', aviso: 'pel', avaliacao_adm: 'pel', churrasco: 'bbq', churrasco_pag: 'bbq', pag_informado: 'fin', pag_resultado: 'fin', cobranca: 'fin', entrada: 'jog', vaga: 'pel', cancelada: 'pel', times: 'sor', aniversario: 'jog', lista: 'pel', avaliacao: 'est', ranking: 'est', lembrete: 'pel', destaques: 'est'};
 const ntfUnread = () => (N.ntf || []).filter(x => !x.read_at).length;
 const ago = ts => { const m = Math.round((Date.now() - new Date(ts).getTime()) / 60000); if (m < 1) return 'agora'; if (m < 60) return 'há ' + m + ' min'; const h = Math.round(m / 60); if (h < 24) return 'há ' + h + ' h'; if (h < 48) return 'ontem'; return dmy(ts); };
 async function loadGroups() {
@@ -206,6 +206,18 @@ async function loadGroup() {
   await loadPartidas();
   await loadFin();
   if (N.g && N.g.bbq_on) { try { await loadBbq(); } catch (e) { /* banco sem churrasco */ } }
+  await loadAw();
+}
+// 2.5.0: destaques da última pelada encerrada, até a próxima pelada abrir
+function awPel() {
+  const now = Date.now(), L = N.pel.filter(x => x.status === 'encerrada').sort((a, b) => new Date(b.starts_at) - new Date(a.starts_at)), p = L[0];
+  if (!p) return null;
+  if (N.pel.some(x => x.status !== 'cancelada' && new Date(x.starts_at) > new Date(p.starts_at) && new Date(x.opens_at) <= now)) return null;
+  return p;
+}
+async function loadAw() {
+  const p = awPel(); if (!p) { N.aw = null; return; }
+  try { const r = await N.sb.rpc('pelada_awards', {p_pelada: p.id}); N.aw = r.error ? null : Object.assign({pid: p.id, at: p.starts_at}, r.data || {}); } catch (e) { N.aw = null; }
 }
 async function loadBdays() {
   N.bd = {};
@@ -315,7 +327,7 @@ function subscribe() {
 }
 function unsubscribe() { if (N.rt) { try { N.sb.removeChannel(N.rt); } catch (e) {} N.rt = null; } unsubscribe2(); }
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && N.v === 'grupo' && N.gid && !N.busy) run(async () => { await loadPeladas(); if (N.g && N.g.bbq_on) await loadBbq(); });
+  if (document.visibilityState === 'visible' && N.v === 'grupo' && N.gid && !N.busy) run(async () => { await loadPeladas(); if (N.g && N.g.bbq_on) await loadBbq(); await loadAw(); });
 });
 async function openInvite(code) {
   const r = await N.sb.rpc('invite_info', {p_code: code});
@@ -466,6 +478,7 @@ function cfgTab() {
   <label for="rm-l">Jogadores de linha em ${f.field_type === 'Futsal' ? 'quadra' : 'campo'} (sem o goleiro)</label><input type="text" id="rm-l" inputmode="numeric" value="${esc(f.ol == null ? '' : f.ol)}" data-nd="ol">
   ${saveBtn('partida', 'Salvar', 'jsave')}</div>
   ${rkCfgHtml()}
+  ${remCfgHtml()}
   <h2>Avaliações entre jogadores</h2><div class="card">
   <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:0"><input type="checkbox" ${f.rt_on ? 'checked' : ''} data-nd="rt_on"><span><b>Ativar avaliações</b><br><small>Quando a pelada é encerrada, quem jogou dá de 1 a 5 estrelas para quem jogou alguma partida com ele. As notas são anônimas. Cada jogador vê só a própria média (a partir de 5 avaliações) e os administradores veem a média de todos. No sorteio, a média dos colegas vale 30% e a nota do administrador 70%. Enquanto as avaliações estiverem abertas, a próxima pelada não é criada.</small></span></label>
   <label for="rt-h">Tempo para avaliar (horas)</label><input type="text" id="rt-h" inputmode="numeric" value="${esc(f.rt_h == null ? '' : f.rt_h)}" data-nd="rt_h"><small>Conta a partir do encerramento da pelada. Padrão: 24 horas. O administrador pode encerrar antes.</small>
@@ -496,7 +509,18 @@ const curPelId = () => { const ab = N.pel.find(x => x.status === 'ativa'); if (a
 const rateTop = () => { const r = rateOpen(); return r && (N.ro || r.id !== curPelId()) ? rateCard(r, true) : ''; };
 function pelTab() {
   const p = N.pel.find(x => x.id === N.pid);
-  return rateTop() + pelTab1(p);
+  return rateTop() + awBoard() + pelTab1(p);
+}
+const AW_ICO = {crq: '🏆', gk: '🧤', pos: '⭐', art: '⚽', gar: '🅰️', par: '🧱', per: '🥴'};
+const awList = () => (N.aw && N.aw.ready && Array.isArray(N.aw.awards) ? N.aw.awards : []);
+const awVal = a => a.avg != null ? 'nota ' + Number(a.avg).toFixed(1).replace('.', ',') : a.qt != null ? a.qt + ' ' + (a.k === 'art' ? (a.qt === 1 ? 'gol' : 'gols') : a.k === 'gar' ? (a.qt === 1 ? 'assistência' : 'assistências') : (a.qt === 1 ? 'defesa' : 'defesas')) : '';
+function awBoard() {
+  const L = awList(); if (!L.length) return '';
+  const rows = L.map((a, i) => (a.ids || []).map(id => { const m = N.mem.find(x => x.id === id) || {display_name: '?'};
+    return `<button class="awr" data-a="n:awimg" data-k="${i}" data-id="${id}">${avatar(memPhoto(m), m.display_name)}<span class="sp" style="text-align:left"><small class="mut">${AW_ICO[a.k] || '🏅'} ${esc(a.t)}${(a.ids || []).length > 1 ? ' (dividido)' : ''}</small><br><b>${esc(m.display_name)}</b></span><span class="awv">${awVal(a)}</span></button>`; }).join('')).join('');
+  return `<div class="card awb"><div><b style="font-size:18px">🏆 Destaques da rodada</b><br><small class="mut">Pelada de ${esc(whenShort(N.aw.at))}</small></div>
+    <p class="mut">Prêmios calculados com as notas da pelada (só as que valem, com pelo menos ${N.aw.min || awMin()} votos) e com os lances. Empate na nota: mais votos, depois mais pontos no dia; se continuar empatado, o prêmio é dividido. Toque num premiado para compartilhar a carta dele. O quadro fica aqui até a próxima pelada abrir.</p>
+    ${rows}<button class="cta" style="width:100%;margin-top:10px" data-a="n:awall">📤 Compartilhar todos os destaques</button></div>`;
 }
 function pelTab1(p) {
   if (N.ro && p) return `<div class="card warnbox"><div class="row" style="flex-wrap:nowrap"><span class="sp"><b>📜 Consultando a pelada de ${esc(whenShort(p.starts_at))}</b><br><small>Só para consulta. Para corrigir partidas, use o histórico no Ranking.</small></span></div><button style="width:100%;margin-top:8px" data-a="n:histx">← Voltar para a pelada atual</button></div>` + pelTab0();
@@ -671,7 +695,7 @@ function grupoView() {
   const body = t === 'conv' ? convTab() : t === 'cfg' ? cfgTab() : t === 'bbq' ? bbqTab() : t === 'fin' ? finTab() : t === 'jog' ? jogTab() : t === 'est' ? estTab() : t === 'sor' ? (sorOk ? sorTab() : sorWait) : pelTab();
   return `<header class="tb"><button class="ib" data-a="n:menu" aria-label="Abrir o menu">${ico('menu', 26)}</button>${lockup(21, true)}<button class="ib bell" data-a="n:avisos" aria-label="Avisos${bell ? ': ' + bell : ''}">${ico('sino', 25)}${bell ? `<span class="tcnt2">${bell > 99 ? '99+' : bell}</span>` : ''}</button></header>
     <main class="gm"><div class="gsub">${crest(g.crest_path, g.name, 1)}<span class="sp"><b>${esc(g.name)}</b><br><small>${esc(roleLbl(N.groups.find(x => x.group_id === N.gid)))}</small></span><button class="ghost" data-a="n:home">${ico('trocar', 16)} Trocar</button></div>` +
-    body + rodSumHtml() + cardHtml() + selHtml() + rshHtml() + wimHtml() + rateCloseHtml() + '</main>' +
+    body + rodSumHtml() + cardHtml() + awiHtml() + selHtml() + rshHtml() + wimHtml() + rateCloseHtml() + '</main>' +
     `<nav class="bnav n${bar.length}" aria-label="Seções">${bar.map(k => `<button class="${t === k ? 'on' : ''}" data-a="n:tab" data-v="${k}" ${t === k ? 'aria-current="page"' : ''}>${ico(k, 24, t === k ? 2.1 : 1.7)}<span>${TABL[k]}</span>${c[k] ? `<span class="tcnt2">${c[k] > 99 ? '99+' : c[k]}</span>` : ''}</button>`).join('')}</nav>` +
     (N.menu ? menuHtml(t) : '') + (N.avs ? avisosHtml() : '');
 }
@@ -1227,6 +1251,10 @@ async function act0(a, el) {
     case 'rko': { const L = N.rko[d.k], i = L.indexOf(d.c);
       if (d.v === 'add') { if (i < 0) L.push(d.c); } else if (i >= 0) { if (d.v === 'rm') L.splice(i, 1); else { const j = d.v === 'up' ? i - 1 : i + 1; if (j >= 0 && j < L.length) [L[i], L[j]] = [L[j], L[i]]; } }
       return draw(); }
+    case 'remsave': { const f = N.f, rm = {rate: +f.rr_rate || 0, list: +f.rr_list || 0, mens: +f.rr_mens || 0, bbq: +f.rr_bbq || 0};
+      return run(async () => { const r = await N.sb.from('groups').update({reminders: rm}).eq('id', N.gid); if (r.error) throw r.error; N.g.reminders = rm; markSaved('lemb'); toast('Lembretes salvos'); }); }
+    case 'awsave': { const aw = {}; AW_K.forEach(([k]) => aw[k] = !!N.f['aw_' + k]);
+      return run(async () => { const r = await N.sb.from('groups').update({awards: aw}).eq('id', N.gid); if (r.error) throw r.error; N.g.awards = aw; markSaved('dest'); await loadAw(); toast('Destaques salvos'); }); }
     case 'rkodef': N.rko = {ln: RK_DEF.ln.slice(), gk: RK_DEF.gk.slice()}; return draw();
     case 'rkosave': { const ro = JSON.parse(JSON.stringify(N.rko)); return run(async () => { const r = await N.sb.from('groups').update({rank_order: ro}).eq('id', N.gid); if (r.error) throw r.error; N.g.rank_order = ro; toast('Critérios de desempate salvos'); }); }
     case 'rel': { if (!N.rlcf) { N.rlcf = true; return draw(); } N.rlcf = false; const mk = d.m; return run(async () => { const r = await N.sb.rpc('rank_release', {p_group: N.gid, p_month: mk}); if (r.error) throw r.error;
@@ -1254,6 +1282,15 @@ async function act0(a, el) {
       if (a === 'cardsh' && navigator.canShare && navigator.canShare({files: [file]})) { navigator.share({files: [file], text: (m.user_id === N.uid ? 'Minha carta' : 'Carta de ' + m.display_name) + ' · ' + N.g.name + ' · DAZUM'}).catch(() => {}); return; }
       const l = document.createElement('a'); l.href = c.url; l.download = file.name; document.body.appendChild(l); l.click(); l.remove(); return toast('Imagem baixada'); }
     case 'rsumx': N.rsum = null; return draw();
+    case 'awimg': case 'awall': { const one = a === 'awimg', aw = one ? awList()[+d.k] : null; if (one && !aw) return;
+      awiClose(); const m = one ? N.mem.find(x => x.id === d.id) || {display_name: 'jogador'} : null;
+      const sl = t => t.normalize('NFD').replace(/[^\w]+/g, '-').toLowerCase();
+      N.awi = {url: null, blob: null, title: one ? aw.t + ' · ' + m.display_name : 'Destaques da rodada', fname: 'destaques-' + (one ? sl(aw.t) + '-' + sl(m.display_name) : 'rodada') + '-' + spDay(N.aw.at) + '.png'}; draw();
+      const tok = N.awi; (one ? drawAwOne(aw, d.id) : drawAwAll()).then(b => { if (N.awi !== tok) return; tok.blob = b; tok.url = URL.createObjectURL(b); draw(); }).catch(() => { awiClose(); toast('Não foi possível gerar a imagem'); draw(); }); return; }
+    case 'awix': awiClose(); return draw();
+    case 'awish': case 'awidl': { const c = N.awi; if (!c || !c.blob) return; const file = new File([c.blob], c.fname, {type: 'image/png'});
+      if (a === 'awish' && navigator.canShare && navigator.canShare({files: [file]})) { navigator.share({files: [file], text: '🏆 ' + c.title + ' · ' + N.g.name + ' · DAZUM'}).catch(() => {}); return; }
+      const l = document.createElement('a'); l.href = c.url; l.download = file.name; document.body.appendChild(l); l.click(); l.remove(); return toast('Imagem baixada'); }
     case 'rsumsh': if (N.rsum) rodShare(N.rsum, false); return;
     case 'rsumdl': if (N.rsum) rodShare(N.rsum, true); return;
     case 'rsumo': { const S = rodsOf(N.pid)[+d.v]; if (S) { N.rsum = S; draw(); } return; }
@@ -1418,7 +1455,7 @@ async function act0(a, el) {
   }
 }
 const FORMS = {aval: ['rt_on', 'rt_h', 'ac_d', 'ac_t'], grupo: ['name', 'field_type', 'turf', 'ranking_open', 'rank_monthly', 'cash_visible'], agenda: ['gw', 'gt', 'ow', 'ot', 'cw', 'ct', 'll', 'gl', 'auto', 'ln', 'lu', 'lo'],
-  partida: ['rm', 'al', 'dc0', 'dc1', 'dc2', 'oh', 'oo', 'ol'], perfil: ['full_name', 'nickname', 'position', 'whatsapp', 'birth']};
+  partida: ['rm', 'al', 'dc0', 'dc1', 'dc2', 'oh', 'oo', 'ol'], lemb: ['rr_rate', 'rr_list', 'rr_mens', 'rr_bbq'], dest: ['aw_crq', 'aw_gk', 'aw_pos', 'aw_art', 'aw_gar', 'aw_par', 'aw_per'], perfil: ['full_name', 'nickname', 'position', 'whatsapp', 'birth']};
 N.sv = {};
 const snap = k => JSON.stringify(FORMS[k].map(x => N.f[x] == null ? '' : String(N.f[x])));
 const isDirty = k => N.sv[k] !== snap(k);
@@ -1436,7 +1473,32 @@ function setCfg() {
     rm: g.record_mode || 'completo', al: g.alarm_seconds ? (g.alarm_seconds % 60 ? mmss(g.alarm_seconds / 60) : String(g.alarm_seconds / 60)) : g.alarm_minutes, oh: opts().hist, oo: opts().ordem, ol: opts().linha};
   defColors().forEach((c, i) => { const k = COLORS.findIndex(x => x.c === c.c); N.f['dc' + i] = k < 0 ? 0 : k; });
   Object.assign(N.f, {rt_on: !!g.ratings_on, rt_h: g.rating_hours || 24, ac_d: g.auto_close_day == null ? '' : String(g.auto_close_day), ac_t: t(g.auto_close_time)});
-  markSaved('grupo', 'agenda', 'partida', 'aval');
+  const RR = remCfg(), AW = awCfg();
+  Object.assign(N.f, {rr_rate: String(RR.rate), rr_list: String(RR.list), rr_mens: String(RR.mens), rr_bbq: String(RR.bbq)});
+  AW_K.forEach(([k]) => N.f['aw_' + k] = !!AW[k]);
+  markSaved('grupo', 'agenda', 'partida', 'aval', 'lemb', 'dest');
+}
+// 2.5.0: lembretes automáticos (groups.reminders) e destaques da rodada (groups.awards)
+const REM_DEF = {rate: 2, list: 3, mens: 2, bbq: 3};
+const remCfg = () => Object.assign({}, REM_DEF, (N.g && N.g.reminders) || {});
+const AW_K = [['crq', 'Craque da rodada', 'maior média de notas'], ['gk', 'Melhor goleiro', 'maior média entre os goleiros, mesmo sem ter vencido'], ['pos', 'Melhor por posição', 'zagueiro, meia, atacante… pela posição na pelada'],
+  ['art', 'Artilheiro da rodada', 'mais gols'], ['gar', 'Garçom da rodada', 'mais assistências'], ['par', 'Paredão da rodada', 'goleiro com mais defesas difíceis'], ['per', 'Pereba da rodada', 'menor média de notas']];
+const awCfg = () => Object.assign({crq: true, gk: true, pos: true, art: true, gar: true, par: true, per: true}, (N.g && N.g.awards) || {});
+const awMin = () => ({Futsal: 3, Campo: 7})[N.g && N.g.field_type] || 5;
+function remCfgHtml() {
+  const f = N.f, g = N.g, sel = (k, lab, opts, unit) => `<label for="rr-${k}">${lab}</label><select id="rr-${k}" data-nd="rr_${k}">${opts.map(v => `<option value="${v}" ${String(f['rr_' + k]) === String(v) ? 'selected' : ''}>${v === 0 ? 'Desligado' : v + ' ' + (unit === 'd' ? (v === 1 ? 'dia antes' : 'dias antes') : (v === 1 ? 'hora antes' : 'horas antes'))}</option>`).join('')}</select>`;
+  return `<h2>Lembretes automáticos</h2><div class="card">
+  <p class="mut" style="margin-top:0">Cada lembrete sai uma vez só e vai apenas para quem ainda não fez a ação. Cada jogador pode desligar os lembretes no próprio perfil, em "Escolher quais avisos receber".</p>
+  ${sel('rate', 'Avaliações: antes de fecharem (para quem ainda não avaliou todos)', [0, 1, 2, 3, 6, 12], 'h')}
+  ${sel('list', 'Lista: antes do fechamento da lista (para mensalistas que ainda não responderam)', [0, 1, 2, 3, 6, 12, 24], 'h')}
+  ${g.fin_enabled ? sel('mens', 'Mensalidade e cobranças: antes do vencimento (a partir das 10h)', [0, 1, 2, 3, 5], 'd') : ''}
+  ${g.bbq_on ? sel('bbq', 'Churrasco: antes do horário, para quem está com pagamento pendente', [0, 1, 2, 3, 6, 12, 24], 'h') : ''}
+  ${saveBtn('lemb', 'Salvar lembretes', 'remsave')}</div>
+  <h2>Destaques da rodada</h2><div class="card">
+  <p class="mut" style="margin-top:0">Quando as avaliações da pelada fecham, o app escolhe os destaques e avisa o grupo. O quadro fica na aba Pelada até a próxima pelada abrir, com imagem para compartilhar. Prêmios por nota usam só as notas que valem e exigem pelo menos ${awMin()} votos (${esc(g.field_type || 'Society')}: Futsal 3, Society 5, Campo 7). Empate na nota: ganha quem recebeu mais votos, depois quem fez mais pontos no dia; se continuar empatado, o prêmio é dividido. Em gols, assistências e defesas, empate divide o prêmio.</p>
+  ${AW_K.map(([k, t, d]) => `<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:8px"><input type="checkbox" ${f['aw_' + k] ? 'checked' : ''} data-nd="aw_${k}"><span><b>${t}</b><br><small>${d}</small></span></label>`).join('')}
+  ${g.ratings_on ? '' : '<small>As avaliações estão desligadas neste grupo: só saem artilheiro, garçom e paredão.</small>'}
+  ${saveBtn('dest', 'Salvar destaques', 'awsave')}</div>`;
 }
 
 // 1.23.2: rodapé padrão de todas as imagens: ícone do app + "Imagem gerada pelo DAZUM"
@@ -2494,6 +2556,13 @@ const RK_DEF = {ln: ['v', 'j', 'apv', 'sg', 'gp', 'g', 'a'], gk: ['v', 'j', 'apv
 const rkOrder = k => { const o = N.g && N.g.rank_order && Array.isArray(N.g.rank_order[k]) ? N.g.rank_order[k].filter(c => RK_CRIT[k].some(x => x[0] === c)) : null; return o || RK_DEF[k]; };
 const rkVal = (s, c) => c === 'apv' ? (s.j ? s.pts / (3 * s.j) : 0) : c === 'sg' ? s.gp - s.gc : c === 'gs' ? s.gc : s[c] || 0;
 const rkTxt = k => ['pontos'].concat(rkOrder(k).map(c => (l => l[0].toLowerCase() + l.slice(1))(RK_CRIT[k].find(x => x[0] === c)[1]))).join(' › ');
+// 2.4.0: craque do período = 1º goleiro × 1º de linha: pontos e depois os critérios comuns (na ordem da linha)
+const RK_COMMON = ['v', 'j', 'apv', 'l', 'e'];
+function crqPick(g0, l0) { if (!g0 || !l0) return (g0 || l0 || {}).id || null;
+  const O = rkOrder('ln').filter(c => RK_COMMON.includes(c)), C = (O.length ? O : ['v', 'j', 'apv']).map(c => [c, RK_CRIT.ln.find(x => x[0] === c)[2]]);
+  const d = (l0.pts - g0.pts) || C.reduce((r, [c, k]) => r || k * (rkVal(l0, c) - rkVal(g0, c)), 0) || g0.n.localeCompare(l0.n, 'pt-BR');
+  return d > 0 ? l0.id : g0.id; }
+const selN = () => Math.max(1, opts().linha || 6);
 function rkSort(arr, gk) { const k = gk ? 'gk' : 'ln', O = rkOrder(k).map(c => [c, RK_CRIT[k].find(x => x[0] === c)[2]]);
   return arr.map(x => ({...x, sg: x.gp - x.gc})).sort((x, y) => (y.pts - x.pts) || O.reduce((r, [c, d]) => r || d * (rkVal(y, c) - rkVal(x, c)), 0) || x.n.localeCompare(y.n, 'pt-BR')); }
 function rkCfgHtml() {
@@ -2530,7 +2599,9 @@ function rankHead(adm, mos, nowK) {
 }
 function cardYear() { const ys = [...new Set(N.parts.filter(p => p.status === 'encerrada' && p.counts).map(p => spDay(p.started_at || p.created_at).slice(0, 4)))].sort().reverse(), y = spDay(Date.now()).slice(0, 4); return ys.includes(y) ? y : (ys[0] || y); }
 function cardData(id, mk) {
-  const y = mk ? mk.slice(0, 4) : cardYear(), lbl = mk ? MESC(mk) : y, PP = N.parts.filter(p => p.status === 'encerrada' && p.counts && (mk ? spDay(p.started_at || p.created_at).slice(0, 7) === mk : spDay(p.started_at || p.created_at).slice(0, 4) === y));
+  const rod = mk && mk.startsWith('p:') ? mk.slice(2) : null, rp = rod && N.pel.find(x => x.id === rod);
+  const y = rod ? spDay(rp ? rp.starts_at : Date.now()).slice(0, 4) : mk ? mk.slice(0, 4) : cardYear(), lbl = rod ? 'Rodada de ' + (rp ? dmy(rp.starts_at) : '') : mk ? MESC(mk) : y;
+  const PP = N.parts.filter(p => p.status === 'encerrada' && (rod ? p.pelada_id === rod : p.counts && (mk ? spDay(p.started_at || p.created_at).slice(0, 7) === mk : spDay(p.started_at || p.created_at).slice(0, 4) === y)));
   const S = {}, R = {ln: {}, gk: {}};
   PP.forEach(p => { const t = tally(N.evs[p.id]), [sa, sb] = score(N.evs[p.id]);
     [[p.team_a, sa, sb], [p.team_b, sb, sa]].forEach(([ids, gp, gc]) => (ids || []).forEach(mid => { const gk = posOf(mid, p) === 'GK', q = t[mid];
@@ -2541,9 +2612,9 @@ function cardData(id, mk) {
   const m = N.mem.find(x => x.id === id) || {display_name: '?', position: 'MEI'}, s = S[id] || {j: 0, v: 0, e: 0, l: 0, pts: 0, gp: 0, gc: 0, g: 0, a: 0, def: 0, gkj: 0, gkc: 0, pel: new Set()};
   const gk = s.j ? s.gkj * 2 >= s.j : m.position === 'GK';
   let rank = null;
-  if (rankVis(mk)) { const k = gk ? 'gk' : 'ln', L = rkSort(Object.values(R[k]), gk);
+  if (!rod && rankVis(mk)) { const k = gk ? 'gk' : 'ln', L = rkSort(Object.values(R[k]), gk);
     const i = L.findIndex(x => x.id === id); if (i >= 0) rank = i + 1; }
-  const OV = mk ? (N.cardM && N.cardM[mk]) || {} : (N.cardY && N.cardY[y]) || {}, ov = OV[id] != null ? OV[id] : null;
+  const OV = rod ? {} : mk ? (N.cardM && N.cardM[mk]) || {} : (N.cardY && N.cardY[y]) || {}, ov = OV[id] != null ? OV[id] : null;
   const tier = rank === 1 ? 'esp' : ov == null ? 'base' : ov >= 80 ? 'ouro' : ov >= 65 ? 'prata' : 'bronze';
   // 1.21.0: 6 números (3 de cada lado); JOGOS = partidas (V + E + D = JOGOS)
   const PL = (s1, s2, v) => [v === 0 || v === 1 ? s1 : s2, v];
@@ -2552,12 +2623,13 @@ function cardData(id, mk) {
 }
 const CARD_T = {ouro: ['#8a6410', '#f6dc7a', '#fff1b8', '#3a2804', '#7a5a0d'], prata: ['#7d8a93', '#e6ebee', '#ffffff', '#1f2a33', '#5c6a73'], bronze: ['#6e3f1c', '#d39a63', '#f3c99c', '#2e1607', '#6e3f1c'],
   esp: ['#050505', '#1c1c1c', '#3d3216', '#f2cf63', '#c9a43e'], base: ['#1f3a30', '#4f7566', '#9cc2b2', '#ffffff', '#2f5a4a']};
-async function drawCard(id, mk) {
-  const D0 = cardData(id, mk), [c1, c2, c3, ink, line] = CARD_T[D0.tier], W = 1080, H = 1480, x0 = 90, y0 = 50, w = 900, h = 1360;
+async function drawCard(id, mk, A) {
+  const D0 = cardData(id, mk); if (A) { D0.ov = A.ov != null ? A.ov : null; D0.rank = null; D0.tier = A.tier || 'ouro'; if (A.pos) D0.pos = A.pos; }
+  const [c1, c2, c3, ink, line] = CARD_T[D0.tier], W = 1080, H = 1480, x0 = 90, y0 = 50, w = 900, h = 1360;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
   try { await document.fonts.ready; } catch (e) {}
   const F = (wt, sz) => `${wt} ${sz}px Inter, system-ui, sans-serif`;
-  g.fillStyle = '#0B192C'; g.fillRect(0, 0, W, H);
+  if (!(A && A.cv)) { g.fillStyle = '#0B192C'; g.fillRect(0, 0, W, H); }
   const shape = (ix) => { const a = x0 + ix, b = y0 + ix, ww = w - ix * 2, hh = h - ix * 2; g.beginPath(); g.moveTo(a + 90, b); g.lineTo(a + ww - 90, b);
     g.quadraticCurveTo(a + ww - 40, b + 50, a + ww, b + 50); g.lineTo(a + ww, b + hh - 210); g.quadraticCurveTo(a + ww, b + hh - 90, a + ww / 2, b + hh);
     g.quadraticCurveTo(a, b + hh - 90, a, b + hh - 210); g.lineTo(a, b + 50); g.quadraticCurveTo(a + 40, b + 50, a + 90, b); g.closePath(); };
@@ -2575,12 +2647,13 @@ async function drawCard(id, mk) {
     g.save(); g.beginPath(); g.roundRect ? g.roundRect(px, py, pw, ph, 36) : g.rect(px, py, pw, ph); g.lineWidth = 6; g.strokeStyle = line; g.stroke(); g.restore(); }
   // overall, posição, escudo
   g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  g.font = F(900, D0.ov == null ? 150 : 170); g.fillText(D0.ov == null ? '–' : String(D0.ov), x0 + 175, y0 + 285);
+  g.font = F(900, D0.ov == null ? 150 : 170); g.fillText(D0.ov == null ? (A ? '★' : '–') : String(D0.ov), x0 + 175, y0 + 285);
   g.font = F(800, 66); g.fillText(D0.pos, x0 + 175, y0 + 370);
   g.fillRect(x0 + 115, y0 + 400, 120, 5);
   const crest = N.g.crest_path ? await loadImg(pub('crests', N.g.crest_path)) : null;
   if (crest) { const cx = x0 + 175, cy = y0 + 500; g.save(); g.beginPath(); g.arc(cx, cy, 66, 0, 7); g.fillStyle = '#fff'; g.fill(); g.clip(); const k = Math.min(104 / crest.width, 104 / crest.height); g.drawImage(crest, cx - crest.width * k / 2, cy - crest.height * k / 2, crest.width * k, crest.height * k); g.restore(); }
-  if (D0.tier === 'esp') { g.font = F(800, 34); g.fillStyle = ink; g.fillText('★ LÍDER DO RANKING ★', x0 + w / 2, y0 + 78); g.fillStyle = ink; }
+  if (A) { let tt = A.top.toUpperCase(), fz = 34; g.font = F(800, fz); while (g.measureText(tt).width > w - 260 && fz > 22) { fz -= 2; g.font = F(800, fz); } g.fillStyle = ink; g.fillText(tt, x0 + w / 2, y0 + 78); }
+  else if (D0.tier === 'esp') { g.font = F(800, 34); g.fillStyle = ink; g.fillText('★ LÍDER DO RANKING ★', x0 + w / 2, y0 + 78); g.fillStyle = ink; }
   // nome
   let nm = (D0.m.display_name || '').toUpperCase(), fs = 92; g.font = F(900, fs);
   while (g.measureText(nm).width > w - 120 && fs > 48) { fs -= 4; g.font = F(900, fs); }
@@ -2597,8 +2670,52 @@ async function drawCard(id, mk) {
   g.fillStyle = ink; g.font = F(800, 40);
   g.fillText(D0.rank ? `${D0.rank}º no ranking · ${D0.lbl}` : D0.mk ? D0.lbl : `Temporada ${D0.y}`, x0 + w / 2, y0 + 1212);
   g.font = F(600, 30); g.globalAlpha = .85; let gn = N.g.name; while (g.measureText(gn).width > w - 260 && gn.length > 6) gn = gn.slice(0, -2) + '…'; g.fillText(gn, x0 + w / 2, y0 + 1256); g.globalAlpha = 1;
+  if (A && A.cv) return cv;
   await stamp(g, W, H - 34);
   return await new Promise(r => cv.toBlob(r, 'image/png'));
+}
+// 2.5.0: imagens dos destaques: individual (a carta do premiado) e coletiva (todas as cartas); sem nota
+const awTier = k => k === 'crq' ? 'esp' : k === 'per' ? 'bronze' : 'ouro';
+const awTop = a => a.k === 'crq' ? '★ ' + a.t + ' ★' : a.t;
+const awPos = a => a.k === 'pos' ? a.pos : a.k === 'gk' || a.k === 'par' ? 'GK' : null;
+async function awCardCv(a, id) { const ov = N.aw.ov && N.aw.ov[id]; return await drawCard(id, 'p:' + N.aw.pid, {tier: awTier(a.k), top: awTop(a), pos: awPos(a), ov: ov == null ? null : Number(ov), cv: true}); }
+function awHead(x, W, t2) {
+  const F = (w, sz) => `${w} ${sz}px Inter, system-ui, sans-serif`;
+  x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  x.fillStyle = '#94A3B8'; x.font = F(700, 30); let gn = N.g.name.toUpperCase(); while (x.measureText(gn).width > W - 120 && gn.length > 6) gn = gn.slice(0, -2) + '…'; x.fillText(gn, W / 2, 70);
+  x.fillStyle = '#f2cf63'; x.font = F(900, 34); x.fillText('DESTAQUES DA RODADA · ' + dmy(N.aw.at), W / 2, 122);
+  if (t2) { let sz = 72; x.font = F(900, sz); while (x.measureText(t2).width > W - 80 && sz > 36) { sz -= 4; x.font = F(900, sz); } x.fillStyle = '#fff'; x.fillText(t2, W / 2, 210); }
+}
+async function drawAwOne(a, id) {
+  const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  try { await document.fonts.ready; } catch (e) {}
+  const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0B192C'); bg.addColorStop(1, '#13243B'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  awHead(x, W, a.t.toUpperCase());
+  const c = await awCardCv(a, id), ch = 1020, cw = c.width * ch / c.height; x.drawImage(c, (W - cw) / 2, 250, cw, ch);
+  await stamp(x, W, H - 30);
+  return await new Promise(r => cv.toBlob(r, 'image/png'));
+}
+async function drawAwAll() {
+  const L = awList(), cells = []; L.forEach(a => (a.ids || []).forEach(id => cells.push([a, id])));
+  const W = 1080, cols = cells.length <= 4 ? 2 : 3, cw = cols === 2 ? 440 : 320, chh = Math.round(cw * 1480 / 1080), gap = 20, lab = 64, rows = Math.ceil(cells.length / cols);
+  const H = 260 + rows * (chh + lab + gap) + 110, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  try { await document.fonts.ready; } catch (e) {}
+  const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0B192C'); bg.addColorStop(1, '#13243B'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  awHead(x, W, null);
+  const C = await Promise.all(cells.map(([a, id]) => awCardCv(a, id)));
+  cells.forEach(([a], i) => { const r = Math.floor(i / cols), k = i % cols, n = Math.min(cols, cells.length - r * cols), x0 = (W - (n * cw + (n - 1) * gap)) / 2 + k * (cw + gap), y0 = 170 + r * (chh + lab + gap);
+    x.drawImage(C[i], x0, y0, cw, chh);
+    x.fillStyle = '#f2cf63'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; let sz = cols === 2 ? 30 : 24, t = a.t.toUpperCase(); x.font = `900 ${sz}px Inter, system-ui, sans-serif`;
+    while (x.measureText(t).width > cw - 10 && sz > 16) { sz -= 2; x.font = `900 ${sz}px Inter, system-ui, sans-serif`; } x.fillText(t, x0 + cw / 2, y0 + chh + 40); });
+  await stamp(x, W, H - 30);
+  return await new Promise(r => cv.toBlob(r, 'image/png'));
+}
+function awiClose() { if (N.awi && N.awi.url) URL.revokeObjectURL(N.awi.url); N.awi = null; }
+function awiHtml() {
+  const c = N.awi; if (!c) return '';
+  return `<div class="ov" style="z-index:40"><div class="box" style="max-width:420px;text-align:center">${c.url ? `<img src="${c.url}" alt="${esc(c.title)}" style="width:100%;border-radius:14px">` : '<p style="margin:40px 0">Gerando a imagem…</p>'}
+    <div class="row" style="margin-top:10px"><button class="pri cta sp" data-a="n:awish" ${c.url ? '' : 'disabled'}>📤 Compartilhar</button><button class="sp" data-a="n:awidl" ${c.url ? '' : 'disabled'}>⬇️ Baixar</button></div>
+    <button style="width:100%;margin-top:8px" data-a="n:awix">Fechar</button></div></div>`;
 }
 function cardClose() { if (N.card && N.card.url) URL.revokeObjectURL(N.card.url); N.card = null; }
 function cardHtml() {
@@ -2706,10 +2823,10 @@ const rshTabs = key => { const M = periodRank(key); return ['pts', 'ass'].concat
 function rankSections(key, tab) {
   const M = periodRank(key), f2 = n => n.toFixed(2).replace('.', ','), sgf = n => (n > 0 ? '+' : '') + n, apv = s => s.j ? Math.round(100 * s.pts / (3 * s.j)) + '%' : '–', nm_ = (a, b) => a.n.localeCompare(b.n, 'pt-BR');
   const rows = (arr, f) => arr.map(s => ({id: s.id, n: s.n, c: f(s)}));
-  if (tab === 'pts') return {M, secs: [
-    {t: 'Goleiros', head: ['P', 'J', 'V', 'E', 'D', '%', 'GS'].concat(M.hasA ? ['🧤'] : []), rows: rows(M.gk, s => [s.pts, s.j, s.v, s.e, s.l, apv(s), s.gc].concat(M.hasA ? [s.def] : []))},
-    {t: 'Jogadores de linha', head: ['P', 'J', 'V', 'E', 'D', 'GP', 'GC', 'SG', '%'].concat(M.hasG ? ['⚽'] : [], M.hasA ? ['🅰️'] : []), rows: rows(M.ln, s => [s.pts, s.j, s.v, s.e, s.l, s.gp, s.gc, sgf(s.sg), apv(s)].concat(M.hasG ? [s.g] : [], M.hasA ? [s.a] : []))}].filter(x => x.rows.length),
-    note: 'P pontos · J jogos · V vitórias · E empates · D derrotas · GP/GC gols pró e contra · SG saldo · % aproveitamento · GS gols sofridos. Desempate · goleiros: ' + rkTxt('gk') + ' · linha: ' + rkTxt('ln') + '.'};
+  if (tab === 'pts') return {M, crq: crqPick(M.gk[0], M.ln[0]), secs: [
+    {t: 'Goleiros', sel: 1, head: ['P', 'J', 'V', 'E', 'D', '%', 'GS'].concat(M.hasA ? ['🧤'] : []), rows: rows(M.gk, s => [s.pts, s.j, s.v, s.e, s.l, apv(s), s.gc].concat(M.hasA ? [s.def] : []))},
+    {t: 'Jogadores de linha', sel: selN(), head: ['P', 'J', 'V', 'E', 'D', 'GP', 'GC', 'SG', '%'].concat(M.hasG ? ['⚽'] : [], M.hasA ? ['🅰️'] : []), rows: rows(M.ln, s => [s.pts, s.j, s.v, s.e, s.l, s.gp, s.gc, sgf(s.sg), apv(s)].concat(M.hasG ? [s.g] : [], M.hasA ? [s.a] : []))}].filter(x => x.rows.length),
+    note: 'Dourado: seleção ' + (key.length === 4 ? 'do ano' : 'do mês') + ' (1º goleiro e ' + selN() + ' primeiros de linha). ' + 'P pontos · J jogos · V vitórias · E empates · D derrotas · GP/GC gols pró e contra · SG saldo · % aproveitamento · GS gols sofridos. Desempate · goleiros: ' + rkTxt('gk') + ' · linha: ' + rkTxt('ln') + '.'};
   if (tab === 'ass') return {M, secs: [{t: '', head: ['Peladas', '%'], rows: rows(M.A.slice().sort((x, y) => y.np - x.np || nm_(x, y)), s => [s.np, Math.round(100 * s.np / M.NP) + '%'])}].filter(x => x.rows.length), note: `Percentual sobre as ${M.NP} pelada(s) do período.`};
   if (tab === 'art' || tab === 'gar') { const f = tab === 'art' ? 'g' : 'a';
     return {M, secs: [{t: '', head: [tab === 'art' ? 'Gols' : 'Assist.', 'Peladas', 'Média'], rows: rows(M.A.filter(s => s[f] > 0).sort((x, y) => y[f] - x[f] || x.np - y.np || nm_(x, y)), s => [s[f], s.np, f2(s[f] / s.np)])}].filter(x => x.rows.length), note: 'Média por pelada. Em caso de empate, quem jogou menos peladas fica na frente.'}; }
@@ -2717,7 +2834,7 @@ function rankSections(key, tab) {
   return {M, secs: [{t: '', head: ['Média GS', 'Peladas', 'GS'].concat(M.hasA ? ['🧤'] : []), rows: rows(L, s => [f2(s.med), s.np, s.gc].concat(M.hasA ? [s.def] : []))}].filter(x => x.rows.length), note: 'Média de gols sofridos por pelada jogada no gol.' + (yr ? ' No ano, entra quem jogou no gol em mais da metade das peladas.' : '')};
 }
 async function drawRankImg(key, tab) {
-  const {secs, note} = rankSections(key, tab); if (!secs.length) return null;
+  const {secs, note, crq} = rankSections(key, tab); if (!secs.length) return null;
   const W = 1080, RH = 80, HH = 250, SH = 66, TH = 52, F = (w, sz) => `${w} ${sz}px Inter, system-ui, sans-serif`, GOLD = '#f2cf63';
   const cv = document.createElement('canvas'); cv.width = W; const x0c = cv.getContext('2d'); x0c.font = F(600, 22);
   const NL = []; { let ln = ''; note.split(' ').forEach(wd => { const t = ln ? ln + ' ' + wd : wd; if (x0c.measureText(t).width > W - 80) { NL.push(ln); ln = wd; } else ln = t; }); if (ln) NL.push(ln); }
@@ -2746,12 +2863,14 @@ async function drawRankImg(key, tab) {
     y += TH;
     sec.rows.forEach((r, i) => { const cy = y + RH / 2;
       if (i % 2) { x.fillStyle = 'rgba(255,255,255,.035)'; x.fillRect(30, y, W - 60, RH); }
-      const rk = i + 1, med = ['#f2cf63', '#d5dbe0', '#d39a63'][rk - 1];
+      const rk = i + 1, isC = crq && r.id === crq, med = sec.sel ? (rk <= sec.sel ? GOLD : null) : ['#f2cf63', '#d5dbe0', '#d39a63'][rk - 1];
+      if (isC) { x.fillStyle = 'rgba(242,207,99,.16)'; x.fillRect(30, y, W - 60, RH); x.fillStyle = GOLD; x.fillRect(30, y, 6, RH); }
       if (med) { x.beginPath(); x.arc(70, cy, 22, 0, 7); x.fillStyle = med; x.fill(); x.fillStyle = '#111'; } else x.fillStyle = '#94A3B8';
       x.font = F(900, 24); x.textAlign = 'center'; x.fillText(String(rk), 70, cy + 1);
       const im = photos[r.id]; x.save(); x.beginPath(); x.arc(132, cy, 29, 0, 7); x.fillStyle = '#fff'; x.fill(); x.beginPath(); x.arc(132, cy, 27, 0, 7); x.clip();
       if (im) { const s2 = Math.min(im.width, im.height); x.drawImage(im, (im.width - s2) / 2, (im.height - s2) / 2, s2, s2, 105, cy - 27, 54, 54); } x.restore();
-      let nm = r.n; x.font = F(800, 30); x.textAlign = 'left'; x.fillStyle = '#fff'; while (x.measureText(nm).width > cx0 - 182 && nm.length > 3) nm = nm.slice(0, -2) + '…'; x.fillText(nm, 172, cy + 1);
+      let nm = r.n; x.font = F(800, 30); x.textAlign = 'left'; x.fillStyle = '#fff'; while (x.measureText(nm).width > cx0 - 182 && nm.length > 3) nm = nm.slice(0, -2) + '…'; x.fillText(nm, 172, isC ? cy - 9 : cy + 1);
+      if (isC) { x.fillStyle = GOLD; x.font = F(900, 18); x.fillText('★ CRAQUE ' + (key.length === 4 ? 'DO ANO' : 'DO MÊS'), 172, cy + 22); }
       x.textAlign = 'center'; r.c.forEach((c, k) => { x.fillStyle = k ? '#e8eeeb' : GOLD; x.font = F(k ? 700 : 900, k ? 27 : 31); x.fillText(String(c), ccx(k), cy + 1); });
       y += RH; });
     y += 22; });
@@ -2985,7 +3104,11 @@ function estTab0() {
   const sgf = n => (n > 0 ? '+' : '') + n, f2 = n => n.toFixed(2).replace('.', ','), nm_ = (a, b) => a.n.localeCompare(b.n, 'pt-BR');
   const hasG = PP.some(p => p.mode !== 'placar'), hasA = PP.some(p => p.mode === 'completo');
   const mine = r => !open && !adm ? r.filter(x => me && x[0] === me.id) : r;
-  const tbl = (head, rows) => { rows = mine(rows); return rows.length ? `<div style="overflow-x:auto"><table><tr>${open || adm ? '<th>#</th>' : ''}<th>Jogador</th>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${open || adm ? `<td>${r.rank}</td>` : ''}<td>${canCard(r[0], cm) ? `<span role="button" tabindex="0" data-a="n:card" data-id="${r[0]}" data-m="${cm}" style="cursor:pointer;font-weight:600;text-decoration:underline dotted;text-underline-offset:3px">${esc(r[1])}</span>` : esc(r[1])}${bdTag(r[0])}</td>${r.slice(2).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>` : '<p class="mut">Você não aparece neste ranking no período.</p>'; };
+  // hl: 'top3' (medalhas) | {sel: n, crq: id} (ranking de pontos: seleção e craque) | null; a linha do próprio jogador fica destacada (só na tela)
+  const tbl = (head, rows, hl) => { rows = mine(rows); const rk = open || adm;
+    const badge = r => { if (!rk) return ''; if (hl === 'top3') return r.rank <= 3 ? `<span class="rkb m${r.rank}">${r.rank}</span>` : r.rank;
+      if (hl && r[0] === hl.crq) return `<span class="rkb c" title="Craque">${r.rank}</span>`; if (hl && r.rank <= hl.sel) return `<span class="rkb s" title="Seleção">${r.rank}</span>`; return r.rank; };
+    return rows.length ? `<div style="overflow-x:auto"><table><tr>${rk ? '<th>#</th>' : ''}<th>Jogador</th>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(r => `<tr${me && r[0] === me.id ? ' class="rkme"' : ''}>${rk ? `<td>${badge(r)}</td>` : ''}<td>${canCard(r[0], cm) ? `<span role="button" tabindex="0" data-a="n:card" data-id="${r[0]}" data-m="${cm}" style="cursor:pointer;font-weight:600;text-decoration:underline dotted;text-underline-offset:3px">${esc(r[1])}</span>` : esc(r[1])}${rk && hl && hl.crq && r[0] === hl.crq ? '<span class="crq">Craque</span>' : ''}</td>${r.slice(2).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>` : '<p class="mut">Você não aparece neste ranking no período.</p>'; };
   const rows = (arr, f) => arr.map((s, i) => { const r = [s.id, s.n, ...f(s)]; r.rank = i + 1; return r; });
   const none = t => `<p class="mut">${t}</p>`;
   const lnA = Object.values(R.ln), gkA = Object.values(R.gk), AA = Object.values(A);
@@ -3004,17 +3127,19 @@ function estTab0() {
     if (rt === 'pts') {
       const apv = s => s.j ? Math.round(100 * s.pts / (3 * s.j)) + '%' : '–', gkH = ['P', 'J', 'V', 'E', 'D', '%', 'GS'].concat(hasA ? ['🧤'] : []);
       const lnH = ['P', 'J', 'V', 'E', 'D', 'GP', 'GC', 'SG', '%'].concat(hasG ? ['⚽'] : []).concat(hasA ? ['🅰️'] : []);
-      h += `<h2>Goleiros</h2>` + (gkA.length ? tbl(gkH, rows(srt(gkA, true), s => [`<b>${s.pts}</b>`, s.j, s.v, s.e, s.l, apv(s), s.gc].concat(hasA ? [s.def] : []))) : none('Nenhum goleiro mensalista jogou neste período.')) +
-        `<h2>Jogadores de linha</h2>` + (lnA.length ? tbl(lnH, rows(srt(lnA, false), s => [`<b>${s.pts}</b>`, s.j, s.v, s.e, s.l, s.gp, s.gc, sgf(s.sg), apv(s)].concat(hasG ? [s.g] : []).concat(hasA ? [s.a] : []))) : none('Nenhum jogador de linha mensalista jogou neste período.')) +
+      const GS = srt(gkA, true), LS = srt(lnA, false), crq = crqPick(GS[0], LS[0]), sn = selN(), per = mode === 'mes' ? 'do mês' : 'do ano';
+      h += `<h2>Goleiros</h2>` + (gkA.length ? tbl(gkH, rows(GS, s => [`<b>${s.pts}</b>`, s.j, s.v, s.e, s.l, apv(s), s.gc].concat(hasA ? [s.def] : [])), {sel: 1, crq}) : none('Nenhum goleiro mensalista jogou neste período.')) +
+        `<h2>Jogadores de linha</h2>` + (lnA.length ? tbl(lnH, rows(LS, s => [`<b>${s.pts}</b>`, s.j, s.v, s.e, s.l, s.gp, s.gc, sgf(s.sg), apv(s)].concat(hasG ? [s.g] : []).concat(hasA ? [s.a] : [])), {sel: sn, crq}) : none('Nenhum jogador de linha mensalista jogou neste período.')) +
+        (open || adm ? `<p class="row" style="gap:6px 14px;margin:8px 0 0"><small><span class="rkb c">1</span> Craque ${per}</small><small><span class="rkb s">2</span> Seleção ${per}: 1º goleiro e ${sn} primeiros de linha</small></p>` : '') +
         `<p><small>P pontos (3 por vitória, 1 por empate) · J jogos (partidas) · V vitórias · E empates · D derrotas · GP gols pró e GC gols contra do time nas partidas do jogador · SG saldo de gols (GP − GC) · % aproveitamento (pontos ganhos sobre os possíveis) · GS gols sofridos pelo goleiro${hasG ? ' · ⚽ gols' : ''}${hasA ? ' · 🅰️ assistências · 🧤 defesas difíceis' : ''}. Deslize a tabela para o lado para ver todas as colunas.<br><b>Desempate</b> · goleiros: ${esc(rkTxt('gk'))} · linha: ${esc(rkTxt('ln'))}.</small></p>`;
     } else if (rt === 'ass') {
-      h += `<h2>Assiduidade</h2>` + tbl(['Peladas', '% das peladas'], rows(AA.sort((x, y) => y.np - x.np || nm_(x, y)), s => [`<b>${s.np}</b>`, Math.round(100 * s.np / NP) + '%'])) + `<p><small>Percentual sobre as ${NP} pelada(s) do período com partidas que contam (no rodízio com 3 times, a pelada conta uma vez só).</small></p>`;
+      h += `<h2>Assiduidade</h2>` + tbl(['Peladas', '% das peladas'], rows(AA.sort((x, y) => y.np - x.np || nm_(x, y)), s => [`<b>${s.np}</b>`, Math.round(100 * s.np / NP) + '%']), 'top3') + `<p><small>Percentual sobre as ${NP} pelada(s) do período com partidas que contam (no rodízio com 3 times, a pelada conta uma vez só).</small></p>`;
     } else if (rt === 'art' || rt === 'gar') {
       const f = rt === 'art' ? 'g' : 'a', L = AA.filter(s => s[f] > 0).sort((x, y) => y[f] - x[f] || x.np - y.np || nm_(x, y));
-      h += `<h2>${rt === 'art' ? 'Artilharia' : 'Garçom'}</h2>` + (L.length ? tbl([rt === 'art' ? '⚽' : '🅰️', 'Peladas', 'Média'], rows(L, s => [`<b>${s[f]}</b>`, s.np, f2(s[f] / s.np)])) : none('Ninguém pontuou neste período.')) + `<p><small>Média por pelada. Em caso de empate, quem jogou menos peladas fica na frente.</small></p>`;
+      h += `<h2>${rt === 'art' ? 'Artilharia' : 'Garçom'}</h2>` + (L.length ? tbl([rt === 'art' ? '⚽' : '🅰️', 'Peladas', 'Média'], rows(L, s => [`<b>${s[f]}</b>`, s.np, f2(s[f] / s.np)]), 'top3') : none('Ninguém pontuou neste período.')) + `<p><small>Média por pelada. Em caso de empate, quem jogou menos peladas fica na frente.</small></p>`;
     } else {
       const mn = Math.floor(NP / 2) + 1, L = gkA.filter(s => mode === 'mes' || s.np >= mn).map(s => ({...s, med: s.gc / s.np})).sort((x, y) => x.med - y.med || y.def - x.def || nm_(x, y));
-      h += `<h2>Goleiros · menos vazado</h2>` + (L.length ? tbl(['Média GS/pelada', 'Peladas', 'GS'].concat(hasA ? ['🧤'] : []), rows(L, s => [`<b>${f2(s.med)}</b>`, s.np, s.gc].concat(hasA ? [s.def] : []))) : none(mode === 'mes' ? 'Nenhum goleiro mensalista jogou neste mês.' : `Nenhum goleiro jogou mais de 50% das peladas do ano (mínimo de ${mn}).`)) + `<p><small>Média de gols sofridos por pelada jogada no gol.${mode === 'mes' ? '' : ' No ano, entra quem jogou no gol em mais da metade das peladas.'}</small></p>`;
+      h += `<h2>Goleiros · menos vazado</h2>` + (L.length ? tbl(['Média GS/pelada', 'Peladas', 'GS'].concat(hasA ? ['🧤'] : []), rows(L, s => [`<b>${f2(s.med)}</b>`, s.np, s.gc].concat(hasA ? [s.def] : [])), 'top3') : none(mode === 'mes' ? 'Nenhum goleiro mensalista jogou neste mês.' : `Nenhum goleiro jogou mais de 50% das peladas do ano (mínimo de ${mn}).`)) + `<p><small>Média de gols sofridos por pelada jogada no gol.${mode === 'mes' ? '' : ' No ano, entra quem jogou no gol em mais da metade das peladas.'}</small></p>`;
     }
     h += `<p><small>Só mensalistas entram nos rankings. Amistosos não contam.</small></p>`;
   }
@@ -3112,6 +3237,7 @@ function goBack() {
   if (N.avs) { N.avs = false; return draw(); }
   if (N.rsum) { N.rsum = null; return draw(); }
   if (N.card) { cardClose(); return draw(); }
+  if (N.awi) { awiClose(); return draw(); }
   if (N.selx) { selClose(); return draw(); }
   if (N.rsh) { rshClose(); return draw(); }
   if (N.wim) { wimClose(); return draw(); }
@@ -3141,7 +3267,7 @@ window.addEventListener('popstate', () => {
 // Tipos de notificação, por função no grupo
 const PUSHK = [['Administrador', [['pedido', 'Pedidos para entrar no grupo'], ['aviso', 'Avisos da pelada (ex.: desistência depois do prazo)'], ['avaliacao_adm', 'Todos já avaliaram a pelada (para encerrar as avaliações)']]],
   ['Tesoureiro', [['pag_informado', 'Pagamento informado por um jogador', 'Administradores também recebem quando o grupo não tem tesoureiro.']]],
-  ['Jogador', [['lista', 'Lista aberta da pelada (na hora da abertura)'], ['ranking', 'Ranking do mês divulgado'], ['avaliacao', 'Avaliações abertas depois da pelada'], ['vaga', 'Vaga confirmada na pelada'], ['times', 'Times publicados'], ['aniversario', 'Aniversários dos colegas de grupo (no dia)'], ['cancelada', 'Pelada cancelada'], ['cobranca', 'Cobranças (nova cobrança, vence hoje, atrasada e multas)'], ['pag_resultado', 'Pagamento confirmado ou recusado'], ['entrada', 'Aprovação ao entrar num grupo'], ['churrasco', 'Lista de churrasco aberta'], ['churrasco_pag', 'Churrasco: pagamento informado (para quem organiza)']]]];
+  ['Jogador', [['lista', 'Lista aberta da pelada (na hora da abertura)'], ['lembrete', 'Lembretes (avaliações, lista, vencimento e churrasco)'], ['destaques', 'Destaques da rodada (prêmios da pelada)'], ['ranking', 'Ranking do mês divulgado'], ['avaliacao', 'Avaliações abertas depois da pelada'], ['vaga', 'Vaga confirmada na pelada'], ['times', 'Times publicados'], ['aniversario', 'Aniversários dos colegas de grupo (no dia)'], ['cancelada', 'Pelada cancelada'], ['cobranca', 'Cobranças (nova cobrança, vence hoje, atrasada e multas)'], ['pag_resultado', 'Pagamento confirmado ou recusado'], ['entrada', 'Aprovação ao entrar num grupo'], ['churrasco', 'Lista de churrasco aberta'], ['churrasco_pag', 'Churrasco: pagamento informado (para quem organiza)']]]];
 function pushPrefs() {
   const off = (N.me && N.me.push_off) || [];
   return `<details style="margin-top:12px" ${dk('npref', false)}><summary><b>Escolher quais avisos receber</b></summary><small>Vale para todos os seus aparelhos e grupos. Cada aviso só chega para quem tem a função correspondente no grupo.</small>
@@ -3175,7 +3301,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '2.3.1',
+  ver: '2.5.0',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,
