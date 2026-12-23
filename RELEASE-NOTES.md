@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = app na nuvem até a 1.24.1, 2 = relançamento como DAZUM APP, com a identidade nova), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 2.7.0 (23/12/2026)**
+**Versão atual: 2.8.0 (23/12/2026)**
 
 ---
 
@@ -121,6 +121,21 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 2.8.0 · 23/12/2026
+**Novidades**
+- Destaques da rodada nas peladas anteriores: ao abrir uma pelada em "Peladas anteriores", o quadro dos destaques daquela pelada aparece, com as notas e os botões para compartilhar a carta de cada premiado ou a imagem com todos. A última pelada continua com o quadro no topo da aba Pelada até a próxima abrir.
+- Os destaques são calculados na hora com os dados atuais: se uma partida ou um lance daquela pelada for alterado ou excluído depois, os destaques mudam junto.
+- No quadro, o "Melhor por posição" usa o símbolo da posição.
+- Só app (sem SQL).
+
+### 2.7.1 · 23/12/2026
+**Ajustes**
+- Carta especial só para o craque do mês/ano (o melhor do ranking de pontos entre goleiro e linha; se empatarem, os dois). Todas as outras seguem ouro, prata e bronze pela nota.
+- Na carta especial, a faixa agora é "★ CRAQUE DO MÊS ★" ou "★ CRAQUE DO ANO ★" (como no ranking) e fica na base da foto, sem cobrir o recorte do topo da carta.
+- Foto da carta de volta numa moldura arredondada, com borda suave e sombra (o fundo da foto não invade mais a carta).
+- Aniversário (🎂) só na tela da pelada e em Jogadores: saiu do sorteio, da partida ao vivo, do time na espera e dos detalhes da partida.
+- Só app (sem SQL).
 
 ### 2.7.0 · 23/12/2026
 **Novidades**
