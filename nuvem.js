@@ -339,8 +339,8 @@ async function run(fn) {
 }
 
 /* ---------------- telas ---------------- */
-const head = (t, back, extra) => `<header>${back ? `<button class="ib" data-a="n:${back}" aria-label="Voltar">‹</button>` : `<img src="icon-192.png" alt="" width="34" height="34" style="border-radius:8px">`}<h1>${t}</h1>${extra || ''}</header>`;
-const legal = `<p style="text-align:center"><small><a href="termos.html" target="_blank">Termos de Uso</a> · <a href="privacidade.html" target="_blank">Política de Privacidade</a></small></p>`;
+const head = (t, back, extra) => `<header>${back ? `<button class="ib" data-a="n:${back}" aria-label="Voltar">‹</button>` : `<img src="icones/icon-192-v2.png" alt="" width="34" height="34" style="border-radius:8px">`}<h1>${t}</h1>${extra || ''}</header>`;
+const legal = `<p style="text-align:center"><small><a href="docs/termos.html" target="_blank">Termos de Uso</a> · <a href="docs/privacidade.html" target="_blank">Política de Privacidade</a></small></p>`;
 
 function loginView() {
   const m = N.mode, f = N.f;
@@ -365,7 +365,7 @@ function profileForm(first) {
   <label>Posição</label><div class="chips">${POSP.map(p => `<button class="chip ${f.position === p ? 'on' : ''}" data-a="n:fpos" data-v="${p}">${p}</button>`).join('')}</div>
   <label for="pf-w">WhatsApp</label><input type="text" id="pf-w" inputmode="tel" maxlength="20" placeholder="(48) 99999-0000" value="${esc(f.whatsapp || '')}" data-nd="whatsapp"><small>Só administradores e tesoureiros dos seus grupos veem.</small>
   <label for="pf-b">Data de nascimento (opcional)</label><input type="date" id="pf-b" min="1900-01-01" max="${new Date().toISOString().slice(0, 10)}" value="${esc(f.birth || '')}" data-nd="birth"><small>Os colegas de grupo veem só o dia e o mês: no mês do seu aniversário aparece 🎂 ao lado do seu nome. O ano não aparece para ninguém.</small>
-  ${first ? `<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:16px"><input type="checkbox" ${f.terms ? 'checked' : ''} data-nd="terms"> <span>Li e aceito os <a href="termos.html" target="_blank">Termos de Uso</a> e a <a href="privacidade.html" target="_blank">Política de Privacidade</a>.</span></label>` : ''}
+  ${first ? `<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:16px"><input type="checkbox" ${f.terms ? 'checked' : ''} data-nd="terms"> <span>Li e aceito os <a href="docs/termos.html" target="_blank">Termos de Uso</a> e a <a href="docs/privacidade.html" target="_blank">Política de Privacidade</a>.</span></label>` : ''}
   ${first ? '<button class="pri" style="width:100%;margin-top:14px" data-a="n:saveprof">Concluir cadastro</button>' : saveBtn('perfil', 'Salvar perfil', 'saveprof')}`;
 }
 const cadastroView = () => head('Complete seu cadastro') + `<main><p class="mut">Falta pouco. Esses dados aparecem para os participantes dos seus grupos.</p>${profileForm(true)}<button class="ghost" style="width:100%;margin-top:8px" data-a="n:signout">Sair</button></main>`;
@@ -3290,7 +3290,7 @@ window.NV = {
   view() {
     if (N.off) return null;
     if (N.v === 'live' && N.live) return liveView();
-    if (N.gate === 'loading') return `<main><div class="hero"><img src="icon-192.png" alt="DAZUM" width="96" height="96"><h1>DAZUM</h1><p>Carregando…</p></div></main>`;
+    if (N.gate === 'loading') return `<main><div class="hero"><img src="icones/icon-192-v2.png" alt="DAZUM" width="96" height="96"><h1>DAZUM</h1><p>Carregando…</p></div></main>`;
     if (N.gate === 'recovery') return recoveryView();
     if (N.gate === 'login') return loginView();
     if (N.gate === 'cadastro') return cadastroView();
@@ -3300,7 +3300,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '2.5.1',
+  ver: '2.5.2',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,

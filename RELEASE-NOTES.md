@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = app na nuvem até a 1.24.1, 2 = relançamento como DAZUM APP, com a identidade nova), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 2.5.1 (23/12/2026)**
+**Versão atual: 2.5.2 (23/12/2026)**
 
 ---
 
@@ -121,6 +121,14 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 2.5.2 · 23/12/2026
+**Organização do repositório**
+- Ícones na pasta `icones/` e Termos, Privacidade e README na pasta `docs/`. Na raiz ficam só `index.html`, `nuvem.js`, `sw.js`, `manifest.json` e `RELEASE-NOTES.md`.
+- O `manifest.json` continua na raiz: mudar o lugar dele muda a identidade do app já instalado nos celulares.
+- Saíram os ícones antigos da primeira identidade (`icon-192.png`, `icon-512.png`, `maskable-192.png`, `maskable-512.png`) e o arquivo sem uso `fin_block.js`. O logo do topo e o ícone das notificações passam a usar o ícone novo.
+- Novos endereços: Termos de Uso em `docs/termos.html` e Política de Privacidade em `docs/privacidade.html`.
+- Só app (sem SQL).
 
 ### 2.5.1 · 23/12/2026
 **Ajustes**

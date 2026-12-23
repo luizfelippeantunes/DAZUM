@@ -1,23 +1,21 @@
 // DAZUM service worker: faz o app abrir mesmo sem internet.
 // Ao publicar uma nova versão, aumente o número em VERSION.
-const VERSION = 'dazum-v50';
+const VERSION = 'dazum-v51';
 const SHELL = [
   './',
   './index.html',
   './nuvem.js',
   './manifest.json',
-  './icon-192.png',
-  './icon-512.png',
-  './icon-192-v2.png',
-  './icon-512-v2.png',
-  './maskable-192-v2.png',
-  './maskable-512-v2.png',
-  './icon-180.png',
-  './favicon.svg',
-  './favicon-64.png',
-  './badge-96.png',
-  './termos.html',
-  './privacidade.html'
+  './icones/icon-192-v2.png',
+  './icones/icon-512-v2.png',
+  './icones/maskable-192-v2.png',
+  './icones/maskable-512-v2.png',
+  './icones/icon-180.png',
+  './icones/favicon.svg',
+  './icones/favicon-64.png',
+  './icones/badge-96.png',
+  './docs/termos.html',
+  './docs/privacidade.html'
 ];
 // Arquivos de fora que podem ficar guardados (biblioteca do Supabase e fontes).
 const CDN = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
@@ -73,7 +71,7 @@ self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = {title: 'DAZUM', body: e.data ? e.data.text() : ''}; }
   e.waitUntil(self.registration.showNotification(d.title || 'DAZUM', {
-    body: d.body || '', icon: './icon-192.png', badge: './badge-96.png', tag: d.tag || undefined, renotify: !!d.tag,
+    body: d.body || '', icon: './icones/icon-192-v2.png', badge: './icones/badge-96.png', tag: d.tag || undefined, renotify: !!d.tag,
     data: {url: d.url || './'}
   }));
 });

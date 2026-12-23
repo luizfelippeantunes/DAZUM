@@ -7,8 +7,8 @@
 <meta name="description" content="Dá um banho na organização da pelada. Presença, sorteio de times, placar, estatísticas e financeiro.">
 <meta name="theme-color" content="#0B192C">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/svg+xml" href="icones/favicon.svg"><link rel="icon" type="image/png" sizes="64x64" href="icones/favicon-64.png">
+<link rel="apple-touch-icon" href="icones/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -141,7 +141,7 @@ summary b + small{display:block;margin:2px 0 0 18px}
 <body>
 <div id="app"></div><div id="toast" role="status"></div>
 <script>
-const LOGO='icon-192.png';
+const LOGO='icones/icon-192-v2.png';
 // DAZUM · casca do app (1.23.0): só o básico que o nuvem.js usa. O protótipo antigo (app local) foi removido.
 try { localStorage.removeItem('pelada-proto'); } catch (e) {}
 const $ = s => document.querySelector(s);
@@ -170,7 +170,7 @@ ${dark ? `<polygon points="${P(R)}" fill="#F8FAFC" stroke="#F8FAFC" stroke-width
 }
 const lockup = (s, dark, tst) => `<span class="lk">${hexLogo(Math.round(s * 1.15), dark !== false)}<b>DAZUM</b><span class="appseal">APP</span>${tst ? '<span class="tst">TESTE</span>' : ''}</span>`;
 const homeView = () => `<main><div class="hero">${hexLogo(96, true)}${lockup(30, false).replace(/<svg[\s\S]*?<\/svg>/, "")}<p>Dá um banho na organização da pelada</p></div>
-  ${window.NV ? NV.home() : ''}<p style="text-align:center;margin-top:24px"><small><a href="termos.html" target="_blank">Termos de Uso</a> · <a href="privacidade.html" target="_blank">Política de Privacidade</a><br>DAZUM APP · versão ${window.NV ? NV.ver : ''}</small></p></main>`;
+  ${window.NV ? NV.home() : ''}<p style="text-align:center;margin-top:24px"><small><a href="docs/termos.html" target="_blank">Termos de Uso</a> · <a href="docs/privacidade.html" target="_blank">Política de Privacidade</a><br>DAZUM APP · versão ${window.NV ? NV.ver : ''}</small></p></main>`;
 function render() {
   const app = $('#app');
   if (!window.NV) { app.innerHTML = `<main><div class="hero">${hexLogo(96, true)}<p>Carregando…</p></div></main>`; return; }
