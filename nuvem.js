@@ -101,7 +101,7 @@ const isAdm = () => myRole() === 'admin';
 // 2.9.0: ao vivo — jogador com a função adicional (live) ou conta "só ao vivo" (role 'aovivo')
 const liveOnly = () => myRole() === 'aovivo';
 const canLive = () => isAdm() || liveOnly() || !!((N.memAll || []).find(m => m.user_id === N.uid && m.status === 'ativo' && m.live));
-const draw = () => { const st = preDraw(); render(); helpify(); capBadges(); postDraw(st); };
+const draw = () => { const st = preDraw(); render(); helpify(); capBadges(); postDraw(st); lpWatch(); };
 /* textos longos de explicação recolhidos num botão de ajuda */
 const HLP = new Set(); let hxN = 0;
 function helpify() {
@@ -453,6 +453,24 @@ function memberEdit(m) {
   <button class="dng ${N.rcf === m.id ? 'on' : ''}" style="width:100%;margin-top:8px" data-a="n:memdel" data-id="${m.id}">${N.rcf === m.id ? 'Toque de novo para remover do grupo' : 'Remover do grupo'}</button>${r == null ? '' : ''}</div>`;
 }
 
+// 2.10.1: com o código na tela, confere a cada 4 s se o celular já entrou (ou se o código venceu)
+function lpWatch() {
+  const on = () => N.v === 'grupo' && N.tab === 'conv' && N.lpc && N.sb;
+  if (!on() || N.lpT) return;
+  N.lpT = setInterval(async () => {
+    if (!on()) { clearInterval(N.lpT); N.lpT = null; return; }
+    if (N.busy) return;
+    const P = N.lpc;
+    if (new Date(P.expires_at) <= new Date()) { N.lpc = null; clearInterval(N.lpT); N.lpT = null; draw(); return; }
+    try {
+      const q = await N.sb.rpc('live_pair_pending', {p_group: N.gid}); if (q.error || q.data || N.lpc !== P) return;
+      clearInterval(N.lpT); N.lpT = null;
+      const n0 = (N.memAll || []).filter(m => m.role === 'aovivo').length; await loadGroup();
+      if ((N.memAll || []).filter(m => m.role === 'aovivo').length > n0) toast('✔ ' + P.name + ' conectado');
+      N.lpc = null; draw();
+    } catch (e) {}
+  }, 4000);
+}
 // 2.10.0: celulares do ao vivo (entram com código, sem conta), no menu Convites
 function liveDevHtml() {
   const L = (N.memAll || []).filter(m => m.role === 'aovivo'), P = N.lpc, f = N.f;
@@ -3571,7 +3589,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '2.10.0',
+  ver: '2.10.1',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,

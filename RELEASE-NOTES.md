@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = app na nuvem até a 1.24.1, 2 = relançamento como DAZUM APP, com a identidade nova), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 2.10.0 (27/12/2026)**
+**Versão atual: 2.10.1 (27/12/2026)**
 
 ---
 
@@ -35,7 +35,7 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Posições de acordo com o tipo do grupo: Futsal (GK, FIXO, ALA, PIVÔ), Society (GK, ZAG, ALA, MEI, ATA) e Campo (GK, LAT, ZAG, VOL, MEI, ATA). Ao trocar o tipo, o app converte as posições e mostra quem mudou.
 - Função "Ao vivo": na edição de um jogador com conta, o administrador marca "Ao vivo". A pessoa continua jogador (vê tudo o que já via) e, com os times publicados, ganha na aba Sorteio o início das partidas: inicia a partida, marca os lances e encerra. Não sorteia, não mexe nos times e não vê as notas. Pode corrigir lances até 6 horas depois do fim da partida e descartar só a partida em andamento. Administradores já fazem o ao vivo.
 - Etiquetas de função ao lado do nome em Jogadores: Administrador, Ao vivo e Tesoureiro, cada uma com sua cor (jogador sem etiqueta).
-- Celulares do ao vivo (menu Convites): para um celular que fica no jogo sem conta de ninguém (ex.: o celular do campo). O administrador dá um nome e gera um código de 6 números (vale 10 minutos e uma vez só; dá para enviar o link pelo WhatsApp). No celular, na tela de entrada, "Entrar como celular do ao vivo" e o código: sem e-mail nem conta Google. O celular vê só a aba "Ao vivo" (iniciar a partida com os times publicados, marcar lances e encerrar), não aparece na lista de jogadores, não entra na pelada e não recebe avisos. O administrador remove o celular quando quiser, e o próprio celular pode se desconectar. Um mesmo celular pode entrar em mais de um grupo, cada um com o seu código.
+- Celulares do ao vivo (menu Convites): para um celular que fica no jogo sem conta de ninguém (ex.: o celular do campo). O administrador dá um nome e gera um código de 6 números (vale 10 minutos e uma vez só; dá para enviar o link pelo WhatsApp). A tela se atualiza sozinha: quando o celular entra, o código some, o celular aparece na lista e surge o aviso "conectado"; se o código vencer sem uso, volta o campo para gerar outro. No celular, na tela de entrada, "Entrar como celular do ao vivo" e o código: sem e-mail nem conta Google. O celular vê só a aba "Ao vivo" (iniciar a partida com os times publicados, marcar lances e encerrar), não aparece na lista de jogadores, não entra na pelada e não recebe avisos. O administrador remove o celular quando quiser, e o próprio celular pode se desconectar. Um mesmo celular pode entrar em mais de um grupo, cada um com o seu código.
 - Jogadores organizados em Mensalistas, Avulsos, Goleiros de aluguel e Inativos.
 - Para os administradores: etiqueta com as faltas do ano ao lado do nome, as datas de faltas e desistências na edição do jogador, e o quadro "Faltas e desistências" no Ranking, com filtro por mês e ano e histórico de todos os anos.
 - Foto do jogador no grupo definida pelo administrador (ex.: com o uniforme do time), inclusive para quem ainda não tem conta, com a mesma prévia de recorte; ela continua depois que o jogador cria a conta.
@@ -129,6 +129,11 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 2.10.1 · 27/12/2026
+**Correções**
+- Celulares do ao vivo: depois que o celular usava o código, a tela do administrador continuava mostrando o código até abrir o grupo de novo. Agora ela confere sozinha a cada poucos segundos: o código some, o celular aparece na lista com "Remover" e surge o aviso "✔ … conectado". Se o código vencer sem uso, volta o campo para gerar outro.
+- Só app (sem SQL).
 
 ### 2.10.0 · 27/12/2026
 **Novidades**
