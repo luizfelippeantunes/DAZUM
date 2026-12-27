@@ -79,6 +79,8 @@ st.textContent = `.avi{width:44px;height:44px;border-radius:50%;object-fit:cover
 .npref{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:8px 0}.npref input{flex:none;width:20px;height:20px;margin:1px 0 0}.tcnt{position:absolute;top:-6px;left:calc(100% - 4px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--b);color:#fff;font:800 11px/18px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--card2)}
 .badge.st-wait{color:var(--c);border-color:var(--c);font-weight:700}.badge.st-tes{color:#7c3aed;border-color:#7c3aed;font-weight:700}.badge.st-live{color:#0284c7;border-color:#0284c7;font-weight:700}
 .hhrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.hhrow .hlp{margin:0}.nivl{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}.nivl b{display:inline!important}.nivd{color:var(--mut);font-size:14px}
+.slot{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--bd);border-radius:0;padding:10px 4px;min-height:44px;font:inherit;color:inherit;box-shadow:none}.slot:last-child{border-bottom:0}.slot .st{font-variant-numeric:tabular-nums;font-weight:700;min-width:92px}.slot.free .st{font-weight:500;color:var(--mut)}.slot.busy.k-bloqueio{opacity:.7}button.slot.free:hover{background:var(--card2)}
+.lbtn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:inherit;text-decoration:none;font-weight:600}
 .lpcode{font:800 40px/1 'Space Grotesk',system-ui,sans-serif;letter-spacing:.18em;text-align:center;margin:10px 0 4px}.neg{color:var(--b)}.pos{color:var(--ok)}
 .bqsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}.bqbox{background:var(--card2);border-radius:12px;padding:8px 4px;text-align:center;display:flex;flex-direction:column;gap:2px;min-width:0}.bqbox b{font-size:17px;white-space:nowrap}.bqbox small{font-size:12px}
 @media (max-width:480px){.bqsum{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -166,7 +168,7 @@ async function afterLogin(user) {
   if (!done) N.f = {full_name: N.me ? N.me.full_name : '', nickname: N.me ? N.me.nickname : '', position: (N.me && N.me.position) || 'MEI', whatsapp: N.wa, birth: N.birth, terms: false};
   await loadGroups();
   if (N.dev) { const gs = N.groups.filter(x => x.status === 'ativo'); if (gs.length === 1 && !N.gid) setTimeout(() => act('open', {dataset: {id: gs[0].group_id}}), 0); return; }
-  loadNtf(); ntfSub();
+  loadNtf(); ntfSub(); loadFlags(); loadCamps().then(() => { if (!N.v && !N.busy) draw(); });
   const code = localStorage.getItem('dazum-convite');
   if (code && done) await openInvite(code);
   else if (done && N.openG && N.groups.some(x => x.group_id === N.openG && x.status === 'ativo')) { const g0 = N.openG; N.openG = null; setTimeout(() => act('open', {dataset: {id: g0}}), 0); }
@@ -472,7 +474,8 @@ function lpWatch() {
   }, 4000);
 }
 // 2.10.0: celulares do ao vivo (entram com código, sem conta), no menu Convites
-function liveDevHtml() {
+const liveDevHtml = () => proOk('aovivo_cel') ? liveDevHtml0() : '';
+function liveDevHtml0() {
   const L = (N.memAll || []).filter(m => m.role === 'aovivo'), P = N.lpc, f = N.f;
   let h = `<h2>Celulares do ao vivo${L.length ? ' · ' + L.length : ''}</h2><small data-hh="1">Para um celular que fica no jogo sem conta de ninguém (ex.: o celular do campo). Ele entra no grupo com um código e só faz o ao vivo: inicia a partida com os times publicados, marca os lances e encerra. Não aparece na lista de jogadores e não recebe avisos.</small>`;
   h += L.map(m => `<div class="card mrow">${avatar(null, m.display_name)}<span class="sp"><b>${esc(m.display_name)}</b><span class="bdg">${bd('Ao vivo', 'st-live')}</span></span><button class="dng ${N.ldcf === m.id ? 'on' : ''}" data-a="n:ldrem" data-id="${m.id}">${N.ldcf === m.id ? 'Confirmar' : 'Remover'}</button></div>`).join('');
@@ -518,7 +521,8 @@ function convTab() {
       : `<button class="pri" style="width:100%;margin:10px 0" data-a="n:invrot">Criar link de convite</button>`) + liveDevHtml();
 }
 
-function cfgTab() {
+const cfgTab = () => { const h = cfgTab0(), c = N.campList ? campoCfgHtml() : (loadCampList().then(() => { if (N.tab === 'cfg') draw(); }), ''); const k = h.lastIndexOf('<h2>Zona de perigo'); return k > 0 ? h.slice(0, k) + c + h.slice(k) : h + c; };
+function cfgTab0() {
   const g = N.g, f = N.f;
   return `<h2>Grupo</h2><div class="card">
   <div style="text-align:center">${g.crest_path ? `<img src="${esc(pub('crests', g.crest_path))}" alt="Escudo" style="width:120px;height:120px;object-fit:contain;background:#fff;border-radius:50%;padding:10px;box-shadow:0 0 0 1px rgba(0,0,0,.08)">` : '<p class="mut">Sem escudo</p>'}
@@ -596,7 +600,8 @@ function pelTab() {
 const AW_ICO = {crq: '🏆', gk: '🧤', pos: '⭐', art: '⚽', gar: '🅰️', par: '🧱', per: '🥴'};
 const awList = () => (N.aw && N.aw.ready && Array.isArray(N.aw.awards) ? N.aw.awards : []);
 const awVal = a => a.avg != null ? 'nota ' + Number(a.avg).toFixed(1).replace('.', ',') : a.qt != null ? a.qt + ' ' + (a.k === 'art' ? (a.qt === 1 ? 'gol' : 'gols') : a.k === 'gar' ? (a.qt === 1 ? 'assistência' : 'assistências') : (a.qt === 1 ? 'defesa' : 'defesas')) : '';
-function awBoard() {
+const awBoard = () => proOk('dest') ? awBoard0() : '';
+function awBoard0() {
   const L = awList(); if (!L.length || !(N.g && N.g.ratings_on)) return '';
   if (N.ro ? N.aw.pid !== N.pid : !(awPel() && awPel().id === N.aw.pid)) return '';
   const rows = L.map((a, i) => (a.ids || []).map(id => { const m = N.mem.find(x => x.id === id) || {display_name: '?'};
@@ -778,7 +783,7 @@ function grupoView() {
   const {bar, all} = navTabs(), c = navCnt(), t = all.includes(N.tab) ? N.tab : all[0], bell = ntfUnread();
   const sorOk = sp0 && (adm || (sp0.teams && sp0.teams_published) || (canLive() && N.live && N.live.gid === N.gid));
   const sorWait = `<div class="card" style="text-align:center;padding:28px 16px">${ico('sor', 40, 1.6)}<h2 style="margin:10px 0 4px">Times ainda não publicados</h2><small>${sp0 ? (liveOnly() ? 'Quando um administrador publicar os times, o início das partidas aparece aqui.' : 'Quando o administrador publicar os times da pelada, eles aparecem aqui e você recebe um aviso.') : 'Não há pelada em andamento agora.'}</small></div>`;
-  const body = t === 'niv' ? nivTab() : t === 'conv' ? convTab() : t === 'cfg' ? cfgTab() : t === 'bbq' ? bbqTab() : t === 'fin' ? finTab() : t === 'jog' ? jogTab() : t === 'est' ? estTab() : t === 'sor' ? (sorOk ? sorTab() : sorWait) : pelTab();
+  const body = t === 'niv' ? nivTab() : t === 'conv' ? convTab() : t === 'cfg' ? cfgTab() : t === 'bbq' ? bbqTab() : t === 'fin' ? (proOk('fin') ? finTab() : proCard('Financeiro')) : t === 'jog' ? jogTab() : t === 'est' ? estTab() : t === 'sor' ? (sorOk ? sorTab() : sorWait) : pelTab();
   return `<header class="tb"><button class="ib" data-a="n:menu" aria-label="Abrir o menu">${ico('menu', 26)}</button>${lockup(21, true)}${N.dev ? '<span class="ib" aria-hidden="true"></span>' : `<button class="ib bell" data-a="n:avisos" aria-label="Avisos${bell ? ': ' + bell : ''}">${ico('sino', 25)}${bell ? `<span class="tcnt2">${bell > 99 ? '99+' : bell}</span>` : ''}</button>`}</header>
     <main class="gm"><div class="gsub">${crest(g.crest_path, g.name, 1)}<span class="sp"><b>${esc(g.name)}</b><br><small>${esc(roleLbl(N.groups.find(x => x.group_id === N.gid)))}</small></span><button class="ghost" data-a="n:home">${ico('trocar', 16)} Trocar</button></div>` +
     body + rodSumHtml() + cardHtml() + awiHtml() + selHtml() + rshHtml() + wimHtml() + rateCloseHtml() + '</main>' +
@@ -1038,7 +1043,9 @@ function homeBlock0() {
   const ask = N.push.st === 'inativo' && !localStorage.getItem('dazum-push-ask') && N.groups.length ? `<div class="card" style="border-left:6px solid var(--a)"><b>🔔 Receba os avisos no celular</b><br><small>Pedidos, aprovação, vaga confirmada e pelada cancelada.</small><div class="row" style="margin-top:8px"><button class="pri sp" data-a="n:pushon">Ativar</button><button class="sp ghost" data-a="n:pushlater">Agora não</button></div></div>` : '';
   return ask + (N.offline ? '<div class="note">📴 Sem conexão com a nuvem agora. Partidas em andamento continuam funcionando e sincronizam quando a internet voltar.</div>' : '') + `<button class="card gbtn" data-a="n:perfil">${avatar(me.photo_path, me.nickname)}<span class="sp"><b>${esc(me.nickname || 'Meu perfil')}</b><br><small>${esc(me.full_name || '')}</small></span><span class="mut">Meu perfil ›</span></button>
   <h2>Meus grupos</h2>` + (N.groups.length ? N.groups.map(x => `<button class="card gbtn" data-a="n:open" data-id="${x.group_id}" ${x.status === 'pendente' ? 'disabled' : ''}>${crest(x.groups.crest_path, x.groups.name)}<span class="sp"><b>${esc(x.groups.name)}</b><br><small>${esc(x.groups.field_type)} · ${x.status === 'pendente' ? 'aguardando aprovação' : roleLbl(x)}</small></span>${(N.liveG && N.liveG[x.group_id]) || (N.live && N.live.gid === x.group_id) ? '<span class="badge" style="background:var(--b);color:#fff;border-color:var(--b);font-weight:800">🔴 AO VIVO</span>' : ''}${N.pendG && N.pendG[x.group_id] ? `<span class="badge" style="background:var(--b);color:#fff;border-color:var(--b);font-weight:800">${N.pendG[x.group_id]}</span>` : ''}<span class="mut">›</span></button>`).join('') : '<p class="mut">Você ainda não participa de nenhum grupo online. Peça o link de convite ao administrador.</p>') +
-    (N.owner ? `<div class="row" style="margin-top:8px"><input type="text" id="ng-n" class="sp" maxlength="60" placeholder="Nome do novo grupo" aria-label="Nome do novo grupo"><button class="pri" data-a="n:gcreate">Criar grupo</button></div>` : '');
+    (N.owner ? `<div class="row" style="margin-top:8px"><input type="text" id="ng-n" class="sp" maxlength="60" placeholder="Nome do novo grupo" aria-label="Nome do novo grupo"><button class="pri" data-a="n:gcreate">Criar grupo</button></div>` : '') +
+    (N.camps.length ? '<h2>Meus campos</h2>' + N.camps.map(c => `<button class="card gbtn" data-a="n:copen" data-id="${c.id}">${ico('pel', 30)}<span class="sp"><b>${esc(c.name)}</b><br><small>Campo${c.city ? ' · ' + esc(c.city) : ''}</small></span><span class="mut">›</span></button>`).join('') : '') +
+    (N.owner ? `<button class="ghost" style="width:100%;margin-top:16px" data-a="n:owner">Painel do dono</button>` : '');
 }
 
 /* ---------------- ações ---------------- */
@@ -1070,6 +1077,8 @@ document.addEventListener('click', e => {
   cfOff(true);
 });
 async function act0(a, el) {
+  if (TRKA[a]) trk(TRKA[a]);
+  if (CAMPO_ACTS.has(a)) return campoAct(a, el);
   if (a.startsWith('fin')) return finAct(a, el);
   const d = el.dataset, f = N.f;
   if (a !== 'delacc') N.dcf = false;
@@ -1157,8 +1166,8 @@ async function act0(a, el) {
       if (ids.length) { const r = await N.sb.from('notifications').delete().in('id', ids); if (r.error) { toast('Não foi possível excluir agora'); loadNtf(); } } return; }
     case 'avx': N.avs = false; return draw();
     case 'avgo': N.avs = false; return act('tab', {dataset: {v: d.v}});
-    case 'navgo': N.menu = false; return act('tab', {dataset: {v: d.v}});
-    case 'tab': N.menu = false; N.avs = false; if (N.ro) { N.ro = false; const c0 = curPelId(); if (c0 && c0 !== N.pid) { N.pid = c0; run(loadPres); } loadAw().then(draw); } N.tab = d.v; N.ed = null; N.pa = null; N.fx = null; N.fcf = null; N.pecf = false; if (d.v === 'sor') { const op2 = openPel(); if (op2) N.pid = op2.id; } if (d.v === 'cfg') setCfg(); if (d.v === 'fin') { draw(); return run(async () => { await loadFin(); setFinCfg(); }); } if (d.v === 'bbq') { N.bqed = false; N.bqcf = null; N.bqrc = null; draw(); return run(async () => { await loadBbq(); bqInit(); }); } return draw();
+    case 'navgo': trk('tab_' + d.v); N.menu = false; return act('tab', {dataset: {v: d.v}});
+    case 'tab': trk('tab_' + d.v); N.menu = false; N.avs = false; if (N.ro) { N.ro = false; const c0 = curPelId(); if (c0 && c0 !== N.pid) { N.pid = c0; run(loadPres); } loadAw().then(draw); } N.tab = d.v; N.ed = null; N.pa = null; N.fx = null; N.fcf = null; N.pecf = false; if (d.v === 'sor') { const op2 = openPel(); if (op2) N.pid = op2.id; } if (d.v === 'cfg') setCfg(); if (d.v === 'fin') { draw(); return run(async () => { await loadFin(); setFinCfg(); }); } if (d.v === 'bbq') { N.bqed = false; N.bqcf = null; N.bqrc = null; draw(); return run(async () => { await loadBbq(); bqInit(); }); } return draw();
     case 'pyes': return run(async () => {
       const r = await N.sb.rpc('set_presence', {p_pelada: N.pid, p_going: true}); if (r.error) throw r.error;
       await loadPres(); const p0 = N.pel.find(x => x.id === N.pid), me0 = N.mem.find(m => m.user_id === N.uid), mb = me0 && me0.mensalista ? mensBefore(me0.id, p0) : null;
@@ -3516,12 +3525,14 @@ function postDraw(st) {
 // Botão "voltar" do celular: fecha o que estiver aberto, depois volta ao início
 function navLevel() {
   if (N.gate || N.off) return 0;
-  return N.v === 'grupo' || N.v === 'perfil' || N.v === 'live' || N.v === 'convite' ? 1 : 0;
+  return N.pub || N.v === 'grupo' || N.v === 'perfil' || N.v === 'live' || N.v === 'convite' || N.v === 'campo' || N.v === 'dono' ? 1 : 0;
 }
 N.hist = false;
 function navSync() { try { if (navLevel() > 0 && !N.hist) { history.pushState({dz: 1}, ''); N.hist = true; } } catch (e) {} }
 function goBack() {
   if (N.menu) { N.menu = false; return draw(); }
+  if (N.pub) { if (N.pub.req) { N.pub.req = null; return draw(); } if (N.uid) return act('pubx', {dataset: {}}); return false; }
+  if (N.v === 'campo') { if (N.ced) { N.ced = null; return draw(); } if (N.cqe) { N.cqe = null; return draw(); } if (N.ctab !== 'ag') { N.ctab = 'ag'; return draw(); } }
   if (N.avs) { N.avs = false; return draw(); }
   if (N.rsum) { N.rsum = null; return draw(); }
   if (N.card) { cardClose(); return draw(); }
@@ -3574,10 +3585,324 @@ const isQuadra = () => !!(N.g && N.g.field_type === 'Futsal');
 const turf = () => { const t = N.g && N.g.field_type; return t === 'Futsal' ? 'quadra' : t === 'Campo' ? 'natural' : (opts().turf === 'verde' ? 'verde' : 'preto'); };
 const cq = () => isQuadra() ? 'quadra' : 'campo';
 
+
+/* ================= 3.0.0: planos, uso, painel do dono e campos ================= */
+// Funções Pro (por trás dos panos: com a chave "tudo liberado" ligada, todos usam tudo)
+const PRO = new Set(['fin', 'aval', 'dest', 'cartas', 'selecao', 'divulgar', 'lembretes', 'aovivo_cel', 'historico']);
+N.flags = {free_all: true};
+const planOk = g => !!(g && g.plan === 'pro' && (!g.plan_until || g.plan_until >= today()));
+const proOk = f => !PRO.has(f) || N.flags.free_all !== false || planOk(N.g);
+const proCard = (t) => `<div class="card" style="text-align:center;padding:24px 16px"><h2 style="margin:0 0 6px">${esc(t)}</h2><small>Esta é uma função do plano Pro do grupo. Fale com o DAZUM para liberar.</small></div>`;
+async function loadFlags() { try { const r = await N.sb.rpc('app_flags'); if (!r.error && r.data) N.flags = r.data; } catch (e) {} }
+// contador de uso (por grupo e função), sem atrapalhar o app
+const TRKA = {tdraw: 'sorteio', tpub: 'publicar', lstart: 'aovivo', rdstart: 'rodizio', lgoal: 'lance', lend: 'partida_fim', tshare: 'img_times', tdown: 'img_times',
+  mshare: 'img_partida', wim: 'img_vencedor', card: 'carta', sel: 'selecao', rsh: 'img_ranking', awimg: 'img_destaque', awall: 'img_destaque', rate: 'avaliar',
+  rel: 'divulgar', bqopen: 'churrasco_lista', bqpay: 'churrasco_pag', pyes: 'presenca', pno: 'presenca', hist: 'historico', invrot: 'convite', lpnew: 'aovivo_cel'};
+const trkLast = {};
+function trk(f) {
+  if (!N.sb || !N.uid || !N.gid || N.dev || !f) return;
+  const k = N.gid + f, now = Date.now(); if (trkLast[k] && now - trkLast[k] < 20000) return; trkLast[k] = now;
+  try { N.sb.rpc('track', {p_group: N.gid, p_feature: f}).then(() => {}, () => {}); } catch (e) {}
+}
+
+/* ---------- painel do dono ---------- */
+N.own = null;
+async function loadOwner() {
+  const [g, u, c] = await Promise.all([N.sb.rpc('owner_groups'), N.sb.rpc('owner_usage', {p_days: N.ownDays || 30}), N.sb.from('campos').select('*').order('name')]);
+  if (g.error) throw g.error;
+  N.own = {groups: g.data || [], usage: (u && u.data) || [], campos: (c && c.data) || []};
+}
+const FEATL = {sorteio: 'Sorteio', publicar: 'Publicar times', aovivo: 'Ao vivo', rodizio: 'Rodízio', lance: 'Lances', partida_fim: 'Partidas encerradas', img_times: 'Imagem dos times',
+  img_partida: 'Imagem da partida', img_vencedor: 'Imagem do vencedor', carta: 'Cartas', selecao: 'Seleção', img_ranking: 'Imagem do ranking', img_destaque: 'Imagens dos destaques',
+  avaliar: 'Avaliações', divulgar: 'Divulgar ranking', churrasco_lista: 'Abrir churrasco', churrasco_pag: 'Pagamentos do churrasco', presenca: 'Presença', historico: 'Peladas anteriores',
+  convite: 'Convite', aovivo_cel: 'Celular do ao vivo', tab_pel: 'Aba Pelada', tab_sor: 'Aba Sorteio', tab_bbq: 'Aba Churrasco', tab_est: 'Aba Ranking', tab_fin: 'Aba Financeiro',
+  tab_jog: 'Aba Jogadores', tab_niv: 'Aniversariantes', tab_conv: 'Convites', tab_cfg: 'Ajustes'};
+function ownerView() {
+  const O = N.own, f = N.f;
+  if (!O) return head('Painel do dono', 'home') + '<main><p class="mut">Carregando…</p></main>';
+  const byG = {}; O.usage.forEach(u => { (byG[u.group_id] = byG[u.group_id] || {name: u.group_name, plan: u.plan, L: []}).L.push(u); });
+  return head('Painel do dono', 'home') + `<main>
+  <h2>Planos</h2><div class="card"><label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:0"><input type="checkbox" ${N.flags.free_all !== false ? 'checked' : ''} data-a="n:ownfree"><span><b>Tudo liberado</b><br><small>Ligado: todos os grupos usam todas as funções (fase de testes). Desligado: só os grupos Pro usam as funções Pro.</small></span></label></div>
+  ${O.groups.map(g => `<div class="card mrow"><span class="sp"><b>${esc(g.name)}</b><span class="bdg">${bd(g.plan === 'pro' ? 'Pro' : 'Grátis', g.plan === 'pro' ? 'st-tes' : '')}${g.plan === 'pro' && g.plan_until ? bd('até ' + dBR(g.plan_until)) : ''}${bd(g.members + ' jogadores')}</span></span>
+    <select aria-label="Plano de ${esc(g.name)}" data-ch="ownplan" data-id="${g.id}" style="width:auto"><option value="gratis" ${g.plan !== 'pro' ? 'selected' : ''}>Grátis</option><option value="pro" ${g.plan === 'pro' ? 'selected' : ''}>Pro</option></select></div>`).join('')}
+  <small>Pro sem data de fim. Para dar Pro por um tempo, escolha Pro e depois a data abaixo.</small>
+  <div class="row" style="margin-top:6px"><input type="date" class="sp" aria-label="Pro até" value="${esc(f.own_until || '')}" data-nd="own_until"><small class="sp">Data usada no próximo "Pro" escolhido (vazio = sem fim)</small></div>
+  <h2>Uso das funções</h2><div class="chips">${[7, 30, 90].map(d => `<button class="chip ${(N.ownDays || 30) === d ? 'on' : ''}" data-a="n:owndays" data-v="${d}">${d} dias</button>`).join('')}</div>
+  ${Object.keys(byG).length ? Object.values(byG).map(G => `<div class="card"><b>${esc(G.name)}</b><table class="ust" style="width:100%;margin-top:6px;font-size:14px;border-collapse:collapse"><tr><th style="text-align:left">Função</th><th>Usos</th><th>Pessoas</th><th>Dias</th></tr>
+    ${G.L.map(u => `<tr><td>${esc(FEATL[u.feature] || u.feature)}${PRO.has(u.feature) ? ' <small class="mut">(Pro)</small>' : ''}</td><td style="text-align:center">${u.uses}</td><td style="text-align:center">${u.people}</td><td style="text-align:center">${u.days}</td></tr>`).join('')}</table></div>`).join('') : '<p class="mut">Ainda sem uso registrado neste período.</p>'}
+  <h2>Campos</h2>${O.campos.map(c => `<button class="card gbtn" data-a="n:copen" data-id="${c.id}">${ico('pel', 28)}<span class="sp"><b>${esc(c.name)}</b><br><small>${esc(c.city || '')} · ${esc(BASE + '?campo=' + c.slug)}</small></span><span class="mut">›</span></button>`).join('') || '<p class="mut">Nenhum campo cadastrado.</p>'}
+  <div class="card"><b>Cadastrar campo</b>
+    <label for="oc-n">Nome</label><input type="text" id="oc-n" maxlength="60" placeholder="Ex.: Arena F10" value="${esc(f.oc_name || '')}" data-nd="oc_name">
+    <label for="oc-s">Endereço curto do link</label><input type="text" id="oc-s" maxlength="40" placeholder="ex.: f10" value="${esc(f.oc_slug || '')}" data-nd="oc_slug"><small>Só letras minúsculas, números e hífen. O link fica ${esc(BASE)}?campo=<b>${esc(f.oc_slug || '…')}</b></small>
+    <label for="oc-c">Cidade</label><input type="text" id="oc-c" maxlength="60" value="${esc(f.oc_city || '')}" data-nd="oc_city">
+    <label for="oc-w">WhatsApp do campo</label><input type="text" inputmode="tel" id="oc-w" maxlength="20" placeholder="(48) 99999-0000" value="${esc(f.oc_wa || '')}" data-nd="oc_wa">
+    <button class="okb" style="width:100%;margin-top:10px" data-a="n:ocreate">Cadastrar campo</button><small>Você entra na equipe do campo e pode adicionar o gestor pelo e-mail em Ajustes do campo.</small></div>
+  </main>`;
+}
+
+/* ---------- campos: carregar ---------- */
+N.camps = []; N.cid = null; N.cv = null; N.ctab = 'ag';
+async function loadCamps() {
+  try { const r = await N.sb.from('campo_staff').select('campo_id,campos(id,name,slug,city)').eq('user_id', N.uid); N.camps = ((r && r.data) || []).filter(x => x.campos).map(x => x.campos); } catch (e) { N.camps = []; }
+}
+async function loadCampo() {
+  const id = N.cid;
+  const [c, q, r, p, g, s] = await Promise.all([
+    N.sb.from('campos').select('*').eq('id', id).single(),
+    N.sb.from('quadras').select('*').eq('campo_id', id).order('sort'),
+    N.sb.from('campo_reservas').select('*').eq('campo_id', id),
+    N.sb.from('campo_pedidos').select('*').eq('campo_id', id).order('created_at', {ascending: false}).limit(60),
+    N.sb.rpc('campo_groups', {p_campo: id}),
+    N.sb.rpc('campo_staff_list', {p_campo: id})]);
+  if (c.error) throw c.error;
+  N.cv = {c: c.data, q: q.data || [], r: r.data || [], p: p.data || [], g: (g && g.data) || [], s: (s && s.data) || []};
+}
+// horário "HH:MM" ↔ minutos
+const t2m = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
+const m2t = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+const isoAdd = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const dow = d => new Date(d + 'T12:00:00Z').getUTCDay();
+const dLbl = d => WD[dow(d)].slice(0, 3) + ' ' + d.slice(8, 10) + '/' + d.slice(5, 7);
+const waTxt = (n, t) => waLink(n) + (t ? '?text=' + encodeURIComponent(t) : '');
+// reservas que valem num dia e numa quadra
+const resOn = (R, q, d) => R.filter(r => r.quadra_id === q && (r.kind === 'fixo' ? r.weekday === dow(d) && r.valid_from <= d && (!r.valid_until || r.valid_until >= d) : r.day === d))
+  .sort((a, b) => t2m(a.start_time) - t2m(b.start_time) || (a.kind === 'bloqueio' ? -1 : 1));
+// linha do tempo do dia: blocos ocupados e horários livres
+function timeline(c, busy) {
+  const o = t2m(c.open_time), cl = Math.min(t2m(c.close_time) || 1440, 1440), step = c.slot_min || 60, out = [];
+  let t = o;
+  while (t < cl) {
+    const b = busy.find(x => x.s <= t && x.s + x.m > t) || busy.find(x => x.s > t && x.s < t + step);
+    if (b && b.s <= t) { out.push({busy: b}); t = b.s + b.m; continue; }
+    const end = b ? b.s : Math.min(t + step, cl); out.push({free: true, s: t, m: end - t}); t = end;
+  }
+  return out;
+}
+const KLBL = {fixo: 'Fixo', avulso: 'Avulso', bloqueio: 'Fechado'};
+const grpName = id => { const g = N.cv && N.cv.g.find(x => x.id === id); return g ? g.name : 'Time'; };
+
+/* ---------- campos: telas da equipe ---------- */
+function campoView() {
+  const V = N.cv;
+  if (!V) return head('Carregando…', 'home') + '<main><p class="mut">Carregando o campo…</p></main>';
+  const c = V.c, pn = V.p.filter(x => x.status === 'novo').length, gn = V.g.filter(x => x.status === 'pendente').length, t = N.ctab;
+  const TABS = [['ag', 'Agenda', 'pel'], ['ped', 'Pedidos', 'sino'], ['times', 'Times', 'jog'], ['ccfg', 'Ajustes', 'cfg']];
+  const cnt = {ped: pn, times: gn};
+  const body = t === 'ped' ? cPedTab() : t === 'times' ? cTimesTab() : t === 'ccfg' ? cCfgTab() : cAgTab();
+  return `<header class="tb"><span class="ib" aria-hidden="true"></span>${lockup(21, true)}<span class="ib" aria-hidden="true"></span></header>
+    <main class="gm"><div class="gsub">${ico('pel', 30)}<span class="sp"><b>${esc(c.name)}</b><br><small>Campo${c.city ? ' · ' + esc(c.city) : ''}</small></span><button class="ghost" data-a="n:home">${ico('trocar', 16)} Trocar</button></div>${body}</main>
+    <nav class="bnav n4" aria-label="Seções do campo">${TABS.map(([k, l, i]) => `<button class="${t === k ? 'on' : ''}" data-a="n:ctab" data-v="${k}" ${t === k ? 'aria-current="page"' : ''}>${ico(i, 24, t === k ? 2.1 : 1.7)}<span>${l}</span>${cnt[k] ? `<span class="tcnt2">${cnt[k]}</span>` : ''}</button>`).join('')}</nav>`;
+}
+function dayChips(d0, sel, act) {
+  return `<div class="chips" style="flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px">${Array.from({length: 14}, (_, i) => isoAdd(d0, i)).map(d => `<button class="chip ${d === sel ? 'on' : ''}" data-a="n:${act}" data-v="${d}" style="white-space:nowrap">${i0(d, d0)}</button>`).join('')}</div>`;
+}
+const i0 = (d, d0) => d === d0 ? 'Hoje' : d === isoAdd(d0, 1) ? 'Amanhã' : dLbl(d);
+function cAgTab() {
+  const V = N.cv, c = V.c, d = N.cday || today(), Q = V.q.filter(q => q.active);
+  if (N.ced) return resForm();
+  let h = `<div class="hhrow"><h2 style="margin:0">Agenda</h2><button class="okb" data-a="n:cnew" data-v="${d}">+ Reserva</button></div>` + dayChips(today(), d, 'cday');
+  if (!Q.length) return h + '<p class="mut">Cadastre as quadras em Ajustes.</p>';
+  Q.forEach(q => {
+    const busy = resOn(V.r, q.id, d).map(r => ({s: t2m(r.start_time), m: r.minutes, r}));
+    h += `<h3>${esc(q.name)}</h3><div class="card" style="padding:6px 10px">` + timeline(c, busy).map(x => x.free
+      ? `<button class="slot free" data-a="n:cnew" data-v="${d}" data-q="${q.id}" data-s="${m2t(x.s)}" data-m="${x.m}"><span class="st">${m2t(x.s)}</span><span class="sp mut">Livre</span><span>+</span></button>`
+      : `<button class="slot busy k-${x.busy.r.kind}" data-a="n:cedit" data-id="${x.busy.r.id}"><span class="st">${m2t(x.busy.s)}–${m2t(Math.min(x.busy.s + x.busy.m, 1440))}</span><span class="sp"><b>${esc(x.busy.r.kind === 'bloqueio' ? (x.busy.r.note || 'Fechado') : x.busy.r.group_id ? grpName(x.busy.r.group_id) : (x.busy.r.label || x.busy.r.contact_name || 'Reservado'))}</b></span>${bd(KLBL[x.busy.r.kind], x.busy.r.kind === 'fixo' ? 'st-ok' : x.busy.r.kind === 'bloqueio' ? 'st-late' : 'st-live')}</button>`).join('') + '</div>';
+  });
+  return h + '<small>Toque num horário livre para reservar, ou numa reserva para ver e editar. Horário fixo = toda semana no mesmo dia.</small>';
+}
+function resForm() {
+  const V = N.cv, e = N.ced, Q = V.q.filter(q => q.active || q.id === e.quadra_id), G = V.g.filter(g => g.status === 'aceito');
+  const dur = [30, 60, 90, 120, 150, 180, 240];
+  return `<h2>${e.id ? 'Reserva' : 'Nova reserva'}</h2><div class="card">
+    <label>Tipo</label><div class="chips">${['avulso', 'fixo', 'bloqueio'].map(k => `<button class="chip ${e.kind === k ? 'on' : ''}" data-a="n:ckind" data-v="${k}">${k === 'avulso' ? 'Avulso (um dia)' : k === 'fixo' ? 'Fixo (toda semana)' : 'Fechar horário'}</button>`).join('')}</div>
+    <label for="cr-q">Quadra</label><select id="cr-q" data-nd="ced.quadra_id">${Q.map(q => `<option value="${q.id}" ${q.id === e.quadra_id ? 'selected' : ''}>${esc(q.name)}</option>`).join('')}</select>
+    ${e.kind === 'fixo' ? `<label for="cr-w">Dia da semana</label><select id="cr-w" data-nd="ced.weekday">${WD.map((w, i) => `<option value="${i}" ${Number(e.weekday) === i ? 'selected' : ''}>${w}</option>`).join('')}</select>
+      <label for="cr-vf">A partir de</label><input type="date" id="cr-vf" value="${esc(e.valid_from || today())}" data-nd="ced.valid_from">`
+      : `<label for="cr-d">Data</label><input type="date" id="cr-d" value="${esc(e.day || today())}" data-nd="ced.day">`}
+    <div class="row"><div class="sp"><label for="cr-s">Início</label><input type="time" id="cr-s" step="1800" value="${esc((e.start_time || '').slice(0, 5))}" data-nd="ced.start_time"></div>
+      <div class="sp"><label for="cr-m">Duração</label><select id="cr-m" data-nd="ced.minutes">${dur.map(m => `<option value="${m}" ${Number(e.minutes) === m ? 'selected' : ''}>${m >= 60 ? (m / 60).toString().replace('.', ',') + ' h' : m + ' min'}</option>`).join('')}</select></div></div>
+    ${e.kind !== 'bloqueio' ? `<label for="cr-g">Time do DAZUM</label><select id="cr-g" data-nd="ced.group_id"><option value="">— nenhum (escrever o nome) —</option>${G.map(g => `<option value="${g.id}" ${g.id === e.group_id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select>
+      ${!e.group_id ? `<label for="cr-l">Nome do time ou da reserva</label><input type="text" id="cr-l" maxlength="60" value="${esc(e.label || '')}" data-nd="ced.label">` : ''}
+      ${e.kind === 'avulso' && !e.group_id ? `<div class="row"><div class="sp"><label for="cr-cn">Contato</label><input type="text" id="cr-cn" maxlength="60" value="${esc(e.contact_name || '')}" data-nd="ced.contact_name"></div>
+        <div class="sp"><label for="cr-cp">WhatsApp</label><input type="text" inputmode="tel" id="cr-cp" maxlength="20" value="${esc(e.contact_phone || '')}" data-nd="ced.contact_phone"></div></div>` : ''}` : ''}
+    <label for="cr-o">${e.kind === 'bloqueio' ? 'Motivo (aparece como "Fechado" para o público)' : 'Observação (só a equipe vê)'}</label><input type="text" id="cr-o" maxlength="300" value="${esc(e.note || '')}" data-nd="ced.note">
+    <div class="row" style="margin-top:12px"><button class="okb sp" data-a="n:csave">Salvar</button><button class="sp" data-a="n:cedx">Cancelar</button></div>
+    ${e.id && e.kind === 'fixo' ? `<label for="cr-vu">Último dia deste horário fixo</label><div class="row" style="flex-wrap:nowrap"><input type="date" id="cr-vu" class="sp" value="${esc(e.valid_until || '')}" data-nd="ced.valid_until"><button data-a="n:cend">Encerrar</button></div><small>O time deixa de ocupar o horário depois dessa data. O histórico fica guardado.</small>` : ''}
+    ${e.id ? `<button class="dng ${N.crcf ? 'on' : ''}" style="width:100%;margin-top:10px" data-a="n:cdel">${N.crcf ? 'Confirmar exclusão' : 'Excluir reserva'}</button>` : ''}
+    ${e.contact_phone && e.id ? `<a class="lbtn" style="display:block;text-align:center;margin-top:8px" href="${esc(waTxt(e.contact_phone))}" target="_blank" rel="noopener">WhatsApp do contato</a>` : ''}</div>`;
+}
+function cPedTab() {
+  const V = N.cv, P = V.p, nov = P.filter(x => x.status === 'novo'), old = P.filter(x => x.status !== 'novo').slice(0, 20), qn = id => (V.q.find(q => q.id === id) || {}).name || 'Qualquer quadra';
+  const row = x => `<div class="card"><b>${esc(x.name)}</b> ${x.status !== 'novo' ? bd(x.status === 'aceito' ? 'Aceito' : 'Recusado', x.status === 'aceito' ? 'st-ok' : 'st-late') : ''}<br>
+    <small>${dLbl(x.day)} às ${x.start_time.slice(0, 5)}h · ${x.minutes >= 60 ? (x.minutes / 60).toString().replace('.', ',') + ' h' : x.minutes + ' min'} · ${esc(qn(x.quadra_id))}</small>${x.note ? `<br><small>“${esc(x.note)}”</small>` : ''}
+    <div class="row" style="margin-top:8px"><a class="lbtn sp" style="text-align:center" href="${esc(waTxt(x.phone, 'Olá ' + x.name + ', sobre o seu pedido de horário no ' + V.c.name + ' em ' + dBR(x.day) + ' às ' + x.start_time.slice(0, 5) + 'h:'))}" target="_blank" rel="noopener">WhatsApp</a>
+    ${x.status === 'novo' ? `<button class="okb sp" data-a="n:pdok" data-id="${x.id}">Aceitar</button><button class="dng sp ${N.pdcf2 === x.id ? 'on' : ''}" data-a="n:pdno" data-id="${x.id}">${N.pdcf2 === x.id ? 'Confirmar' : 'Recusar'}</button>` : ''}</div></div>`;
+  return `<h2>Pedidos de horário</h2><small data-hh="1">Chegam pela página pública do campo, de quem não usa o app (time de fora, jogo de empresa…). Aceitar cria a reserva avulsa na agenda. Combine os detalhes e o pagamento pelo WhatsApp.</small>` +
+    (nov.length ? nov.map(row).join('') : '<p class="mut">Nenhum pedido novo.</p>') + (old.length ? `<details ${dk('pedold')}><summary><b>Respondidos</b></summary>${old.map(row).join('')}</details>` : '') +
+    `<div class="card"><b>Link da página do campo</b><div class="lnk">${esc(BASE + '?campo=' + V.c.slug)}</div><div class="row" style="margin-top:8px"><button class="sp" data-a="n:cplink">Compartilhar</button><button class="sp" data-a="n:cpcopy">Copiar</button><button class="sp" data-a="n:cpview">Ver página</button></div></div>`;
+}
+function cTimesTab() {
+  const V = N.cv, A = V.g.filter(g => g.status === 'aceito'), P = V.g.filter(g => g.status === 'pendente');
+  const fx = id => V.r.filter(r => r.kind === 'fixo' && r.group_id === id && (!r.valid_until || r.valid_until >= today())).map(r => WD[r.weekday].slice(0, 3) + ' ' + r.start_time.slice(0, 5) + 'h').join(', ');
+  return `<h2>Times do campo</h2><small data-hh="1">Times do DAZUM ligados ao campo. O administrador do time pede a ligação nos Ajustes do grupo e você aceita aqui. Depois é só escolher o time ao criar o horário fixo. Cada time decide se o nome aparece na página pública ou só "Ocupado".</small>` +
+    (P.length ? '<h3>Pedindo para ligar ao campo</h3>' + P.map(g => `<div class="card mrow">${crest(g.crest_path, g.name, 1)}<span class="sp"><b>${esc(g.name)}</b><br><small>${esc(g.admins || '')}</small></span><button class="okb" data-a="n:cgok" data-id="${g.id}">Aceitar</button><button class="dng ${N.cgcf === g.id ? 'on' : ''}" data-a="n:cgno" data-id="${g.id}">${N.cgcf === g.id ? 'Confirmar' : 'Recusar'}</button></div>`).join('') : '') +
+    (A.length ? A.map(g => `<div class="card mrow">${crest(g.crest_path, g.name, 1)}<span class="sp"><b>${esc(g.name)}</b><span class="bdg">${bd(g.show ? 'Nome divulgado' : 'Anônimo')}</span><br><small>${esc(fx(g.id) || 'Sem horário fixo')}${g.admins ? ' · Adm.: ' + esc(g.admins) : ''}</small></span><button class="dng ${N.cgcf === g.id ? 'on' : ''}" data-a="n:cgno" data-id="${g.id}">${N.cgcf === g.id ? 'Confirmar' : 'Desligar'}</button></div>`).join('') : '<p class="mut">Nenhum time ligado ainda.</p>');
+}
+const AMEN = ['Bar', 'Vestiário', 'Estacionamento', 'Churrasqueira', 'Replay', 'Placar eletrônico', 'Iluminação', 'Arquibancada'];
+function cCfgTab() {
+  const V = N.cv, f = N.f, am = f.c_amen || [];
+  return `<h2>Campo</h2><div class="card">
+    <label for="cc-n">Nome</label><input type="text" id="cc-n" maxlength="60" value="${esc(f.c_name || '')}" data-nd="c_name">
+    <label for="cc-c">Cidade</label><input type="text" id="cc-c" maxlength="60" value="${esc(f.c_city || '')}" data-nd="c_city">
+    <label for="cc-a">Endereço</label><input type="text" id="cc-a" maxlength="160" value="${esc(f.c_addr || '')}" data-nd="c_addr">
+    <label for="cc-m">Link do Google Maps</label><input type="text" inputmode="url" id="cc-m" maxlength="300" placeholder="https://maps.app.goo.gl/…" value="${esc(f.c_maps || '')}" data-nd="c_maps">
+    <label for="cc-w">WhatsApp do campo</label><input type="text" inputmode="tel" id="cc-w" maxlength="20" value="${esc(f.c_wa || '')}" data-nd="c_wa">
+    <label for="cc-ab">Sobre o campo</label><textarea id="cc-ab" maxlength="600" rows="3" data-nd="c_about">${esc(f.c_about || '')}</textarea>
+    <label>Estrutura</label><div class="chips">${AMEN.map(a => `<button class="chip ${am.includes(a) ? 'on' : ''}" data-a="n:camen" data-v="${esc(a)}">${esc(a)}</button>`).join('')}</div>
+    <div class="row"><div class="sp"><label for="cc-o">Abre</label><input type="time" id="cc-o" value="${esc(f.c_open || '')}" data-nd="c_open"></div><div class="sp"><label for="cc-f">Fecha</label><input type="time" id="cc-f" value="${esc(f.c_close || '')}" data-nd="c_close"></div>
+      <div class="sp"><label for="cc-i">Horários de</label><select id="cc-i" data-nd="c_slot">${[30, 60, 90, 120].map(m => `<option value="${m}" ${Number(f.c_slot) === m ? 'selected' : ''}>${m} min</option>`).join('')}</select></div></div>
+    <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:12px"><input type="checkbox" ${f.c_pub ? 'checked' : ''} data-nd="c_pub"><span><b>Página pública ligada</b><br><small>Qualquer pessoa com o link vê os horários livres e pede um horário, sem conta.</small></span></label>
+    <button class="okb" style="width:100%;margin-top:12px" data-a="n:csavecfg">Salvar</button></div>
+  <h2>Quadras</h2>${V.q.map(q => N.cqe === q.id ? quadraForm(q) : `<div class="card mrow"><span class="sp"><b>${esc(q.name)}</b><span class="bdg">${bd(q.kind === 'futsal' ? 'Futsal' : q.kind === 'campo' ? 'Campo' : 'Society')}${q.price != null ? bd(brl(q.price) + '/h') : ''}${q.active ? '' : bd('Desativada', 'st-late')}</span></span><button data-a="n:cqedit" data-id="${q.id}">Editar</button></div>`).join('')}
+  ${N.cqe === 'new' ? quadraForm({}) : `<button style="width:100%" data-a="n:cqedit" data-id="new">+ Adicionar quadra</button>`}
+  <h2>Equipe do campo</h2>${V.s.map(s => `<div class="card mrow"><span class="sp"><b>${esc(s.name)}</b><br><small>${esc(s.email || '')}</small></span>${V.s.length > 1 ? `<button class="dng ${N.cscf === s.user_id ? 'on' : ''}" data-a="n:csrm" data-id="${s.user_id}">${N.cscf === s.user_id ? 'Confirmar' : 'Tirar'}</button>` : ''}</div>`).join('')}
+  <div class="row" style="flex-wrap:nowrap"><input type="email" class="sp" placeholder="E-mail da conta no DAZUM" aria-label="E-mail" value="${esc(f.c_staff || '')}" data-nd="c_staff"><button class="okb" data-a="n:csadd">Adicionar</button></div><small>A pessoa precisa ter entrado no DAZUM uma vez.</small>`;
+}
+function quadraForm(q) {
+  const f = N.f;
+  return `<div class="card"><label for="qq-n">Nome</label><input type="text" id="qq-n" maxlength="40" value="${esc(f.q_name || '')}" data-nd="q_name">
+    <label>Tipo</label><div class="chips">${[['society', 'Society'], ['campo', 'Campo'], ['futsal', 'Futsal']].map(([k, l]) => `<button class="chip ${f.q_kind === k ? 'on' : ''}" data-a="n:cqkind" data-v="${k}">${l}</button>`).join('')}</div>
+    <label for="qq-p">Valor da hora (opcional)</label><input type="text" inputmode="decimal" id="qq-p" value="${esc(f.q_price || '')}" data-nd="q_price">
+    ${q.id ? `<label style="display:flex;gap:10px;align-items:center;font-weight:400"><input type="checkbox" ${f.q_active ? 'checked' : ''} data-nd="q_active"> Quadra ativa</label>` : ''}
+    <div class="row" style="margin-top:10px"><button class="okb sp" data-a="n:cqsave">Salvar</button><button class="sp" data-a="n:cqx">Cancelar</button></div></div>`;
+}
+function campoSetCfg() {
+  const c = N.cv.c;
+  Object.assign(N.f, {c_name: c.name, c_city: c.city || '', c_addr: c.address || '', c_maps: c.maps_url || '', c_wa: c.whatsapp || '', c_about: c.about || '',
+    c_amen: (c.amenities || []).slice(), c_open: (c.open_time || '08:00').slice(0, 5), c_close: (c.close_time || '23:59').slice(0, 5), c_slot: c.slot_min || 60, c_pub: c.public_on !== false});
+}
+
+/* ---------- página pública do campo ---------- */
+N.pub = null;
+async function loadPub() {
+  const P = N.pub; if (!P) return;
+  const r = await N.sb.rpc('campo_public', {p_slug: P.slug, p_from: today(), p_days: 14});
+  P.data = r.error ? null : r.data; P.loaded = true;
+}
+function pubView() {
+  const P = N.pub, c = P.data, back = N.uid ? `<button class="ghost" data-a="n:pubx">‹ Voltar ao app</button>` : '';
+  if (!P.loaded) return `<main><p class="mut">Carregando…</p></main>`;
+  if (!c) return `<main><div class="hero">${lockup(26)}<p>Campo não encontrado ou página desligada.</p></div>${back}</main>`;
+  const d = P.day || today(), f = N.f;
+  let h = `<main><div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0">${lockup(20)}${back}</div>
+    <h1 style="margin:6px 0 2px">${esc(c.name)}</h1><small>${esc([c.address, c.city].filter(Boolean).join(' · '))}</small>
+    ${c.about ? `<p style="margin:8px 0">${esc(c.about)}</p>` : ''}${(c.amenities || []).length ? `<div class="bdg" style="margin:6px 0">${c.amenities.map(a => bd(a)).join('')}</div>` : ''}
+    <div class="row" style="margin:8px 0">${c.whatsapp ? `<a class="lbtn sp" style="text-align:center" href="${esc(waTxt(c.whatsapp, 'Olá! Vi o ' + c.name + ' no DAZUM.'))}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${c.maps_url ? `<a class="lbtn sp" style="text-align:center" href="${esc(c.maps_url)}" target="_blank" rel="noopener">Como chegar</a>` : ''}</div>`;
+  if (P.req) return h + pubReqForm(c) + '</main>';
+  if (P.done) h += `<div class="note">✔ Pedido enviado! O campo vai responder pelo WhatsApp. ${c.whatsapp ? `<a href="${esc(waTxt(c.whatsapp, 'Olá! Acabei de pedir um horário pelo DAZUM: ' + P.done))}" target="_blank" rel="noopener">Avisar o campo agora</a>` : ''}</div>`;
+  h += `<h2>Horários</h2>` + dayChips(today(), d, 'pubday');
+  c.quadras.forEach(q => {
+    const busy = c.busy.filter(b => b.q === q.id && b.day === d).map(b => ({s: t2m(b.start), m: b.min, b})), nowM = d === today() ? t2m(spParts(Date.now()).t || '00:00') : -1;
+    const TL = timeline({open_time: c.open_time, close_time: c.close_time, slot_min: c.slot_min}, busy).filter(x => !(x.free && x.s + x.m <= nowM) && !(x.busy && x.busy.s + x.busy.m <= nowM));
+    h += `<h3>${esc(q.name)}</h3><div class="card" style="padding:6px 10px">` + (TL.length ? '' : '<p class="mut" style="margin:8px 0">Sem horários hoje.</p>') + TL.map(x => x.free
+      ? `<button class="slot free" data-a="n:pubreq" data-q="${q.id}" data-s="${m2t(x.s)}" data-m="${x.m}"><span class="st">${m2t(x.s)}</span><span class="sp mut">Livre</span><span>Pedir</span></button>`
+      : `<div class="slot busy"><span class="st">${m2t(x.busy.s)}–${m2t(Math.min(x.busy.s + x.busy.m, 1440))}</span><span class="sp">${esc(x.busy.b.label || 'Ocupado')}</span></div>`).join('') + '</div>';
+  });
+  return h + `<p style="text-align:center;margin:20px 0"><small>Horários feitos com o <b>DAZUM</b> · o app da pelada</small></p></main>`;
+}
+function pubReqForm(c) {
+  const R = N.pub.req, f = N.f, qn = (c.quadras.find(q => q.id === R.q) || {}).name || '';
+  return `<h2>Pedir horário</h2><div class="card"><b>${esc(qn)} · ${dLbl(R.d)} às ${R.s}h</b>
+    <label for="pr-m">Duração</label><select id="pr-m" data-nd="pr_min">${[60, 90, 120, 180].map(m => `<option value="${m}" ${Number(f.pr_min || 60) === m ? 'selected' : ''}>${m / 60 % 1 ? (m / 60).toString().replace('.', ',') : m / 60} h</option>`).join('')}</select>
+    <label for="pr-n">Seu nome</label><input type="text" id="pr-n" maxlength="60" autocomplete="name" value="${esc(f.pr_name || '')}" data-nd="pr_name">
+    <label for="pr-w">WhatsApp</label><input type="text" inputmode="tel" id="pr-w" maxlength="20" autocomplete="tel" placeholder="(48) 99999-0000" value="${esc(f.pr_wa || '')}" data-nd="pr_wa">
+    <label for="pr-o">Observação (opcional)</label><input type="text" id="pr-o" maxlength="300" placeholder="Ex.: jogo da empresa, 14 pessoas" value="${esc(f.pr_note || '')}" data-nd="pr_note">
+    <small style="display:block;margin-top:8px">Seu nome e WhatsApp vão só para o campo, para combinar o horário. O pedido não garante a reserva até o campo confirmar.</small>
+    <div class="row" style="margin-top:10px"><button class="pri cta sp" data-a="n:pubsend">Enviar pedido</button><button class="sp" data-a="n:pubrx">Voltar</button></div>${N.msg ? `<div class="note">${esc(N.msg)}</div>` : ''}</div>`;
+}
+
+/* ---------- grupo: ligação com o campo (Ajustes) ---------- */
+function campoCfgHtml() {
+  const g = N.g, L = N.campList || [], cur = L.find(c => c.id === g.campo_id);
+  return `<h2>Campo do DAZUM</h2><small data-hh="1">Se o campo onde vocês jogam usa o DAZUM, ligue o grupo a ele: o campo vê o time na agenda dele e a página do campo mostra o horário de vocês como ocupado. Vocês escolhem se o nome do time aparece ou fica só "Ocupado".</small><div class="card">
+    ${g.campo_id ? `<b>${esc(cur ? cur.name : 'Campo')}</b> ${bd(g.campo_status === 'aceito' ? 'Ligado' : 'Aguardando o campo aceitar', g.campo_status === 'aceito' ? 'st-ok' : 'st-wait')}
+      ${cur ? `<div class="row" style="margin-top:8px"><button class="sp" data-a="n:gcview" data-v="${esc(cur.slug)}">Ver página do campo</button><button class="dng sp ${N.gccf ? 'on' : ''}" data-a="n:gcleave">${N.gccf ? 'Confirmar' : 'Desligar do campo'}</button></div>` : ''}
+      <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:12px"><input type="checkbox" ${g.campo_show ? 'checked' : ''} data-a="n:gcshow"><span><b>Mostrar o nome do time no quadro de horários do campo</b><br><small>Desmarcado, a página pública mostra só "Ocupado".</small></span></label>`
+      : L.length ? `<label for="gc-c">Campo</label><div class="row" style="flex-wrap:nowrap"><select id="gc-c" class="sp" data-nd="gc_campo"><option value="">Escolha o campo</option>${L.map(c => `<option value="${c.id}" ${N.f.gc_campo === c.id ? 'selected' : ''}>${esc(c.name)}${c.city ? ' · ' + esc(c.city) : ''}</option>`).join('')}</select><button class="okb" data-a="n:gcreq">Pedir</button></div>`
+      : '<p class="mut">Nenhum campo usa o DAZUM ainda.</p>'}</div>`;
+}
+async function loadCampList() { try { const r = await N.sb.from('campos').select('id,name,city,slug').order('name'); N.campList = (r && r.data) || []; } catch (e) { N.campList = []; } }
+
+/* ---------- ações do 3.0.0 ---------- */
+async function campoAct(a, el) {
+  const d = el.dataset, f = N.f, V = N.cv;
+  switch (a) {
+    case 'owner': N.v = 'dono'; N.own = null; draw(); return run(async () => { await loadFlags(); await loadOwner(); });
+    case 'ownfree': return run(async () => { const v = !(N.flags.free_all !== false); const r = await N.sb.rpc('owner_set_flag', {p_key: 'free_all', p_value: v}); if (r.error) throw r.error; N.flags.free_all = v; toast(v ? 'Tudo liberado' : 'Só grupos Pro usam as funções Pro'); });
+    case 'ownplan': return run(async () => { const r = await N.sb.rpc('owner_set_plan', {p_group: d.id, p_plan: el.value, p_until: el.value === 'pro' ? (f.own_until || null) : null}); if (r.error) throw r.error; await loadOwner(); toast('Plano salvo'); });
+    case 'owndays': N.ownDays = Number(d.v); return run(loadOwner);
+    case 'ocreate': { const n = (f.oc_name || '').trim(), s = (f.oc_slug || '').trim().toLowerCase();
+      if (n.length < 2) return toast('Escreva o nome do campo'); if (!/^[a-z0-9-]{3,40}$/.test(s)) return toast('Endereço curto: 3 a 40 letras minúsculas, números ou hífen');
+      return run(async () => { const r = await N.sb.rpc('owner_campo_create', {p_name: n, p_slug: s, p_city: f.oc_city || null, p_whatsapp: f.oc_wa || null}); if (r.error) throw r.error;
+        Object.assign(f, {oc_name: '', oc_slug: '', oc_city: '', oc_wa: ''}); await loadCamps(); await loadOwner(); toast('Campo cadastrado'); }); }
+    case 'copen': N.cid = d.id; N.v = 'campo'; N.ctab = 'ag'; N.cv = null; N.ced = null; N.cday = today(); N.f = {}; draw();
+      return run(async () => { await loadCampo(); campoSetCfg(); });
+    case 'ctab': N.ctab = d.v; N.ced = null; N.cqe = null; if (d.v === 'ccfg') campoSetCfg(); return run(loadCampo);
+    case 'cday': N.cday = d.v; return draw();
+    case 'cnew': { const q = d.q || ((V.q.find(x => x.active) || {}).id); if (!q) return toast('Cadastre uma quadra em Ajustes');
+      N.ced = {kind: 'avulso', quadra_id: q, day: d.v || N.cday || today(), weekday: dow(d.v || N.cday || today()), valid_from: d.v || today(), start_time: d.s || m2t(t2m(V.c.open_time)), minutes: Math.min(Number(d.m) || V.c.slot_min || 60, 240) >= 30 ? (Number(d.m) >= 60 ? 60 : Number(d.m) || 60) : 60, group_id: '', label: ''}; return draw(); }
+    case 'cedit': { const r = V.r.find(x => x.id === d.id); N.ced = Object.assign({}, r, {start_time: r.start_time.slice(0, 5), group_id: r.group_id || '', valid_until: r.valid_until || ''}); return draw(); }
+    case 'ckind': N.ced.kind = d.v; if (d.v === 'fixo') N.ced.weekday = dow(N.ced.day || today()); return draw();
+    case 'cedx': N.ced = null; return draw();
+    case 'csave': { const e = N.ced; if (!e.start_time) return toast('Escolha o horário de início');
+      const p = {id: e.id || '', quadra_id: e.quadra_id, kind: e.kind, weekday: Number(e.weekday), day: e.day, start_time: e.start_time, minutes: Number(e.minutes), group_id: e.group_id || '', label: e.label || '', contact_name: e.contact_name || '', contact_phone: e.contact_phone || '', note: e.note || '', valid_from: e.valid_from || today(), valid_until: e.valid_until || ''};
+      if (e.kind === 'fixo' && !p.group_id && !p.label.trim()) return toast('Escolha o time ou escreva um nome');
+      return run(async () => { const r = await N.sb.rpc('reserva_save', {p_campo: N.cid, p}); if (r.error) throw r.error; N.ced = null; await loadCampo(); toast('Reserva salva'); }); }
+    case 'cend': { const e = N.ced; if (!e.valid_until) return toast('Escolha o último dia'); return run(async () => { const r = await N.sb.rpc('reserva_end', {p_id: e.id, p_last: e.valid_until}); if (r.error) throw r.error; N.ced = null; await loadCampo(); toast('Horário fixo encerrado'); }); }
+    case 'cdel': if (!N.crcf) { N.crcf = true; return draw(); } return run(async () => { N.crcf = false; const r = await N.sb.rpc('reserva_delete', {p_id: N.ced.id}); if (r.error) throw r.error; N.ced = null; await loadCampo(); toast('Reserva excluída'); });
+    case 'pdok': return run(async () => { const r = await N.sb.rpc('pedido_answer', {p_id: d.id, p_accept: true}); if (r.error) throw r.error; await loadCampo(); toast('Pedido aceito e reservado na agenda'); });
+    case 'pdno': if (N.pdcf2 !== d.id) { N.pdcf2 = d.id; return draw(); } return run(async () => { N.pdcf2 = null; const r = await N.sb.rpc('pedido_answer', {p_id: d.id, p_accept: false}); if (r.error) throw r.error; await loadCampo(); toast('Pedido recusado'); });
+    case 'cplink': return shareText('Veja os horários do ' + V.c.name + ' e peça o seu: ' + BASE + '?campo=' + V.c.slug);
+    case 'cpcopy': return copyText(BASE + '?campo=' + V.c.slug);
+    case 'cpview': case 'gcview': N.pub = {slug: d.v || V.c.slug, day: today()}; draw(); return run(loadPub);
+    case 'cgok': return run(async () => { const r = await N.sb.rpc('campo_group_answer', {p_campo: N.cid, p_group: d.id, p_accept: true}); if (r.error) throw r.error; await loadCampo(); toast('Time ligado ao campo'); });
+    case 'cgno': if (N.cgcf !== d.id) { N.cgcf = d.id; return draw(); } return run(async () => { N.cgcf = null; const r = await N.sb.rpc('campo_group_answer', {p_campo: N.cid, p_group: d.id, p_accept: false}); if (r.error) throw r.error; await loadCampo(); toast('Time desligado'); });
+    case 'camen': { const s = new Set(f.c_amen || []); s.has(d.v) ? s.delete(d.v) : s.add(d.v); f.c_amen = [...s]; return draw(); }
+    case 'csavecfg': { if (f.c_maps && !/^https:\/\//.test(f.c_maps)) return toast('O link do mapa precisa começar com https://');
+      return run(async () => { const r = await N.sb.rpc('campo_save', {p_campo: N.cid, p: {name: f.c_name, city: f.c_city, address: f.c_addr, maps_url: f.c_maps, whatsapp: f.c_wa, about: f.c_about, amenities: f.c_amen || [], open_time: f.c_open, close_time: f.c_close, slot_min: Number(f.c_slot), public_on: !!f.c_pub}}); if (r.error) throw r.error; await loadCampo(); await loadCamps(); toast('✓ Salvo'); }); }
+    case 'cqedit': { N.cqe = d.id; const q = V.q.find(x => x.id === d.id) || {}; Object.assign(f, {q_name: q.name || 'Campo ' + (V.q.length + 1), q_kind: q.kind || 'society', q_price: q.price != null ? String(q.price).replace('.', ',') : '', q_active: q.active !== false}); return draw(); }
+    case 'cqkind': f.q_kind = d.v; return draw();
+    case 'cqx': N.cqe = null; return draw();
+    case 'cqsave': { const pr = f.q_price ? money(f.q_price) : null; if (f.q_price && !(pr >= 0)) return toast('Valor inválido'); if (!(f.q_name || '').trim()) return toast('Escreva o nome da quadra');
+      return run(async () => { const r = await N.sb.rpc('quadra_save', {p_campo: N.cid, p_id: N.cqe === 'new' ? null : N.cqe, p_name: f.q_name, p_kind: f.q_kind, p_price: pr, p_active: N.cqe === 'new' ? true : !!f.q_active}); if (r.error) throw r.error; N.cqe = null; await loadCampo(); toast('Quadra salva'); }); }
+    case 'csadd': return run(async () => { const r = await N.sb.rpc('campo_staff_add', {p_campo: N.cid, p_email: f.c_staff || ''}); if (r.error) throw r.error; f.c_staff = ''; await loadCampo(); toast('Adicionado à equipe'); });
+    case 'csrm': if (N.cscf !== d.id) { N.cscf = d.id; return draw(); } return run(async () => { N.cscf = null; const r = await N.sb.rpc('campo_staff_remove', {p_campo: N.cid, p_user: d.id}); if (r.error) throw r.error; await loadCampo(); toast('Tirado da equipe'); });
+    // página pública
+    case 'pubx': N.pub = null; N.msg = ''; history.replaceState(null, '', BASE); return draw();
+    case 'pubday': N.pub.day = d.v; N.pub.done = null; return draw();
+    case 'pubreq': N.pub.req = {q: d.q, d: N.pub.day || today(), s: d.s}; N.msg = ''; N.f.pr_min = N.f.pr_min || 60; return draw();
+    case 'pubrx': N.pub.req = null; N.msg = ''; return draw();
+    case 'pubsend': { const R = N.pub.req, nm = (f.pr_name || '').trim(), ph = String(f.pr_wa || '').replace(/\D/g, '');
+      if (nm.length < 2) return toast('Escreva o seu nome'); if (ph.length < 10) return toast('WhatsApp com DDD');
+      return run(async () => { const r = await N.sb.rpc('campo_request', {p_slug: N.pub.slug, p_quadra: R.q, p_day: R.d, p_start: R.s, p_minutes: Number(f.pr_min || 60), p_name: nm, p_phone: ph, p_note: f.pr_note || null});
+        if (r.error) throw r.error; if (r.data && r.data.error) { N.msg = r.data.error; return; }
+        N.pub.done = dBR(R.d) + ' às ' + R.s + 'h'; N.pub.req = null; N.msg = ''; f.pr_note = ''; }); }
+    // grupo
+    case 'gcreq': if (!f.gc_campo) return toast('Escolha o campo');
+      return run(async () => { const r = await N.sb.rpc('group_campo_request', {p_group: N.gid, p_campo: f.gc_campo}); if (r.error) throw r.error; await loadGroup(); toast('Pedido enviado ao campo'); });
+    case 'gcleave': if (!N.gccf) { N.gccf = true; return draw(); } return run(async () => { N.gccf = false; const r = await N.sb.rpc('group_campo_request', {p_group: N.gid, p_campo: null}); if (r.error) throw r.error; await loadGroup(); toast('Grupo desligado do campo'); });
+    case 'gcshow': return run(async () => { const v = !N.g.campo_show; const r = await N.sb.from('groups').update({campo_show: v}).eq('id', N.gid); if (r.error) throw r.error; N.g.campo_show = v; toast(v ? 'O nome do time aparece no quadro do campo' : 'O quadro do campo mostra só "Ocupado"'); });
+  }
+  return null;
+}
+const CAMPO_ACTS = new Set(['owner', 'ownfree', 'ownplan', 'owndays', 'ocreate', 'copen', 'ctab', 'cday', 'cnew', 'cedit', 'ckind', 'cedx', 'csave', 'cend', 'cdel', 'pdok', 'pdno', 'cplink', 'cpcopy', 'cpview', 'gcview',
+  'cgok', 'cgno', 'camen', 'csavecfg', 'cqedit', 'cqkind', 'cqx', 'cqsave', 'csadd', 'csrm', 'pubx', 'pubday', 'pubreq', 'pubrx', 'pubsend', 'gcreq', 'gcleave', 'gcshow']);
+
 /* ---------------- integração com o app ---------------- */
 window.NV = {
   view() {
     if (N.off) return null;
+    if (N.pub) return pubView();
     if (N.v === 'live' && N.live) return liveView();
     if (N.gate === 'loading') return `<main><div class="hero"><img src="icones/icon-192-v2.png" alt="DAZUM" width="96" height="96"><h1>DAZUM</h1><p>Carregando…</p></div></main>`;
     if (N.gate === 'recovery') return recoveryView();
@@ -3586,10 +3911,12 @@ window.NV = {
     if (N.v === 'perfil') return perfilView();
     if (N.v === 'convite') return conviteView();
     if (N.v === 'grupo') return grupoView();
+    if (N.v === 'campo') return campoView();
+    if (N.v === 'dono') return ownerView();
     return null;
   },
   home: homeBlock,
-  ver: '2.10.1',
+  ver: '3.0.0',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,
@@ -3597,6 +3924,7 @@ window.NV = {
 };
 
 const keep = t => { const k = t.dataset && t.dataset.nd; if (!k) return; const v = t.type === 'checkbox' ? t.checked : t.value;
+  if (k.startsWith('ced.')) { if (N.ced) { N.ced[k.slice(4)] = v; if (k === 'ced.group_id' || k === 'ced.day') draw(); } return; }
   if (k.startsWith('pf.')) N.pf[k.slice(3)] = v; else if (k.startsWith('ee.')) N.ee[k.slice(3)] = v; else if (k.startsWith('rf.')) N.rf[k.slice(3)] = v;
   else if (k.startsWith('fe.')) { N.fe[k.slice(3)] = v; if (t.type === 'checkbox' || t.tagName === 'SELECT') draw(); else { const b = document.querySelector('[data-a="n:fincfg"]'), dt = N.fe0 !== JSON.stringify(Object.assign({}, N.fe, {lk: undefined})); if (b) { b.disabled = !dt; b.classList.toggle('pri', dt); b.textContent = dt ? 'Salvar configurações' : '✓ Salvo'; } } return; }
   else N.f[k] = v;
@@ -3604,6 +3932,7 @@ const keep = t => { const k = t.dataset && t.dataset.nd; if (!k) return; const v
   updSave(); if (k === 'ee.member_id' || k === 'ee.kind') draw(); };
 document.addEventListener('input', e => keep(e.target));
 document.addEventListener('change', e => {
+  if (e.target.dataset && e.target.dataset.ch) { act(e.target.dataset.ch, e.target); return; }
   const t = e.target; keep(t);
   if (t.dataset && t.dataset.nf) { onFile(t.dataset.nf, t.files[0]); t.value = ''; }
   if (t.dataset && t.dataset.np === 'sel') { N.pid = t.value; N.pform = null; N.pa = null; run(loadPres); }
@@ -3635,10 +3964,12 @@ function init() {
   if (code) localStorage.setItem('dazum-convite', code.slice(0, 40));
   const lv0 = (q.get('aovivo') || '').replace(/\D/g, '').slice(0, 6); if (lv0.length === 6) { N.mode = 'dev'; N.f = Object.assign(N.f || {}, {dcode: lv0}); }
   const gq = q.get('g'); if (gq && /^[0-9a-f-]{36}$/i.test(gq)) N.openG = gq;
+  const cq0 = (q.get('campo') || '').toLowerCase(); if (/^[a-z0-9-]{3,40}$/.test(cq0)) N.pub = {slug: cq0, day: null};
   pushCheck().then(() => { if (N.uid) draw(); });
   if (!window.supabase || !window.supabase.createClient) { N.off = true; N.gate = null; draw(); return; }
   N.sb = window.supabase.createClient(SB_URL, SB_KEY, {auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce'}});
   N.skip = false; localStorage.removeItem('dazum-skip');   // uso sem conta foi descontinuado
+  if (N.pub) loadPub().then(draw, draw);
   let cur = null;
   N.sb.auth.onAuthStateChange((ev, s) => {
     setTimeout(async () => {

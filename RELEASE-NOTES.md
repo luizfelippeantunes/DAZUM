@@ -2,9 +2,9 @@
 
 Documento oficial de funções e versões do app. **Atualizado a cada nova versão**: a parte 1 sempre descreve o app como ele está hoje, e a parte 2 ganha uma entrada nova no topo.
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
-Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = app na nuvem até a 1.24.1, 2 = relançamento como DAZUM APP, com a identidade nova), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
+Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = app na nuvem até a 1.24.1, 2 = relançamento como DAZUM APP, com a identidade nova, 3 = o app passa a atender também os campos), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 2.10.1 (27/12/2026)**
+**Versão atual: 3.0.0 (27/12/2026)**
 
 ---
 
@@ -114,6 +114,17 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Pagamento: a pessoa toca em "Já paguei" (ou quem adicionou o convidado) e um organizador confirma ("Não recebi" volta para "a pagar"). Os organizadores recebem o aviso de pagamento informado. O "Já paguei" de um organizador já entra como pago.
 - Só os organizadores da lista (quem abriu e quem ele indicar) confirmam pagamentos. Administradores que não são organizadores mudam os dados, indicam organizadores, adicionam ou tiram quem ainda não pagou e encerram ou cancelam a lista, mas o próprio "Já paguei" deles também espera a confirmação de um organizador. Se a lista ficar sem nenhum organizador ativo, os administradores passam a confirmar, para ela não travar.
 
+### Campos (novo na 3.0.0)
+- Por enquanto, só o dono do app cadastra campos (Painel do dono). Quem está na equipe do campo vê "Meus campos" na tela inicial e entra no modo campo, com a barra: Agenda, Pedidos, Times e Ajustes.
+- Agenda: escolha o dia (próximos 14 dias) e veja cada quadra hora a hora, com o que está livre e o que está ocupado. Toque num horário livre para reservar: avulso (um dia), fixo (toda semana, a partir de uma data) ou "Fechar horário" (manutenção, feriado). O app não deixa marcar dois jogos no mesmo horário da mesma quadra. Horário fixo pode ser encerrado num último dia, guardando o histórico.
+- Times: o administrador do grupo liga o grupo ao campo em Ajustes → "Campo do DAZUM" e o campo aceita em Times. Aí o time aparece para escolher no horário fixo. Cada grupo decide se o nome do time aparece na página pública ou só "Ocupado" (padrão: só "Ocupado").
+- Página pública do campo (link …/?campo=nome-do-campo): qualquer pessoa, sem conta, vê os horários livres dos próximos 14 dias, a estrutura, o WhatsApp e o mapa, e pede um horário com nome e WhatsApp (ex.: time de fora, jogo de empresa). Os dados de quem pede vão só para o campo.
+- Pedidos: a equipe recebe o aviso "📅 Pedido de horário", combina pelo WhatsApp e toca em Aceitar (vira reserva avulsa na agenda) ou Recusar.
+- Ajustes do campo: nome, cidade, endereço, mapa, WhatsApp, sobre, estrutura (bar, vestiário, replay…), horário de funcionamento, tamanho dos horários, página pública liga/desliga, quadras (nome, tipo, valor da hora, ativa) e equipe (adicionar pelo e-mail da conta).
+
+### Painel do dono (novo na 3.0.0)
+- Só para o dono do app: planos dos grupos (Grátis ou Pro, com data de fim opcional), a chave "Tudo liberado" (ligada na fase de testes: todos usam tudo), o uso das funções por grupo nos últimos 7, 30 ou 90 dias (quantas vezes, quantas pessoas e em quantos dias) e o cadastro de campos.
+
 ### Financeiro (opcional por grupo)
 - Mensalidades, jogos avulsos, goleiro de aluguel e campo gerados sozinhos.
 - Isenção de mensalidade por período, com motivo que só tesoureiros e administradores veem (ex.: quem lava o uniforme).
@@ -129,6 +140,16 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 3.0.0 · 27/12/2026
+O DAZUM passa a atender também os campos. A versão 3 começa aqui.
+
+**Novidades**
+- Campos: cadastro (pelo dono do app), agenda por quadra com horários fixos, avulsos e fechados, times ligados ao campo, página pública com os horários livres e pedido de horário sem conta, e a tela de pedidos para a equipe do campo.
+- Grupo: em Ajustes, "Campo do DAZUM" para ligar o grupo ao campo onde vocês jogam e escolher se o nome do time aparece no quadro do campo ou só "Ocupado".
+- Painel do dono: planos Grátis/Pro por grupo (por trás dos panos, sem selo no app), chave "Tudo liberado" (ligada) e o uso das funções por grupo.
+- O app passa a contar, de forma anônima para os jogadores, quais funções cada grupo usa (sorteio, ao vivo, cartas, imagens, churrasco, abas…), para decidir o que fica grátis e o que vira Pro.
+- **Precisa rodar o SQL dazum-3.0.0.sql.**
 
 ### 2.10.1 · 27/12/2026
 **Correções**
