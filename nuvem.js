@@ -4,7 +4,7 @@
 const SB_URL = 'https://aepszhphftdpcdxndngo.supabase.co';
 const SB_KEY = 'sb_publishable_qEdwJPUc_NPIVPZFzcysLw_QA4LN2QL';
 const BASE = location.origin + location.pathname;
-const ROLE = {admin: 'Administrador', tesoureiro: 'Tesoureiro', jogador: 'Jogador', aovivo: 'Só ao vivo'};
+const ROLE = {admin: 'Administrador', tesoureiro: 'Tesoureiro', jogador: 'Jogador', aovivo: 'Celular do ao vivo'};
 // posições por tipo de grupo; o perfil usa a lista do Society
 const POSBY = {Futsal: ['GK', 'FIXO', 'ALA', 'PIVÔ'], Society: ['GK', 'ZAG', 'ALA', 'MEI', 'ATA'], Campo: ['GK', 'LAT', 'ZAG', 'VOL', 'MEI', 'ATA']};
 const POSP = POSBY.Society;
@@ -77,7 +77,9 @@ st.textContent = `.avi{width:44px;height:44px;border-radius:50%;object-fit:cover
 .mystat.in{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}.mystat.in b{color:var(--ok)}.mystat.wait{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}.mystat.wait b{color:var(--c)}
 .mystat.out{border-color:var(--b);background:color-mix(in srgb,var(--b) 10%,transparent)}.mystat.out b{color:var(--b)}.me2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.me2 button{min-height:40px}.me2 small{width:100%}
 .npref{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:8px 0}.npref input{flex:none;width:20px;height:20px;margin:1px 0 0}.tcnt{position:absolute;top:-6px;left:calc(100% - 4px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--b);color:#fff;font:800 11px/18px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--card2)}
-.badge.st-wait{color:var(--c);border-color:var(--c);font-weight:700}.neg{color:var(--b)}.pos{color:var(--ok)}
+.badge.st-wait{color:var(--c);border-color:var(--c);font-weight:700}.badge.st-tes{color:#7c3aed;border-color:#7c3aed;font-weight:700}.badge.st-live{color:#0284c7;border-color:#0284c7;font-weight:700}
+.hhrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.hhrow .hlp{margin:0}.nivl{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}.nivl b{display:inline!important}.nivd{color:var(--mut);font-size:14px}
+.lpcode{font:800 40px/1 'Space Grotesk',system-ui,sans-serif;letter-spacing:.18em;text-align:center;margin:10px 0 4px}.neg{color:var(--b)}.pos{color:var(--ok)}
 .bqsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}.bqbox{background:var(--card2);border-radius:12px;padding:8px 4px;text-align:center;display:flex;flex-direction:column;gap:2px;min-width:0}.bqbox b{font-size:17px;white-space:nowrap}.bqbox small{font-size:12px}
 @media (max-width:480px){.bqsum{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .bqrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:8px 0}.bqrow+.bqrow{border-top:1px solid var(--bd)}.bqn{width:20px;flex:none;color:var(--mut);font-size:14px}.bqw{flex:1 1 160px;min-width:0}.bqw small{display:block;color:var(--mut)}
@@ -99,9 +101,9 @@ const isAdm = () => myRole() === 'admin';
 // 2.9.0: ao vivo — jogador com a função adicional (live) ou conta "só ao vivo" (role 'aovivo')
 const liveOnly = () => myRole() === 'aovivo';
 const canLive = () => isAdm() || liveOnly() || !!((N.memAll || []).find(m => m.user_id === N.uid && m.status === 'ativo' && m.live));
-const draw = () => { const st = preDraw(); render(); helpify(); postDraw(st); };
+const draw = () => { const st = preDraw(); render(); helpify(); capBadges(); postDraw(st); };
 /* textos longos de explicação recolhidos num botão de ajuda */
-const HLP = new Set();
+const HLP = new Set(); let hxN = 0;
 function helpify() {
   const root = document.querySelector('main'); if (!root) return;
   root.querySelectorAll('small, p.mut, .note, p.hint').forEach(el => {
@@ -114,15 +116,26 @@ function helpify() {
     if (pv && pv.classList.contains('hlpx')) { pv.appendChild(el); return; }   // texto seguido: entra na mesma caixa
     const k = t.slice(0, 90), op = HLP.has(k), box = document.createElement('div'); box.className = 'hlpx' + (op ? ' open' : ''); el.before(box); box.appendChild(el);
     const b = document.createElement('button'); b.type = 'button'; b.className = 'hlp'; b.title = t; b.dataset.k = k; b.setAttribute('aria-expanded', op ? 'true' : 'false');
-    b.innerHTML = '<span aria-hidden="true">ⓘ</span> ' + (op ? 'Ocultar ajuda' : 'Ajuda'); box.before(b);
+    b.innerHTML = '<span aria-hidden="true">ⓘ</span> ' + (op ? 'Ocultar ajuda' : 'Ajuda');
+    // 2.10.0: data-hh = o botão vai na linha do título (h2/h3 logo antes)
+    const hd = el.dataset.hh && box.previousElementSibling;
+    if (hd && /^H[23]$/.test(hd.tagName)) { box.id = 'hx' + (++hxN); b.dataset.box = box.id; const w = document.createElement('div'); w.className = 'hhrow'; hd.before(w); w.appendChild(hd); hd.style.margin = '0'; w.appendChild(b); }
+    else box.before(b);
   });
 }
 document.addEventListener('click', e => { const b = e.target.closest('.hlp'); if (!b) return; e.preventDefault();
-  const el = b.nextElementSibling, k = b.dataset.k, op = !HLP.has(k); op ? HLP.add(k) : HLP.delete(k);
+  const el = b.dataset.box ? document.getElementById(b.dataset.box) : b.nextElementSibling, k = b.dataset.k, op = !HLP.has(k); op ? HLP.add(k) : HLP.delete(k);
   if (el) el.classList.toggle('open', op);
   b.setAttribute('aria-expanded', op ? 'true' : 'false'); b.innerHTML = '<span aria-hidden="true">ⓘ</span> ' + (op ? 'Ocultar ajuda' : 'Ajuda'); });
 
 
+// 2.10.0: etiquetas sempre com a primeira letra maiúscula (ex.: "avulso" → "Avulso"), no app todo
+function capBadges() {
+  document.querySelectorAll('.badge').forEach(el => {
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) { const m = n.nodeValue.match(/^([^0-9A-Za-zÀ-ÿ]*)([a-zà-ÿ])/); if (m) n.nodeValue = m[1] + m[2].toUpperCase() + n.nodeValue.slice(m[0].length); if (/[0-9A-Za-zÀ-ÿ]/.test(n.nodeValue)) break; }
+  });
+}
 async function shrink(file, max, square, type) {
   const url = URL.createObjectURL(file);
   try {
@@ -147,10 +160,12 @@ async function afterLogin(user) {
   ]);
   if (p.error) throw p.error;
   N.me = p.data; N.wa = (c.data && c.data.whatsapp) || ''; N.owner = !!o.data; N.birth = (b && b.data && b.data.birth_date) || '';
-  const done = N.me && N.me.full_name && N.me.nickname && N.me.terms_accepted_at;
+  N.dev = !!user.is_anonymous;
+  const done = N.dev || (N.me && N.me.full_name && N.me.nickname && N.me.terms_accepted_at);
   N.gate = done ? null : 'cadastro';
   if (!done) N.f = {full_name: N.me ? N.me.full_name : '', nickname: N.me ? N.me.nickname : '', position: (N.me && N.me.position) || 'MEI', whatsapp: N.wa, birth: N.birth, terms: false};
   await loadGroups();
+  if (N.dev) { const gs = N.groups.filter(x => x.status === 'ativo'); if (gs.length === 1 && !N.gid) setTimeout(() => act('open', {dataset: {id: gs[0].group_id}}), 0); return; }
   loadNtf(); ntfSub();
   const code = localStorage.getItem('dazum-convite');
   if (code && done) await openInvite(code);
@@ -198,6 +213,7 @@ async function loadGroup() {
   if (c && c.data) c.data.forEach(x => { if (x.whatsapp) N.cont[x.user_id] = x.whatsapp; });
   if (r && r.data) r.data.forEach(x => N.rat[x.member_id] = Number(x.rating));
   if (i && i.data) N.inv = i.data;
+  N.lpc = null; if (isAdm()) { try { const q = await N.sb.rpc('live_pair_pending', {p_group: gid}); if (!q.error) N.lpc = q.data; } catch (e) {} }
   N.peer = {}; N.myr = null;
   try { const [pr, mr] = await Promise.all([isAdm() ? N.sb.rpc('peer_ratings', {p_group: gid}) : null, N.sb.rpc('my_rating', {p_group: gid})]);
     if (pr && pr.data) pr.data.forEach(x => N.peer[x.member_id] = {avg: x.avg == null ? null : Number(x.avg), n: x.n});
@@ -236,11 +252,11 @@ function nivTab() {
   if (!L.length) return '<h2>Aniversariantes</h2><div class="note">Ninguém do grupo cadastrou a data de nascimento ainda. Cada um cadastra em Meu perfil (só o dia e o mês aparecem para o grupo).</div>';
   const ord = x => ((x.mo - cm + 12) % 12) * 100 + x.d - (x.mo === cm && x.d < cd ? -1200 : 0);
   L.sort((a, b) => ord(a) - ord(b) || a.m.display_name.localeCompare(b.m.display_name, 'pt-BR'));
-  let h = '<h2>Aniversariantes</h2><p class="mut">Quem cadastrou a data de nascimento no perfil. Aparecem só o dia e o mês, a partir dos próximos aniversários.</p>', last = null;
+  let h = '<h2>Aniversariantes</h2><p class="mut" data-hh="1">Quem cadastrou a data de nascimento no perfil aparece aqui, a partir dos próximos aniversários. Para o grupo aparecem só o dia e o mês.</p>', last = null;
   L.forEach(x => { const past = x.mo === cm && x.d < cd, key = past ? 'past' : x.mo;
     if (key !== last) { h += `<div class="seg">${past ? MESES[cm - 1] + ' (já passaram)' : MESES[x.mo - 1] + (x.mo === cm ? ' · este mês' : '')}</div>`; last = key; }
     const hoje = x.mo === cm && x.d === cd;
-    h += `<div class="card prow" ${hoje ? 'style="border-left:6px solid var(--pri)"' : ''}>${avatar(memPhoto(x.m), x.m.display_name)}<span class="sp"><b>${esc(x.m.display_name)}</b>${hoje ? ' <span class="badge" style="background:var(--pri);color:#fff">🎂 hoje</span>' : ''}<br><small>${String(x.d).padStart(2, '0')}/${String(x.mo).padStart(2, '0')}</small></span></div>`; });
+    h += `<div class="card mrow" ${hoje ? 'style="border-left:6px solid var(--pri)"' : ''}>${avatar(memPhoto(x.m), x.m.display_name)}<span class="sp nivl"><b>${esc(x.m.display_name)}</b><span class="nivd">${String(x.d).padStart(2, '0')}/${String(x.mo).padStart(2, '0')}</span>${hoje ? '<span class="badge" style="background:var(--pri);color:#fff;border-color:var(--pri)">🎂 hoje</span>' : ''}</span></div>`; });
   return h;
 }
 async function loadBdays() {
@@ -369,7 +385,10 @@ const legal = `<p style="text-align:center"><small><a href="docs/termos.html" ta
 function loginView() {
   const m = N.mode, f = N.f;
   let form;
-  if (m === 'esqueci') form = `<label for="le">Email</label><input type="text" id="le" inputmode="email" autocomplete="email" value="${esc(f.email || '')}" data-nd="email"><button class="pri" style="width:100%;margin-top:12px" data-a="n:reset">Enviar link para nova senha</button><button class="ghost" style="width:100%;margin-top:6px" data-a="n:mode" data-v="entrar">Voltar</button>`;
+  if (m === 'dev') form = `<p style="margin:0 0 8px"><b>Celular do ao vivo</b><br><small>Para o celular que fica no jogo, sem conta. Peça o código de 6 números a um administrador (Convites → Celulares do ao vivo).</small></p>
+    <label for="dc">Código</label><input type="text" id="dc" inputmode="numeric" maxlength="6" autocomplete="one-time-code" value="${esc(f.dcode || '')}" data-nd="dcode" style="font-size:24px;letter-spacing:.2em;text-align:center">
+    <button class="pri cta" style="width:100%;margin-top:12px" data-a="n:devpair">Entrar</button><button class="ghost" style="width:100%;margin-top:6px" data-a="n:mode" data-v="entrar">Voltar</button>`;
+  else if (m === 'esqueci') form = `<label for="le">Email</label><input type="text" id="le" inputmode="email" autocomplete="email" value="${esc(f.email || '')}" data-nd="email"><button class="pri" style="width:100%;margin-top:12px" data-a="n:reset">Enviar link para nova senha</button><button class="ghost" style="width:100%;margin-top:6px" data-a="n:mode" data-v="entrar">Voltar</button>`;
   else form = (m === 'criar' ? `<label for="ln">Nome completo</label><input type="text" id="ln" autocomplete="name" value="${esc(f.name || '')}" data-nd="name">` : '') +
     `<label for="le">Email</label><input type="text" id="le" inputmode="email" autocomplete="email" value="${esc(f.email || '')}" data-nd="email"><label for="lp">Senha${m === 'criar' ? ' (mínimo 8 caracteres)' : ''}</label><input type="password" id="lp" autocomplete="${m === 'criar' ? 'new-password' : 'current-password'}" data-nd="pass" style="width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--card);min-height:44px">` +
     `<button class="pri cta" style="width:100%;margin-top:12px" data-a="n:${m === 'criar' ? 'signup' : 'signin'}">${m === 'criar' ? 'Criar conta' : 'Entrar'}</button>` +
@@ -378,6 +397,7 @@ function loginView() {
   ${N.msg ? `<div class="note">${esc(N.msg)}</div>` : ''}
   <div class="card"><button class="gbtn-g" data-a="n:google"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar com Google</button>${isIOS && standalone() ? `<div class="note" style="margin-top:10px;text-align:left"><b>📱 No iPhone, com o app na tela de início:</b> se depois do Google você voltar para cá sem entrar, use <b>"Esqueci a senha"</b> com o mesmo e-mail da sua conta Google. Abra o link que chega no e-mail (ele abre no Safari), crie uma senha e volte aqui para entrar com <b>e-mail e senha</b>. É a mesma conta, com tudo o que você já tem. A senha do Gmail não serve aqui.</div>` : ''}
   <div class="or">ou</div>${form}</div>
+  ${m !== 'dev' ? '<button class="ghost" style="width:100%;margin-top:4px" data-a="n:devmode">📡 Entrar como celular do ao vivo</button>' : ''}
 ${legal}</main>`;
 }
 
@@ -421,9 +441,8 @@ function memberEdit(m) {
   return `<div class="card" data-sc="me-${m.id}"><div class="row" style="flex-wrap:nowrap;margin-bottom:6px">${avatar(memPhoto(m), m.display_name, 1)}<div class="sp"><label class="pc" style="display:inline-flex;align-items:center;cursor:pointer;margin:0;font-weight:600;border:1px solid var(--bd);background:var(--card);min-height:40px">📷 ${m.photo_path ? 'Trocar foto' : 'Adicionar foto'}<input type="file" accept="image/*" data-nf="mphoto:${m.id}" style="display:none"></label>${m.photo_path ? ` <button class="ghost" style="min-height:40px" data-a="n:mphdel" data-id="${m.id}">Remover</button>` : ''}<br><small>${m.photo_path ? 'Foto definida pelo grupo: aparece no lugar da foto do perfil.' : m.user_id ? 'Hoje aparece a foto do perfil. Uma foto do grupo fica no lugar dela.' : 'Jogador sem conta. A foto continua mesmo depois de ligar a uma conta.'}</small></div></div>
   ${absLine(m.id)}<label for="me-n" style="margin-top:0">Nome no grupo</label><input type="text" id="me-n" maxlength="40" value="${esc(f.display_name)}" data-nd="display_name">
   <div class="row" style="margin-top:10px"><label style="margin:0" for="me-p">Posição</label><select id="me-p" style="width:auto" data-nd="position">${posList().map(p => `<option ${f.position === p ? 'selected' : ''}>${p}</option>`).join('')}</select>
-  <label style="margin:0" for="me-r">Papel</label><select id="me-r" style="width:auto" data-nd="role" ${m.user_id ? '' : 'disabled'}>${['jogador', 'admin', 'aovivo'].map(k => `<option value="${k}" ${f.role === k ? 'selected' : ''}>${ROLE[k]}</option>`).join('')}</select></div>
-  ${m.user_id && f.role === 'jogador' ? `<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:10px"><input type="checkbox" ${f.live ? 'checked' : ''} data-nd="live"><span><b>Pode fazer o ao vivo</b><br><small>Inicia a partida com os times publicados, marca os lances e encerra a partida. Não sorteia e não vê as notas.</small></span></label>` : ''}
-  ${m.user_id && f.role === 'aovivo' ? '<small>Só ao vivo: a conta vê apenas o ao vivo (iniciar a partida com os times publicados, marcar os lances e encerrar). Não aparece na lista de jogadores, não entra na pelada e não é mensalista.</small>' : ''}
+  <label style="margin:0" for="me-r">Papel</label><select id="me-r" style="width:auto" data-nd="role" ${m.user_id ? '' : 'disabled'}>${['jogador', 'admin'].map(k => `<option value="${k}" ${f.role === k ? 'selected' : ''}>${ROLE[k]}</option>`).join('')}</select></div>
+  ${m.user_id && f.role === 'jogador' ? `<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:10px"><input type="checkbox" ${f.live ? 'checked' : ''} data-nd="live"><span><b>Ao vivo</b><br><small>Pode iniciar a partida com os times publicados, marcar os lances e encerrar a partida. Não sorteia e não vê as notas. Administradores já fazem o ao vivo.</small></span></label>` : ''}
   ${m.user_id && finOn() ? `<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:10px"><input type="checkbox" ${f.treasurer ? 'checked' : ''} data-nd="treasurer"><span><b>Tesoureiro</b><br><small>Cuida do financeiro (confirma pagamentos e faz os lançamentos). Pode ser jogador ou administrador, e o grupo pode ter mais de um.</small></span></label>` : ''}
   ${m.user_id ? '' : '<small>Jogador sem conta: o papel só pode mudar depois que ele criar a conta.</small>'}
   <label>Tipo</label><div class="chips"><button class="chip ${f.mensalista ? 'on' : ''}" data-a="n:fset" data-k="tipo" data-v="mensalista">Mensalista</button><button class="chip ${!f.mensalista && !f.aluguel ? 'on' : ''}" data-a="n:fset" data-k="tipo" data-v="avulso">Avulso</button>${f.position === 'GK' ? `<button class="chip ${!f.mensalista && f.aluguel ? 'on' : ''}" data-a="n:fset" data-k="tipo" data-v="aluguel">Goleiro de aluguel</button>` : ''}</div>
@@ -434,11 +453,18 @@ function memberEdit(m) {
   <button class="dng ${N.rcf === m.id ? 'on' : ''}" style="width:100%;margin-top:8px" data-a="n:memdel" data-id="${m.id}">${N.rcf === m.id ? 'Toque de novo para remover do grupo' : 'Remover do grupo'}</button>${r == null ? '' : ''}</div>`;
 }
 
-function liveAccHtml() {
-  const L = (N.memAll || []).filter(m => m.role === 'aovivo'); if (!L.length) return '';
-  return `<h2>Contas só do ao vivo · ${L.length}</h2>` + L.map(m => N.ed === m.id ? memberEdit(m) : `<button class="card prow gbtn" data-a="n:memedit" data-id="${m.id}">${avatar(memPhoto(m), m.display_name)}<span class="sp"><b>${esc(m.display_name)}</b><br><small>Só ao vivo${m.status !== 'ativo' ? ' · inativa' : ''}</small></span><span class="mut">›</span></button>`).join('');
+// 2.10.0: celulares do ao vivo (entram com código, sem conta), no menu Convites
+function liveDevHtml() {
+  const L = (N.memAll || []).filter(m => m.role === 'aovivo'), P = N.lpc, f = N.f;
+  let h = `<h2>Celulares do ao vivo${L.length ? ' · ' + L.length : ''}</h2><small data-hh="1">Para um celular que fica no jogo sem conta de ninguém (ex.: o celular do campo). Ele entra no grupo com um código e só faz o ao vivo: inicia a partida com os times publicados, marca os lances e encerra. Não aparece na lista de jogadores e não recebe avisos.</small>`;
+  h += L.map(m => `<div class="card mrow">${avatar(null, m.display_name)}<span class="sp"><b>${esc(m.display_name)}</b><span class="bdg">${bd('Ao vivo', 'st-live')}</span></span><button class="dng ${N.ldcf === m.id ? 'on' : ''}" data-a="n:ldrem" data-id="${m.id}">${N.ldcf === m.id ? 'Confirmar' : 'Remover'}</button></div>`).join('');
+  if (P && new Date(P.expires_at) > new Date()) h += `<div class="card" style="text-align:center"><b>Código para "${esc(P.name)}"</b><div class="lpcode">${esc(P.code)}</div><small>Vale até ${hm(P.expires_at)} e só uma vez.</small>
+    <p style="margin:10px 0 6px">No celular: abra o app, toque em <b>"Entrar como celular do ao vivo"</b> e digite o código. Ou envie o link para o celular.</p>
+    <div class="row"><button class="sp" data-a="n:lpshare">Enviar link</button><button class="sp" data-a="n:lpcopy">Copiar código</button><button class="sp" data-a="n:lpcancel">Cancelar</button></div></div>`;
+  else h += `<div class="card"><label for="lp-n" style="margin-top:0">Nome do celular</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="lp-n" class="sp" maxlength="40" placeholder="Ex.: Celular do campo" value="${esc(f.lp_name || '')}" data-nd="lp_name"><button class="pri" data-a="n:lpnew">Gerar código</button></div></div>`;
+  return h;
 }
-const jogTab = () => jogTab0() + (isAdm() ? liveAccHtml() : '');
+const jogTab = () => jogTab0();
 function jogTab0() {
   const adm = isAdm(), canWa = adm || myTreas();
   const pend = N.mem.filter(x => x.status === 'pendente'), noAcc = N.mem.filter(x => !x.user_id && x.status !== 'pendente');
@@ -455,7 +481,7 @@ function jogTab0() {
   const rowOf = m => {
     if (N.ed === m.id) return memberEdit(m);
     const wa = m.user_id && canWa && N.cont[m.user_id];
-    const inner = `${avatar(memPhoto(m), m.display_name)}<span class="sp"><b>${esc(m.display_name)}${bdTag(m.id)}</b><span class="bdg">${bd(m.position)}${bd(m.mensalista ? 'mensalista' : m.aluguel ? 'aluguel' : 'avulso')}${m.role === 'admin' ? bd(ROLE.admin, 'st-ok') : ''}${isTreas(m) ? bd('tesoureiro', 'st-ok') : ''}${m.user_id ? '' : bd('sem conta')}${m.status === 'inativo' ? bd('inativo', 'st-late') : ''}${adm && N.rat[m.id] != null ? bd('nota ' + String(N.rat[m.id]).replace('.', ',')) : ''}${adm && N.fal[m.id] ? bd(N.fal[m.id] + (N.fal[m.id] > 1 ? ' faltas' : ' falta') + ' no ano', 'st-late') : ''}${dv[m.id] && dv[m.id].v > 0 ? bd('💰 ' + brl(dv[m.id].v) + (dv[m.id].late ? ' atrasado' : ' em aberto'), dv[m.id].late ? 'st-late' : 'st-wait') : ''}</span>${wa ? `<a class="wa" href="${esc(waLink(wa))}" target="_blank" rel="noopener">WhatsApp ${esc(wa)}</a>` : ''}</span>${adm ? '<span class="mut">✎</span>' : ''}`;
+    const inner = `${avatar(memPhoto(m), m.display_name)}<span class="sp"><b>${esc(m.display_name)}${bdTag(m.id)}</b><span class="bdg">${bd(m.position)}${bd(m.mensalista ? 'mensalista' : m.aluguel ? 'aluguel' : 'avulso')}${m.role === 'admin' ? bd(ROLE.admin, 'st-ok') : ''}${m.live && m.role !== 'admin' ? bd('Ao vivo', 'st-live') : ''}${isTreas(m) ? bd('Tesoureiro', 'st-tes') : ''}${m.user_id ? '' : bd('sem conta')}${m.status === 'inativo' ? bd('inativo', 'st-late') : ''}${adm && N.rat[m.id] != null ? bd('nota ' + String(N.rat[m.id]).replace('.', ',')) : ''}${adm && N.fal[m.id] ? bd(N.fal[m.id] + (N.fal[m.id] > 1 ? ' faltas' : ' falta') + ' no ano', 'st-late') : ''}${dv[m.id] && dv[m.id].v > 0 ? bd('💰 ' + brl(dv[m.id].v) + (dv[m.id].late ? ' atrasado' : ' em aberto'), dv[m.id].late ? 'st-late' : 'st-wait') : ''}</span>${wa ? `<a class="wa" href="${esc(waLink(wa))}" target="_blank" rel="noopener">WhatsApp ${esc(wa)}</a>` : ''}</span>${adm ? '<span class="mut">✎</span>' : ''}`;
     return adm ? `<button class="card mrow" data-a="n:memedit" data-id="${m.id}">${inner}</button>` : `<div class="card mrow">${inner}</div>`;
   };
   h += `<h2>Jogadores · ${ativo.length} ativos</h2>` + grps.filter(g => g[2].length).map(([k, l, L]) => `<details data-grp="${k}" ${N.jo[k] ? 'open' : ''} style="margin:10px 0"><summary><b>${l} · ${L.length}</b></summary>${L.map(rowOf).join('')}</details>`).join('');
@@ -465,9 +491,13 @@ function jogTab0() {
 }
 
 function convTab() {
-  return `<h2>Links de convite</h2><small>Envie o link no grupo do WhatsApp. Cada pessoa cria a conta, pede para entrar e você aprova em Jogadores.</small>
-  <button class="pri" style="width:100%;margin:10px 0" data-a="n:invnew">Criar link de convite</button>` +
-    (N.inv.length ? N.inv.map(i => { const l = BASE + '?convite=' + i.code; return `<div class="card"><div class="lnk">${esc(l)}</div><small>Criado em ${new Date(i.created_at).toLocaleDateString('pt-BR')}</small><div class="row" style="margin-top:8px"><button class="sp" data-a="n:invshare" data-v="${esc(i.code)}">Compartilhar</button><button class="sp" data-a="n:invcopy" data-v="${esc(i.code)}">Copiar</button><button class="sp dng" data-a="n:invoff" data-id="${i.id}">Desativar</button></div></div>`; }).join('') : '<p class="mut">Nenhum link ativo.</p>');
+  const i = N.inv[0];
+  return `<h2>Link de convite</h2><small data-hh="1">Envie o link no grupo do WhatsApp. Cada pessoa cria a conta, pede para entrar e você aprova em Jogadores.</small>` +
+    (i ? `<div class="card"><div class="lnk">${esc(BASE + '?convite=' + i.code)}</div><small>Criado em ${dmy(i.created_at)}</small>
+      <div class="row" style="margin-top:8px"><button class="sp" data-a="n:invshare" data-v="${esc(i.code)}">Compartilhar</button><button class="sp" data-a="n:invcopy" data-v="${esc(i.code)}">Copiar</button></div>
+      <button class="dng ${N.ivcf ? 'on' : ''}" style="width:100%;margin-top:8px" data-a="n:invrot">${N.ivcf ? 'Confirmar: o link atual deixa de funcionar' : 'Gerar novo link'}</button>
+      <small style="display:block;margin-top:6px">Gere um novo link se o atual foi parar com quem não devia. Quem já está no grupo continua.</small></div>`
+      : `<button class="pri" style="width:100%;margin:10px 0" data-a="n:invrot">Criar link de convite</button>`) + liveDevHtml();
 }
 
 function cfgTab() {
@@ -713,15 +743,15 @@ function avisosHtml() {
     <small style="display:block;margin-top:10px;text-align:center">Os avisos ficam guardados por 30 dias.</small></div></div>`;
 }
 function menuHtml(t) {
-  const {all} = navTabs(), c = navCnt(), g = N.g, me = N.groups.find(x => x.group_id === N.gid);
+  const {bar, all} = navTabs(), c = navCnt(), g = N.g, me = N.groups.find(x => x.group_id === N.gid);
   const mi = (a, v, k, l, n, on) => `<button class="mi ${on ? 'on' : ''}" data-a="n:${a}" ${v ? `data-v="${v}"` : ''}>${ico(k, 22)}<span>${l}</span>${n ? `<span class="tcnt2">${n > 99 ? '99+' : n}</span>` : ''}</button>`;
-  const main = all.filter(k => !['jog', 'conv', 'cfg'].includes(k)), adm2 = all.filter(k => ['jog', 'conv', 'cfg'].includes(k));
+  // 2.10.0: uma lista só — primeiro os itens da barra de baixo (mesma ordem), depois o resto, por último Aniversariantes, Convites e Ajustes
+  const TAIL = ['niv', 'conv', 'cfg'], list = bar.concat(all.filter(k => !bar.includes(k) && !TAIL.includes(k)), TAIL.filter(k => all.includes(k) && !bar.includes(k)));
   return `<div class="drw"><div class="drwbg" data-a="n:menux"></div><nav aria-label="Menu">
     <div style="padding:2px 6px 6px">${lockup(20, true)}</div>
     <button class="gcard" data-a="n:home">${crest(g.crest_path, g.name, 1)}<span class="sp"><b>${esc(g.name)}</b><br><small>${esc(roleLbl(me))}</small></span>${ico('trocar', 20)}</button>
-    ${main.map(k => mi('navgo', k, k, tabL(k), c[k], t === k)).join('')}<hr>
-    ${adm2.map(k => mi('navgo', k, k, TABL[k], c[k], t === k)).join('')}${adm2.length ? '<hr>' : ''}
-    ${mi('perfil', '', 'perfil', 'Meu perfil')}${mi('signout', '', 'sair', 'Sair')}
+    ${list.map(k => mi('navgo', k, k, tabL(k), c[k], t === k)).join('')}
+    ${N.dev ? mi('devleave', '', 'sair', N.devcf ? 'Toque de novo para desconectar' : 'Desconectar este celular') : mi('perfil', '', 'perfil', 'Meu perfil') + mi('signout', '', 'sair', 'Sair')}
     <small style="margin-top:auto;padding:10px 8px 0">DAZUM APP · versão ${NV.ver}</small></nav></div>`;
 }
 function grupoView() {
@@ -729,9 +759,9 @@ function grupoView() {
   if (!g) return head('Carregando…', 'home') + '<main><p class="mut">Carregando o grupo…</p></main>';
   const {bar, all} = navTabs(), c = navCnt(), t = all.includes(N.tab) ? N.tab : all[0], bell = ntfUnread();
   const sorOk = sp0 && (adm || (sp0.teams && sp0.teams_published) || (canLive() && N.live && N.live.gid === N.gid));
-  const sorWait = `<div class="card" style="text-align:center;padding:28px 16px">${ico('sor', 40, 1.6)}<h2 style="margin:10px 0 4px">Times ainda não publicados</h2><small>${sp0 ? 'Quando o administrador publicar os times da pelada, eles aparecem aqui e você recebe um aviso.' : 'Não há pelada em andamento agora.'}</small></div>`;
+  const sorWait = `<div class="card" style="text-align:center;padding:28px 16px">${ico('sor', 40, 1.6)}<h2 style="margin:10px 0 4px">Times ainda não publicados</h2><small>${sp0 ? (liveOnly() ? 'Quando um administrador publicar os times, o início das partidas aparece aqui.' : 'Quando o administrador publicar os times da pelada, eles aparecem aqui e você recebe um aviso.') : 'Não há pelada em andamento agora.'}</small></div>`;
   const body = t === 'niv' ? nivTab() : t === 'conv' ? convTab() : t === 'cfg' ? cfgTab() : t === 'bbq' ? bbqTab() : t === 'fin' ? finTab() : t === 'jog' ? jogTab() : t === 'est' ? estTab() : t === 'sor' ? (sorOk ? sorTab() : sorWait) : pelTab();
-  return `<header class="tb"><button class="ib" data-a="n:menu" aria-label="Abrir o menu">${ico('menu', 26)}</button>${lockup(21, true)}<button class="ib bell" data-a="n:avisos" aria-label="Avisos${bell ? ': ' + bell : ''}">${ico('sino', 25)}${bell ? `<span class="tcnt2">${bell > 99 ? '99+' : bell}</span>` : ''}</button></header>
+  return `<header class="tb"><button class="ib" data-a="n:menu" aria-label="Abrir o menu">${ico('menu', 26)}</button>${lockup(21, true)}${N.dev ? '<span class="ib" aria-hidden="true"></span>' : `<button class="ib bell" data-a="n:avisos" aria-label="Avisos${bell ? ': ' + bell : ''}">${ico('sino', 25)}${bell ? `<span class="tcnt2">${bell > 99 ? '99+' : bell}</span>` : ''}</button>`}</header>
     <main class="gm"><div class="gsub">${crest(g.crest_path, g.name, 1)}<span class="sp"><b>${esc(g.name)}</b><br><small>${esc(roleLbl(N.groups.find(x => x.group_id === N.gid)))}</small></span><button class="ghost" data-a="n:home">${ico('trocar', 16)} Trocar</button></div>` +
     body + rodSumHtml() + cardHtml() + awiHtml() + selHtml() + rshHtml() + wimHtml() + rateCloseHtml() + '</main>' +
     `<nav class="bnav n${bar.length}" aria-label="Seções">${bar.map(k => `<button class="${t === k ? 'on' : ''}" data-a="n:tab" data-v="${k}" ${t === k ? 'aria-current="page"' : ''}>${ico(k, 24, t === k ? 2.1 : 1.7)}<span>${tabL(k)}</span>${c[k] ? `<span class="tcnt2">${c[k] > 99 ? '99+' : c[k]}</span>` : ''}</button>`).join('')}</nav>` +
@@ -749,7 +779,7 @@ const finOn = () => !!(N.g && N.g.fin_enabled);
 // 1.17.0: tesoureiro é uma marcação a mais (papel Jogador ou Administrador + tesoureiro); role 'tesoureiro' só em dados antigos
 const isTreas = m => !!(m && (m.treasurer || m.role === 'tesoureiro'));
 const myTreas = () => isTreas(N.groups.find(x => x.group_id === N.gid));
-const roleLbl = m => !m ? '' : m.role === 'aovivo' ? 'Ao vivo' : m.role === 'tesoureiro' ? ROLE.tesoureiro : (ROLE[m.role] || ROLE.jogador) + (isTreas(m) ? ' · Tesoureiro' : '');
+const roleLbl = m => !m ? '' : m.role === 'aovivo' ? 'Celular do ao vivo' : m.role === 'tesoureiro' ? ROLE.tesoureiro : (ROLE[m.role] || ROLE.jogador) + (isTreas(m) ? ' · Tesoureiro' : '');
 const treasurers = () => N.mem.filter(m => isTreas(m) && m.status === 'ativo' && m.user_id);
 const hasTreasurer = () => treasurers().length > 0;
 const finMgr = () => finOn() && (hasTreasurer() ? myTreas() : myRole() === 'admin');
@@ -982,6 +1012,10 @@ function homeBlock() {
 }
 function homeBlock0() {
   if (!N.uid) return `<div class="card row"><span class="sp"><b>Meus grupos</b><br><small>Entre na sua conta para acessar os grupos.</small></span><button class="pri" data-a="n:tologin">Entrar</button></div>`;
+  if (N.dev) return `<div class="note">📡 Este é um <b>celular do ao vivo</b>: ele só inicia as partidas, marca os lances e encerra.</div><h2>Grupos</h2>` +
+    (N.groups.length ? N.groups.map(x => `<button class="card gbtn" data-a="n:open" data-id="${x.group_id}">${crest(x.groups.crest_path, x.groups.name)}<span class="sp"><b>${esc(x.groups.name)}</b><br><small>${esc(x.display_name)}</small></span><span class="mut">›</span></button>`).join('') : '<p class="mut">Este celular não está em nenhum grupo. Peça um código a um administrador.</p>') +
+    `<h3>Adicionar outro grupo</h3><div class="row" style="flex-wrap:nowrap"><input type="text" class="sp" inputmode="numeric" maxlength="6" placeholder="Código de 6 números" aria-label="Código" value="${esc(N.f.dcode || '')}" data-nd="dcode"><button class="pri" data-a="n:devpair">Entrar</button></div>${N.msg ? `<div class="note">${esc(N.msg)}</div>` : ''}
+    <button class="dng ${N.devcf ? 'on' : ''}" style="width:100%;margin-top:16px" data-a="n:devleave">${N.devcf ? 'Toque de novo para desconectar este celular' : 'Desconectar este celular'}</button>`;
   const me = N.me || {};
   const ask = N.push.st === 'inativo' && !localStorage.getItem('dazum-push-ask') && N.groups.length ? `<div class="card" style="border-left:6px solid var(--a)"><b>🔔 Receba os avisos no celular</b><br><small>Pedidos, aprovação, vaga confirmada e pelada cancelada.</small><div class="row" style="margin-top:8px"><button class="pri sp" data-a="n:pushon">Ativar</button><button class="sp ghost" data-a="n:pushlater">Agora não</button></div></div>` : '';
   return ask + (N.offline ? '<div class="note">📴 Sem conexão com a nuvem agora. Partidas em andamento continuam funcionando e sincronizam quando a internet voltar.</div>' : '') + `<button class="card gbtn" data-a="n:perfil">${avatar(me.photo_path, me.nickname)}<span class="sp"><b>${esc(me.nickname || 'Meu perfil')}</b><br><small>${esc(me.full_name || '')}</small></span><span class="mut">Meu perfil ›</span></button>
@@ -1443,7 +1477,7 @@ async function act0(a, el) {
     case 'gname': { const v = (($('#gn-' + d.id) || {}).value || '').trim(); if (!v) return toast('Digite o apelido');
       return run(async () => { const r = await N.sb.rpc('set_my_group_name', {p_group: d.id, p_name: v}); if (r.error) throw r.error; await loadGroups(); toast('Apelido salvo'); }); }
     case 'memedit': N.inacf = false; { const m = N.memAll.find(x => x.id === d.id); N.ed = m.id;
-      N.f = {display_name: m.display_name, position: m.position, role: ['admin', 'aovivo'].includes(m.role) ? m.role : 'jogador', live: !!m.live, treasurer: isTreas(m), mensalista: m.mensalista, aluguel: m.aluguel, status: m.status, rating: N.rat[m.id] == null ? null : N.rat[m.id]}; return draw(); }
+      N.f = {display_name: m.display_name, position: m.position, role: m.role === 'admin' ? 'admin' : 'jogador', live: !!m.live, treasurer: isTreas(m), mensalista: m.mensalista, aluguel: m.aluguel, status: m.status, rating: N.rat[m.id] == null ? null : N.rat[m.id]}; return draw(); }
     case 'memcancel': N.ed = null; return draw();
     case 'fset': if (d.k === 'tipo') { f.mensalista = d.v === 'mensalista'; f.aluguel = d.v === 'aluguel'; } else f[d.k] = d.v; return draw();
     case 'fflag': if (d.v === 'status') f.status = f.status === 'ativo' ? 'inativo' : 'ativo'; else { f[d.v] = !f[d.v]; if (d.v === 'mensalista' && f.mensalista) f.aluguel = false; } return draw();
@@ -1453,7 +1487,7 @@ async function act0(a, el) {
       if (m.status === 'ativo' && f.status === 'inativo' && !N.inacf) { N.inacf = true; const dv = debts()[m.id]; return toast('Toque em Salvar de novo para confirmar: ' + dn + ' ficará inativo' + (f.mensalista ? ' (só entra na pelada se um administrador incluir).' : ' e não poderá entrar nas peladas.') + (!f.mensalista && dv && dv.v > 0 ? ' Atenção: ele tem ' + brl(dv.v) + ' em aberto, e o débito continua.' : '')); }
       N.inacf = false;
       const up = {display_name: dn, position: f.position, mensalista: f.mensalista, aluguel: !f.mensalista && f.position === 'GK' && !!f.aluguel, status: f.status};
-      if (m.user_id) { up.role = ['admin', 'aovivo'].includes(f.role) ? f.role : 'jogador'; up.live = up.role === 'jogador' && !!f.live; if (finOn()) up.treasurer = up.role !== 'aovivo' && !!f.treasurer; }
+      if (m.user_id) { up.role = f.role === 'admin' ? 'admin' : 'jogador'; up.live = up.role === 'jogador' && !!f.live; if (finOn()) up.treasurer = !!f.treasurer; }
       const r = await N.sb.from('group_members').update(up).eq('id', m.id); if (r.error) throw r.error;
       if (f.rating != null && f.rating !== N.rat[m.id]) { const q = await N.sb.from('member_admin_ratings').upsert({member_id: m.id, group_id: N.gid, rating: f.rating, updated_by: N.uid}); if (q.error) throw q.error; }
       N.ed = null; await loadGroup(); await loadGroups(); toast('Jogador atualizado');
@@ -1484,7 +1518,27 @@ async function act0(a, el) {
     case 'reject': if (N.rcf !== d.id) { N.rcf = d.id; return draw(); } N.rcf = null; return run(async () => {
       const r = await N.sb.from('group_members').delete().eq('id', d.id); if (r.error) throw r.error; await loadGroup(); toast('Pedido recusado');
     });
-    case 'invnew': return run(async () => { const r = await N.sb.from('group_invites').insert({group_id: N.gid, created_by: N.uid}); if (r.error) throw r.error; await loadGroup(); toast('Link criado'); });
+    case 'invrot': if (N.inv.length && !N.ivcf) { N.ivcf = true; return draw(); }
+      return run(async () => { const had = N.inv.length; N.ivcf = false; const r = await N.sb.rpc('invite_rotate', {p_group: N.gid}); if (r.error) throw r.error; await loadGroup(); toast(had ? 'Novo link gerado. O anterior não funciona mais.' : 'Link criado'); });
+    case 'lpnew': { const n = (N.f.lp_name || '').trim(); if (!n) return toast('Dê um nome para o celular (ex.: Celular do campo)');
+      return run(async () => { const r = await N.sb.rpc('live_pair_new', {p_group: N.gid, p_name: n}); if (r.error) throw r.error; N.lpc = r.data; N.f.lp_name = ''; }); }
+    case 'lpcancel': return run(async () => { const r = await N.sb.rpc('live_pair_cancel', {p_group: N.gid}); if (r.error) throw r.error; N.lpc = null; });
+    case 'lpcopy': return N.lpc && copyText(N.lpc.code);
+    case 'lpshare': return N.lpc && shareText('Celular do ao vivo do grupo ' + N.g.name + ' no DAZUM: abra ' + BASE + '?aovivo=' + N.lpc.code + ' (código ' + N.lpc.code + ', vale até ' + hm(N.lpc.expires_at) + ').');
+    case 'ldrem': if (N.ldcf !== d.id) { N.ldcf = d.id; return draw(); }
+      return run(async () => { N.ldcf = null; const r = await N.sb.rpc('live_device_remove', {p_member: d.id}); if (r.error) throw r.error; await loadGroup(); toast('Celular removido'); });
+    case 'devmode': N.mode = 'dev'; N.msg = ''; return draw();
+    case 'devpair': { const c = String(N.f.dcode || '').replace(/\D/g, ''); if (c.length !== 6) return toast('Digite os 6 números do código');
+      return run(async () => {
+        if (!N.uid) { const a = await N.sb.auth.signInAnonymously(); if (a.error) throw new Error('Não deu para entrar sem conta agora. Peça ao dono do app para ligar a entrada sem conta no Supabase.'); N.dev = true; }
+        const q = await N.sb.rpc('live_pair', {p_code: c});
+        if (q.error || (q.data && q.data.error)) { const m = q.error ? q.error.message : q.data.error;
+          if (!N.groups.length) { try { await N.sb.rpc('live_device_leave'); } catch (e) {} await N.sb.auth.signOut(); }
+          N.msg = m; return draw(); }
+        N.f.dcode = ''; localStorage.removeItem('dazum-aovivo'); await loadGroups(); toast('Celular conectado ao grupo');
+        const g0 = q.data.group_id; setTimeout(() => act('open', {dataset: {id: g0}}), 0); }); }
+    case 'devleave': if (!N.devcf) { N.devcf = true; return draw(); }
+      return run(async () => { N.devcf = false; try { await N.sb.rpc('live_device_leave'); } catch (e) {} await N.sb.auth.signOut(); });
     case 'invshare': return shareText('Entre no grupo ' + N.g.name + ' no DAZUM: ' + BASE + '?convite=' + d.v);
     case 'invcopy': return copyText(BASE + '?convite=' + d.v);
     case 'invoff': return run(async () => { const r = await N.sb.from('group_invites').update({active: false}).eq('id', d.id); if (r.error) throw r.error; await loadGroup(); toast('Link desativado'); });
@@ -3517,7 +3571,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '2.9.0',
+  ver: '2.10.0',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,
@@ -3561,6 +3615,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.i
 function init() {
   const q = new URLSearchParams(location.search), code = q.get('convite');
   if (code) localStorage.setItem('dazum-convite', code.slice(0, 40));
+  const lv0 = (q.get('aovivo') || '').replace(/\D/g, '').slice(0, 6); if (lv0.length === 6) { N.mode = 'dev'; N.f = Object.assign(N.f || {}, {dcode: lv0}); }
   const gq = q.get('g'); if (gq && /^[0-9a-f-]{36}$/i.test(gq)) N.openG = gq;
   pushCheck().then(() => { if (N.uid) draw(); });
   if (!window.supabase || !window.supabase.createClient) { N.off = true; N.gate = null; draw(); return; }

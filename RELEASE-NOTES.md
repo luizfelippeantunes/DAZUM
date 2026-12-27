@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = app na nuvem até a 1.24.1, 2 = relançamento como DAZUM APP, com a identidade nova), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 2.9.0 (26/12/2026)**
+**Versão atual: 2.10.0 (27/12/2026)**
 
 ---
 
@@ -12,28 +12,30 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 
 ### Visual e navegação
 - Identidade DAZUM APP: hexágono laranja e chumbo, cores azul noite, laranja e branco, fontes Space Grotesk e Inter. Slogan no app: "Dá um banho na organização da pelada."
-- Dentro do grupo: no topo, ☰ (menu com todas as seções, trocar de grupo, convites, ajustes, perfil e sair), o logo e 🔔 (central de avisos); embaixo, a barra com as seções principais, ao alcance do polegar: Pelada, Sorteio, Churrasco, Ranking e Financeiro (quando o grupo não usa churrasco ou financeiro, entra Jogadores; para o administrador de grupo sem os dois, também Ajustes).
+- Dentro do grupo: no topo, ☰ (menu numa lista só: primeiro as seções da barra de baixo, na mesma ordem, depois as outras e, por último, Aniversariantes, Convites, Ajustes, Meu perfil e Sair; mais o cartão para trocar de grupo), o logo e 🔔 (central de avisos); embaixo, a barra com as seções principais, ao alcance do polegar: Pelada, Sorteio, Churrasco, Ranking e Financeiro (quando o grupo não usa churrasco ou financeiro, entra Jogadores; para o administrador de grupo sem os dois, também Ajustes).
 - Botões por cor: verde salva ou confirma, laranja é a ação principal da tela, vermelho exclui ou cancela. Botões que pedem confirmação começam com contorno e, no segundo toque, ficam com a cor cheia.
 - Central de avisos 🔔: todos os avisos que a pessoa recebe ficam guardados no app por 30 dias, mesmo para quem não ativou as notificações no celular. Contador de não lidos no sino; tocar num aviso marca como lido e abre a tela certa (inclusive de outro grupo); botões para ler todos, excluir um aviso ou excluir os lidos. Em cima, "Pendente agora" mostra o que precisa de ação (pedidos, pagamentos para confirmar, avaliações, pelada sem resposta).
-- Explicações longas ficam recolhidas no botão "ⓘ Ajuda" (no computador, basta passar o mouse).
+- Explicações longas ficam recolhidas no botão "ⓘ Ajuda" (no computador, basta passar o mouse); em algumas telas o botão fica na linha do título.
+- Etiquetas sempre começam com letra maiúscula (ex.: "Avulso", "Sem conta", "Nota 3").
 
 ### Conta e perfil
 - Entrada com Google ou com email e senha. Quem criou a conta com o Google pode criar uma senha em "Esqueci a senha" e passar a entrar também com e-mail e senha (é a mesma conta). No iPhone, com o app na tela de início, uma dica embaixo do botão do Google explica esse caminho.
 - Datas e horários sempre no mesmo formato, no app, nos avisos, nos textos do WhatsApp e nas imagens: "Terça, 22/12/2026 às 21:15h" (dia da semana sem "-feira", ano com 4 dígitos e "h" depois da hora).
 - Perfil com foto (ao escolher a foto, abre uma prévia com o círculo do app para arrastar e dar zoom, e só o recorte escolhido é enviado), nome, apelido, posição (sugestão usada ao entrar num grupo), WhatsApp (só os administradores e os tesoureiros dos seus grupos veem) e data de nascimento (opcional; os colegas veem só o dia e o mês).
 - No mês do aniversário, aparece 🎂 com o dia ao lado do nome do jogador (ex.: "LiPe 🎂 21/12") nas listas e no campinho da lista de presença (não aparece no sorteio, na partida ao vivo nem no ranking).
-- Aniversariantes (menu ☰ → Aniversariantes): quem do grupo cadastrou a data de nascimento, separado por mês a partir dos próximos aniversários, com foto, nome e dia/mês; o aniversariante do dia aparece com "🎂 hoje". Quem já fez aniversário no mês atual aparece no fim, em "(já passaram)".
+- Aniversariantes (menu ☰ → Aniversariantes): quem do grupo cadastrou a data de nascimento, separado por mês a partir dos próximos aniversários, numa linha só por pessoa (foto, nome e dia/mês); o aniversariante do dia aparece com "🎂 Hoje". Quem já fez aniversário no mês atual aparece no fim, em "(já passaram)".
 - Apelido diferente em cada grupo.
 - Notificações no celular, com escolha dos tipos de aviso por função (administrador, tesoureiro e jogador), incluindo "Lista aberta" (na hora em que a lista da pelada abre), "Lista de churrasco aberta", "Churrasco: pagamento informado", "Avaliações abertas", "Todos já avaliaram" (administradores), "Ranking do mês divulgado" e o aviso de aniversário dos colegas de grupo, no dia.
 - Excluir a conta a qualquer momento; as estatísticas ficam no grupo como "jogador sem conta".
 
 ### Grupos e papéis
-- Entrada no grupo por link de convite, com aprovação de um administrador.
-- Papéis: Jogador, Administrador ou Só ao vivo. Com o financeiro ativado, qualquer um deles também pode ser marcado como Tesoureiro, e o grupo pode ter mais de um tesoureiro.
+- Entrada no grupo por link de convite, com aprovação de um administrador. Cada grupo tem um link só (menu Convites), com Compartilhar, Copiar e "Gerar novo link" (pede confirmação e desativa o anterior; quem já está no grupo continua).
+- Papéis: Jogador ou Administrador. Com o financeiro ativado, qualquer um deles também pode ser marcado como Tesoureiro, e o grupo pode ter mais de um tesoureiro.
 - Escudo, nome e tipo do grupo: Society, Campo ou Futsal. O campinho muda conforme o tipo: grama sintética preta ou verde no Society (o grupo escolhe; preta por padrão), grama natural no Campo e quadra no Futsal (que também usa o termo "quadra").
 - Posições de acordo com o tipo do grupo: Futsal (GK, FIXO, ALA, PIVÔ), Society (GK, ZAG, ALA, MEI, ATA) e Campo (GK, LAT, ZAG, VOL, MEI, ATA). Ao trocar o tipo, o app converte as posições e mostra quem mudou.
-- Ao vivo sem administrador: na edição de um jogador com conta, o administrador marca "Pode fazer o ao vivo". A pessoa continua jogador (vê tudo o que já via) e, com os times publicados, ganha na aba Sorteio o início das partidas: inicia a partida, marca os lances e encerra. Não sorteia, não mexe nos times e não vê as notas. Pode corrigir lances até 6 horas depois do fim da partida e descartar só a partida em andamento.
-- Perfil "Só ao vivo" (ex.: um celular que fica no campo): a conta entra pelo convite normal e o administrador escolhe o papel "Só ao vivo". Ela vê apenas a aba "Ao vivo" (iniciar a partida com os times publicados, marcar lances e encerrar), não aparece na lista de jogadores, não entra na pelada, não é mensalista nem tesoureiro. Os administradores encontram essas contas em Jogadores → "Contas só do ao vivo".
+- Função "Ao vivo": na edição de um jogador com conta, o administrador marca "Ao vivo". A pessoa continua jogador (vê tudo o que já via) e, com os times publicados, ganha na aba Sorteio o início das partidas: inicia a partida, marca os lances e encerra. Não sorteia, não mexe nos times e não vê as notas. Pode corrigir lances até 6 horas depois do fim da partida e descartar só a partida em andamento. Administradores já fazem o ao vivo.
+- Etiquetas de função ao lado do nome em Jogadores: Administrador, Ao vivo e Tesoureiro, cada uma com sua cor (jogador sem etiqueta).
+- Celulares do ao vivo (menu Convites): para um celular que fica no jogo sem conta de ninguém (ex.: o celular do campo). O administrador dá um nome e gera um código de 6 números (vale 10 minutos e uma vez só; dá para enviar o link pelo WhatsApp). No celular, na tela de entrada, "Entrar como celular do ao vivo" e o código: sem e-mail nem conta Google. O celular vê só a aba "Ao vivo" (iniciar a partida com os times publicados, marcar lances e encerrar), não aparece na lista de jogadores, não entra na pelada e não recebe avisos. O administrador remove o celular quando quiser, e o próprio celular pode se desconectar. Um mesmo celular pode entrar em mais de um grupo, cada um com o seu código.
 - Jogadores organizados em Mensalistas, Avulsos, Goleiros de aluguel e Inativos.
 - Para os administradores: etiqueta com as faltas do ano ao lado do nome, as datas de faltas e desistências na edição do jogador, e o quadro "Faltas e desistências" no Ranking, com filtro por mês e ano e histórico de todos os anos.
 - Foto do jogador no grupo definida pelo administrador (ex.: com o uniforme do time), inclusive para quem ainda não tem conta, com a mesma prévia de recorte; ela continua depois que o jogador cria a conta.
@@ -127,6 +129,19 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 2.10.0 · 27/12/2026
+**Novidades**
+- Celulares do ao vivo: em Convites, o administrador gera um código de 6 números e o celular entra no grupo só para o ao vivo, sem e-mail nem conta Google ("Entrar como celular do ao vivo" na tela de entrada). Pode remover quando quiser.
+- Convites: um link só por grupo, com "Gerar novo link" (o anterior deixa de funcionar).
+
+**Mudanças**
+- O papel "Só ao vivo" saiu da edição do jogador: contas cadastradas são Jogador ou Administrador, e a função adicional passou a se chamar só "Ao vivo" (como "Tesoureiro"). Contas que estavam como "Só ao vivo" voltam a ser jogador.
+- Menu ☰ numa lista só: as seções da barra de baixo primeiro, na mesma ordem, depois as outras e, por último, Aniversariantes, Convites, Ajustes, Meu perfil e Sair.
+- Aniversariantes mais compacto: nome, data e "🎂 Hoje" numa linha só, e o botão Ajuda ao lado do título (também em Convites).
+- Jogadores: etiquetas de função coloridas (Administrador, Ao vivo, Tesoureiro).
+- Todas as etiquetas começam com letra maiúscula.
+- **Precisa rodar o SQL dazum-2.10.0.sql** e ligar no Supabase: Authentication → Sign In / Providers → "Allow anonymous sign-ins" (entrada sem conta, usada só pelos celulares do ao vivo).
 
 ### 2.9.0 · 26/12/2026
 **Novidades**
