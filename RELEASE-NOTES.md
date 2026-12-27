@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = app na nuvem até a 1.24.1, 2 = relançamento como DAZUM APP, com a identidade nova), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 2.8.0 (23/12/2026)**
+**Versão atual: 2.9.0 (26/12/2026)**
 
 ---
 
@@ -21,16 +21,19 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Entrada com Google ou com email e senha. Quem criou a conta com o Google pode criar uma senha em "Esqueci a senha" e passar a entrar também com e-mail e senha (é a mesma conta). No iPhone, com o app na tela de início, uma dica embaixo do botão do Google explica esse caminho.
 - Datas e horários sempre no mesmo formato, no app, nos avisos, nos textos do WhatsApp e nas imagens: "Terça, 22/12/2026 às 21:15h" (dia da semana sem "-feira", ano com 4 dígitos e "h" depois da hora).
 - Perfil com foto (ao escolher a foto, abre uma prévia com o círculo do app para arrastar e dar zoom, e só o recorte escolhido é enviado), nome, apelido, posição (sugestão usada ao entrar num grupo), WhatsApp (só os administradores e os tesoureiros dos seus grupos veem) e data de nascimento (opcional; os colegas veem só o dia e o mês).
-- No mês do aniversário, aparece 🎂 com o dia ao lado do nome do jogador (ex.: "LiPe 🎂 21/12") nas listas, no campinho, na partida ao vivo e no ranking.
+- No mês do aniversário, aparece 🎂 com o dia ao lado do nome do jogador (ex.: "LiPe 🎂 21/12") nas listas e no campinho da lista de presença (não aparece no sorteio, na partida ao vivo nem no ranking).
+- Aniversariantes (menu ☰ → Aniversariantes): quem do grupo cadastrou a data de nascimento, separado por mês a partir dos próximos aniversários, com foto, nome e dia/mês; o aniversariante do dia aparece com "🎂 hoje". Quem já fez aniversário no mês atual aparece no fim, em "(já passaram)".
 - Apelido diferente em cada grupo.
 - Notificações no celular, com escolha dos tipos de aviso por função (administrador, tesoureiro e jogador), incluindo "Lista aberta" (na hora em que a lista da pelada abre), "Lista de churrasco aberta", "Churrasco: pagamento informado", "Avaliações abertas", "Todos já avaliaram" (administradores), "Ranking do mês divulgado" e o aviso de aniversário dos colegas de grupo, no dia.
 - Excluir a conta a qualquer momento; as estatísticas ficam no grupo como "jogador sem conta".
 
 ### Grupos e papéis
 - Entrada no grupo por link de convite, com aprovação de um administrador.
-- Papéis: Jogador ou Administrador. Com o financeiro ativado, qualquer um deles também pode ser marcado como Tesoureiro, e o grupo pode ter mais de um tesoureiro.
+- Papéis: Jogador, Administrador ou Só ao vivo. Com o financeiro ativado, qualquer um deles também pode ser marcado como Tesoureiro, e o grupo pode ter mais de um tesoureiro.
 - Escudo, nome e tipo do grupo: Society, Campo ou Futsal. O campinho muda conforme o tipo: grama sintética preta ou verde no Society (o grupo escolhe; preta por padrão), grama natural no Campo e quadra no Futsal (que também usa o termo "quadra").
 - Posições de acordo com o tipo do grupo: Futsal (GK, FIXO, ALA, PIVÔ), Society (GK, ZAG, ALA, MEI, ATA) e Campo (GK, LAT, ZAG, VOL, MEI, ATA). Ao trocar o tipo, o app converte as posições e mostra quem mudou.
+- Ao vivo sem administrador: na edição de um jogador com conta, o administrador marca "Pode fazer o ao vivo". A pessoa continua jogador (vê tudo o que já via) e, com os times publicados, ganha na aba Sorteio o início das partidas: inicia a partida, marca os lances e encerra. Não sorteia, não mexe nos times e não vê as notas. Pode corrigir lances até 6 horas depois do fim da partida e descartar só a partida em andamento.
+- Perfil "Só ao vivo" (ex.: um celular que fica no campo): a conta entra pelo convite normal e o administrador escolhe o papel "Só ao vivo". Ela vê apenas a aba "Ao vivo" (iniciar a partida com os times publicados, marcar lances e encerrar), não aparece na lista de jogadores, não entra na pelada, não é mensalista nem tesoureiro. Os administradores encontram essas contas em Jogadores → "Contas só do ao vivo".
 - Jogadores organizados em Mensalistas, Avulsos, Goleiros de aluguel e Inativos.
 - Para os administradores: etiqueta com as faltas do ano ao lado do nome, as datas de faltas e desistências na edição do jogador, e o quadro "Faltas e desistências" no Ranking, com filtro por mês e ano e histórico de todos os anos.
 - Foto do jogador no grupo definida pelo administrador (ex.: com o uniforme do time), inclusive para quem ainda não tem conta, com a mesma prévia de recorte; ela continua depois que o jogador cria a conta.
@@ -48,6 +51,7 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Lista de espera que anda sozinha para mensalistas, desistências (com aviso quando é depois do prazo) e faltas.
 - Administrador adiciona um avulso novo direto na pelada (nome, posição e nota de 0,5 em 0,5), que já fica cadastrado no grupo.
 - Peladas extras, edição e cancelamento com motivo (com confirmação). Pelada cancelada pode ser reativada ou excluída pelo administrador direto no quadro dela, inclusive em "Peladas anteriores". Pelada encerrada não tem mais edição: mostra o resultado de cada partida, com link para os lances (o administrador corrige por lá).
+- Ordem da aba Pelada: primeiro o aviso da próxima pelada, depois a avaliação e os destaques da rodada e, por fim, o quadro da última pelada. Em "Peladas anteriores", a mesma ideia: aviso de consulta, avaliação/destaques daquela pelada e o quadro dela.
 - A aba Pelada mostra sempre a pelada atual: a que está em andamento ou, se não houver, a última encerrada com o resultado. As anteriores ficam em "Peladas anteriores", lá embaixo, só para consulta, com filtro por ano e mês.
 
 ### Sorteio e times
@@ -103,6 +107,8 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Qualquer pessoa do grupo abre a lista (nome, dia e hora, valor por pessoa, chave PIX e observação, ex.: hambúrguer). Quem abre vira organizador e já entra na lista; todos recebem o aviso "🍖 Lista de churrasco aberta". Uma lista aberta por vez; as anteriores ficam em "Listas anteriores".
 - Cada um entra ou sai da lista e qualquer um adiciona outra pessoa: alguém do grupo ou um convidado de fora, pelo nome.
 - O app mostra quantas pessoas, o total a arrecadar, quanto já foi pago (verde) e quanto falta (vermelho), com a chave PIX e o favorecido (nome de quem recebe) para copiar e a lista para compartilhar no WhatsApp.
+- Valor combinado: um organizador (ou administrador) toca em "Valor" ao lado de quem ainda não pagou e define um valor diferente para aquela pessoa (ex.: aniversariante paga R$ 50); aparece "combinado R$ X" e dá para voltar ao preço da lista.
+- Valor pago: no "Já paguei", no "Confirmar pagamento" e no "Marcar como pago" abre o valor já preenchido (o da lista ou o combinado; na confirmação, o que a pessoa informou), que pode ser trocado. Quando é diferente do preço da lista, aparece "informou R$ X" ou "pagou R$ X". Total, pago e falta (e o texto para o WhatsApp) usam os valores de cada pessoa.
 - Pagamento: a pessoa toca em "Já paguei" (ou quem adicionou o convidado) e um organizador confirma ("Não recebi" volta para "a pagar"). Os organizadores recebem o aviso de pagamento informado. O "Já paguei" de um organizador já entra como pago.
 - Só os organizadores da lista (quem abriu e quem ele indicar) confirmam pagamentos. Administradores que não são organizadores mudam os dados, indicam organizadores, adicionam ou tiram quem ainda não pagou e encerram ou cancelam a lista, mas o próprio "Já paguei" deles também espera a confirmação de um organizador. Se a lista ficar sem nenhum organizador ativo, os administradores passam a confirmar, para ela não travar.
 
@@ -121,6 +127,15 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 2.9.0 · 26/12/2026
+**Novidades**
+- Ao vivo sem administrador: função adicional "Pode fazer o ao vivo" para jogadores (inicia a partida com os times publicados, marca os lances e encerra; não sorteia nem vê notas) e o novo papel "Só ao vivo", para uma conta que vê apenas a aba Ao vivo (ex.: celular que fica no campo). Essas contas ficam em Jogadores → "Contas só do ao vivo".
+- Segurança do ao vivo no banco: jogador comum não cria nem altera partidas; quem faz o ao vivo só mexe em partida em andamento ou encerrada há menos de 6 horas (para a sincronização de lances feitos sem internet) e só descarta partida em andamento.
+- Churrasco: valor combinado por pessoa (botão "Valor") e valor pago editável no "Já paguei", no "Confirmar pagamento" e no "Marcar como pago", já preenchido. Totais e texto do WhatsApp usam os valores reais; o aviso de pagamento informado mostra o valor.
+- Aniversariantes no menu ☰, por mês, a partir dos próximos aniversários.
+- Aba Pelada em nova ordem: aviso da próxima pelada → avaliação e destaques → última pelada (também em "Peladas anteriores").
+- **Precisa rodar o SQL dazum-2.9.0.sql** antes de subir o app.
 
 ### 2.8.0 · 23/12/2026
 **Novidades**
