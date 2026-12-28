@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = app na nuvem até a 1.24.1, 2 = relançamento como DAZUM APP, com a identidade nova, 3 = o app passa a atender também os campos), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 3.4.0 (28/12/2026)**
+**Versão atual: 3.4.1 (28/12/2026)**
 
 ---
 
@@ -153,6 +153,12 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 3.4.1 · 28/12/2026
+**Correções**
+- Campo: o número da aba Financeiro (pagamentos informados pelos times) aparece desde a abertura do campo, igual ao da tela inicial; antes só aparecia depois de abrir a aba.
+- Mensagens prontas do WhatsApp: abrem direto pelo endereço oficial do WhatsApp, para os emojis não virarem "�" no computador.
+- Só app (sem SQL).
 
 ### 3.4.0 · 28/12/2026
 **Novidades**

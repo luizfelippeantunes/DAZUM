@@ -3668,7 +3668,7 @@ async function loadCamps() {
 }
 async function loadCampo() {
   const id = N.cid, d0 = today();
-  const [c, q, r, p, g, s, pe, fe, ft, dv, tp, qf, es] = await Promise.all([
+  const [c, q, r, p, g, s, pe, fe, ft, dv, tp, qf, es, ci] = await Promise.all([
     N.sb.from('campos').select('*').eq('id', id).single(),
     N.sb.from('quadras').select('*').eq('campo_id', id).order('sort'),
     N.sb.from('campo_reservas').select('*').eq('campo_id', id),
@@ -3681,10 +3681,11 @@ async function loadCampo() {
     N.sb.rpc('campo_device_list', {p_campo: id}),
     N.sb.rpc('campo_tablet_pending', {p_campo: id}),
     N.sb.from('quadra_faixas').select('*'),
-    N.sb.from('campo_espera').select('*').eq('campo_id', id).order('created_at')]);
+    N.sb.from('campo_espera').select('*').eq('campo_id', id).order('created_at'),
+    N.sb.from('campo_cobrancas').select('id').eq('campo_id', id).eq('status', 'informada')]);
   if (c.error) throw c.error;
   N.cv = {c: c.data, q: q.data || [], r: r.data || [], p: p.data || [], g: (g && g.data) || [], s: (s && s.data) || [], pel: (pe && pe.data) || [],
-    fe: (fe && fe.data) || [], ft: (ft && ft.data) || [], dv: (dv && dv.data) || [], tp: (tp && tp.data) || null, esp: (es && es.data) || [], qf: ((qf && qf.data) || []).filter(x => ((q && q.data) || []).some(y => y.id === x.quadra_id)), av: N.cv && N.cv.av, cob: N.cv && N.cv.cob};
+    fe: (fe && fe.data) || [], ft: (ft && ft.data) || [], dv: (dv && dv.data) || [], tp: (tp && tp.data) || null, esp: (es && es.data) || [], qf: ((qf && qf.data) || []).filter(x => ((q && q.data) || []).some(y => y.id === x.quadra_id)), av: N.cv && N.cv.av, cob: N.cv && N.cv.cob, cinf: ((ci && ci.data) || []).length};
 }
 // linha do tempo do dia de funcionamento (fecha depois da meia-noite: vai até o dia seguinte)
 const t2m = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
@@ -3692,7 +3693,8 @@ const m2t = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 
 const isoAdd = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 const dow = d => new Date(d + 'T12:00:00Z').getUTCDay();
 const dLbl = d => WD[dow(d)].slice(0, 3) + ' ' + d.slice(8, 10) + '/' + d.slice(5, 7);
-const waTxt = (n, t) => waLink(n) + (t ? '?text=' + encodeURIComponent(t) : '');
+// 3.4.1: com mensagem, abre direto o endereço oficial (o wa.me estragava os emojis no computador)
+const waTxt = (n, t) => { if (!t) return waLink(n); const w = waLink(n); return w ? 'https://api.whatsapp.com/send?phone=' + w.split('/').pop() + '&text=' + encodeURIComponent(t) : ''; };
 // reservas que valem num dia e numa quadra
 const resOn = (R, q, d) => R.filter(r => r.quadra_id === q && (r.kind === 'fixo' ? r.weekday === dow(d) && r.valid_from <= d && (!r.valid_until || r.valid_until >= d) : r.day === d))
   .sort((a, b) => t2m(a.start_time) - t2m(b.start_time) || (a.kind === 'bloqueio' ? -1 : 1));
@@ -4092,7 +4094,7 @@ function campoView() {
   if (!V) return head('Carregando…', 'home') + '<main><p class="mut">Carregando o campo…</p></main>';
   const c = V.c, pn = V.p.filter(x => x.status === 'novo').length + (V.esp || []).filter(x => x.status === 'ativo' && !x.seen_at).length, gn = V.g.filter(x => x.status === 'pendente').length, t = N.ctab;
   const TABS = [['ag', 'Agenda', 'pel'], ['ped', 'Pedidos', 'sino'], ['times', 'Times', 'jog'], ['cfin', 'Financeiro', 'fin'], ['ccfg', 'Ajustes', 'cfg']];
-  const fn = (V.cob || []).filter(x => x.status === 'informada').length, cnt = {ped: pn, times: gn, cfin: fn}, un = (N.cntf || []).filter(x => !x.read_at).length;
+  const fn = V.cinf || 0, cnt = {ped: pn, times: gn, cfin: fn}, un = (N.cntf || []).filter(x => !x.read_at).length;
   const body = t === 'ped' ? cPedTab() : t === 'times' ? cTimesTab() : t === 'cfin' ? cFinTab() : t === 'ccfg' ? cCfgTab() : cAgTab();
   return `<header class="tb"><span class="ib" aria-hidden="true"></span>${lockup(21, true)}<button class="ib bell" data-a="n:cntf" aria-label="Avisos do campo${un ? ': ' + un : ''}">${ico('sino', 25)}${un ? `<span class="tcnt2">${un > 99 ? '99+' : un}</span>` : ''}</button></header>
     <main class="gm"><div class="gsub">${cLogo(c, 36)}<span class="sp"><b>${esc(c.name)}</b><br><small>Campo${c.city ? ' · ' + esc(c.city) : ''}</small></span><button class="ghost" data-a="n:home">${ico('trocar', 16)} Trocar</button></div>${body}</main>${fotoBox()}${N.cntfo ? cntfBox() : ''}
@@ -4207,6 +4209,7 @@ async function loadCobs() {
   const r = await N.sb.from('campo_cobrancas').select('*').eq('campo_id', N.cid).gte('due_date', m0).lt('due_date', m1).order('due_date');
   const o = await N.sb.from('campo_cobrancas').select('*').eq('campo_id', N.cid).lt('due_date', m0).in('status', ['aberta', 'informada']).order('due_date');
   N.cv.cob = (r.data || []).filter(x => x.status !== 'cancelada'); N.cv.cobOld = o.data || [];
+  const ci = await N.sb.from('campo_cobrancas').select('id').eq('campo_id', N.cid).eq('status', 'informada'); N.cv.cinf = ((ci && ci.data) || []).length;
 }
 function cFinTab() {
   const V = N.cv, m = N.cmes || today().slice(0, 7), L = V.cob || [], O = V.cobOld || [], t0 = today(), f = N.f;
@@ -4541,7 +4544,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '3.4.0',
+  ver: '3.4.1',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,
