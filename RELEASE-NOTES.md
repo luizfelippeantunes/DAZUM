@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = app na nuvem até a 1.24.1, 2 = relançamento como DAZUM APP, com a identidade nova, 3 = o app passa a atender também os campos), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 3.3.0 (28/12/2026)**
+**Versão atual: 3.4.0 (28/12/2026)**
 
 ---
 
@@ -117,8 +117,8 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ### Campos
 - Por enquanto, só o dono do app cadastra campos (Painel do dono). Quem está na equipe do campo vê "Meus campos" na tela inicial (com a logo do campo e um número quando há pendências: pedidos novos, interessados novos na lista de espera, pagamentos informados, times pedindo para ligar) e entra no modo campo, com a barra: Agenda, Pedidos, Times, Financeiro e Ajustes.
 - Agenda em calendário, por quadra, com quatro visões: Dia (a lista de horários de todas as quadras ou de uma), Semana (grade com os 7 dias e os horários da quadra), Mês (cada dia com uma barrinha de ocupação e quantos horários livres) e Ano (os 12 meses, cada dia na cor da ocupação). Cores: verde livre, vermelho reservado, laranja aguardando pagamento e cinza fechado. Setas para andar, "Hoje", e toque no dia ou no mês para abrir.
-- Horários de cada quadra: primeiro horário, último horário (pode passar da meia-noite) e tamanho (ex.: Campo 1 das 18:00 à 01:00, Campo 3 das 19:15 à 00:15). Se uma reserva terminar fora da grade, a sobra livre aparece (ex.: 22:15 até 23:00).
-- Dias de funcionamento: o campo marca os dias da semana em que abre; nos outros, a agenda e a página pública ficam fechadas e não dá para pedir horário. O abre/fecha do campo é o funcionamento da estrutura (bar etc.), mostrado na página pública.
+- Horário de funcionamento por dia da semana: cada dia com um ou mais períodos (ex.: 09:00 às 12:00 e 14:00 às 00:00; sábado 08:30 às 11:30; domingo fechado), podendo passar da meia-noite (18:00 às 02:00). Botões para copiar a segunda para terça a sexta ou para todos os dias. Dia sem período = fechado (a agenda e a página pública ficam fechadas e não dá para pedir horário).
+- Horários de cada quadra: a quadra segue o horário do campo ou tem horário próprio (a mesma tabela por dia, só para ela). Em cada quadra: tamanho do horário (30 a 120 min) e começo dos jogos ("na abertura" ou num minuto, ex.: :15 para 19:15, 20:15…). Entre dois períodos, a agenda mostra "Fechado até 14:00". Se uma reserva terminar fora da grade, a sobra livre aparece (ex.: 22:15 até 23:00). Valores e horários podem ser diferentes em cada quadra.
 - Feriados: em Ajustes, a lista dos feriados nacionais do ano (com Carnaval, Sexta-feira Santa e Corpus Christi, que mudam de data, e as vésperas de Natal e Ano Novo), só como sugestão. Nada fecha sozinho: o campo toca em "Fechar" nos dias em que não abre (avisa os times com horário fixo e a lista automática não abre) e pode abrir de novo.
 - Preços por quadra: valor do jogo avulso e valor mensal, com faixas de horário que têm outro valor (ex.: horário nobre), inclusive passando da meia-noite (22:00 à 01:00). Faixa salva aparece numa linha (ex.: "18:00h às 20:00h · R$ 180 / R$ 600") com ✎ e ✕. A reserva já vem com o valor da tabela (dá para mudar; 0 = sem cobrança), inclusive o fixo automático dos times do DAZUM, que assim também gera a mensalidade. Na lista de quadras, as etiquetas mostram tipo, valores, horários e faixas.
 - Times do DAZUM na agenda: o administrador do grupo liga o grupo ao campo (Ajustes → Campo do DAZUM) e o campo aceita escolhendo a quadra. O horário fixo entra sozinho, pelo dia e hora da agenda do grupo, e acompanha qualquer mudança (se o novo horário estiver ocupado, o campo é avisado). Em cada semana, a agenda mostra a situação da lista do time ("Lista: 16 confirmados", "Time cancelou").
@@ -132,8 +132,8 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Financeiro do campo: o valor fica na reserva (por mês no fixo, por jogo no avulso) e as cobranças entram sozinhas, com vencimento no dia escolhido nos Ajustes. Resumo do mês, cobranças anteriores em aberto, "Confirmar pagamento" com o valor recebido, "Não recebi", "Desfazer", "Cancelar" e "Nova cobrança". Os administradores e tesoureiros dos times do DAZUM veem as cobranças nos Ajustes do grupo, com o PIX do campo, e tocam em "Já paguei".
 - Tablet do campo: um tablet (ou celular) que fica no campo para marcar os jogos. Entra com um código gerado em Ajustes do campo, sem conta ("Conectar dispositivo exclusivo do ao vivo"). Aparecem nele os times ligados ao campo que definiram a "Senha do tablet"; o time escolhe o grupo, digita a senha e faz o ao vivo. "Trocar" trava de novo (e trava sozinho depois de 4 horas).
 - Logo e fotos do campo: logo com recorte (aparece no topo do modo campo, em "Meus campos", na página pública, no Painel do dono e nos Ajustes dos grupos ligados) e até 12 fotos com recorte, legenda e ordem (na página pública, faixa de miniaturas que abre em tela cheia com zoom).
-- Página pública do campo (link …/?campo=nome-do-campo): qualquer pessoa, sem conta, vê a logo, o funcionamento (dias e horário), as fotos, a estrutura, o WhatsApp e o mapa. Os horários ficam num calendário mês a mês, com qualquer dia até 12 meses à frente (dias em que o campo não abre ou está fechado ficam bloqueados). No dia escolhido, a grade de cada quadra em verde (livre, com o preço e "Solicitar reserva") e vermelho ("Ocupado", ou "Ocupado (nome do time)" quando o time permite mostrar o nome), com "Tenho interesse" nos horários fixos. A dica da lista de espera fica em cima, aberta. O pedido escolhe "Jogo avulso" ou "Quero ser mensalista".
-- Ajustes do campo: logo, dados do campo, estrutura, dias e horário de funcionamento, PIX e favorecido, dia de vencimento das mensalidades, pagamento antecipado, página pública, fotos, quadras (horários e preços), feriados, tablet e equipe. O botão Salvar fica "✓ Salvo" quando não há alteração.
+- Página pública do campo (link …/?campo=nome-do-campo): o endereço continua o do campo (atualizar a página não sai dela) e não tem botão de voltar; o logo do DAZUM no topo e a palavra DAZUM no rodapé abrem o app numa nova aba (de dentro do app, "Ver página" continua com "Voltar ao app"). Qualquer pessoa, sem conta, vê a logo, o horário de hoje (tocando, a tabela da semana inteira, como no Google), as fotos, a estrutura, o WhatsApp e o mapa. Os horários ficam num calendário mês a mês, com qualquer dia até 12 meses à frente (dias em que o campo não abre ou está fechado ficam bloqueados). No dia escolhido, a grade de cada quadra em verde (livre, com o preço e "Solicitar reserva") e vermelho ("Ocupado", ou "Ocupado (nome do time)" quando o time permite mostrar o nome), com "Tenho interesse" nos horários fixos. A dica da lista de espera fica em cima, aberta. O pedido escolhe "Jogo avulso" ou "Quero ser mensalista".
+- Ajustes do campo: logo, dados do campo, estrutura, horário de funcionamento por dia, PIX e favorecido, dia de vencimento das mensalidades, pagamento antecipado, página pública, fotos, quadras (horários e preços), feriados, tablet e equipe. O botão Salvar fica "✓ Salvo" quando não há alteração.
 
 ### Painel do dono (novo na 3.0.0)
 - Só para o dono do app: planos dos grupos (Grátis ou Pro, com data de fim opcional), a chave "Tudo liberado" (ligada na fase de testes: todos usam tudo), o uso das funções por grupo nos últimos 7, 30 ou 90 dias (quantas vezes, quantas pessoas e em quantos dias) e o cadastro de campos.
@@ -153,6 +153,16 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 3.4.0 · 28/12/2026
+**Novidades**
+- Horário de funcionamento por dia da semana, com um ou mais períodos por dia (ex.: manhã e tarde/noite; sábado diferente; domingo fechado). Na página pública, o horário de hoje e a tabela da semana.
+- Quadras seguem o horário do campo ou têm horário próprio; em cada quadra, o tamanho do horário e o minuto de começo dos jogos (ex.: :15).
+- Link da página do campo fixo: o endereço do campo continua na barra (atualizar não sai da página), sem botão de voltar para quem chega pelo link; o logo do DAZUM e a palavra DAZUM do rodapé abrem o app numa nova aba.
+
+**Mudanças**
+- Os "dias de funcionamento" e o abre/fecha da 3.3.0 viraram a tabela por dia (convertidos automaticamente). As quadras com horário diferente do campo viraram "horário próprio".
+- **Precisa rodar o SQL dazum-3.4.0.sql.** Depois, confira o horário de cada dia em Ajustes do campo e, nas quadras que funcionam diferente, marque "Horário próprio".
 
 ### 3.3.0 · 28/12/2026
 **Novidades**

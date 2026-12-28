@@ -79,7 +79,7 @@ st.textContent = `.avi{width:44px;height:44px;border-radius:50%;object-fit:cover
 .npref{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:8px 0}.npref input{flex:none;width:20px;height:20px;margin:1px 0 0}.tcnt{position:absolute;top:-6px;left:calc(100% - 4px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--b);color:#fff;font:800 11px/18px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--card2)}
 .badge.st-wait{color:var(--c);border-color:var(--c);font-weight:700}.badge.st-tes{color:#7c3aed;border-color:#7c3aed;font-weight:700}.badge.st-live{color:#0284c7;border-color:#0284c7;font-weight:700}
 .hhrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.hhrow .hlp{margin:0}.nivl{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}.nivl b{display:inline!important}.nivd{color:var(--mut);font-size:14px}
-.slot{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--bd);border-radius:0;padding:10px 4px;min-height:44px;font:inherit;color:inherit;box-shadow:none}.slot:last-child{border-bottom:0}.slot .st{font-variant-numeric:tabular-nums;font-weight:700;min-width:92px}.slot.free .st{font-weight:500;color:var(--mut)}.slot.busy.k-bloqueio{opacity:.7}button.slot.free:hover{background:var(--card2)}.slot.free,.slot.busy{border-radius:8px;margin:3px 0;border-bottom:0}.slot .st{min-width:58px}.slot .sact{font-weight:700;white-space:nowrap;font-size:14px}.slot.free{background:rgba(22,163,74,.08)}.slot.free .stx,.slot.free .sact{color:#15803d}button.slot.free:hover{background:rgba(22,163,74,.16)}.slot.busy{background:rgba(220,38,38,.08)}.slot.busy .stx{color:#b91c1c}.slot.busy.wait{background:rgba(217,119,6,.12)}.slot.busy.wait .stx{color:#b45309}.slot.busy.k-bloqueio{background:rgba(100,116,139,.12);opacity:1}.slot.busy.k-bloqueio .stx{color:var(--mut)}.slot .stx small{color:var(--mut);font-weight:400}[data-theme=dark] .slot.free .stx,[data-theme=dark] .slot.free .sact{color:#4ade80}[data-theme=dark] .slot.busy .stx{color:#f87171}[data-theme=dark] .slot.busy.wait .stx{color:#fbbf24}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .slot.free .stx,:root:not([data-theme=light]) .slot.free .sact{color:#4ade80}:root:not([data-theme=light]) .slot.busy .stx{color:#f87171}:root:not([data-theme=light]) .slot.busy.wait .stx{color:#fbbf24}}.cal{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px;margin:8px 0}.calhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.calhd button{min-height:38px;padding:2px 14px}.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.calw{text-align:center;font-size:12px;color:var(--mut);font-weight:700}.cald{min-height:46px;padding:3px 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:10px;font-weight:700;border:1px solid var(--bd);background:var(--card);box-shadow:none;color:inherit}.cald small{font-size:9.5px;font-weight:500;line-height:1.1;color:var(--mut);display:flex;flex-direction:column;align-items:center;width:100%}.cald:disabled{opacity:.35;cursor:default}.cald.off{background:repeating-linear-gradient(45deg,transparent 0 5px,rgba(100,116,139,.16) 5px 7px)}.cald.full{background:rgba(220,38,38,.08)}.cald.hoje{border:2px solid var(--pri)}.cald.on{background:var(--pri);color:#fff;border-color:var(--pri)}.cald.on small{color:#fff}.mbar{display:flex;width:84%;height:5px;border-radius:3px;overflow:hidden;margin:2px 0;background:var(--bd)}.mbar i{display:block;height:100%}.mbar .b{background:#dc2626}.mbar .w{background:#d97706}.mbar .f{background:#16a34a}.calnav{display:flex;align-items:center;gap:8px;margin:8px 0}.calnav b{text-align:center}.calnav button{min-height:38px;padding:2px 12px}.chips.seg{margin:6px 0 2px}.wk{display:grid;grid-template-columns:40px repeat(7,minmax(0,1fr));gap:2px;margin:8px 0;font-size:11px}.wkh{display:flex;flex-direction:column;align-items:center;padding:3px 0;min-height:40px;font-size:11px;border-radius:8px;background:var(--card2);border:0;box-shadow:none;color:inherit}.wkh b{font-size:14px}.wkh.hoje{background:var(--pri);color:#fff}.wkt{font-size:10px;color:var(--mut);text-align:right;padding-right:3px;align-self:center;font-variant-numeric:tabular-nums}.wkc{min-height:32px;border-radius:6px;padding:2px 3px;font-size:10px;line-height:1.15;overflow:hidden;border:0;box-shadow:none;display:block;text-align:left;word-break:break-word;color:inherit;width:100%}.wkc.free{background:rgba(22,163,74,.18)}.wkc.busy{background:#dc2626;color:#fff;font-weight:700}.wkc.busy.wait{background:#d97706}.wkc.busy.k-bloqueio,.wkc.off{background:rgba(100,116,139,.2);color:var(--mut)}.yr{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:8px 0}.ym{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px;text-align:left;display:flex;flex-direction:column;justify-content:flex-start;align-self:start;width:100%;box-shadow:none;color:inherit}.ym b{display:block;font-size:13px;margin-bottom:4px}.ymg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.ymg i{display:block;aspect-ratio:1;border-radius:2px}.ymg i.free{background:#86efac}.ymg i.part{background:#fbbf24}.ymg i.full{background:#dc2626}.ymg i.off{background:rgba(100,116,139,.28)}.ymg i.hoje{outline:2px solid var(--pri);outline-offset:1px}.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mut);margin:6px 0}.leg span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}.leg .free::before{background:#16a34a}.leg .busy::before{background:#dc2626}.leg .wait::before{background:#d97706}.leg .off::before{background:#94a3b8}.leg .part::before{background:#fbbf24}.wrow{display:flex;align-items:center;gap:6px;padding:6px 0;border-top:1px solid var(--bd)}.wrow:first-of-type{border-top:0}.wbtns{display:flex;gap:4px;flex:none;align-items:center}.ib2{min-height:34px;min-width:34px;padding:2px 8px;font-size:14px;display:inline-flex;align-items:center;justify-content:center;flex:none}a.ib2{text-decoration:none}.clogo{border-radius:50%;object-fit:cover;background:#fff;flex:none;border:1px solid var(--bd)}.cl0{width:64px;height:64px;display:inline-flex;align-items:center;justify-content:center;background:var(--card2)}.fxrow2{display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--bd);border-radius:10px;margin-bottom:6px}.qh{margin:12px 0 4px}.pubhd{display:flex;align-items:center;gap:12px}.pubhint{margin:6px 0}.wrow.hol{border-top:1px solid var(--bd)}.wrow.hol:first-child{border-top:0}
+.slot{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--bd);border-radius:0;padding:10px 4px;min-height:44px;font:inherit;color:inherit;box-shadow:none}.slot:last-child{border-bottom:0}.slot .st{font-variant-numeric:tabular-nums;font-weight:700;min-width:92px}.slot.free .st{font-weight:500;color:var(--mut)}.slot.busy.k-bloqueio{opacity:.7}button.slot.free:hover{background:var(--card2)}.slot.free,.slot.busy{border-radius:8px;margin:3px 0;border-bottom:0}.slot .st{min-width:58px}.slot .sact{font-weight:700;white-space:nowrap;font-size:14px}.slot.free{background:rgba(22,163,74,.08)}.slot.free .stx,.slot.free .sact{color:#15803d}button.slot.free:hover{background:rgba(22,163,74,.16)}.slot.busy{background:rgba(220,38,38,.08)}.slot.busy .stx{color:#b91c1c}.slot.busy.wait{background:rgba(217,119,6,.12)}.slot.busy.wait .stx{color:#b45309}.slot.busy.k-bloqueio{background:rgba(100,116,139,.12);opacity:1}.slot.busy.k-bloqueio .stx{color:var(--mut)}.slot .stx small{color:var(--mut);font-weight:400}[data-theme=dark] .slot.free .stx,[data-theme=dark] .slot.free .sact{color:#4ade80}[data-theme=dark] .slot.busy .stx{color:#f87171}[data-theme=dark] .slot.busy.wait .stx{color:#fbbf24}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .slot.free .stx,:root:not([data-theme=light]) .slot.free .sact{color:#4ade80}:root:not([data-theme=light]) .slot.busy .stx{color:#f87171}:root:not([data-theme=light]) .slot.busy.wait .stx{color:#fbbf24}}.cal{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px;margin:8px 0}.calhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.calhd button{min-height:38px;padding:2px 14px}.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.calw{text-align:center;font-size:12px;color:var(--mut);font-weight:700}.cald{min-height:46px;padding:3px 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:10px;font-weight:700;border:1px solid var(--bd);background:var(--card);box-shadow:none;color:inherit}.cald small{font-size:9.5px;font-weight:500;line-height:1.1;color:var(--mut);display:flex;flex-direction:column;align-items:center;width:100%}.cald:disabled{opacity:.35;cursor:default}.cald.off{background:repeating-linear-gradient(45deg,transparent 0 5px,rgba(100,116,139,.16) 5px 7px)}.cald.full{background:rgba(220,38,38,.08)}.cald.hoje{border:2px solid var(--pri)}.cald.on{background:var(--pri);color:#fff;border-color:var(--pri)}.cald.on small{color:#fff}.mbar{display:flex;width:84%;height:5px;border-radius:3px;overflow:hidden;margin:2px 0;background:var(--bd)}.mbar i{display:block;height:100%}.mbar .b{background:#dc2626}.mbar .w{background:#d97706}.mbar .f{background:#16a34a}.calnav{display:flex;align-items:center;gap:8px;margin:8px 0}.calnav b{text-align:center}.calnav button{min-height:38px;padding:2px 12px}.chips.seg{margin:6px 0 2px}.wk{display:grid;grid-template-columns:40px repeat(7,minmax(0,1fr));gap:2px;margin:8px 0;font-size:11px}.wkh{display:flex;flex-direction:column;align-items:center;padding:3px 0;min-height:40px;font-size:11px;border-radius:8px;background:var(--card2);border:0;box-shadow:none;color:inherit}.wkh b{font-size:14px}.wkh.hoje{background:var(--pri);color:#fff}.wkt{font-size:10px;color:var(--mut);text-align:right;padding-right:3px;align-self:center;font-variant-numeric:tabular-nums}.wkc{min-height:32px;border-radius:6px;padding:2px 3px;font-size:10px;line-height:1.15;overflow:hidden;border:0;box-shadow:none;display:block;text-align:left;word-break:break-word;color:inherit;width:100%}.wkc.free{background:rgba(22,163,74,.18)}.wkc.busy{background:#dc2626;color:#fff;font-weight:700}.wkc.busy.wait{background:#d97706}.wkc.busy.k-bloqueio,.wkc.off{background:rgba(100,116,139,.2);color:var(--mut)}.yr{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:8px 0}.ym{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px;text-align:left;display:flex;flex-direction:column;justify-content:flex-start;align-self:start;width:100%;box-shadow:none;color:inherit}.ym b{display:block;font-size:13px;margin-bottom:4px}.ymg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.ymg i{display:block;aspect-ratio:1;border-radius:2px}.ymg i.free{background:#86efac}.ymg i.part{background:#fbbf24}.ymg i.full{background:#dc2626}.ymg i.off{background:rgba(100,116,139,.28)}.ymg i.hoje{outline:2px solid var(--pri);outline-offset:1px}.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mut);margin:6px 0}.leg span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}.leg .free::before{background:#16a34a}.leg .busy::before{background:#dc2626}.leg .wait::before{background:#d97706}.leg .off::before{background:#94a3b8}.leg .part::before{background:#fbbf24}.wrow{display:flex;align-items:center;gap:6px;padding:6px 0;border-top:1px solid var(--bd)}.wrow:first-of-type{border-top:0}.wbtns{display:flex;gap:4px;flex:none;align-items:center}.ib2{min-height:34px;min-width:34px;padding:2px 8px;font-size:14px;display:inline-flex;align-items:center;justify-content:center;flex:none}a.ib2{text-decoration:none}.clogo{border-radius:50%;object-fit:cover;background:#fff;flex:none;border:1px solid var(--bd)}.cl0{width:64px;height:64px;display:inline-flex;align-items:center;justify-content:center;background:var(--card2)}.fxrow2{display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--bd);border-radius:10px;margin-bottom:6px}.qh{margin:12px 0 4px}.pubhd{display:flex;align-items:center;gap:12px}.hed{margin:4px 0 6px}.hedr{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-top:1px solid var(--bd)}.hedr:first-child{border-top:0}.hedr>b{width:36px;padding-top:9px;flex:none}.hedc{display:inline-block;padding-top:9px}.hedi{display:flex;align-items:center;gap:6px;margin-bottom:4px}.hedi input{flex:1;min-width:0;padding:8px 4px;font-size:15px}.hedadd{min-height:30px;padding:2px 10px;font-size:13px;margin-top:2px;background:none;border:1px dashed var(--bd);box-shadow:none}.hedc{margin-right:8px}.hedi span{font-size:13px;color:var(--mut)}.hrs{border-collapse:collapse;margin:6px 0;font-size:14px;width:auto}.hrs td{padding:3px 14px 3px 0;vertical-align:top;text-align:left;border:0;background:none}.hrs tr.hoje{font-weight:700}details.hrsd{margin-top:4px}details.hrsd summary{cursor:pointer;color:var(--mut);font-size:14px}.slot.gapr{background:rgba(100,116,139,.1);border-radius:8px;margin:3px 0;border-bottom:0}.slot.gapr .stx{color:var(--mut)}.pubhint{margin:6px 0}.wrow.hol{border-top:1px solid var(--bd)}.wrow.hol:first-child{border-top:0}
 .okb{background:var(--okb);border-color:var(--okb);color:#fff}.okb2{background:var(--card);color:var(--okb);border:1.5px solid var(--okb);font-weight:700}.okb2.on{background:var(--okb);color:#fff}
 .dchips{flex-wrap:nowrap;overflow-x:auto;padding:2px 0 12px;margin-bottom:4px;scrollbar-width:thin}.dchips .chip{flex:none}
 .trow{display:flex;align-items:center;gap:10px}.trow .sp{min-width:0}.trow b{overflow-wrap:anywhere}.tbtns{display:flex;gap:4px;flex:none}.tbtns button{min-height:36px;padding:4px 10px}.trowc{padding:10px 12px}
@@ -1612,7 +1612,7 @@ async function act0(a, el) {
     });
   }
 }
-const FORMS = {campo: ['c_name', 'c_city', 'c_addr', 'c_maps', 'c_wa', 'c_about', 'c_amen', 'c_open', 'c_close', 'c_pub', 'c_pix', 'c_pixn', 'c_due', 'c_days', 'c_prepay', 'c_ph', 'c_pp'], aval: ['rt_on', 'rt_h', 'ac_d', 'ac_t'], grupo: ['name', 'field_type', 'turf', 'ranking_open', 'rank_monthly', 'cash_visible'], agenda: ['gw', 'gt', 'ow', 'ot', 'cw', 'ct', 'll', 'gl', 'auto', 'ln', 'lu', 'lo'],
+const FORMS = {campo: ['c_name', 'c_city', 'c_addr', 'c_maps', 'c_wa', 'c_about', 'c_amen', 'c_hours_j', 'c_pub', 'c_pix', 'c_pixn', 'c_due', 'c_prepay', 'c_ph', 'c_pp'], aval: ['rt_on', 'rt_h', 'ac_d', 'ac_t'], grupo: ['name', 'field_type', 'turf', 'ranking_open', 'rank_monthly', 'cash_visible'], agenda: ['gw', 'gt', 'ow', 'ot', 'cw', 'ct', 'll', 'gl', 'auto', 'ln', 'lu', 'lo'],
   partida: ['rm', 'al', 'dc0', 'dc1', 'dc2', 'oh', 'oo', 'ol'], lemb: ['rr_rate', 'rr_list', 'rr_mens', 'rr_bbq', 'rr_bbqd'], dest: ['aw_crq', 'aw_gk', 'aw_pos', 'aw_art', 'aw_gar', 'aw_par', 'aw_per'], perfil: ['full_name', 'nickname', 'position', 'whatsapp', 'birth']};
 N.sv = {};
 const snap = k => JSON.stringify(FORMS[k].map(x => N.f[x] == null ? '' : String(N.f[x])));
@@ -3703,7 +3703,37 @@ const grpName = id => { const g = N.cv && N.cv.g.find(x => x.id === id); return 
 // 3.3.0: grade de cada quadra, dias de funcionamento, logo, feriados e calendários
 const qc = (q, c) => ({open_time: (q && q.slot_start) || c.open_time, close_time: (q && q.slot_end) || c.close_time, slot_min: (q && q.slot_min) || c.slot_min || 60});
 const ODAYS = c => (c && c.open_days) || [0, 1, 2, 3, 4, 5, 6];
-const openDay = (c, d) => ODAYS(c).includes(dow(d));
+// 3.4.0: horário por dia da semana (campo) e horário próprio da quadra
+const HRS = c => { if (c && c.hours) return c.hours; const o = {}; for (let i = 0; i < 7; i++) o[i] = ODAYS(c).includes(i) ? [[String((c && c.open_time) || '18:00').slice(0, 5), String((c && c.close_time) || '23:00').slice(0, 5)]] : []; return o; };
+const qHrs = (q, c) => (q && q.hours) || HRS(c);
+const dayIv = (q, c, d) => qHrs(q, c)[dow(d)] || [];
+const openDay = (c, d, Q) => (HRS(c)[dow(d)] || []).length > 0 || (Q || []).some(q => q.hours && (q.hours[dow(d)] || []).length);
+const hrsTxt = L => L && L.length ? L.map(([a, b]) => a + '–' + b).join(', ') : 'Fechado';
+const hrsTable = H => `<table class="hrs">${[1, 2, 3, 4, 5, 6, 0].map(i => `<tr class="${i === dow(today()) ? 'hoje' : ''}"><td>${WD[i]}</td><td>${esc(hrsTxt(H[i]))}</td></tr>`).join('')}</table>`;
+const hrsCopy = H => { const o = {}; for (let i = 0; i < 7; i++) o[i] = ((H && H[i]) || []).map(x => [String(x[0] || '').slice(0, 5), String(x[1] || '').slice(0, 5)]); return o; };
+const hrsClean = H => { const o = {}; for (let i = 0; i < 7; i++) o[i] = ((H && H[i]) || []).filter(x => x[0] && x[1] && x[0] !== x[1]).map(x => [x[0].slice(0, 5), x[1].slice(0, 5)]); return o; };
+// grade de um dia de uma quadra: um bloco por período (o que passa da meia-noite pega a madrugada do dia seguinte)
+function daySlots(c, q, d, get) {
+  const IV = dayIv(q, c, d); if (!IV.length) return null;
+  let out = [];
+  IV.forEach(([a, b], i) => {
+    const cc = {open_time: a, close_time: b, slot_min: (q && q.slot_min) || c.slot_min || 60}, o = t2m(a), cl = closeM(cc);
+    if (i) out.push({gap: true, a: closeM({open_time: IV[i - 1][0], close_time: IV[i - 1][1]}), b: o});
+    out = out.concat(timeline(cc, dayBusy(cc, get, q.id, d).filter(x => x.s < cl && x.s + x.m > o), q));
+  });
+  return out;
+}
+function gridTimes(c, q, d) {
+  const T = [], st = (q && q.slot_min) || c.slot_min || 60;
+  dayIv(q, c, d).forEach(([a, b]) => { const o = t2m(a), cl = closeM({open_time: a, close_time: b}), b0 = q && q.slot_start ? t2m(q.slot_start) : o;
+    let t = b0 + Math.ceil((o - b0) / st) * st; if (t - st >= o) t -= st; for (; t + 30 <= cl; t += st) T.push(t); });
+  return T;
+}
+function hoursEd(sc, H) {
+  return `<div class="hed">${[1, 2, 3, 4, 5, 6, 0].map(i => { const L = H[i] || [];
+    return `<div class="hedr"><b>${WD[i].slice(0, 3)}</b><div class="sp">${L.length ? L.map(([a, b], j) => `<div class="hedi"><input type="time" value="${esc(a)}" data-nd="hr.${sc}.${i}.${j}.0" aria-label="${WD[i]}: abre"><span>–</span><input type="time" value="${esc(b)}" data-nd="hr.${sc}.${i}.${j}.1" aria-label="${WD[i]}: fecha"><button class="ib2 dng" data-a="n:hrdel" data-v="${sc}" data-d="${i}" data-j="${j}" aria-label="Tirar período">✕</button></div>`).join('') : '<span class="mut hedc">Fechado</span>'}<button class="hedadd" data-a="n:hradd" data-v="${sc}" data-d="${i}" aria-label="Adicionar período: ${WD[i]}">+ período</button></div></div>`; }).join('')}
+    <div class="row" style="margin-top:8px"><button class="sp" data-a="n:hrcopy" data-v="${sc}" data-d="uteis">Copiar segunda para terça a sexta</button><button class="sp" data-a="n:hrcopy" data-v="${sc}" data-d="todos">Copiar segunda para todos</button></div></div>`;
+}
 const daysTxt = c => { const D = ODAYS(c).slice().sort(), s = D.join(''); return s === '0123456' ? 'Todos os dias' : s === '12345' ? 'Segunda a sexta' : s === '123456' ? 'Segunda a sábado' : D.map(i => WD[i].slice(0, 3)).join(', '); };
 const cLogo = (c, s) => c && c.logo_path ? `<img class="clogo" src="${esc(pub('crests', c.logo_path))}" alt="" width="${s}" height="${s}" style="width:${s}px;height:${s}px">` : ico('pel', s);
 function easter(y) {
@@ -3734,18 +3764,19 @@ function calMonth(m, sel, act, f, nav, lim) {
 const LEG = (y) => `<div class="leg"><span class="free">Livre</span>${y ? '<span class="part">Parcial</span><span class="busy">Lotado</span>' : '<span class="busy">Reservado</span><span class="wait">Aguardando pagamento</span>'}<span class="off">Fechado</span></div>`;
 // um dia de uma quadra na agenda do campo
 function qDay(V, q, d) {
-  const c = V.c; if (!openDay(c, d)) return {off: 'Não abre'};
+  const c = V.c, get = (qq, dd) => resOn(V.r, qq, dd).map(r => ({s: t2m(r.start_time), m: r.minutes, r, dd})), TL = daySlots(c, q, d, get);
+  if (!TL) return {off: 'Não abre'};
   const cl = closedOn(V.fe, q.id, d); if (cl) return {off: cl.note || 'Fechado', fe: cl};
-  const cc = qc(q, c), get = (qq, dd) => resOn(V.r, qq, dd).map(r => ({s: t2m(r.start_time), m: r.minutes, r, dd}));
-  return {TL: timeline(cc, dayBusy(cc, get, q.id, d), q)};
+  return {TL};
 }
 const resNm = r => r.kind === 'bloqueio' ? (r.note || 'Fechado') : r.group_id ? grpName(r.group_id) : (r.label || r.contact_name || 'Reservado');
 const holdTxt = r => dmy(r.hold_until).slice(0, 5) + ' às ' + hm(r.hold_until);
 function dayRows(V, q, d) {
   const x = qDay(V, q, d);
-  if (x.off) return `<p class="mut" style="margin:8px 0">${x.fe ? 'Fechado neste dia' + (x.fe.note ? ' · ' + esc(x.fe.note) : '') : 'O campo não abre neste dia da semana.'}</p>`;
+  if (x.off) return `<p class="mut" style="margin:8px 0">${x.fe ? 'Fechado neste dia' + (x.fe.note ? ' · ' + esc(x.fe.note) : '') : 'Sem horário neste dia da semana.'}</p>`;
   const qq = Object.assign({}, q, {faixas: V.qf.filter(f => f.quadra_id === q.id)});
   return x.TL.map(s => {
+    if (s.gap) return `<div class="slot gapr"><span class="st">${hm2(s.a)}</span><span class="sp stx">Fechado até ${hm2(s.b)}</span></div>`;
     if (s.free) { const pr = qPrice(qq, s.s, 'avulso'); return `<button class="slot free" data-a="n:cnew" data-v="${slotDay(d, s.s)}" data-q="${q.id}" data-s="${hm2(s.s)}" data-m="${s.m}"><span class="st">${hm2(s.s)}</span><span class="sp stx">Livre${pr ? ' · ' + brl(pr) : ''}</span><span class="sact">+</span></button>`; }
     const r = s.busy.r, pl = r.group_id && V.pel.find(p => p.group_id === r.group_id && p.day === s.busy.dd), w = r.status === 'aguardando';
     return `<button class="slot busy k-${r.kind}${w ? ' wait' : ''}" data-a="n:cedit" data-id="${r.id}"><span class="st">${hm2(s.busy.s)}</span><span class="sp stx"><b>${esc(resNm(r))}</b> <small>até ${hm2(s.busy.s + s.busy.m)}</small>${w ? '<br><small>Aguardando pagamento até ' + holdTxt(r) + '</small>' : ''}${pl ? '<br>' + PELS(pl) : ''}</span>${bd(w ? 'Aguardando' : KLBL[r.kind], w ? 'st-wait' : r.kind === 'fixo' ? 'st-ok' : r.kind === 'bloqueio' ? 'st-late' : 'st-live')}</button>`;
@@ -3805,8 +3836,9 @@ function cAgTab() {
   }
   h += qchips(false);
   if (vw === 'sem') {
-    const days = Array.from({length: 7}, (_, i) => isoAdd(w0, i)), I = days.map(dd => qDay(V, q, dd)), cc = qc(q, V.c), st = cc.slot_min || 60, T = [];
-    for (let t = t2m(cc.open_time); t < closeM(cc); t += st) T.push(t);
+    const days = Array.from({length: 7}, (_, i) => isoAdd(w0, i)), I = days.map(dd => qDay(V, q, dd)), st = q.slot_min || V.c.slot_min || 60;
+    const T = [...new Set(days.flatMap(dd => gridTimes(V.c, q, dd)))].sort((a, b) => a - b);
+    if (!T.length) return h + '<p class="mut">Essa quadra não tem horário nesta semana.</p>';
     h += `<div class="wk"><span></span>${days.map(dd => `<button class="wkh${dd === today() ? ' hoje' : ''}" data-a="n:cmday" data-v="${dd}">${WD[dow(dd)].slice(0, 3)}<b>${dd.slice(8, 10)}</b></button>`).join('')}`;
     T.forEach(t => { h += `<span class="wkt">${hm2(t)}</span>` + days.map((dd, i) => wkCell(q, dd, I[i], t, st)).join(''); });
     return h + '</div>' + LEG() + '<small>Toque num horário para reservar ou abrir a reserva; toque no dia para ver a lista do dia.</small>';
@@ -3904,7 +3936,7 @@ function cCfgTab() {
   if (f.c_pp && !pp.some(x => x[0] === Number(f.c_pp))) pp.push([Number(f.c_pp), 'Sinal de ' + f.c_pp + '%']);
   const qTags = q => { const n = V.qf.filter(x => x.quadra_id === q.id).length;
     return [bd(q.kind === 'futsal' ? 'Futsal' : q.kind === 'campo' ? 'Campo' : 'Society'), q.price != null ? bd('Avulso ' + brl(q.price)) : '', q.price_mensal != null ? bd('Mensal ' + brl(q.price_mensal)) : '',
-      q.slot_start ? bd(q.slot_start.slice(0, 5) + ' às ' + String(q.slot_end || c.close_time).slice(0, 5) + ' · ' + (q.slot_min || c.slot_min || 60) + ' min') : '',
+      bd((q.hours ? 'Horário próprio' : 'Horário do campo') + ' · ' + (q.slot_min || c.slot_min || 60) + ' min' + (q.slot_start && q.slot_start.slice(3, 5) !== '00' ? ' · jogos no :' + q.slot_start.slice(3, 5) : '')),
       n ? bd('+' + n + (n > 1 ? ' faixas de preço' : ' faixa de preço')) : '', q.active ? '' : bd('Inativa', 'st-late')].join(''); };
   return `<h2>Campo</h2><div class="card">
     <div class="row" style="align-items:center;flex-wrap:nowrap;margin-bottom:6px">${c.logo_path ? cLogo(c, 64) : `<span class="clogo cl0">${ico('pel', 30)}</span>`}<div class="sp"><label class="pc" style="display:inline-flex;align-items:center;cursor:pointer;margin:0;font-weight:600;border:1px solid var(--bd);background:var(--card2);min-height:40px">${c.logo_path ? 'Trocar logo' : 'Adicionar logo'}<input type="file" accept="image/*" data-nf="clogo" style="display:none"></label>${c.logo_path ? ` <button class="ghost" data-a="n:clogodel">Tirar</button>` : ''}<br><small>Aparece no topo do campo, na página pública e na tela inicial.</small></div></div>
@@ -3915,9 +3947,8 @@ function cCfgTab() {
     <label for="cc-w">WhatsApp do campo</label><input type="text" inputmode="tel" id="cc-w" maxlength="20" value="${esc(f.c_wa || '')}" data-nd="c_wa">
     <label for="cc-ab">Sobre o campo</label><textarea id="cc-ab" maxlength="600" rows="3" data-nd="c_about">${esc(f.c_about || '')}</textarea>
     <label>Estrutura</label><div class="chips">${AMEN.map(a => `<button class="chip ${am.includes(a) ? 'on' : ''}" data-a="n:camen" data-v="${esc(a)}">${esc(a)}</button>`).join('')}</div>
-    <label>Dias de funcionamento</label><div class="chips">${WD.map((w, i) => `<button class="chip ${(f.c_days || []).includes(i) ? 'on' : ''}" data-a="n:cdays" data-v="${i}">${w.slice(0, 3)}</button>`).join('')}</div>
-    <div class="row"><div class="sp"><label for="cc-o">Abre</label><input type="time" id="cc-o" value="${esc(f.c_open || '')}" data-nd="c_open"></div><div class="sp"><label for="cc-f">Fecha</label><input type="time" id="cc-f" value="${esc(f.c_close || '')}" data-nd="c_close"></div></div>
-    <small>Funcionamento do campo (bar e estrutura), mostrado na página pública. Os horários de jogo ficam em cada quadra (Quadras, mais abaixo). Nos dias desmarcados, a agenda e a página pública ficam fechadas.</small>
+    <label>Horário de funcionamento</label><small style="display:block" data-hx="1">Cada dia com um ou mais períodos (ex.: 09:00 às 12:00 e 14:00 às 00:00); pode passar da meia-noite (18:00 às 02:00). Dia sem período = fechado. Aparece na página pública, e as quadras seguem esse horário, a não ser que tenham horário próprio.</small>
+    ${hoursEd('c', f.c_hours || {})}
     <label for="cc-px">Chave PIX do campo</label><input type="text" id="cc-px" maxlength="100" value="${esc(f.c_pix || '')}" data-nd="c_pix">
     <div class="row"><div class="sp"><label for="cc-pn">Favorecido</label><input type="text" id="cc-pn" maxlength="60" value="${esc(f.c_pixn || '')}" data-nd="c_pixn"></div><div class="sp"><label for="cc-dd">Vencimento da mensalidade (dia)</label><input type="text" inputmode="numeric" maxlength="2" id="cc-dd" value="${esc(f.c_due || '')}" data-nd="c_due"></div></div>
     <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:12px"><input type="checkbox" ${f.c_prepay ? 'checked' : ''} data-nd="c_prepay"><span><b>Jogo avulso só com pagamento antecipado</b><br><small>Evita furos: a reserva só fica confirmada depois do pagamento.</small></span></label>
@@ -3953,10 +3984,11 @@ function quadraForm(q) {
   const f = N.f, FX = f.q_fx || [], c = N.cv.c;
   return `<div class="card"><label for="qq-n">Nome</label><input type="text" id="qq-n" maxlength="40" value="${esc(f.q_name || '')}" data-nd="q_name">
     <label>Tipo</label><div class="chips">${[['society', 'Society'], ['campo', 'Campo'], ['futsal', 'Futsal']].map(([k, l]) => `<button class="chip ${f.q_kind === k ? 'on' : ''}" data-a="n:cqkind" data-v="${k}">${l}</button>`).join('')}</div>
-    <div class="row"><div class="sp"><label for="qq-ss">Primeiro horário</label><input type="time" id="qq-ss" value="${esc(f.q_ss || '')}" data-nd="q_ss"></div>
-      <div class="sp"><label for="qq-se">Último termina às</label><input type="time" id="qq-se" value="${esc(f.q_se || '')}" data-nd="q_se"></div>
-      <div class="sp"><label for="qq-sm">Horários de</label><select id="qq-sm" data-nd="q_sm">${[30, 45, 60, 75, 90, 120].map(m => `<option value="${m}" ${Number(f.q_sm || c.slot_min || 60) === m ? 'selected' : ''}>${m} min</option>`).join('')}</select></div></div>
-    <small>Ex.: primeiro às 19:15 e o último terminando 00:15 → 19:15, 20:15… 23:15. Pode passar da meia-noite.</small>
+    <div class="row"><div class="sp"><label for="qq-sm">Horários de</label><select id="qq-sm" data-nd="q_sm">${[30, 45, 60, 75, 90, 120].map(m => `<option value="${m}" ${Number(f.q_sm || c.slot_min || 60) === m ? 'selected' : ''}>${m} min</option>`).join('')}</select></div>
+      <div class="sp"><label for="qq-ss">Começo dos jogos</label><select id="qq-ss" data-nd="q_ss"><option value="">Na abertura</option>${['00', '15', '30', '45'].map(m => `<option value="00:${m}" ${f.q_ss === '00:' + m ? 'selected' : ''}>No minuto :${m}</option>`).join('')}</select></div></div>
+    <small>"No minuto :15" deixa os jogos às 19:15, 20:15… "Na abertura" começa na hora em que abre cada período.</small>
+    <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:10px"><input type="checkbox" ${f.q_own ? 'checked' : ''} data-a="n:qown"><span><b>Horário próprio</b><br><small>Desmarcado, a quadra segue o horário de funcionamento do campo.</small></span></label>
+    ${f.q_own ? hoursEd('q', f.q_hours || {}) : ''}
     <div class="row"><div class="sp"><label for="qq-p">Valor do jogo avulso</label><input type="text" inputmode="decimal" id="qq-p" placeholder="Ex.: 200,00" value="${esc(f.q_price || '')}" data-nd="q_price"></div>
       <div class="sp"><label for="qq-pm">Valor mensal</label><input type="text" inputmode="decimal" id="qq-pm" placeholder="Ex.: 700,00" value="${esc(f.q_pm || '')}" data-nd="q_pm"></div></div>
     <label>Horários com outro valor (ex.: horário nobre)</label>
@@ -3971,8 +4003,9 @@ function quadraForm(q) {
 function campoSetCfg() {
   const c = N.cv.c;
   Object.assign(N.f, {c_name: c.name, c_city: c.city || '', c_addr: c.address || '', c_maps: c.maps_url || '', c_wa: c.whatsapp || '', c_about: c.about || '',
-    c_amen: (c.amenities || []).slice(), c_open: (c.open_time || '08:00').slice(0, 5), c_close: (c.close_time || '23:59').slice(0, 5), c_pub: c.public_on !== false,
-    c_pix: c.pix_key || '', c_pixn: c.pix_name || '', c_due: c.due_day || 10, c_days: ODAYS(c).slice().sort(), c_prepay: !!c.prepay, c_ph: c.prepay_hours || 12, c_pp: c.prepay_pct || 100});
+    c_amen: (c.amenities || []).slice(), c_hours: hrsCopy(HRS(c)), c_pub: c.public_on !== false,
+    c_pix: c.pix_key || '', c_pixn: c.pix_name || '', c_due: c.due_day || 10, c_prepay: !!c.prepay, c_ph: c.prepay_hours || 12, c_pp: c.prepay_pct || 100});
+  N.f.c_hours_j = JSON.stringify(N.f.c_hours);
   markSaved('campo');
 }
 function campoLogo(file) {
@@ -3989,7 +4022,7 @@ function campoLogo(file) {
   img.onerror = () => toast('Não deu para abrir a imagem');
   img.src = u;
 }
-const pubOpen = (c, d) => d >= today() && d <= isoAdd(today(), 366) && openDay(c, d) && !(c.closed || []).some(x => !x.q && x.from <= d && x.to >= d);
+const pubOpen = (c, d) => d >= today() && d <= isoAdd(today(), 366) && openDay(c, d, c.quadras) && !(c.closed || []).some(x => !x.q && x.from <= d && x.to >= d);
 async function loadPub(m) {
   const P = N.pub; if (!P) return;
   const t = today(), mm = m || P.month || (P.day || t).slice(0, 7), from = mm + '-01' < t ? t : mm + '-01';
@@ -3998,13 +4031,13 @@ async function loadPub(m) {
   if (P.data && !P.dayPicked) { let d = P.day && P.day >= from && P.day.slice(0, 7) === mm ? P.day : from; for (let i = 0; i < 40 && !pubOpen(P.data, d); i++) d = isoAdd(d, 1); P.day = d; }
 }
 function pubView() {
-  const P = N.pub, c = P.data, back = N.uid ? `<button class="ghost" data-a="n:pubx">‹ Voltar ao app</button>` : '';
+  const P = N.pub, c = P.data, back = N.uid && !P.link ? `<button class="ghost" data-a="n:pubx">‹ Voltar ao app</button>` : '', lg = `<a href="${esc(BASE)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit" aria-label="Conhecer o DAZUM, o app da pelada">${lockup(20)}</a>`;
   if (!P.loaded) return `<main><p class="mut">Carregando…</p></main>`;
   if (!c) return `<main><div class="hero">${lockup(26)}<p>Campo não encontrado ou página desligada.</p></div>${back}</main>`;
   const d = P.day || today(), m = P.month || d.slice(0, 7);
-  let h = `<main><div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0">${lockup(20)}${back}</div>
+  let h = `<main><div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0">${lg}${back}</div>
     <div class="pubhd">${c.logo_path ? cLogo(c, 64) : ''}<span class="sp"><h1 style="margin:6px 0 2px">${esc(c.name)}</h1><small>${esc([c.address, c.city].filter(Boolean).join(' · '))}</small></span></div>
-    <small class="mut" style="display:block;margin-top:4px">🕒 ${esc(daysTxt(c))} · ${esc(c.open_time)} às ${esc(c.close_time)}</small>
+    <details class="hrsd"><summary>🕒 Hoje: ${esc(hrsTxt(HRS(c)[dow(today())]))}</summary>${hrsTable(HRS(c))}</details>
     ${(c.fotos || []).length ? `<div class="fstrip pub">${c.fotos.map((p, i) => `<button class="fth" data-a="n:pubfoto" data-i="${i}" aria-label="Ver foto ${i + 1}"><img src="${esc(pub('crests', p.path))}" alt="${esc(p.caption || 'Foto do campo')}" loading="lazy"></button>`).join('')}</div>` : ''}
     ${c.about ? `<p style="margin:8px 0;white-space:pre-line">${esc(c.about)}</p>` : ''}${(c.amenities || []).length ? `<div class="bdg" style="margin:6px 0">${c.amenities.map(a => bd(a)).join('')}</div>` : ''}
     <div class="row" style="margin:8px 0">${c.whatsapp ? `<a class="lbtn sp" href="${esc(waTxt(c.whatsapp, 'Olá! Vi o ' + c.name + ' no DAZUM.'))}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${c.maps_url ? `<a class="lbtn sp" href="${esc(c.maps_url)}" target="_blank" rel="noopener">Como chegar</a>` : ''}</div>`;
@@ -4016,13 +4049,15 @@ function pubView() {
   h += `<h3 style="margin-top:14px">${WD[dow(d)]}, ${dBR(d)}</h3>`;
   const nowM = d === today() ? t2m(spParts(Date.now()).t || '00:00') : -1;
   const get = (q, dd) => c.busy.filter(b => b.q === q && b.day === dd).map(b => ({s: t2m(b.start), m: b.min, b, dd}));
-  if (!openDay(c, d)) return h + '<p class="mut">O campo não abre neste dia.</p>' + pubFoot();
-  c.quadras.forEach(q => {
-    const cl = closedOn(c.closed, q.id, d), cc = qc(q, c);
+  const QD = c.quadras.filter(q => dayIv(q, c, d).length);
+  if (!QD.length) return h + '<p class="mut">O campo não abre neste dia.</p>' + pubFoot();
+  QD.forEach(q => {
+    const cl = closedOn(c.closed, q.id, d);
     h += `<h3 class="qh">${esc(q.name)}</h3><div class="card" style="padding:4px 8px">`;
     if (cl) { h += `<p class="mut" style="margin:8px 0">Fechado neste dia${cl.note ? ' · ' + esc(cl.note) : ''}.</p></div>`; return; }
-    const TL = timeline(cc, dayBusy(cc, get, q.id, d), q).filter(x => !(x.free && x.s + x.m <= nowM) && !(x.busy && x.busy.s + x.busy.m <= nowM));
-    h += (TL.length ? '' : '<p class="mut" style="margin:8px 0">Sem horários neste dia.</p>') + TL.map(x => {
+    const TL = (daySlots(c, q, d, get) || []).filter(x => !(x.free && x.s + x.m <= nowM) && !(x.busy && x.busy.s + x.busy.m <= nowM) && !(x.gap && x.b <= nowM));
+    h += (TL.some(x => !x.gap) ? '' : '<p class="mut" style="margin:8px 0">Sem horários neste dia.</p>') + TL.map(x => {
+      if (x.gap) return `<div class="slot gapr"><span class="st">${hm2(x.a)}</span><span class="sp stx">Fechado até ${hm2(x.b)}</span></div>`;
       if (x.free) { const pr = qPrice(q, x.s, 'avulso'); return `<button class="slot free" data-a="n:pubreq" data-q="${q.id}" data-d="${slotDay(d, x.s)}" data-s="${hm2(x.s)}" data-m="${x.m}"><span class="st">${hm2(x.s)}</span><span class="sp stx">Livre${pr ? '<br><small>' + brl(pr) + '</small>' : ''}</span><span class="sact">Solicitar reserva</span></button>`; }
       const b = x.busy.b;
       return `<div class="slot busy k-${b.kind}"><span class="st">${hm2(x.busy.s)}</span><span class="sp stx">${b.kind === 'bloqueio' ? 'Fechado' : 'Ocupado' + (b.label ? ' (' + esc(b.label) + ')' : '')}</span>${b.kind === 'fixo' ? `<button class="lbtn" style="min-height:34px;padding:4px 10px;font-size:13px" data-a="n:pubwait" data-q="${q.id}" data-d="${x.busy.dd}" data-s="${b.start}">Tenho interesse</button>` : ''}</div>`;
@@ -4030,7 +4065,7 @@ function pubView() {
   });
   return h + pubFoot();
 }
-const pubFoot = () => `<div class="leg" style="margin-top:8px"><span class="free">Livre</span><span class="busy">Ocupado</span><span class="off">Fechado</span></div><p style="text-align:center;margin:20px 0"><small>Horários feitos com o <b>DAZUM</b> · o app da pelada</small></p></main>` + fotoBox();
+const pubFoot = () => `<div class="leg" style="margin-top:8px"><span class="free">Livre</span><span class="busy">Ocupado</span><span class="off">Fechado</span></div><p style="text-align:center;margin:20px 0"><small>Horários feitos com o <a href="${esc(BASE)}" target="_blank" rel="noopener"><b>DAZUM</b></a> · o app da pelada</small></p></main>` + fotoBox();
 function pubReqForm(c) {
   const R = N.pub.req, f = N.f, q = c.quadras.find(x => x.id === R.q) || {}, k = f.pr_kind || 'avulso', pr = q.id ? qPrice(q, t2m(R.s), k) : null;
   return `<h2>Solicitar reserva</h2><div class="card"><b>${esc(q.name || '')} · ${dLbl(R.d)} às ${R.s}h</b>
@@ -4307,7 +4342,7 @@ async function campoAct(a, el) {
         if (d.v === 'times') { const a = await N.sb.from('campo_avisos').select('*').eq('campo_id', N.cid).order('created_at', {ascending: false}).limit(10); N.cv.av = a.data || []; } });
     case 'cday': N.cday = d.v; return draw();
     case 'cnew': { const q = d.q || N.cq || ((V.q.find(x => x.active) || {}).id); if (!q) return toast('Cadastre uma quadra em Ajustes'); const q0 = V.q.find(x => x.id === q) || {}, sm = q0.slot_min || V.c.slot_min || 60;
-      N.ced = {kind: 'avulso', quadra_id: q, day: d.v || N.cday || today(), weekday: dow(d.v || N.cday || today()), valid_from: d.v || today(), start_time: d.s || String(q0.slot_start || V.c.open_time).slice(0, 5), minutes: Number(d.m) >= sm ? sm : Number(d.m) >= 30 ? Number(d.m) : sm, group_id: '', label: ''}; return draw(); }
+      N.ced = {kind: 'avulso', quadra_id: q, day: d.v || N.cday || today(), weekday: dow(d.v || N.cday || today()), valid_from: d.v || today(), start_time: d.s || ((dayIv(q0, V.c, d.v || N.cday || today())[0] || [String(V.c.open_time).slice(0, 5)])[0]), minutes: Number(d.m) >= sm ? sm : Number(d.m) >= 30 ? Number(d.m) : sm, group_id: '', label: ''}; return draw(); }
     case 'cedit': { const r = V.r.find(x => x.id === d.id); N.ced = Object.assign({}, r, {start_time: r.start_time.slice(0, 5), group_id: r.group_id || '', valid_until: r.valid_until || ''}); return draw(); }
     case 'ckind': N.ced.kind = d.v; if (d.v === 'fixo') N.ced.weekday = dow(N.ced.day || today()); return draw();
     case 'cedx': N.ced = null; return draw();
@@ -4325,7 +4360,7 @@ async function campoAct(a, el) {
     case 'cwrm': if (N.cwcf !== d.id) { N.cwcf = d.id; return draw(); } return run(async () => { N.cwcf = null; const r = await N.sb.rpc('campo_wait_set', {p_id: d.id, p_status: 'removido'}); if (r.error) throw r.error; await loadCampo(); toast('Tirado da lista de espera'); });
     case 'ctq': N.ctq = d.v; return draw();
     case 'ctnew': { const q = (V.q.find(x => x.active) || {}).id; if (!q) return toast('Cadastre uma quadra em Ajustes'); N.ctab = 'ag';
-      const q0 = V.q.find(x => x.id === q) || {}; N.ced = {kind: 'fixo', quadra_id: q, weekday: dow(today()), valid_from: today(), day: today(), start_time: String(q0.slot_start || V.c.open_time).slice(0, 5), minutes: q0.slot_min || V.c.slot_min || 60, group_id: '', label: ''}; return draw(); }
+      const q0 = V.q.find(x => x.id === q) || {}; N.ced = {kind: 'fixo', quadra_id: q, weekday: dow(today()), valid_from: today(), day: today(), start_time: (dayIv(q0, V.c, today())[0] || [String(V.c.open_time).slice(0, 5)])[0], minutes: q0.slot_min || V.c.slot_min || 60, group_id: '', label: ''}; return draw(); }
     case 'cedit2': { const r = V.r.find(x => x.id === d.id); N.ctab = 'ag'; N.ced = Object.assign({}, r, {start_time: r.start_time.slice(0, 5), group_id: r.group_id || '', valid_until: r.valid_until || ''}); return draw(); }
     case 'ctdel': if (N.cgcf !== d.id) { N.cgcf = d.id; return draw(); } return run(async () => { N.cgcf = null; const r = await N.sb.rpc('reserva_end', {p_id: d.id, p_last: isoAdd(today(), -1)}); if (r.error) throw r.error; await loadCampo(); toast('Time fixo encerrado (o histórico fica guardado)'); });
     case 'ctav': N.ctav = d.id; f.ctav_body = ''; f.ctav_all = false; return draw();
@@ -4346,10 +4381,10 @@ async function campoAct(a, el) {
       if (!r.error && r.data === 'choque') toast('Time ligado, mas o horário dele está ocupado nessa quadra. Ajuste na agenda.'); if (r.error) throw r.error; await loadCampo(); toast('Time ligado ao campo'); });
     case 'cgno': if (N.cgcf !== d.id) { N.cgcf = d.id; return draw(); } return run(async () => { N.cgcf = null; const r = await N.sb.rpc('campo_group_answer', {p_campo: N.cid, p_group: d.id, p_accept: false}); if (r.error) throw r.error; await loadCampo(); toast('Time desligado'); });
     case 'camen': { const s = new Set(f.c_amen || []); s.has(d.v) ? s.delete(d.v) : s.add(d.v); f.c_amen = AMEN.filter(a => s.has(a)); return draw(); }
-    case 'csavecfg': { if (f.c_maps && !/^https:\/\//.test(f.c_maps)) return toast('O link do mapa precisa começar com https://'); if (!(f.c_days || []).length) return toast('Marque pelo menos um dia de funcionamento');
-      return run(async () => { const r = await N.sb.rpc('campo_save', {p_campo: N.cid, p: {name: f.c_name, city: f.c_city, address: f.c_addr, maps_url: f.c_maps, whatsapp: f.c_wa, about: f.c_about, amenities: f.c_amen || [], open_time: f.c_open, close_time: f.c_close, public_on: !!f.c_pub, pix_key: f.c_pix, pix_name: f.c_pixn, due_day: Math.min(28, Math.max(1, Number(f.c_due) || 10)), open_days: (f.c_days || []).map(String), prepay: !!f.c_prepay, prepay_hours: Number(f.c_ph) || 12, prepay_pct: Number(f.c_pp) || 100}}); if (r.error) throw r.error; await loadCampo(); await loadCamps(); campoSetCfg(); toast('✓ Salvo'); }); }
+    case 'csavecfg': { if (f.c_maps && !/^https:\/\//.test(f.c_maps)) return toast('O link do mapa precisa começar com https://'); if (!Object.values(hrsClean(f.c_hours)).some(L => L.length)) return toast('Coloque o horário de pelo menos um dia'); if (Object.values(f.c_hours || {}).some(L => L.some(x => !x[0] || !x[1] || x[0] === x[1]))) return toast('Confira os horários (início e fim de cada período)');
+      return run(async () => { const r = await N.sb.rpc('campo_save', {p_campo: N.cid, p: {name: f.c_name, city: f.c_city, address: f.c_addr, maps_url: f.c_maps, whatsapp: f.c_wa, about: f.c_about, amenities: f.c_amen || [], hours: hrsClean(f.c_hours), public_on: !!f.c_pub, pix_key: f.c_pix, pix_name: f.c_pixn, due_day: Math.min(28, Math.max(1, Number(f.c_due) || 10)), prepay: !!f.c_prepay, prepay_hours: Number(f.c_ph) || 12, prepay_pct: Number(f.c_pp) || 100}}); if (r.error) throw r.error; await loadCampo(); await loadCamps(); campoSetCfg(); toast('✓ Salvo'); }); }
     case 'cqedit': { N.cqe = d.id; const q = V.q.find(x => x.id === d.id) || {}, c2 = v => v != null ? String(v).replace('.', ',') : '';
-      Object.assign(f, {q_name: q.name || 'Campo ' + (V.q.length + 1), q_kind: q.kind || 'society', q_price: c2(q.price), q_pm: c2(q.price_mensal), q_ss: (q.slot_start || V.c.open_time || '').slice(0, 5), q_se: (q.slot_end || V.c.close_time || '').slice(0, 5), q_sm: q.slot_min || V.c.slot_min || 60, q_active: q.active !== false,
+      Object.assign(f, {q_name: q.name || 'Campo ' + (V.q.length + 1), q_kind: q.kind || 'society', q_price: c2(q.price), q_pm: c2(q.price_mensal), q_ss: q.slot_start ? '00:' + q.slot_start.slice(3, 5) : '', q_own: !!q.hours, q_hours: q.hours ? hrsCopy(q.hours) : null, q_sm: q.slot_min || V.c.slot_min || 60, q_active: q.active !== false,
         q_fx: V.qf.filter(x => x.quadra_id === q.id).sort((a, b) => a.from_time.localeCompare(b.from_time)).map(x => ({from_time: x.from_time.slice(0, 5), to_time: x.to_time.slice(0, 5), price_avulso: c2(x.price_avulso), price_mensal: c2(x.price_mensal), _ed: false}))}); N.fxcf = null; return draw(); }
     case 'cqfxadd': f.q_fx = (f.q_fx || []).concat([{from_time: '20:00', to_time: '22:00', price_avulso: '', price_mensal: '', _ed: true}]); return draw();
     case 'cqfxdel': { const i = Number(d.v), x = f.q_fx[i]; if (x && !x._ed && N.fxcf !== i) { N.fxcf = i; return draw(); } N.fxcf = null; f.q_fx.splice(i, 1); return draw(); }
@@ -4362,7 +4397,8 @@ async function campoAct(a, el) {
       const pr = mv(f.q_price), pm = mv(f.q_pm), FX = (f.q_fx || []).map(x => ({from_time: x.from_time, to_time: x.to_time, price_avulso: mv(x.price_avulso), price_mensal: mv(x.price_mensal)}));
       if ([pr, pm].concat(FX.flatMap(x => [x.price_avulso, x.price_mensal])).some(v => Number.isNaN(v))) return toast('Valor inválido');
       if (FX.some(x => !x.from_time || !x.to_time || x.to_time === x.from_time)) return toast('Confira os horários das faixas');
-      return run(async () => { const r = await N.sb.rpc('quadra_save', {p_campo: N.cid, p_id: N.cqe === 'new' ? null : N.cqe, p: {name: f.q_name, kind: f.q_kind, price: pr, price_mensal: pm, slot_start: f.q_ss || '', slot_end: f.q_se || '', slot_min: f.q_sm ? String(f.q_sm) : '', active: N.cqe === 'new' ? true : !!f.q_active, faixas: FX}}); if (r.error) throw r.error; N.cqe = null; await loadCampo(); toast('Quadra salva'); }); }
+      if (f.q_own && !Object.values(hrsClean(f.q_hours)).some(L => L.length)) return toast('Coloque o horário de pelo menos um dia (ou desmarque "Horário próprio")');
+      return run(async () => { const r = await N.sb.rpc('quadra_save', {p_campo: N.cid, p_id: N.cqe === 'new' ? null : N.cqe, p: {name: f.q_name, kind: f.q_kind, price: pr, price_mensal: pm, slot_start: f.q_ss || '', hours: f.q_own ? hrsClean(f.q_hours) : null, slot_min: f.q_sm ? String(f.q_sm) : '', active: N.cqe === 'new' ? true : !!f.q_active, faixas: FX}}); if (r.error) throw r.error; N.cqe = null; await loadCampo(); toast('Quadra salva'); }); }
     case 'csadd': return run(async () => { const r = await N.sb.rpc('campo_staff_add', {p_campo: N.cid, p_email: f.c_staff || ''}); if (r.error) throw r.error; f.c_staff = ''; await loadCampo(); toast('Adicionado à equipe'); });
     case 'csrm': if (N.cscf !== d.id) { N.cscf = d.id; return draw(); } return run(async () => { N.cscf = null; const r = await N.sb.rpc('campo_staff_remove', {p_campo: N.cid, p_user: d.id}); if (r.error) throw r.error; await loadCampo(); toast('Tirado da equipe'); });
     // página pública
@@ -4468,6 +4504,12 @@ async function campoAct(a, el) {
     case 'cdays': { const i = Number(d.v), S = new Set(f.c_days || []); S.has(i) ? S.delete(i) : S.add(i); f.c_days = [...S].sort(); updSave(); return draw(); }
     case 'clogodel': return run(async () => { const old = V.c.logo_path; const r = await N.sb.rpc('campo_save', {p_campo: N.cid, p: {logo_path: ''}}); if (r.error) throw r.error; if (old) await N.sb.storage.from('crests').remove([old]); await loadCampo(); await loadCamps(); toast('Logo retirada'); });
     case 'choly': N.choly = Number(d.v); return draw();
+    case 'hradd': case 'hrdel': case 'hrcopy': { const H = d.v === 'c' ? f.c_hours : f.q_hours; if (!H) return null; const i = Number(d.d);
+      if (a === 'hradd') { const L = H[i] = H[i] || []; const last = L[L.length - 1]; L.push(last ? [last[1], last[1] < '23:00' ? '23:00' : '00:00'] : ['18:00', '23:00']); }
+      else if (a === 'hrdel') H[i].splice(Number(d.j), 1);
+      else (d.d === 'uteis' ? [2, 3, 4, 5] : [0, 2, 3, 4, 5, 6]).forEach(x => { H[x] = (H[1] || []).map(y => y.slice()); });
+      if (d.v === 'c') { f.c_hours_j = JSON.stringify(f.c_hours); updSave(); } return draw(); }
+    case 'qown': f.q_own = !f.q_own; if (f.q_own && !f.q_hours) f.q_hours = hrsCopy(HRS(V.c)); return draw();
     case 'chol': if (N.hcf !== d.v) { N.hcf = d.v; return draw(); } return run(async () => { N.hcf = null; const r = await N.sb.rpc('fechamento_save', {p_campo: N.cid, p_quadra: null, p_from: d.v, p_to: d.v, p_note: d.n || 'Feriado'}); if (r.error) throw r.error; await loadCampo(); toast('Fechado em ' + dBR(d.v) + (r.data ? '. ' + r.data + (r.data === 1 ? ' aviso enviado.' : ' avisos enviados.') : '')); });
     case 'cholopen': if (N.hocf !== d.id) { N.hocf = d.id; return draw(); } return run(async () => { N.hocf = null; const r = await N.sb.rpc('fechamento_delete', {p_id: d.id}); if (r.error) throw r.error; await loadCampo(); toast('Dia aberto de novo'); });
     case 'gcshow': return run(async () => { const v = !N.g.campo_show; const r = await N.sb.from('groups').update({campo_show: v}).eq('id', N.gid); if (r.error) throw r.error; N.g.campo_show = v; toast(v ? 'O nome do time aparece no quadro do campo' : 'O quadro do campo mostra só "Ocupado"'); });
@@ -4479,7 +4521,7 @@ const CAMPO_ACTS = new Set(['owner', 'ownfree', 'ownplan', 'owndays', 'ocreate',
   'cfenew', 'cfex', 'cfesave', 'cfedel', 'cmes', 'cpay', 'cpayx', 'cpayok', 'cpno', 'ccan', 'cadd', 'caddx', 'caddok', 'cavsend', 'cgquad', 'fview', 'pubfoto', 'fvx', 'fvgo', 'fmove', 'fcap', 'fcapok', 'fdel',
   'ctbnew', 'ctbref', 'cdvrm', 'gtpin', 'gtdel', 'gcpix', 'gcpaid', 'tbopen', 'tbx', 'tbunlock', 'tbref',
   'pddonex', 'cwok', 'cwrm', 'ctq', 'ctnew', 'cedit2', 'ctdel', 'ctav', 'ctavx', 'ctavsend', 'cntf', 'cntfx', 'cntfall', 'cntfdel', 'cntfgo', 'cqfxadd', 'cqfxdel', 'prkind', 'pubwait', 'pubwx', 'pubwsend',
-  'cview', 'cq', 'cnav', 'cmday', 'cmmes', 'chold', 'ccx', 'cxdonex', 'pdcx', 'pddel', 'cwfit', 'cwfitx', 'cwfset', 'cwfitok', 'fitdonex', 'cwmv', 'cwdel', 'ceq', 'cdays', 'clogodel', 'choly', 'chol', 'cholopen', 'cqfxed', 'cqfxok', 'pubcal']);
+  'cview', 'cq', 'cnav', 'cmday', 'cmmes', 'chold', 'ccx', 'cxdonex', 'pdcx', 'pddel', 'cwfit', 'cwfitx', 'cwfset', 'cwfitok', 'fitdonex', 'cwmv', 'cwdel', 'ceq', 'cdays', 'clogodel', 'choly', 'chol', 'cholopen', 'cqfxed', 'cqfxok', 'pubcal', 'hradd', 'hrdel', 'hrcopy', 'qown']);
 
 /* ---------------- integração com o app ---------------- */
 window.NV = {
@@ -4499,7 +4541,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '3.3.0',
+  ver: '3.4.0',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,
@@ -4509,6 +4551,7 @@ window.NV = {
 const keep = t => { const k = t.dataset && t.dataset.nd; if (!k) return; const v = t.type === 'checkbox' ? t.checked : t.value;
   if (k.startsWith('q_fx.')) { const [, i, fld] = k.split('.'); if (N.f.q_fx && N.f.q_fx[i]) N.f.q_fx[i][fld] = v; return; }
   if (k.startsWith('cfe.')) { if (N.cfe) N.cfe[k.slice(4)] = v; return; }
+  if (k.startsWith('hr.')) { const [, sc, i, j, x] = k.split('.'), H = sc === 'c' ? N.f.c_hours : N.f.q_hours; if (H && H[i] && H[i][j]) H[i][j][x] = v; if (sc === 'c') { N.f.c_hours_j = JSON.stringify(N.f.c_hours); updSave(); } return; }
   if (k.startsWith('cwf.')) { if (N.cwfit) { N.cwfit[k.slice(4)] = v; if (t.tagName === 'SELECT' || t.type === 'date') draw(); } return; }
   if (k.startsWith('ced.')) { if (N.ced) { N.ced[k.slice(4)] = v; if (k === 'ced.group_id' || k === 'ced.day') draw(); } return; }
   if (k.startsWith('pf.')) N.pf[k.slice(3)] = v; else if (k.startsWith('ee.')) N.ee[k.slice(3)] = v; else if (k.startsWith('rf.')) N.rf[k.slice(3)] = v;
@@ -4551,7 +4594,7 @@ function init() {
   const lv0 = (q.get('aovivo') || '').replace(/\D/g, '').slice(0, 6); if (lv0.length === 6) { N.mode = 'dev'; N.f = Object.assign(N.f || {}, {dcode: lv0}); }
   const gq = q.get('g'); if (gq && /^[0-9a-f-]{36}$/i.test(gq)) N.openG = gq;
   const cc0 = q.get('c'); if (cc0 && /^[0-9a-f-]{36}$/i.test(cc0)) N.openC = cc0;
-  const cq0 = (q.get('campo') || '').toLowerCase(); if (/^[a-z0-9-]{3,40}$/.test(cq0)) N.pub = {slug: cq0, day: null};
+  const cq0 = (q.get('campo') || '').toLowerCase(); if (/^[a-z0-9-]{3,40}$/.test(cq0)) N.pub = {slug: cq0, day: null, link: true};
   pushCheck().then(() => { if (N.uid) draw(); });
   if (!window.supabase || !window.supabase.createClient) { N.off = true; N.gate = null; draw(); return; }
   N.sb = window.supabase.createClient(SB_URL, SB_KEY, {auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce'}});
@@ -4564,7 +4607,7 @@ function init() {
       if (!s) { if (cur || N.gate === 'loading') { cur = null; Object.assign(N, {uid: null, me: null, groups: [], v: null, g: null}); N.gate = N.skip ? null : 'login'; N.f = {}; draw(); } return; }
       if (s.user.id === cur) return;
       cur = s.user.id;
-      if (location.search) history.replaceState(null, '', location.pathname + location.hash);
+      if (location.search) history.replaceState(null, '', location.pathname + (N.pub && N.pub.link ? '?campo=' + N.pub.slug : '') + location.hash);
       try { await afterLogin(s.user); N.offline = false; } catch (e) { fail(e, 'Sem conexão com a nuvem agora. Partidas em andamento continuam funcionando.'); N.gate = null; N.uid = s.user.id; N.offline = true; }
       flush();
       draw();
