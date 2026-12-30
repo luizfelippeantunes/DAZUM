@@ -695,22 +695,22 @@ function pelTab0() {
     const hold = s0 === 'confirmado' && r.hold_until, chP = hold && N.fin ? N.fin.ch.find(x => x.member_id === me.id && x.ref === 'jogo:' + p.id) : null, payP = chP && N.fin.pay.some(x => x.charge_id === chP.id && x.status === 'pendente');
     const S = hold ? ['RESERVADO', 'wait', '💰'] : s0 === 'confirmado' ? ['DENTRO', 'in', '✔'] : s0 === 'espera' ? ['LISTA DE ESPERA', 'wait', '⏳'] : s0 === 'fora' ? ['FORA', 'out', '✖'] : ['SEM RESPOSTA', 'none', '•'];
     const aluW = me.aluguel && !me.mensalista && !adm && s0 !== 'confirmado' && s0 !== 'espera';
-    const det = aluW ? (s0 === 'fora' ? 'Você avisou que não vai. ' : '') + 'Goleiro de aluguel é chamado pelo administrador. Para jogar nesta pelada, fale com um administrador.' : hold ? (payP ? 'Pagamento informado. A vaga fica garantida quando o tesoureiro confirmar.' : `Pague ${chP ? brl(Number(chP.amount) - Number(chP.paid || 0)) : 'o jogo'} pelo PIX do grupo até ${hhmm(r.hold_until)} e toque em "Já paguei" no Financeiro. Sem pagamento, a vaga é liberada.`) + (payP ? '' : ` <button class="pri cta" style="margin-top:8px;width:100%" data-a="n:tab" data-v="fin">💰 Pagar agora</button>`) : s0 === 'confirmado' ? 'Sua vaga está garantida.' : s0 === 'espera' ? `Você é o ${pos}º da espera.${me.mensalista && r.kind === 'mensalista' ? ' Se abrir vaga, você entra automaticamente.' : me.mensalista ? ' Um administrador precisa liberar a sua vaga' + (me.status === 'inativo' ? ' (seu cadastro está inativo).' : ' (mensalidade em atraso).') : ' Avulsos são liberados por um administrador.'}` : s0 === 'fora' ? 'Você avisou que não vai.' : 'Você ainda não respondeu.';
+    const det = aluW ? (s0 === 'fora' ? 'Você avisou que não vai. ' : '') + 'Goleiro de aluguel é chamado pelo administrador. Para jogar nesta pelada, fale com um administrador.' : hold ? (payP ? 'Pagamento informado. A vaga fica garantida quando o tesoureiro confirmar.' : `Pague ${chP ? brl(Number(chP.amount) - Number(chP.paid || 0)) : 'o jogo'} pelo PIX do grupo até ${hhmm(r.hold_until)} e toque em "Já paguei" no Financeiro. Sem pagamento, a vaga é liberada.`) + (payP ? '' : ` <button class="pri cta" style="margin-top:8px;width:100%" data-a="n:tab" data-v="fin">💰 Pagar agora</button>`) : s0 === 'confirmado' ? 'Sua vaga está garantida.' : s0 === 'espera' ? `Você é o ${pos}º da espera.${me.mensalista && r.kind === 'mensalista' ? ' Se abrir vaga, você entra automaticamente.' : me.mensalista && r.late_join ? ' Você confirmou depois do prazo: um administrador precisa liberar a sua vaga.' : me.mensalista ? ' Um administrador precisa liberar a sua vaga' + (me.status === 'inativo' ? ' (seu cadastro está inativo).' : ' (mensalidade em atraso).') : ' Avulsos são liberados por um administrador.'}` : (s0 === 'fora' ? 'Você avisou que não vai.' : 'Você ainda não respondeu.') + (closed && me.mensalista ? ' O prazo terminou: se confirmar agora, você entra na lista de espera e um administrador libera a sua vaga.' : '');
     const mb = me.mensalista && (s0 === 'confirmado' || s0 === 'espera') ? mensBefore(me.id, p) : null, mlate = mb && mb.due_date < today();
     const mnote = !mb ? '' : `<div class="note" style="margin-top:8px;${mlate ? 'border-color:#dc2626;color:#dc2626' : ''}">${mlate ? `⚠️ Sua mensalidade venceu em ${dm(mb.due_date)} e ainda está em aberto. Pague antes do jogo; os administradores podem rever a sua vaga.` : `💰 Sua mensalidade vence em ${dm(mb.due_date)}, antes da pelada (${dm(spDay(p.starts_at))}). Se não pagar até lá, a sua vaga pode ser revista.`} <button class="pri cta" style="margin-top:8px;width:100%" data-a="n:tab" data-v="fin">💰 Pagar agora</button></div>`;
     if (aluW) h += `<div class="mystat ${S[1]}"><small>Sua resposta</small><b>${s0 === 'fora' ? S[2] + ' ' + S[0] : '🧤 AGUARDANDO CHAMADA'}</b><span>${det}</span></div>`;
     else h += `<div class="mystat ${S[1]}"><small>Sua resposta</small><b>${S[2]} ${S[0]}</b><span>${det}</span></div>${mnote}<div class="me2"><small>Mudar resposta:</small>` +
       (s0 === 'confirmado' || s0 === 'espera' ? `<button class="dng" data-a="n:pno">${s0 === 'espera' ? 'Sair da espera' : 'Não vou mais'}</button>`
-        : `<button data-a="n:pyes" ${locked || closed ? 'disabled' : ''}>✔ Vou jogar</button>${s0 === 'fora' ? '' : `<button data-a="n:pno" ${locked ? 'disabled' : ''}>✖ Não vou</button>`}`) + `</div>` +
+        : `<button data-a="n:pyes" ${locked || (closed && !me.mensalista) ? 'disabled' : ''}>✔ Vou jogar</button>${s0 === 'fora' ? '' : `<button data-a="n:pno" ${locked ? 'disabled' : ''}>✖ Não vou</button>`}`) + `</div>` +
       (!me.mensalista && !s0 ? '<small>Como avulso, você entra na lista de espera e um administrador libera a sua vaga.</small>' : me.mensalista && me.status === 'inativo' && !s0 ? '<small>Seu cadastro está inativo: você entra na lista de espera e um administrador libera a sua vaga.</small>' : '') +
-      (locked ? '<small>A lista ainda não abriu.</small>' : '') + (closed && s0 !== 'confirmado' && s0 !== 'espera' ? '<small>O prazo terminou. Para entrar agora, fale com um administrador.</small>' : '');
+      (locked ? '<small>A lista ainda não abriu.</small>' : '') + (closed && s0 !== 'confirmado' && s0 !== 'espera' ? (me.mensalista ? '' : '<small>O prazo terminou. Para entrar agora, fale com um administrador.</small>') : '');
   }
   h += `</div>`;
 
   const after = now >= st;
   const row = (r, i, m0) => {
     const m = m0 || by(r.member_id), pos = (r && r.position) || m.position, open = adm && N.pa === m.id, falta = N.falP[N.pid + '|' + m.id];
-    const b = `${bd(pos)}${r && r.kind === 'avulso' && m.mensalista ? (r.status === 'espera' ? bd('aguarda liberação', 'st-wait') : r.status === 'confirmado' ? bd('liberado', 'st-ok') : '') : (r ? r.kind === 'avulso' : !m.mensalista) ? bd('avulso') : ''}${r && r.status === 'confirmado' && r.hold_until ? bd('reservado · paga até ' + hhmm(r.hold_until), 'st-wait') : ''}${r && r.status === 'confirmado' && m.mensalista && finView() && (() => { const c = mensBefore(m.id, p); return c && c.due_date < today(); })() ? bd('mensalidade atrasada', 'st-late') : ''}${r && r.late_cancel ? bd('desistiu após o prazo', 'st-late') : ''}${adm && falta ? bd('faltou', 'st-late') : ''}${adm && N.fal[m.id] && !falta ? bd(N.fal[m.id] + (N.fal[m.id] > 1 ? ' faltas' : ' falta'), 'st-late') : ''}`;
+    const b = `${bd(pos)}${r && r.kind === 'avulso' && m.mensalista ? (r.status === 'espera' ? bd('aguarda liberação', 'st-wait') : r.status === 'confirmado' ? bd('liberado', 'st-ok') : '') + (r.late_join && r.status !== 'fora' ? bd('confirmou após o prazo', 'st-late') : '') : (r ? r.kind === 'avulso' : !m.mensalista) ? bd('avulso') : ''}${r && r.status === 'confirmado' && r.hold_until ? bd('reservado · paga até ' + hhmm(r.hold_until), 'st-wait') : ''}${r && r.status === 'confirmado' && m.mensalista && finView() && (() => { const c = mensBefore(m.id, p); return c && c.due_date < today(); })() ? bd('mensalidade atrasada', 'st-late') : ''}${r && r.late_cancel ? bd('desistiu após o prazo', 'st-late') : ''}${adm && falta ? bd('faltou', 'st-late') : ''}${adm && N.fal[m.id] && !falta ? bd(N.fal[m.id] + (N.fal[m.id] > 1 ? ' faltas' : ' falta'), 'st-late') : ''}`;
     const inner = `${i ? `<span class="num">${i}</span>` : ''}${avatar(memPhoto(m), m.display_name)}<span class="sp"><b>${esc(m.display_name)}${bdTag(m.id)}</b><span class="bdg">${b}</span></span>${adm ? '<span class="mut">⋯</span>' : ''}`;
     let out = adm ? `<button class="card prow" style="width:100%;text-align:left;font-weight:400" data-a="n:pa" data-id="${m.id}">${inner}</button>` : `<div class="card prow">${inner}</div>`;
     // atalho para o administrador liberar quem está na espera aguardando liberação (avulso, mensalista atrasado ou inativo)
@@ -806,7 +806,7 @@ function grupoView() {
 }
 
 /* ================= Fase 2C: financeiro ================= */
-const brl = v => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
+const brl = v => 'R$ ' + Number(v || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const money = s => { const n = parseFloat(String(s == null ? '' : s).replace(/\s|R\$/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return Number.isFinite(n) ? Math.round(n * 100) / 100 : NaN; };
 const today = () => spParts(Date.now()).d;
 const dBR = d => d ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : '';
@@ -1187,7 +1187,8 @@ async function act0(a, el) {
     case 'pyes': return run(async () => {
       const r = await N.sb.rpc('set_presence', {p_pelada: N.pid, p_going: true}); if (r.error) throw r.error;
       await loadPres(); const p0 = N.pel.find(x => x.id === N.pid), me0 = N.mem.find(m => m.user_id === N.uid), mb = me0 && me0.mensalista ? mensBefore(me0.id, p0) : null;
-      toast((r.data === 'confirmado' ? 'Presença confirmada' : 'Você entrou na lista de espera') + (mb && mb.due_date >= today() ? `. Atenção: sua mensalidade vence em ${dm(mb.due_date)}, antes da pelada.` : ''));
+      const lj0 = p0 && Date.now() > new Date(p0.closes_at).getTime() && !isAdm();
+      toast((r.data === 'confirmado' ? 'Presença confirmada' : lj0 ? 'Você entrou na lista de espera. Os administradores foram avisados e podem liberar a sua vaga' : 'Você entrou na lista de espera') + (mb && mb.due_date >= today() ? `. Atenção: sua mensalidade vence em ${dm(mb.due_date)}, antes da pelada.` : ''));
     });
     case 'pno': { const p = N.pel.find(x => x.id === N.pid), me = N.mem.find(m => m.user_id === N.uid), r = me && N.pres.find(x => x.member_id === me.id);
       if (r && r.status === 'confirmado' && Date.now() > new Date(p.closes_at).getTime() && !isAdm()) { N.warn = true; return draw(); } }
@@ -3198,7 +3199,7 @@ function selHtml() {
     <small style="display:block;margin-top:8px;text-align:left">Goleiro líder e os ${Math.max(1, opts().linha || 6)} primeiros do ranking de linha ${S.mk.length === 4 ? 'do ano' : 'do mês'}, nas posições em que mais jogaram. A nota no círculo dourado é a média dos colegas × 20 (com 5 avaliações ou mais): ${S.mk.length === 4 ? 'nas peladas do ano' : 'nas peladas do mês'}. Só mensalistas, como no ranking.</small></div></div>`;
 }
 // 1.23.0: lista de churrasco (opcional por grupo; separada do futebol e do caixa)
-const brl2 = v => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
+const brl2 = brl;
 async function loadBbq() {
   const r = await N.sb.from('bbq_lists').select('*').eq('group_id', N.gid).order('created_at', {ascending: false}).limit(11);
   if (r.error) throw r.error;
@@ -4544,7 +4545,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '3.4.1',
+  ver: '3.5.0',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,

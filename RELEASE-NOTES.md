@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = app na nuvem até a 1.24.1, 2 = relançamento como DAZUM APP, com a identidade nova, 3 = o app passa a atender também os campos), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 3.4.1 (28/12/2026)**
+**Versão atual: 3.5.0 (29/12/2026)**
 
 ---
 
@@ -51,6 +51,7 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Quem é chamado automaticamente: todos os mensalistas (com ou sem conta no app) e os avulsos com conta (aparecem em "Ainda não responderam"). Goleiros de aluguel e avulsos sem conta entram pelo administrador, em "＋ Adicionar jogador cadastrado"; goleiro de aluguel não se coloca na lista sozinho.
 - Mensalista em dia entra direto; avulso (e mensalista atrasado ou inativo) fica na espera até um administrador liberar a vaga, pelo botão "✔ Liberar vaga" logo abaixo do nome. Nos grupos com pagamento antecipado, o avulso liberado fica "Reservado · aguardando pagamento" por 1 hora e só entra de vez (e no sorteio) quando o pagamento é confirmado.
 - Lista de espera que anda sozinha para mensalistas, desistências (com aviso quando é depois do prazo) e faltas.
+- Mensalista que confirma depois do prazo entra na lista de espera aguardando liberação (na ordem de chegada, junto com avulsos e mensalistas em atraso), com a etiqueta "confirmou após o prazo"; os administradores recebem um aviso e liberam a vaga. Avulsos continuam sem confirmar depois do prazo.
 - Administrador adiciona um avulso novo direto na pelada (nome, posição e nota de 0,5 em 0,5), que já fica cadastrado no grupo.
 - Peladas extras, edição e cancelamento com motivo (com confirmação). Pelada cancelada pode ser reativada ou excluída pelo administrador direto no quadro dela, inclusive em "Peladas anteriores". Pelada encerrada não tem mais edição: mostra o resultado de cada partida, com link para os lances (o administrador corrige por lá).
 - Ordem da aba Pelada: primeiro o aviso da próxima pelada, depois a avaliação e os destaques da rodada e, por fim, o quadro da última pelada. Em "Peladas anteriores", a mesma ideia: aviso de consulta, avaliação/destaques daquela pelada e o quadro dela.
@@ -153,6 +154,15 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 3.5.0 · 29/12/2026
+**Novidades**
+- Confirmação depois do prazo: o mensalista não fica mais com o botão "Vou jogar" travado. Ao confirmar, entra na lista de espera aguardando liberação, na ordem de chegada (depois dos mensalistas que já estavam esperando vaga). O cartão "Sua resposta" avisa antes e depois de confirmar.
+- Os administradores recebem um aviso ("Fulano confirmou presença depois do prazo…"), veem a etiqueta "confirmou após o prazo" na lista e liberam com o botão "Liberar vaga". Ele não sobe sozinho quando abre vaga.
+
+**Mudanças**
+- Valores em dinheiro com ponto de milhar (R$ 1.500,00) em todas as telas, imagens e notificações. A notificação de multa por desistência passou a mostrar o "R$".
+- **Precisa rodar o SQL dazum-3.5.0.sql.**
 
 ### 3.4.1 · 28/12/2026
 **Correções**
