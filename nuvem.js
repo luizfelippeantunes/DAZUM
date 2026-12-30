@@ -115,7 +115,7 @@ const isAdm = () => myRole() === 'admin';
 // 2.9.0: ao vivo — jogador com a função adicional (live) ou conta "só ao vivo" (role 'aovivo')
 const liveOnly = () => myRole() === 'aovivo';
 const canLive = () => isAdm() || liveOnly() || !!((N.memAll || []).find(m => m.user_id === N.uid && m.status === 'ativo' && m.live));
-const draw = () => { const st = preDraw(); render(); helpify(); capBadges(); postDraw(st); lpWatch(); if (N.fv) fotoZoom(); };
+const draw = () => { const st = preDraw(); render(); helpify(); capBadges(); postDraw(st); lpWatch(); if (N.fv) fotoZoom(); mapsAfter(); };
 /* textos longos de explicação recolhidos num botão de ajuda */
 const HLP = new Set(); let hxN = 0;
 function helpify() {
@@ -411,7 +411,7 @@ function loginView() {
   ${N.msg ? `<div class="note">${esc(N.msg)}</div>` : ''}
   <div class="card"><button class="gbtn-g" data-a="n:google"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar com Google</button>${isIOS && standalone() ? `<div class="note" style="margin-top:10px;text-align:left"><b>📱 No iPhone, com o app na tela de início:</b> se depois do Google você voltar para cá sem entrar, use <b>"Esqueci a senha"</b> com o mesmo e-mail da sua conta Google. Abra o link que chega no e-mail (ele abre no Safari), crie uma senha e volte aqui para entrar com <b>e-mail e senha</b>. É a mesma conta, com tudo o que você já tem. A senha do Gmail não serve aqui.</div>` : ''}
   <div class="or">ou</div>${form}</div>
-  ${m !== 'dev' ? '<button class="ghost" style="width:100%;margin-top:4px" data-a="n:devmode">📡 Conectar dispositivo exclusivo do ao vivo</button>' : ''}
+  ${m !== 'dev' ? '<button class="ghost" style="width:100%;margin-top:4px" data-a="n:devmode">📡 Conectar dispositivo exclusivo do ao vivo</button><button class="ghost" style="width:100%;margin-top:4px" data-a="n:busca">🔎 Buscar campos e horários (sem conta)</button>' : ''}
 ${legal}</main>`;
 }
 
@@ -788,7 +788,7 @@ function menuHtml(t) {
     <div style="padding:2px 6px 6px">${lockup(20, true)}</div>
     <button class="gcard" data-a="n:home">${crest(g.crest_path, g.name, 1)}<span class="sp"><b>${esc(g.name)}</b><br><small>${esc(roleLbl(me))}</small></span>${ico('trocar', 20)}</button>
     ${list.map(k => mi('navgo', k, k, tabL(k), c[k], t === k)).join('')}
-    ${N.dev ? mi('devleave', '', 'sair', N.devcf ? 'Toque de novo para desconectar' : 'Desconectar este celular') : mi('perfil', '', 'perfil', 'Meu perfil') + mi('signout', '', 'sair', 'Sair')}
+    ${N.dev ? mi('devleave', '', 'sair', N.devcf ? 'Toque de novo para desconectar' : 'Desconectar este celular') : mi('busca', 'g', 'pin', 'Buscar campo') + mi('perfil', '', 'perfil', 'Meu perfil') + mi('signout', '', 'sair', 'Sair')}
     <small style="margin-top:auto;padding:10px 8px 0">DAZUM APP · versão ${NV.ver}</small></nav></div>`;
 }
 function grupoView() {
@@ -1065,7 +1065,7 @@ function homeBlock0() {
   <h2>Meus grupos</h2>` + (N.groups.length ? N.groups.map(x => `<button class="card gbtn" data-a="n:open" data-id="${x.group_id}" ${x.status === 'pendente' ? 'disabled' : ''}>${crest(x.groups.crest_path, x.groups.name)}<span class="sp"><b>${esc(x.groups.name)}</b><br><small>${esc(x.groups.field_type)} · ${x.status === 'pendente' ? 'aguardando aprovação' : roleLbl(x)}</small></span>${(N.liveG && N.liveG[x.group_id]) || (N.live && N.live.gid === x.group_id) ? '<span class="badge" style="background:var(--b);color:#fff;border-color:var(--b);font-weight:800">🔴 AO VIVO</span>' : ''}${N.pendG && N.pendG[x.group_id] ? `<span class="badge" style="background:var(--b);color:#fff;border-color:var(--b);font-weight:800">${N.pendG[x.group_id]}</span>` : ''}<span class="mut">›</span></button>`).join('') : '<p class="mut">Você ainda não participa de nenhum grupo online. Peça o link de convite ao administrador.</p>') +
     (N.owner ? `<div class="row" style="margin-top:8px"><input type="text" id="ng-n" class="sp" maxlength="60" placeholder="Nome do novo grupo" aria-label="Nome do novo grupo"><button class="pri" data-a="n:gcreate">Criar grupo</button></div>` : '') +
     (N.camps.length ? '<h2>Meus campos</h2>' + N.camps.map(c => `<button class="card gbtn" data-a="n:copen" data-id="${c.id}">${cLogo(c, 36)}<span class="sp"><b>${esc(c.name)}</b><br><small>Campo${c.city ? ' · ' + esc(c.city) : ''}</small></span>${N.pendC && N.pendC[c.id] ? `<span class="badge" style="background:var(--b);color:#fff;border-color:var(--b);font-weight:800">${N.pendC[c.id]}</span>` : ''}<span class="mut">›</span></button>`).join('') : '') +
-    (N.owner ? `<button class="ghost" style="width:100%;margin-top:16px" data-a="n:owner">Painel do dono</button>` : '');
+    `<button style="width:100%;margin-top:16px" data-a="n:busca">🔎 Buscar campos e horários</button>` + (N.owner ? `<button class="ghost" style="width:100%;margin-top:10px" data-a="n:owner">Painel do dono</button>` : '');
 }
 
 /* ---------------- ações ---------------- */
@@ -1098,6 +1098,7 @@ document.addEventListener('click', e => {
 });
 async function act0(a, el) {
   if (TRKA[a]) trk(TRKA[a]);
+  if (BUSCA_ACTS.has(a)) return buscaAct(a, el);
   if (CAMPO_ACTS.has(a)) return campoAct(a, el);
   if (a.startsWith('fin')) return finAct(a, el);
   const d = el.dataset, f = N.f;
@@ -1618,7 +1619,7 @@ async function act0(a, el) {
     });
   }
 }
-const FORMS = {campo: ['c_name', 'c_city', 'c_addr', 'c_maps', 'c_wa', 'c_about', 'c_amen', 'c_hours_j', 'c_pub', 'c_pix', 'c_pixn', 'c_due', 'c_prepay', 'c_ph', 'c_pp'], aval: ['rt_on', 'rt_h', 'ac_d', 'ac_t'], grupo: ['name', 'field_type', 'turf', 'ranking_open', 'rank_monthly', 'cash_visible'], agenda: ['gw', 'gt', 'ow', 'ot', 'cw', 'ct', 'll', 'gl', 'auto', 'ln', 'lu', 'lo'],
+const FORMS = {campo: ['c_name', 'c_city', 'c_addr', 'c_maps', 'c_wa', 'c_about', 'c_amen', 'c_hours_j', 'c_pub', 'c_pix', 'c_pixn', 'c_due', 'c_prepay', 'c_ph', 'c_pp', 'c_bairro', 'c_lat', 'c_lng', 'c_search', 'c_price'], aval: ['rt_on', 'rt_h', 'ac_d', 'ac_t'], grupo: ['name', 'field_type', 'turf', 'ranking_open', 'rank_monthly', 'cash_visible'], agenda: ['gw', 'gt', 'ow', 'ot', 'cw', 'ct', 'll', 'gl', 'auto', 'ln', 'lu', 'lo'],
   partida: ['rm', 'al', 'dc0', 'dc1', 'dc2', 'oh', 'oo', 'ol'], lemb: ['rr_rate', 'rr_list', 'rr_mens', 'rr_bbq', 'rr_bbqd'], dest: ['aw_crq', 'aw_gk', 'aw_pos', 'aw_art', 'aw_gar', 'aw_par', 'aw_per'], perfil: ['full_name', 'nickname', 'position', 'whatsapp', 'birth']};
 N.sv = {};
 const snap = k => JSON.stringify(FORMS[k].map(x => N.f[x] == null ? '' : String(N.f[x])));
@@ -3965,12 +3966,15 @@ function cCfgTab() {
   return `<h2>Campo</h2><div class="card">
     <div class="row" style="align-items:center;flex-wrap:nowrap;margin-bottom:6px">${c.logo_path ? cLogo(c, 64) : `<span class="clogo cl0">${ico('pel', 30)}</span>`}<div class="sp"><label class="pc" style="display:inline-flex;align-items:center;cursor:pointer;margin:0;font-weight:600;border:1px solid var(--bd);background:var(--card2);min-height:40px">${c.logo_path ? 'Trocar logo' : 'Adicionar logo'}<input type="file" accept="image/*" data-nf="clogo" style="display:none"></label>${c.logo_path ? ` <button class="ghost" data-a="n:clogodel">Tirar</button>` : ''}<br><small>Aparece no topo do campo, na página pública e na tela inicial.</small></div></div>
     <label for="cc-n">Nome</label><input type="text" id="cc-n" maxlength="60" value="${esc(f.c_name || '')}" data-nd="c_name">
-    <label for="cc-c">Cidade</label><input type="text" id="cc-c" maxlength="60" value="${esc(f.c_city || '')}" data-nd="c_city">
+    <div class="row"><div class="sp"><label for="cc-c">Cidade</label><input type="text" id="cc-c" maxlength="60" value="${esc(f.c_city || '')}" data-nd="c_city"></div><div class="sp"><label for="cc-b">Bairro</label><input type="text" id="cc-b" maxlength="60" value="${esc(f.c_bairro || '')}" data-nd="c_bairro"></div></div>
     <label for="cc-a">Endereço</label><input type="text" id="cc-a" maxlength="160" value="${esc(f.c_addr || '')}" data-nd="c_addr">
     <label for="cc-m">Link do Google Maps</label><input type="text" inputmode="url" id="cc-m" maxlength="300" placeholder="https://maps.app.goo.gl/…" value="${esc(f.c_maps || '')}" data-nd="c_maps">
+    <label>Localização no mapa</label><small style="display:block" data-hx="1">Toque no mapa no lugar do campo (dá para dar zoom). É o ponto que aparece na busca de campos e no "Como chegar".</small>
+    <div id="cmap" style="height:220px;border-radius:12px;overflow:hidden;margin:6px 0;background:var(--bg2,#e5e9ef)" data-pts="${esc(JSON.stringify(f.c_lat ? [{lat: Number(f.c_lat), lng: Number(f.c_lng)}] : []))}"></div>
+    <div class="row"><button class="sp" data-a="n:cgeo">📍 Estou no campo: usar minha localização</button>${mapsLL(f.c_maps) ? '<button class="sp" data-a="n:cmapll">Usar o ponto do link do Maps</button>' : ''}</div><small id="cmapv">${f.c_lat ? '📍 Marcado no mapa' : 'Ainda sem localização: o campo aparece na busca, mas fora do mapa.'}</small>
     <label for="cc-w">WhatsApp do campo</label><input type="text" inputmode="tel" id="cc-w" maxlength="20" value="${esc(f.c_wa || '')}" data-nd="c_wa">
     <label for="cc-ab">Sobre o campo</label><textarea id="cc-ab" maxlength="600" rows="3" data-nd="c_about">${esc(f.c_about || '')}</textarea>
-    <label>Estrutura</label><div class="chips">${AMEN.map(a => `<button class="chip ${am.includes(a) ? 'on' : ''}" data-a="n:camen" data-v="${esc(a)}">${esc(a)}</button>`).join('')}</div>
+    <label>Estrutura do campo</label><small style="display:block">Iluminação, replay, placar, cobertura e piso ficam em cada quadra (Quadras → Editar).</small><div class="chips">${AMEN.map(a => `<button class="chip ${am.includes(a) ? 'on' : ''}" data-a="n:camen" data-v="${esc(a)}">${esc(a)}</button>`).join('')}</div>
     <label>Horário de funcionamento</label><small style="display:block" data-hx="1">Cada dia com um ou mais períodos (ex.: 09:00 às 12:00 e 14:00 às 00:00); pode passar da meia-noite (18:00 às 02:00). Dia sem período = fechado. Aparece na página pública, e as quadras seguem esse horário, a não ser que tenham horário próprio.</small>
     ${hoursEd('c', f.c_hours || {})}
     <label for="cc-px">Chave PIX do campo</label><input type="text" id="cc-px" maxlength="100" value="${esc(f.c_pix || '')}" data-nd="c_pix">
@@ -3980,6 +3984,8 @@ function cCfgTab() {
       <div class="sp"><label for="cc-pp">Cobrar antes</label><select id="cc-pp" data-nd="c_pp">${pp.map(([v, l]) => `<option value="${v}" ${Number(f.c_pp) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>
       <small>Ao aceitar um pedido de jogo avulso, a reserva fica "aguardando pagamento" (o horário fica guardado) e a cobrança entra no Financeiro. A mensagem do WhatsApp leva o valor, o PIX e o prazo. Confirmando o pagamento no Financeiro, a reserva fica confirmada; sem pagamento no prazo, ela é cancelada e o horário liberado.</small>` : ''}
     <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:12px"><input type="checkbox" ${f.c_pub ? 'checked' : ''} data-nd="c_pub"><span><b>Página pública ligada</b><br><small>Qualquer pessoa com o link vê os horários livres e pede um horário, sem conta.</small></span></label>
+    <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:12px"><input type="checkbox" ${f.c_search ? 'checked' : ''} data-nd="c_search"><span><b>Aparecer na busca de campos do DAZUM</b><br><small>Com a página pública ligada, o campo aparece para quem procura horário em …/?campos.</small></span></label>
+    <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:12px"><input type="checkbox" ${f.c_price ? 'checked' : ''} data-nd="c_price"><span><b>Mostrar os preços</b><br><small>Na página do campo e na busca. Desmarcado, o cliente vê só os horários.</small></span></label>
     ${saveBtn('campo', 'Salvar', 'csavecfg')}</div>
   <h2>Fotos</h2><small data-hh="1">Fotos do campo, das quadras e da estrutura (até 12). Aparecem pequenas na página do campo; tocando, abrem grandes. Ao escolher, dá para recortar.</small>
   <div class="fstrip">${V.ft.map((p, i) => `<div class="fcell"><button class="fth" data-a="n:fview" data-i="${i}" aria-label="Ver foto ${i + 1}"><img src="${esc(pub('crests', p.path))}" alt="${esc(p.caption || 'Foto do campo')}"></button>
@@ -4008,6 +4014,8 @@ function quadraForm(q) {
   const f = N.f, FX = f.q_fx || [], c = N.cv.c;
   return `<div class="card"><label for="qq-n">Nome</label><input type="text" id="qq-n" maxlength="40" value="${esc(f.q_name || '')}" data-nd="q_name">
     <label>Tipo</label><div class="chips">${[['society', 'Society'], ['campo', 'Campo'], ['futsal', 'Futsal']].map(([k, l]) => `<button class="chip ${f.q_kind === k ? 'on' : ''}" data-a="n:cqkind" data-v="${k}">${l}</button>`).join('')}</div>
+    <label>Características da quadra</label><div class="chips">${(BFEAT[f.q_kind] || []).map(x => `<button class="chip ${(f.q_feat || []).includes(x) ? 'on' : ''}" data-a="n:cqfeat" data-v="${esc(x)}">${esc(x === 'Coberta' ? 'Quadra coberta' : x)}</button>`).join('')}</div>
+    ${f.q_kind === 'futsal' ? `<label for="qq-fl">Piso</label><select id="qq-fl" data-nd="q_floor"><option value="">Não informar</option>${Object.keys(FLOOR).map(k => `<option value="${k}" ${f.q_floor === k ? 'selected' : ''}>${FLOOR[k].replace('Piso de ', '').replace('Piso ', '').replace(/^./, m => m.toUpperCase())}</option>`).join('')}</select>` : ''}
     <div class="row"><div class="sp"><label for="qq-sm">Horários de</label><select id="qq-sm" data-nd="q_sm">${[30, 45, 60, 75, 90, 120].map(m => `<option value="${m}" ${Number(f.q_sm || c.slot_min || 60) === m ? 'selected' : ''}>${m} min</option>`).join('')}</select></div>
       <div class="sp"><label for="qq-ss">Começo dos jogos</label><select id="qq-ss" data-nd="q_ss"><option value="">Na abertura</option>${['00', '15', '30', '45'].map(m => `<option value="00:${m}" ${f.q_ss === '00:' + m ? 'selected' : ''}>No minuto :${m}</option>`).join('')}</select></div></div>
     <small>"No minuto :15" deixa os jogos às 19:15, 20:15… "Na abertura" começa na hora em que abre cada período.</small>
@@ -4028,7 +4036,8 @@ function campoSetCfg() {
   const c = N.cv.c;
   Object.assign(N.f, {c_name: c.name, c_city: c.city || '', c_addr: c.address || '', c_maps: c.maps_url || '', c_wa: c.whatsapp || '', c_about: c.about || '',
     c_amen: (c.amenities || []).slice(), c_hours: hrsCopy(HRS(c)), c_pub: c.public_on !== false,
-    c_pix: c.pix_key || '', c_pixn: c.pix_name || '', c_due: c.due_day || 10, c_prepay: !!c.prepay, c_ph: c.prepay_hours || 12, c_pp: c.prepay_pct || 100});
+    c_pix: c.pix_key || '', c_pixn: c.pix_name || '', c_due: c.due_day || 10, c_prepay: !!c.prepay, c_ph: c.prepay_hours || 12, c_pp: c.prepay_pct || 100,
+    c_bairro: c.bairro || '', c_lat: c.lat != null ? String(c.lat) : '', c_lng: c.lng != null ? String(c.lng) : '', c_search: c.in_search !== false, c_price: c.show_price !== false});
   N.f.c_hours_j = JSON.stringify(N.f.c_hours);
   markSaved('campo');
 }
@@ -4055,12 +4064,12 @@ async function loadPub(m) {
   if (P.data && !P.dayPicked) { let d = P.day && P.day >= from && P.day.slice(0, 7) === mm ? P.day : from; for (let i = 0; i < 40 && !pubOpen(P.data, d); i++) d = isoAdd(d, 1); P.day = d; }
 }
 function pubView() {
-  const P = N.pub, c = P.data, back = N.uid && !P.link ? `<button class="ghost" data-a="n:pubx">‹ Voltar ao app</button>` : '', lg = `<a href="${esc(BASE)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit" aria-label="Conhecer o DAZUM, o app da pelada">${lockup(20)}</a>`;
+  const P = N.pub, c = P.data, back = P.fromSearch ? `<button class="ghost" data-a="n:pubx">‹ Voltar à busca</button>` : N.uid && !P.link ? `<button class="ghost" data-a="n:pubx">‹ Voltar ao app</button>` : '', lg = `<a href="${esc(BASE)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit" aria-label="Conhecer o DAZUM, o app da pelada">${lockup(20)}</a>`;
   if (!P.loaded) return `<main><p class="mut">Carregando…</p></main>`;
   if (!c) return `<main><div class="hero">${lockup(26)}<p>Campo não encontrado ou página desligada.</p></div>${back}</main>`;
   const d = P.day || today(), m = P.month || d.slice(0, 7);
   let h = `<main><div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0">${lg}${back}</div>
-    <div class="pubhd">${c.logo_path ? cLogo(c, 64) : ''}<span class="sp"><h1 style="margin:6px 0 2px">${esc(c.name)}</h1><small>${esc([c.address, c.city].filter(Boolean).join(' · '))}</small></span></div>
+    <div class="pubhd">${c.logo_path ? cLogo(c, 64) : ''}<span class="sp"><h1 style="margin:6px 0 2px">${esc(c.name)}</h1><small>${esc([c.address, c.bairro, c.city].filter(Boolean).join(' · '))}</small></span></div>
     <details class="hrsd"><summary>🕒 Hoje: ${esc(hrsTxt(HRS(c)[dow(today())]))}</summary>${hrsTable(HRS(c))}</details>
     ${(c.fotos || []).length ? `<div class="fstrip pub">${c.fotos.map((p, i) => `<button class="fth" data-a="n:pubfoto" data-i="${i}" aria-label="Ver foto ${i + 1}"><img src="${esc(pub('crests', p.path))}" alt="${esc(p.caption || 'Foto do campo')}" loading="lazy"></button>`).join('')}</div>` : ''}
     ${c.about ? `<p style="margin:8px 0;white-space:pre-line">${esc(c.about)}</p>` : ''}${(c.amenities || []).length ? `<div class="bdg" style="margin:6px 0">${c.amenities.map(a => bd(a)).join('')}</div>` : ''}
@@ -4077,7 +4086,7 @@ function pubView() {
   if (!QD.length) return h + '<p class="mut">O campo não abre neste dia.</p>' + pubFoot();
   QD.forEach(q => {
     const cl = closedOn(c.closed, q.id, d);
-    h += `<h3 class="qh">${esc(q.name)}</h3><div class="card" style="padding:4px 8px">`;
+    h += `<h3 class="qh">${esc(q.name)} <small class="mut" style="font-weight:400">· ${esc(qTags(q).join(' · '))}</small></h3><div class="card" style="padding:4px 8px">`;
     if (cl) { h += `<p class="mut" style="margin:8px 0">Fechado neste dia${cl.note ? ' · ' + esc(cl.note) : ''}.</p></div>`; return; }
     const TL = (daySlots(c, q, d, get) || []).filter(x => !(x.free && x.s + x.m <= nowM) && !(x.busy && x.busy.s + x.busy.m <= nowM) && !(x.gap && x.b <= nowM));
     h += (TL.some(x => !x.gap) ? '' : '<p class="mut" style="margin:8px 0">Sem horários neste dia.</p>') + TL.map(x => {
@@ -4089,7 +4098,7 @@ function pubView() {
   });
   return h + pubFoot();
 }
-const pubFoot = () => `<div class="leg" style="margin-top:8px"><span class="free">Livre</span><span class="busy">Ocupado</span><span class="off">Fechado</span></div><p style="text-align:center;margin:20px 0"><small>Horários feitos com o <a href="${esc(BASE)}" target="_blank" rel="noopener"><b>DAZUM</b></a> · o app da pelada</small></p></main>` + fotoBox();
+const pubFoot = () => `<div class="leg" style="margin-top:8px"><span class="free">Livre</span><span class="busy">Ocupado</span><span class="off">Fechado</span></div><p style="text-align:center;margin:20px 0"><small>Horários feitos com o <a href="${esc(BASE)}" target="_blank" rel="noopener"><b>DAZUM</b></a> · o app da pelada</small><br><small><a href="${esc(BASE + '?campos')}" target="_blank" rel="noopener">🔎 Buscar outros campos</a></small></p></main>` + fotoBox();
 function pubReqForm(c) {
   const R = N.pub.req, f = N.f, q = c.quadras.find(x => x.id === R.q) || {}, k = f.pr_kind || 'avulso', pr = q.id ? qPrice(q, t2m(R.s), k) : null;
   return `<h2>Solicitar reserva</h2><div class="card"><b>${esc(q.name || '')} · ${dLbl(R.d)} às ${R.s}h</b>
@@ -4177,7 +4186,7 @@ function cTimesTab() {
   return h;
 }
 // avisos do campo (sino do modo campo)
-const AMEN = ['Bar', 'Vestiário', 'Estacionamento', 'Churrasqueira', 'Replay', 'Placar eletrônico', 'Iluminação', 'Arquibancada'];
+const AMEN = ['Vestiário', 'Bar', 'Estacionamento', 'Churrasqueira'];   // 3.7.0: replay, placar, iluminação e arquibancada passaram para cada quadra
 // ---- fotos: recorte, galeria e tela cheia ----
 /* ---------- página pública do campo ---------- */
 N.pub = null;
@@ -4409,15 +4418,20 @@ async function campoAct(a, el) {
     case 'cgno': if (N.cgcf !== d.id) { N.cgcf = d.id; return draw(); } return run(async () => { N.cgcf = null; const r = await N.sb.rpc('campo_group_answer', {p_campo: N.cid, p_group: d.id, p_accept: false}); if (r.error) throw r.error; await loadCampo(); toast('Time desligado'); });
     case 'camen': { const s = new Set(f.c_amen || []); s.has(d.v) ? s.delete(d.v) : s.add(d.v); f.c_amen = AMEN.filter(a => s.has(a)); return draw(); }
     case 'csavecfg': { if (f.c_maps && !/^https:\/\//.test(f.c_maps)) return toast('O link do mapa precisa começar com https://'); if (!Object.values(hrsClean(f.c_hours)).some(L => L.length)) return toast('Coloque o horário de pelo menos um dia'); if (Object.values(f.c_hours || {}).some(L => L.some(x => !x[0] || !x[1] || x[0] === x[1]))) return toast('Confira os horários (início e fim de cada período)');
-      return run(async () => { const r = await N.sb.rpc('campo_save', {p_campo: N.cid, p: {name: f.c_name, city: f.c_city, address: f.c_addr, maps_url: f.c_maps, whatsapp: f.c_wa, about: f.c_about, amenities: f.c_amen || [], hours: hrsClean(f.c_hours), public_on: !!f.c_pub, pix_key: f.c_pix, pix_name: f.c_pixn, due_day: Math.min(28, Math.max(1, Number(f.c_due) || 10)), prepay: !!f.c_prepay, prepay_hours: Number(f.c_ph) || 12, prepay_pct: Number(f.c_pp) || 100}}); if (r.error) throw r.error; await loadCampo(); await loadCamps(); campoSetCfg(); toast('✓ Salvo'); }); }
+      return run(async () => { const r = await N.sb.rpc('campo_save', {p_campo: N.cid, p: {name: f.c_name, city: f.c_city, address: f.c_addr, maps_url: f.c_maps, whatsapp: f.c_wa, about: f.c_about, amenities: f.c_amen || [], hours: hrsClean(f.c_hours), public_on: !!f.c_pub, pix_key: f.c_pix, pix_name: f.c_pixn, due_day: Math.min(28, Math.max(1, Number(f.c_due) || 10)), prepay: !!f.c_prepay, prepay_hours: Number(f.c_ph) || 12, prepay_pct: Number(f.c_pp) || 100, bairro: f.c_bairro || '', lat: f.c_lat || '', lng: f.c_lng || '', in_search: !!f.c_search, show_price: !!f.c_price}}); if (r.error) throw r.error; await loadCampo(); await loadCamps(); campoSetCfg(); toast('✓ Salvo'); }); }
     case 'cqedit': { N.cqe = d.id; const q = V.q.find(x => x.id === d.id) || {}, c2 = v => v != null ? String(v).replace('.', ',') : '';
-      Object.assign(f, {q_name: q.name || 'Campo ' + (V.q.length + 1), q_kind: q.kind || 'society', q_price: c2(q.price), q_pm: c2(q.price_mensal), q_ss: q.slot_start ? '00:' + q.slot_start.slice(3, 5) : '', q_own: !!q.hours, q_hours: q.hours ? hrsCopy(q.hours) : null, q_sm: q.slot_min || V.c.slot_min || 60, q_active: q.active !== false,
+      Object.assign(f, {q_name: q.name || 'Campo ' + (V.q.length + 1), q_kind: q.kind || 'society', q_feat: (q.features || []).slice(), q_floor: q.floor || '', q_price: c2(q.price), q_pm: c2(q.price_mensal), q_ss: q.slot_start ? '00:' + q.slot_start.slice(3, 5) : '', q_own: !!q.hours, q_hours: q.hours ? hrsCopy(q.hours) : null, q_sm: q.slot_min || V.c.slot_min || 60, q_active: q.active !== false,
         q_fx: V.qf.filter(x => x.quadra_id === q.id).sort((a, b) => a.from_time.localeCompare(b.from_time)).map(x => ({from_time: x.from_time.slice(0, 5), to_time: x.to_time.slice(0, 5), price_avulso: c2(x.price_avulso), price_mensal: c2(x.price_mensal), _ed: false}))}); N.fxcf = null; return draw(); }
     case 'cqfxadd': f.q_fx = (f.q_fx || []).concat([{from_time: '20:00', to_time: '22:00', price_avulso: '', price_mensal: '', _ed: true}]); return draw();
     case 'cqfxdel': { const i = Number(d.v), x = f.q_fx[i]; if (x && !x._ed && N.fxcf !== i) { N.fxcf = i; return draw(); } N.fxcf = null; f.q_fx.splice(i, 1); return draw(); }
     case 'cqfxed': f.q_fx[Number(d.v)]._ed = true; return draw();
     case 'cqfxok': { const x = f.q_fx[Number(d.v)]; if (!x.from_time || !x.to_time || x.from_time === x.to_time) return toast('Confira os horários da faixa'); x._ed = false; return draw(); }
-    case 'cqkind': f.q_kind = d.v; return draw();
+    case 'cqkind': f.q_kind = d.v; f.q_feat = (f.q_feat || []).filter(x => (BFEAT[d.v] || []).includes(x)); if (d.v !== 'futsal') f.q_floor = ''; return draw();
+    case 'cqfeat': { const S = new Set(f.q_feat || []); S.has(d.v) ? S.delete(d.v) : S.add(d.v); f.q_feat = (BFEAT[f.q_kind] || []).filter(x => S.has(x)); return draw(); }
+    case 'cgeo': if (!navigator.geolocation) return toast('Seu navegador não informa a localização');
+      navigator.geolocation.getCurrentPosition(p => { f.c_lat = p.coords.latitude.toFixed(6); f.c_lng = p.coords.longitude.toFixed(6); draw(); updSave(); toast('Localização marcada. Confira no mapa e salve.'); }, () => toast('Não foi possível pegar a localização'), {enableHighAccuracy: true, timeout: 15000});
+      return null;
+    case 'cmapll': { const x = mapsLL(f.c_maps); if (!x) return toast('O link não traz o ponto'); f.c_lat = x.lat.toFixed(6); f.c_lng = x.lng.toFixed(6); draw(); updSave(); return null; }
     case 'cqx': N.cqe = null; return draw();
     case 'cqsave': { if (!(f.q_name || '').trim()) return toast('Escreva o nome da quadra');
       const mv = v => { if (v == null || String(v).trim() === '') return ''; const x = money(v); return x >= 0 ? String(x) : NaN; };
@@ -4425,11 +4439,11 @@ async function campoAct(a, el) {
       if ([pr, pm].concat(FX.flatMap(x => [x.price_avulso, x.price_mensal])).some(v => Number.isNaN(v))) return toast('Valor inválido');
       if (FX.some(x => !x.from_time || !x.to_time || x.to_time === x.from_time)) return toast('Confira os horários das faixas');
       if (f.q_own && !Object.values(hrsClean(f.q_hours)).some(L => L.length)) return toast('Coloque o horário de pelo menos um dia (ou desmarque "Horário próprio")');
-      return run(async () => { const r = await N.sb.rpc('quadra_save', {p_campo: N.cid, p_id: N.cqe === 'new' ? null : N.cqe, p: {name: f.q_name, kind: f.q_kind, price: pr, price_mensal: pm, slot_start: f.q_ss || '', hours: f.q_own ? hrsClean(f.q_hours) : null, slot_min: f.q_sm ? String(f.q_sm) : '', active: N.cqe === 'new' ? true : !!f.q_active, faixas: FX}}); if (r.error) throw r.error; N.cqe = null; await loadCampo(); toast('Quadra salva'); }); }
+      return run(async () => { const r = await N.sb.rpc('quadra_save', {p_campo: N.cid, p_id: N.cqe === 'new' ? null : N.cqe, p: {name: f.q_name, kind: f.q_kind, price: pr, price_mensal: pm, slot_start: f.q_ss || '', hours: f.q_own ? hrsClean(f.q_hours) : null, slot_min: f.q_sm ? String(f.q_sm) : '', active: N.cqe === 'new' ? true : !!f.q_active, faixas: FX, features: f.q_feat || [], floor: f.q_kind === 'futsal' ? (f.q_floor || '') : ''}}); if (r.error) throw r.error; N.cqe = null; await loadCampo(); toast('Quadra salva'); }); }
     case 'csadd': return run(async () => { const r = await N.sb.rpc('campo_staff_add', {p_campo: N.cid, p_email: f.c_staff || ''}); if (r.error) throw r.error; f.c_staff = ''; await loadCampo(); toast('Adicionado à equipe'); });
     case 'csrm': if (N.cscf !== d.id) { N.cscf = d.id; return draw(); } return run(async () => { N.cscf = null; const r = await N.sb.rpc('campo_staff_remove', {p_campo: N.cid, p_user: d.id}); if (r.error) throw r.error; await loadCampo(); toast('Tirado da equipe'); });
     // página pública
-    case 'pubx': N.pub = null; N.msg = ''; history.replaceState(null, '', BASE); return draw();
+    case 'pubx': { const fs = N.pub && N.pub.fromSearch; N.pub = null; N.msg = ''; if (!fs) history.replaceState(null, '', BASE); return draw(); }
     case 'pubday': { const P = N.pub; P.day = d.v; P.dayPicked = true; P.done = null; const w0 = P.data && P.data.from; if (w0 && (d.v < w0 || d.v > isoAdd(w0, 40))) return run(() => loadPub(d.v.slice(0, 7))); return draw(); }
     case 'pubcal': { const P = N.pub, m = mesAdd(P.month || today().slice(0, 7), Number(d.v)); P.dayPicked = false; P.day = m + '-01' < today() ? today() : m + '-01'; P.done = null; return run(() => loadPub(m)); }
     case 'pubreq': N.pub.req = {q: d.q, d: d.d || N.pub.day || today(), s: d.s}; N.f.pr_kind = N.f.pr_kind || 'avulso'; N.msg = ''; N.f.pr_min = N.f.pr_min || 60; return draw();
@@ -4546,18 +4560,208 @@ async function campoAct(a, el) {
   }
   return null;
 }
-const CAMPO_ACTS = new Set(['cwfitd', 'owner', 'ownfree', 'ownplan', 'owndays', 'ocreate', 'copen', 'ctab', 'cday', 'cnew', 'cedit', 'ckind', 'cedx', 'csave', 'cend', 'cdel', 'pdok', 'pdno', 'cplink', 'cpcopy', 'cpview', 'gcview',
+const CAMPO_ACTS = new Set(['cqfeat', 'cgeo', 'cmapll', 'cwfitd', 'owner', 'ownfree', 'ownplan', 'owndays', 'ocreate', 'copen', 'ctab', 'cday', 'cnew', 'cedit', 'ckind', 'cedx', 'csave', 'cend', 'cdel', 'pdok', 'pdno', 'cplink', 'cpcopy', 'cpview', 'gcview',
   'cgok', 'cgno', 'camen', 'csavecfg', 'cqedit', 'cqkind', 'cqx', 'cqsave', 'csadd', 'csrm', 'pubx', 'pubday', 'pubreq', 'pubrx', 'pubsend', 'gcreq', 'gcleave', 'gcshow',
   'cfenew', 'cfex', 'cfesave', 'cfedel', 'cmes', 'cpay', 'cpayx', 'cpayok', 'cpno', 'ccan', 'cadd', 'caddx', 'caddok', 'cavsend', 'cgquad', 'fview', 'pubfoto', 'fvx', 'fvgo', 'fmove', 'fcap', 'fcapok', 'fdel',
   'ctbnew', 'ctbref', 'cdvrm', 'gtpin', 'gtdel', 'gcpix', 'gcpaid', 'tbopen', 'tbx', 'tbunlock', 'tbref',
   'pddonex', 'cwok', 'cwrm', 'ctq', 'ctnew', 'cedit2', 'ctdel', 'ctav', 'ctavx', 'ctavsend', 'cntf', 'cntfx', 'cntfall', 'cntfdel', 'cntfgo', 'cqfxadd', 'cqfxdel', 'prkind', 'pubwait', 'pubwx', 'pubwsend',
   'cview', 'cq', 'cnav', 'cmday', 'cmmes', 'chold', 'ccx', 'cxdonex', 'pdcx', 'pddel', 'cwfit', 'cwfitx', 'cwfset', 'cwfitok', 'fitdonex', 'cwmv', 'cwdel', 'ceq', 'cdays', 'clogodel', 'choly', 'chol', 'cholopen', 'cqfxed', 'cqfxok', 'pubcal', 'hradd', 'hrdel', 'hrcopy', 'qown']);
 
+/* ---------------- 3.7.0: busca de campos (…/?campos) ---------------- */
+const KNAME = {society: 'Society', futsal: 'Futsal', campo: 'Campo'};
+const BFEAT = {futsal: ['Coberta', 'Iluminação', 'Replay', 'Placar eletrônico', 'Arquibancada'], society: ['Coberta', 'Iluminação', 'Replay', 'Placar eletrônico'], campo: ['Iluminação', 'Replay', 'Placar eletrônico', 'Arquibancada']};
+const FLOOR = {taco: 'Piso de taco', emborrachada: 'Piso emborrachado', concreto: 'Piso de concreto'};
+const BQF = ['Iluminação', 'Replay', 'Placar eletrônico', 'Arquibancada'];
+const qTags = q => [KNAME[q.kind] || q.kind].concat(q.features || [], q.floor ? [FLOOR[q.floor]] : []);
+const mapsHref = c => c.maps_url || (c.lat != null ? 'https://www.google.com/maps/search/?api=1&query=' + c.lat + ',' + c.lng : '');
+const kmTo = (a, c) => { if (!a || c.lat == null) return null; const r = x => x * Math.PI / 180, dl = r(c.lat - a.lat), dg = r(c.lng - a.lng);
+  const h = Math.sin(dl / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(c.lat)) * Math.sin(dg / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
+const kmTxt = k => k == null ? '' : k < 1 ? Math.round(k * 1000) + ' m' : k.toFixed(k < 10 ? 1 : 0).replace('.', ',') + ' km';
+// coordenadas que vêm no próprio link do Google Maps (quando o link é o comprido)
+const mapsLL = u => { const m = String(u || '').match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || String(u || '').match(/[?&](?:q|query|ll)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/); return m ? {lat: Number(m[1]), lng: Number(m[2])} : null; };
+
+// mapa (Leaflet + OpenStreetMap), carregado só quando aparece um mapa na tela
+let LFP = null;
+function leaflet() {
+  if (window.L && window.L.map) return Promise.resolve(window.L); if (LFP) return LFP;
+  LFP = new Promise((ok, no) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(l);
+    const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'; s.onload = () => ok(window.L); s.onerror = () => { LFP = null; no(new Error('mapa')); }; document.head.appendChild(s); });
+  return LFP;
+}
+function mapsAfter() {
+  const el = document.getElementById('bmap') || document.getElementById('cmap'); if (!el || el._map) return;
+  leaflet().then(L => {
+    if (!el.isConnected || el._map) return; const pts = JSON.parse(el.dataset.pts || '[]'), pick = el.id === 'cmap';
+    const m = L.map(el, {scrollWheelZoom: false}); el._map = m;
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '© OpenStreetMap'}).addTo(m);
+    if (pick) {
+      const p = pts[0]; let mk = p ? L.marker([p.lat, p.lng]).addTo(m) : null; m.setView(p ? [p.lat, p.lng] : [-27.59, -48.55], p ? 16 : 11);
+      m.on('click', e => { if (mk) mk.setLatLng(e.latlng); else mk = L.marker(e.latlng).addTo(m); N.f.c_lat = e.latlng.lat.toFixed(6); N.f.c_lng = e.latlng.lng.toFixed(6);
+        const o = document.getElementById('cmapv'); if (o) o.textContent = '📍 Marcado no mapa'; updSave(); });
+    } else {
+      const P = []; pts.forEach(p => { L.marker([p.lat, p.lng]).addTo(m).bindPopup(`<b>${esc(p.n)}</b>${p.t ? '<br>' + esc(p.t) : ''}<br><a href="#bc-${esc(p.id)}">Ver horários</a>`); P.push([p.lat, p.lng]); });
+      const me = N.busca && N.busca.me; if (me) { L.circleMarker([me.lat, me.lng], {radius: 7, color: '#FF5A1F', fillOpacity: 0.9}).addTo(m).bindPopup('Você está aqui'); P.push([me.lat, me.lng]); }
+      if (P.length > 1) m.fitBounds(P, {padding: [30, 30], maxZoom: 15}); else if (P.length) m.setView(P[0], 15);
+    }
+    setTimeout(() => m.invalidateSize(), 150);
+  }, () => { el.innerHTML = '<p class="mut" style="padding:12px">Não foi possível carregar o mapa.</p>'; });
+}
+
+function bInit(pre) {
+  const t = today(), g = pre || {};
+  N.busca = Object.assign({dir: null, loaded: false, month: t.slice(0, 7), dates: [t], wds: [], kinds: [], am: [], qf: [], me: null, res: null}, g.busca || {});
+  Object.assign(N.f, {b_mode: g.mode || 'avulso', b_from: g.from || '18:00', b_to: g.to || '22:00', b_dur: g.dur || '60', b_city: '', b_bairro: '', b_cov: false, b_floor: ''});
+}
+async function loadDir() {
+  const B = N.busca; if (!B) return; const r = await N.sb.rpc('campo_directory'); B.dir = r.error ? [] : (r.data || []); B.loaded = true;
+  const C = [...new Set(B.dir.map(c => c.city).filter(Boolean))]; if (C.length === 1 && !N.f.b_city) N.f.b_city = C[0];
+}
+// horários livres de uma quadra num dia (início que cabe a duração pedida)
+function bFree(c, q, d, dur) {
+  if (!pubOpen(c, d) || closedOn(c.closed, q.id, d) || !dayIv(q, c, d).length) return {free: [], busy: []};
+  const get = (qq, dd) => c.busy.filter(b => b.q === qq && b.day === dd).map(b => ({s: t2m(b.start), m: b.min, b, dd}));
+  const nowM = d === today() ? t2m(spParts(Date.now()).t || '00:00') : -1, TL = daySlots(c, q, d, get) || [];
+  const F = TL.filter(x => x.free && x.s < 1440 && x.s > nowM).sort((a, b) => a.s - b.s), IV = [];
+  F.forEach(x => { const L = IV[IV.length - 1]; if (L && L[1] === x.s) L[1] = x.s + x.m; else IV.push([x.s, x.s + x.m]); });
+  return {free: F.map(x => x.s).filter(s => IV.some(([a, b]) => a <= s && s + dur <= b)),
+    busy: TL.filter(x => x.busy && x.busy.b.kind !== 'bloqueio' && x.busy.s < 1440).map(x => ({s: x.busy.s, k: x.busy.b.kind === 'fixo' ? 'fixo' : 'avulso', m: x.busy.m}))};
+}
+function bQOk(q) {
+  const B = N.busca, f = N.f, F = q.features || [];
+  return (!B.kinds.length || B.kinds.includes(q.kind)) && (!f.b_cov || F.includes('Coberta')) && B.qf.every(x => F.includes(x)) && (!f.b_floor || q.floor === f.b_floor);
+}
+async function bSearch() {
+  const B = N.busca, f = N.f, mode = f.b_mode, dur = Number(f.b_dur) || 60, w0 = t2m(f.b_from || '00:00'), w1 = Math.max(w0, t2m(f.b_to || f.b_from || '23:59'));
+  if (mode === 'avulso' && !B.dates.length) throw new Error('Escolha pelo menos um dia');
+  if (mode === 'mensal' && !B.wds.length) throw new Error('Escolha pelo menos um dia da semana');
+  let C = B.dir.filter(c => (!f.b_city || c.city === f.b_city) && (!f.b_bairro || c.bairro === f.b_bairro) && (!B.kinds.length || B.kinds.some(k => (c.kinds || []).includes(k))) && B.am.every(a => (c.amenities || []).includes(a)));
+  if (B.me) C = C.map(c => Object.assign({}, c, {km: kmTo(B.me, c)})).sort((a, b) => (a.km == null ? 1e9 : a.km) - (b.km == null ? 1e9 : b.km));
+  C = C.slice(0, 25);
+  // dias: avulso = os escolhidos; mensalista = as próximas 4 semanas de cada dia da semana
+  const occ = {}; B.wds.forEach(w => { let d = today(); while (dow(d) !== w) d = isoAdd(d, 1); occ[w] = [0, 1, 2, 3].map(i => isoAdd(d, 7 * i)); });
+  const D = (mode === 'avulso' ? B.dates.slice() : Object.values(occ).flat()).sort(), wins = [];
+  D.forEach(d => { const W = wins[wins.length - 1]; if (W && d < isoAdd(W, 40)) return; wins.push(d); });
+  const datas = await Promise.all(C.map(async c => {
+    const R = await Promise.all(wins.map(w => N.sb.rpc('campo_public', {p_slug: c.slug, p_from: w, p_days: 42})));
+    const ok = R.filter(r => !r.error && r.data).map(r => r.data); if (!ok.length) return null;
+    return Object.assign({}, ok[0], {busy: ok.flatMap(x => x.busy || []), closed: ok.flatMap(x => x.closed || []), km: c.km});
+  }));
+  const inW = s => s >= w0 && s <= w1, nearW = s => s >= w0 - 120 && s <= w1 + 120 && !inW(s), dist = s => s < w0 ? w0 - s : s - w1;
+  const out = datas.filter(Boolean).map(c => {
+    const Q = c.quadras.filter(bQOk); if (!Q.length) return null;
+    let items;
+    if (mode === 'avulso') items = B.dates.slice().sort().map(d => ({d, lbl: WD[dow(d)] + ', ' + dBR(d), qs: Q.map(q => { const X = bFree(c, q, d, dur), ok = X.free.filter(inW);
+      return {q, ok: ok.slice(0, 8).map(s => ({s, d, pr: qPrice(q, s, 'avulso')})), near: ok.length ? [] : X.free.filter(nearW).sort((a, b) => dist(a) - dist(b)).slice(0, 3).sort((a, b) => a - b).map(s => ({s, d, pr: qPrice(q, s, 'avulso')})),
+        wait: ok.length ? null : X.busy.filter(b => inW(b.s))[0] || null}; })}));
+    else items = B.wds.slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(w => { const O = occ[w];
+      return {w, lbl: 'Toda ' + WD[w].toLowerCase(), qs: Q.map(q => { const X = O.map(d => bFree(c, q, d, dur)), S = [...new Set(X.flatMap(x => x.free))].sort((a, b) => a - b);
+        const ev = S.map(s => { const fl = X.map(x => x.free.includes(s)); let i = 4; while (i > 0 && fl[i - 1]) i--; return {s, i}; }).filter(x => x.i < 4);
+        const pick = L => L.map(x => ({s: x.s, d: O[x.i], from: x.i ? O[x.i] : null, pr: qPrice(q, x.s, 'mensal')}));
+        const ok = ev.filter(x => inW(x.s)).sort((a, b) => a.i - b.i || a.s - b.s);
+        const fixo = X[0].busy.filter(b => b.k === 'fixo' && inW(b.s))[0];
+        return {q, ok: pick(ok.slice(0, 8)).sort((a, b) => a.s - b.s), near: ok.length ? [] : pick(ev.filter(x => nearW(x.s)).sort((a, b) => dist(a.s) - dist(b.s)).slice(0, 3)).sort((a, b) => a.s - b.s),
+          wait: ok.length || !fixo ? null : Object.assign({d: O[0]}, fixo)}; })}; });
+    const any = items.some(it => it.qs.some(x => x.ok.length || x.near.length || x.wait));
+    return {c, items, any, hits: items.reduce((n, it) => n + it.qs.reduce((m, x) => m + x.ok.length, 0), 0)};
+  }).filter(Boolean);
+  out.sort((a, b) => (b.any - a.any) || (B.me ? 0 : b.hits - a.hits));
+  B.res = {list: out, mode, dur, at: Date.now()};
+}
+function bCtas() {
+  return `<div class="cards2" style="display:grid;gap:10px;margin:14px 0">
+    <div class="card" style="margin:0"><b>Organize sua pelada no DAZUM</b><br><small data-hx="1">Lista de presença, sorteio, placar ao vivo, ranking e mensalidade, de graça para começar.</small><div class="row" style="margin-top:8px"><a class="lbtn sp" href="${esc(BASE)}" target="_blank" rel="noopener">Criar meu grupo</a></div></div>
+    <div class="card" style="margin:0"><b>Tem um campo ou quadra?</b><br><small data-hx="1">Coloque o seu campo no DAZUM: agenda, pedidos de horário, lista de espera e cobrança dos mensalistas, e apareça nesta busca.</small><div class="row" style="margin-top:8px"><a class="lbtn sp" href="https://instagram.com/dazumapp" target="_blank" rel="noopener">Falar com o DAZUM</a></div></div></div>`;
+}
+function buscaView() {
+  const B = N.busca, f = N.f, back = N.uid && !B.link ? `<button class="ghost" data-a="n:bx">‹ Voltar ao app</button>` : '';
+  let h = `<main><div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0"><a href="${esc(BASE)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit" aria-label="Conhecer o DAZUM, o app da pelada">${lockup(20)}</a>${back}</div>
+    <h1 style="margin:6px 0 2px">Buscar campos</h1><p class="mut" style="margin:0 0 10px">Ache horário livre para jogo avulso ou para ser mensalista e peça direto ao campo.</p>`;
+  if (!B.loaded) return h + '<p class="mut">Carregando…</p></main>';
+  const av = f.b_mode !== 'mensal', cities = [...new Set(B.dir.map(c => c.city).filter(Boolean))].sort(), bairros = [...new Set(B.dir.filter(c => !f.b_city || c.city === f.b_city).map(c => c.bairro).filter(Boolean))].sort();
+  const chip = (a, v, l, on) => `<button class="chip ${on ? 'on' : ''}" data-a="n:${a}" data-v="${esc(v)}">${esc(l)}</button>`;
+  h += `<div class="card"><div class="chips">${chip('bmode', 'avulso', 'Jogo avulso', av)}${chip('bmode', 'mensal', 'Quero ser mensalista', !av)}</div>`;
+  if (av) h += `<label>Dias <small class="mut">(toque para marcar até 7)</small></label>` + calMonth(B.month, null, 'bday', d => d < today() || d > isoAdd(today(), 366) ? {off: 1} : B.dates.includes(d) ? {cls: 'on'} : {}, 'bcal', {min: today().slice(0, 7), max: isoAdd(today(), 366).slice(0, 7)}) +
+    (B.dates.length ? `<div class="bdg" style="margin-top:6px">${B.dates.slice().sort().map(d => `<button class="chip on" data-a="n:bday" data-v="${d}" aria-label="Tirar ${dLbl(d)}">${dLbl(d)} ✕</button>`).join('')}</div>` : '');
+  else h += `<label>Dias da semana <small class="mut">(pode marcar mais de um)</small></label><div class="chips">${[1, 2, 3, 4, 5, 6, 0].map(w => chip('bwd', w, WD[w].slice(0, 3), B.wds.includes(w))).join('')}</div>`;
+  h += `<div class="row"><div class="sp"><label for="b-f">Começando entre</label><input type="time" id="b-f" value="${esc(f.b_from || '')}" data-nd="b_from"></div><div class="sp"><label for="b-t">e</label><input type="time" id="b-t" value="${esc(f.b_to || '')}" data-nd="b_to"></div>
+      <div class="sp"><label for="b-d">Duração</label><select id="b-d" data-nd="b_dur">${[60, 90, 120].map(m => `<option value="${m}" ${Number(f.b_dur) === m ? 'selected' : ''}>${m === 60 ? '1 hora' : m === 90 ? '1h30' : '2 horas'}</option>`).join('')}</select></div></div>
+    <div class="row"><div class="sp"><label for="b-c">Cidade</label><select id="b-c" data-ch="bcity" data-nd="b_city"><option value="">Todas</option>${cities.map(x => `<option ${f.b_city === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
+      <div class="sp"><label for="b-b">Bairro</label><select id="b-b" data-nd="b_bairro"><option value="">Todos</option>${bairros.map(x => `<option ${f.b_bairro === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div></div>
+    <button style="width:100%;margin-top:8px" data-a="n:bgeo">${B.me ? '📍 Perto de você ✓ (toque para tirar)' : '📍 Mostrar os mais perto de mim'}</button>
+    <label>Modalidade</label><div class="chips">${Object.keys(KNAME).map(k => chip('bkind', k, KNAME[k], B.kinds.includes(k))).join('')}</div>
+    <label style="display:flex;gap:10px;align-items:center;font-weight:400;margin-top:10px"><input type="checkbox" ${f.b_cov ? 'checked' : ''} data-nd="b_cov"> Só quadra coberta</label>
+    <details ${dk('bmore', B.am.length || B.qf.length || f.b_floor)}><summary>Mais filtros</summary>
+      <label>Estrutura do campo</label><div class="chips">${AMEN.map(a => chip('bam', a, a, B.am.includes(a))).join('')}</div>
+      <label>Na quadra</label><div class="chips">${BQF.map(a => chip('bqf', a, a, B.qf.includes(a))).join('')}</div>
+      <label for="b-p">Piso (futsal)</label><select id="b-p" data-nd="b_floor"><option value="">Qualquer</option>${Object.keys(FLOOR).map(k => `<option value="${k}" ${f.b_floor === k ? 'selected' : ''}>${FLOOR[k].replace('Piso de ', '').replace('Piso ', '')}</option>`).join('')}</select></details>
+    <button class="pri cta" style="width:100%;margin-top:12px" data-a="n:bgo">Buscar</button></div>`;
+  if (N.msg) h += `<div class="note">${esc(N.msg)}</div>`;
+  const R = B.res; if (!R) return h + (B.dir.length ? `<p class="mut">${B.dir.length === 1 ? '1 campo' : B.dir.length + ' campos'} no DAZUM até agora.</p>` : '') + bCtas() + '</main>';
+  const L = R.list.filter(x => x.any);
+  if (!L.length) return h + `<div class="note" data-hx="1" style="border-left:6px solid var(--acc,#FF5A1F)"><b>Nenhum horário encontrado nessa busca.</b><br>Tente outros dias, uma faixa de horário maior ou outro bairro. O DAZUM está chegando aos campos agora: novos campos entram aqui toda semana.</div>` + bCtas() + '</main>';
+  const pts = L.filter(x => x.c.lat != null).map(x => ({id: x.c.id, n: x.c.name, t: [x.c.bairro, x.c.city].filter(Boolean).join(' · '), lat: Number(x.c.lat), lng: Number(x.c.lng)}));
+  h += `<h2>${L.length === 1 ? '1 campo' : L.length + ' campos'} com horário</h2>`;
+  if (pts.length) h += `<div id="bmap" class="bmap" style="height:260px;border-radius:14px;overflow:hidden;margin:8px 0 12px;background:var(--bg2,#e5e9ef)" data-pts="${esc(JSON.stringify(pts))}"></div>`;
+  const sl = (c, q, x, k, near) => `<button class="chip ${near ? '' : 'on'}" style="${near ? 'border-style:dashed' : ''}" data-a="n:bslot" data-c="${esc(c.slug)}" data-q="${q.id}" data-d="${x.d}" data-s="${hm2(x.s)}" data-k="${k}">${hm2(x.s)}${x.pr ? ' · ' + brl(x.pr) : ''}${x.from ? ' · a partir de ' + dBR(x.from).slice(0, 5) : ''}</button>`;
+  L.forEach(({c, items}) => {
+    h += `<div class="card" id="bc-${c.id}"><div class="pubhd" style="gap:10px">${c.logo_path ? cLogo(c, 48) : `<span class="clogo cl0">${ico('pel', 26)}</span>`}<span class="sp"><b style="font-size:17px">${esc(c.name)}</b><br><small>${esc([c.bairro, c.city].filter(Boolean).join(' · '))}${c.km != null ? ' · ' + kmTxt(c.km) : ''}</small></span></div>
+      ${(c.amenities || []).length ? `<div class="bdg" style="margin:6px 0">${c.amenities.map(a => bd(a)).join('')}</div>` : ''}`;
+    items.forEach(it => {
+      const QS = it.qs.filter(x => x.ok.length || x.near.length || x.wait); if (!QS.length) { h += `<p class="mut" style="margin:8px 0 2px"><b>${esc(it.lbl)}</b> · sem horário nessa faixa</p>`; return; }
+      h += `<p style="margin:10px 0 2px"><b>${esc(it.lbl)}</b></p>`;
+      QS.forEach(x => {
+        h += `<div style="margin:4px 0 6px"><small><b>${esc(x.q.name)}</b> · ${esc(qTags(x.q).join(' · '))}</small><div class="chips" style="margin-top:4px">` +
+          (x.ok.length ? x.ok.map(y => sl(c, x.q, y, R.mode, false)).join('') : x.near.length ? `<small class="mut" style="width:100%">Nada nessa faixa. Perto:</small>` + x.near.map(y => sl(c, x.q, y, R.mode, true)).join('') : '') +
+          (x.wait && !x.ok.length ? `<button class="chip" data-a="n:bwait" data-c="${esc(c.slug)}" data-q="${x.q.id}" data-d="${x.wait.d || it.d}" data-s="${hm2(x.wait.s)}" data-k="${x.wait.k}" data-m="${x.wait.m || ''}">${hm2(x.wait.s)} ocupado · Tenho interesse</button>` : '') + '</div></div>';
+      });
+    });
+    h += `<div class="row" style="margin-top:8px"><button class="sp" data-a="n:bpage" data-c="${esc(c.slug)}" data-d="${items[0] && (items[0].d || (items[0].qs[0] && items[0].qs[0].ok[0] && items[0].qs[0].ok[0].d)) || ''}">Ver página do campo</button>${mapsHref(c) ? `<a class="lbtn sp" href="${esc(mapsHref(c))}" target="_blank" rel="noopener">Como chegar</a>` : ''}</div></div>`;
+  });
+  h += `<small class="mut" style="display:block">Toque num horário para pedir ao campo. O campo responde pelo WhatsApp. Horários com borda tracejada estão fora da faixa que você escolheu.</small>`;
+  return h + bCtas() + '</main>';
+}
+// abre a página do campo a partir da busca (já no dia, e com o pedido pronto quando veio de um horário)
+function bOpen(d, pre) {
+  N.pub = {slug: d.c, day: d.d || today(), dayPicked: !!d.d, month: (d.d || today()).slice(0, 7), fromSearch: true}; N.msg = ''; draw();
+  return run(async () => { await loadPub((d.d || today()).slice(0, 7)); const P = N.pub; if (!P || !P.data) return; if (d.d) P.day = d.d;
+    const me = N.me || {}; if (!N.f.pr_name && me.nickname) N.f.pr_name = me.full_name || me.nickname; if (!N.f.pr_wa && me.whatsapp) N.f.pr_wa = me.whatsapp;
+    if (pre === 'req') { P.req = {q: d.q, d: d.d, s: d.s}; N.f.pr_kind = d.k === 'mensal' ? 'mensal' : 'avulso'; N.f.pr_min = Number(N.f.b_dur) || 60; }
+    if (pre === 'wait') P.wait = {q: d.q, d: d.d, s: d.s, k: d.k === 'fixo' ? 'fixo' : 'avulso', m: Number(d.m) || null};
+    window.scrollTo(0, 0); });
+}
+function buscaAct(a, el) {
+  const d = el.dataset, B = N.busca, f = N.f;
+  switch (a) {
+    case 'busca': { const g = N.g, pre = {}; if (g && d.v === 'g') { const t = g.game_time ? String(g.game_time).slice(0, 5) : null; Object.assign(pre, {mode: 'mensal', from: t || '19:00', to: t || '22:00', busca: {wds: g.game_weekday != null ? [Number(g.game_weekday)] : [], kinds: g.field_type ? [String(g.field_type).toLowerCase()] : []}}); }
+      N.menu = false; bInit(pre); N.msg = ''; draw(); window.scrollTo(0, 0); return run(loadDir); }
+    case 'bx': N.busca = null; N.msg = ''; history.replaceState(null, '', BASE); return draw();
+    case 'bmode': f.b_mode = d.v; B.res = null; return draw();
+    case 'bday': { const i = B.dates.indexOf(d.v); if (i >= 0) B.dates.splice(i, 1); else { if (B.dates.length >= 7) return toast('Até 7 dias por busca'); B.dates.push(d.v); } return draw(); }
+    case 'bcal': { const [y, m] = B.month.split('-').map(Number), x = new Date(Date.UTC(y, m - 1 + Number(d.v), 1)); B.month = x.toISOString().slice(0, 7); return draw(); }
+    case 'bwd': { const w = Number(d.v), i = B.wds.indexOf(w); i >= 0 ? B.wds.splice(i, 1) : B.wds.push(w); return draw(); }
+    case 'bkind': { const i = B.kinds.indexOf(d.v); i >= 0 ? B.kinds.splice(i, 1) : B.kinds.push(d.v); return draw(); }
+    case 'bam': { const i = B.am.indexOf(d.v); i >= 0 ? B.am.splice(i, 1) : B.am.push(d.v); return draw(); }
+    case 'bqf': { const i = B.qf.indexOf(d.v); i >= 0 ? B.qf.splice(i, 1) : B.qf.push(d.v); return draw(); }
+    case 'bcity': f.b_bairro = ''; return draw();
+    case 'bgeo': if (B.me) { B.me = null; return draw(); }
+      if (!navigator.geolocation) return toast('Seu navegador não informa a localização');
+      navigator.geolocation.getCurrentPosition(p => { B.me = {lat: p.coords.latitude, lng: p.coords.longitude}; f.b_city = ''; f.b_bairro = ''; draw(); toast('Mostrando os mais perto de você'); }, () => toast('Não foi possível pegar a sua localização'), {enableHighAccuracy: false, timeout: 10000, maximumAge: 600000});
+      return null;
+    case 'bgo': N.msg = ''; return run(async () => { await bSearch(); setTimeout(() => { const e = document.querySelector('#bmap, main h2'); if (e) e.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 80); });
+    case 'bslot': return bOpen(d, 'req');
+    case 'bwait': return bOpen(d, 'wait');
+    case 'bpage': return bOpen(d, null);
+  }
+  return null;
+}
+const BUSCA_ACTS = new Set(['busca', 'bx', 'bmode', 'bday', 'bcal', 'bwd', 'bkind', 'bam', 'bqf', 'bcity', 'bgeo', 'bgo', 'bslot', 'bwait', 'bpage']);
+
 /* ---------------- integração com o app ---------------- */
 window.NV = {
   view() {
     if (N.off) return null;
     if (N.pub) return pubView();
+    if (N.busca) return buscaView();
     if (N.v === 'live' && N.live) return liveView();
     if (N.gate === 'loading') return `<main><div class="hero"><img src="icones/icon-192-v2.png" alt="DAZUM" width="96" height="96"><h1>DAZUM</h1><p>Carregando…</p></div></main>`;
     if (N.gate === 'recovery') return recoveryView();
@@ -4571,7 +4775,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '3.6.0',
+  ver: '3.7.0',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,
@@ -4625,11 +4829,13 @@ function init() {
   const gq = q.get('g'); if (gq && /^[0-9a-f-]{36}$/i.test(gq)) N.openG = gq;
   const cc0 = q.get('c'); if (cc0 && /^[0-9a-f-]{36}$/i.test(cc0)) N.openC = cc0;
   const cq0 = (q.get('campo') || '').toLowerCase(); if (/^[a-z0-9-]{3,40}$/.test(cq0)) N.pub = {slug: cq0, day: null, link: true};
+  if (!N.pub && q.has('campos')) bInit({busca: {link: true}});
   pushCheck().then(() => { if (N.uid) draw(); });
   if (!window.supabase || !window.supabase.createClient) { N.off = true; N.gate = null; draw(); return; }
   N.sb = window.supabase.createClient(SB_URL, SB_KEY, {auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce'}});
   N.skip = false; localStorage.removeItem('dazum-skip');   // uso sem conta foi descontinuado
   if (N.pub) loadPub().then(draw, draw);
+  if (N.busca) loadDir().then(draw, draw);
   let cur = null;
   N.sb.auth.onAuthStateChange((ev, s) => {
     setTimeout(async () => {
@@ -4637,7 +4843,7 @@ function init() {
       if (!s) { if (cur || N.gate === 'loading') { cur = null; Object.assign(N, {uid: null, me: null, groups: [], v: null, g: null}); N.gate = N.skip ? null : 'login'; N.f = {}; draw(); } return; }
       if (s.user.id === cur) return;
       cur = s.user.id;
-      if (location.search) history.replaceState(null, '', location.pathname + (N.pub && N.pub.link ? '?campo=' + N.pub.slug : '') + location.hash);
+      if (location.search) history.replaceState(null, '', location.pathname + (N.pub && N.pub.link ? '?campo=' + N.pub.slug : N.busca && N.busca.link ? '?campos' : '') + location.hash);
       try { await afterLogin(s.user); N.offline = false; } catch (e) { fail(e, 'Sem conexão com a nuvem agora. Partidas em andamento continuam funcionando.'); N.gate = null; N.uid = s.user.id; N.offline = true; }
       flush();
       draw();

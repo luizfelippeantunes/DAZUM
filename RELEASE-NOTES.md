@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = app na nuvem até a 1.24.1, 2 = relançamento como DAZUM APP, com a identidade nova, 3 = o app passa a atender também os campos), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 3.6.0 (29/12/2026)**
+**Versão atual: 3.7.0 (30/12/2026)**
 
 ---
 
@@ -137,6 +137,16 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Página pública do campo (link …/?campo=nome-do-campo): o endereço continua o do campo (atualizar a página não sai dela) e não tem botão de voltar; o logo do DAZUM no topo e a palavra DAZUM no rodapé abrem o app numa nova aba (de dentro do app, "Ver página" continua com "Voltar ao app"). Qualquer pessoa, sem conta, vê a logo, o horário de hoje (tocando, a tabela da semana inteira, como no Google), as fotos, a estrutura, o WhatsApp e o mapa. Os horários ficam num calendário mês a mês, com qualquer dia até 12 meses à frente (dias em que o campo não abre ou está fechado ficam bloqueados). No dia escolhido, a grade de cada quadra em verde (livre, com o preço e "Solicitar reserva") e vermelho ("Ocupado (Mensalista)" no horário fixo e "Ocupado (Avulso)" no jogo avulso; nome de time nunca aparece), com "Tenho interesse" nos dois. A dica da lista de espera fica em cima, aberta. O pedido escolhe "Jogo avulso" ou "Quero ser mensalista".
 - Ajustes do campo: logo, dados do campo, estrutura, horário de funcionamento por dia, PIX e favorecido, dia de vencimento das mensalidades, pagamento antecipado, página pública, fotos, quadras (horários e preços), feriados, tablet e equipe. O botão Salvar fica "✓ Salvo" quando não há alteração.
 
+### Busca de campos (nova na 3.7.0)
+- Página pública …/?campos, sem conta: quem procura horário escolhe "Jogo avulso" (marca até 7 dias no calendário) ou "Quero ser mensalista" (um ou mais dias da semana), a faixa de horário de começo (ex.: entre 19:00 e 22:00) e a duração (1 hora, 1h30 ou 2 horas).
+- Filtros: cidade, bairro, "Mostrar os mais perto de mim" (pela localização do celular, com a distância), modalidade (Society, Futsal, Campo), "Só quadra coberta" e, em "Mais filtros", estrutura do campo, características da quadra e piso do futsal.
+- Resultado: mapa com os campos encontrados (quando o campo marcou a localização) e, em cada campo, os horários livres por dia e quadra, com o preço (se o campo mostra). Sem horário na faixa, aparecem os mais próximos (borda tracejada) e, se o horário está ocupado, "Tenho interesse" (lista de espera). No mensalista, vale o horário livre nas próximas 4 semanas; se só vaga mais adiante, aparece "a partir de dd/mm".
+- Tocar num horário abre a página do campo já com o pedido pronto (dia, horário, avulso ou mensalista; para quem está logado, nome e WhatsApp já preenchidos), com "Voltar à busca". Botões "Ver página do campo" e "Como chegar".
+- Quando não encontra nada, um aviso amigável com sugestões e os convites "Organize sua pelada no DAZUM" e "Tem um campo ou quadra?" (que também ficam no fim da página).
+- Entradas: tela de entrada ("Buscar campos e horários (sem conta)"), tela inicial, menu ☰ do grupo ("Buscar campo", já com o dia, o horário e o tipo do grupo) e o rodapé da página de cada campo.
+- Ajustes do campo: "Aparecer na busca de campos do DAZUM" e "Mostrar os preços" (vale para a página do campo e para a busca), ligados por padrão; bairro e localização no mapa (tocar no mapa, "Estou no campo: usar minha localização" ou o ponto do link do Maps, quando o link traz).
+- Estrutura do campo: vestiário, bar, estacionamento e churrasqueira. Características de cada quadra (Quadras → Editar), conforme o tipo: Futsal (coberta, iluminação, replay, placar eletrônico, arquibancada e piso de taco, emborrachado ou concreto), Society (coberta, iluminação, replay, placar eletrônico) e Campo (iluminação, replay, placar eletrônico, arquibancada). Aparecem na página do campo, ao lado do nome de cada quadra, e na busca.
+
 ### Painel do dono (novo na 3.0.0)
 - Só para o dono do app: planos dos grupos (Grátis ou Pro, com data de fim opcional), a chave "Tudo liberado" (ligada na fase de testes: todos usam tudo), o uso das funções por grupo nos últimos 7, 30 ou 90 dias (quantas vezes, quantas pessoas e em quantos dias) e o cadastro de campos.
 
@@ -156,6 +166,18 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 3.7.0 · 30/12/2026
+**Novidades**
+- Busca de campos (…/?campos), aberta para qualquer pessoa: jogo avulso em até 7 dias ou mensalista em um ou mais dias da semana, faixa de horário, duração, cidade, bairro, perto de mim, modalidade, quadra coberta e outros filtros. Mapa com os campos, horários livres com preço, horários próximos, "Tenho interesse" quando está ocupado e o pedido já pronto na página do campo.
+- Atalhos para a busca na tela de entrada, na tela inicial, no menu do grupo (já com o dia, o horário e o tipo do grupo) e na página de cada campo.
+- Ajustes do campo: aparecer na busca e mostrar os preços (ligados por padrão), bairro e localização no mapa.
+- Características por quadra (coberta, iluminação, replay, placar, arquibancada e piso do futsal); a estrutura do campo fica com vestiário, bar, estacionamento e churrasqueira.
+
+**Mudanças**
+- Replay, placar eletrônico, iluminação e arquibancada saíram da estrutura do campo e foram copiados para as quadras que aceitam cada item (confira em Quadras → Editar e marque "Quadra coberta" onde houver).
+- O mapa usa o OpenStreetMap.
+- **Precisa rodar o SQL dazum-3.7.0.sql.** Depois, em Ajustes do campo, preencha o bairro e marque a localização no mapa.
 
 ### 3.6.0 · 29/12/2026
 **Novidades**
