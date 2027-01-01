@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = app na nuvem até a 1.24.1, 2 = relançamento como DAZUM APP, com a identidade nova, 3 = o app passa a atender também os campos), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 3.7.0 (30/12/2026)**
+**Versão atual: 3.8.0 (31/12/2026)**
 
 ---
 
@@ -137,6 +137,14 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Página pública do campo (link …/?campo=nome-do-campo): o endereço continua o do campo (atualizar a página não sai dela) e não tem botão de voltar; o logo do DAZUM no topo e a palavra DAZUM no rodapé abrem o app numa nova aba (de dentro do app, "Ver página" continua com "Voltar ao app"). Qualquer pessoa, sem conta, vê a logo, o horário de hoje (tocando, a tabela da semana inteira, como no Google), as fotos, a estrutura, o WhatsApp e o mapa. Os horários ficam num calendário mês a mês, com qualquer dia até 12 meses à frente (dias em que o campo não abre ou está fechado ficam bloqueados). No dia escolhido, a grade de cada quadra em verde (livre, com o preço e "Solicitar reserva") e vermelho ("Ocupado (Mensalista)" no horário fixo e "Ocupado (Avulso)" no jogo avulso; nome de time nunca aparece), com "Tenho interesse" nos dois. A dica da lista de espera fica em cima, aberta. O pedido escolhe "Jogo avulso" ou "Quero ser mensalista".
 - Ajustes do campo: logo, dados do campo, estrutura, horário de funcionamento por dia, PIX e favorecido, dia de vencimento das mensalidades, pagamento antecipado, página pública, fotos, quadras (horários e preços), feriados, tablet e equipe. O botão Salvar fica "✓ Salvo" quando não há alteração.
 
+### Times (novo na 3.8.0)
+- Além da pelada, o grupo pode ser um **Time**: time fixo que marca jogos contra outros times. Na tela inicial, os blocos "Minhas peladas", "Meus times" e "Meus campos" (cada um só aparece para quem participa daquele tipo); o cartão do time mostra "Time · modalidade · categoria".
+- Criar (por enquanto, só o dono do app): botão "＋ Criar" na tela inicial, com "O que você quer criar?" — Pelada, Time (nome, modalidade, categoria e cidade) ou Campo (leva ao Painel do dono).
+- Dentro do time, a barra tem Jogo, Agenda, Financeiro (se ativo), Ranking e Jogadores (sem Sorteio). Nos Ajustes: nome do time, categoria (Livre, Veteranos 35+, Master 45+, Sub-20, Feminino) e cidade; na agenda, "Dia e hora preferidos" e "Campo de casa".
+- Agenda de jogos: o administrador marca o jogo com data, hora, adversário (pelo nome), mando (em casa, fora, campo neutro), local (já vem o campo de casa), valor do jogo (nós pagamos ou nós recebemos) e observação. Dá para editar, cancelar (com motivo, que vai para os jogadores) e excluir jogos sem partida. Jogos anteriores ficam numa lista à parte.
+- Lista do jogo: abre pela agenda do time (abertura e prazo contados a partir do dia do jogo). Sem jogo marcado, a lista não abre; se o jogo for marcado depois do horário de abertura, a lista abre na hora. A aba Jogo mostra o confronto no topo ("Time x Adversário", data, mando e local) e a lista igual à da pelada (mensalistas, avulsos, espera). Aviso "📣 Lista aberta" com "Jogo contra …". Cancelar o jogo cancela a lista; encerrar a lista marca o jogo como realizado.
+- Valor do jogo no Financeiro do time (com o financeiro ativo): entra como conta a pagar ou a receber, acompanha as mudanças e é cancelado junto com o jogo.
+
 ### Busca de campos (nova na 3.7.0)
 - Página pública …/?campos, sem conta: quem procura horário escolhe "Jogo avulso" (marca até 7 dias no calendário) ou "Quero ser mensalista" (um ou mais dias da semana), a faixa de horário de começo (ex.: entre 19:00 e 22:00) e a duração (1 hora, 1h30 ou 2 horas).
 - Filtros: cidade, bairro, "Mostrar os mais perto de mim" (pela localização do celular, com a distância), modalidade (Society, Futsal, Campo), "Só quadra coberta" e, em "Mais filtros", estrutura do campo, características da quadra e piso do futsal.
@@ -144,7 +152,7 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Tocar num horário abre a página do campo já com o pedido pronto (dia, horário, avulso ou mensalista; para quem está logado, nome e WhatsApp já preenchidos), com "Voltar à busca". Botões "Ver página do campo" e "Como chegar".
 - Quando não encontra nada, um aviso amigável com sugestões e os convites "Organize sua pelada no DAZUM" e "Tem um campo ou quadra?" (que também ficam no fim da página).
 - Entradas: tela de entrada ("Buscar campos e horários (sem conta)"), tela inicial, menu ☰ do grupo ("Buscar campo", já com o dia, o horário e o tipo do grupo) e o rodapé da página de cada campo.
-- Ajustes do campo: "Aparecer na busca de campos do DAZUM" e "Mostrar os preços" (vale para a página do campo e para a busca), ligados por padrão; bairro e localização no mapa (tocar no mapa, "Estou no campo: usar minha localização" ou o ponto do link do Maps, quando o link traz).
+- Ajustes do campo: "Aparecer na busca de campos do DAZUM" e "Mostrar os preços" (vale para a página do campo e para a busca), ligados por padrão; bairro e localização no mapa, que sai sozinha ao salvar: pelo link do Google Maps (quando ele traz o ponto) ou pelo endereço, bairro e cidade (OpenStreetMap). Se o endereço não for achado, o campo aparece na busca, mas fora do mapa.
 - Estrutura do campo: vestiário, bar, estacionamento e churrasqueira. Características de cada quadra (Quadras → Editar), conforme o tipo: Futsal (coberta, iluminação, replay, placar eletrônico, arquibancada e piso de taco, emborrachado ou concreto), Society (coberta, iluminação, replay, placar eletrônico) e Campo (iluminação, replay, placar eletrônico, arquibancada). Aparecem na página do campo, ao lado do nome de cada quadra, e na busca.
 
 ### Painel do dono (novo na 3.0.0)
@@ -166,6 +174,15 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 3.8.0 · 31/12/2026
+**Novidades**
+- Times: novo tipo de grupo para time fixo que marca jogos contra outros times, com agenda de jogos (adversário, mando, local, valor), lista de presença que só abre com jogo marcado (pela agenda do time) e valor do jogo no financeiro.
+- Tela inicial com "Minhas peladas", "Meus times" e "Meus campos", e o botão "＋ Criar" (pelada, time ou campo) para o dono do app.
+- Localização do campo automática: ao salvar os Ajustes do campo, o ponto no mapa sai do link do Google Maps (quando ele traz o ponto) ou do endereço, bairro e cidade. Saiu o mapa para marcar à mão.
+
+**Em seguida (3.9.0):** escalação arrastando para o campinho, ao vivo Time x Adversário (gol, gol contra e cartão vermelho do adversário), cartões amarelo e vermelho e os rankings do time.
+- **Precisa rodar o SQL dazum-3.8.0.sql.**
 
 ### 3.7.0 · 30/12/2026
 **Novidades**

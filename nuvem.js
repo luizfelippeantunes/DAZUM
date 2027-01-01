@@ -200,7 +200,7 @@ const NTF_ICO = {pedido: 'jog', aviso: 'pel', avaliacao_adm: 'pel', churrasco: '
 const ntfUnread = () => (N.ntf || []).filter(x => !x.read_at).length;
 const ago = ts => { const m = Math.round((Date.now() - new Date(ts).getTime()) / 60000); if (m < 1) return 'agora'; if (m < 60) return 'há ' + m + ' min'; const h = Math.round(m / 60); if (h < 24) return 'há ' + h + ' h'; if (h < 48) return 'ontem'; return dmy(ts); };
 async function loadGroups() {
-  const r = await N.sb.from('group_members').select('*,groups(name,crest_path,field_type)').eq('user_id', N.uid);
+  const r = await N.sb.from('group_members').select('*,groups(name,crest_path,field_type,kind,category)').eq('user_id', N.uid);
   if (r.error) throw r.error;
   N.groups = (r.data || []).filter(x => x.groups).sort((a, b) => a.groups.name.localeCompare(b.groups.name, 'pt-BR'));
   N.pendG = {}; N.liveG = {};
@@ -280,6 +280,7 @@ async function loadBdays() {
 async function loadPeladas() {
   const gid = N.gid;
   try { await N.sb.rpc('ensure_next_pelada', {p_group: gid}); } catch (e) { /* segue sem a automática */ }
+  await loadJogos();   // 3.8.0: times
   const [r, ix] = await Promise.all([
     N.sb.from('peladas').select('*').eq('group_id', gid).order('starts_at', {ascending: false}).limit(15),
     fetchAll(() => N.sb.from('peladas').select('id,starts_at,status').eq('group_id', gid).order('starts_at', {ascending: false})).catch(() => null)
@@ -289,7 +290,7 @@ async function loadPeladas() {
   N.pidx = ix || N.pel.slice().reverse();
   if (N.ro && N.pid && !N.pel.find(x => x.id === N.pid)) await pelRow(N.pid);
   N.nxt = null;
-  if (N.g && N.g.auto_pelada && !N.pel.some(x => x.status === 'ativa')) { try { const q = await N.sb.rpc('next_pelada_info', {p_group: gid}); if (q.data && q.data[0] && q.data[0].opens_at) N.nxt = q.data[0]; } catch (e) { /* sem previsão */ } }
+  if (N.g && N.g.auto_pelada && !isTime() && !N.pel.some(x => x.status === 'ativa')) { try { const q = await N.sb.rpc('next_pelada_info', {p_group: gid}); if (q.data && q.data[0] && q.data[0].opens_at) N.nxt = q.data[0]; } catch (e) { /* sem previsão */ } }
   if (!N.ro || !N.pel.find(x => x.id === N.pid)) { N.ro = false; N.pid = curPelId(); }
   await loadRate();
   await loadPres();
@@ -541,7 +542,8 @@ function cfgTab0() {
   return `<h2>Grupo</h2><div class="card">
   <div style="text-align:center">${g.crest_path ? `<img src="${esc(pub('crests', g.crest_path))}" alt="Escudo" style="width:120px;height:120px;object-fit:contain;background:#fff;border-radius:50%;padding:10px;box-shadow:0 0 0 1px rgba(0,0,0,.08)">` : '<p class="mut">Sem escudo</p>'}
   <div class="row" style="justify-content:center;margin-top:6px"><label class="pc" style="display:inline-flex;align-items:center;cursor:pointer;margin:0;font-weight:600;border:1px solid var(--bd);background:var(--card2)">${g.crest_path ? 'Trocar escudo' : 'Enviar escudo'}<input type="file" accept="image/png,image/jpeg,image/webp" data-nf="crest" style="display:none"></label>${g.crest_path ? '<button class="ghost" data-a="n:rmcrest">Remover</button>' : ''}</div><small>Use PNG com fundo transparente para ficar melhor.</small></div>
-  <label for="gc-n">Nome do grupo</label><input type="text" id="gc-n" maxlength="60" value="${esc(f.name)}" data-nd="name">
+  <label for="gc-n">${isTime() ? 'Nome do time' : 'Nome do grupo'}</label><input type="text" id="gc-n" maxlength="60" value="${esc(f.name)}" data-nd="name">
+  ${isTime() ? `<div class="row"><div class="sp"><label for="gc-cat">Categoria</label><select id="gc-cat" data-nd="category">${CATS.concat(f.category && !CATS.includes(f.category) ? [f.category] : []).map(x => `<option ${f.category === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div><div class="sp"><label for="gc-city">Cidade</label><input type="text" id="gc-city" maxlength="60" value="${esc(f.city || '')}" data-nd="city"></div></div>` : ''}
   <label>Tipo de campo ou quadra</label><div class="chips">${['Society', 'Campo', 'Futsal'].map(t => `<button class="chip ${f.field_type === t ? 'on' : ''}" data-a="n:ftipo" data-v="${t}">${t}</button>`).join('')}</div><small style="display:block">Posições: ${POSBY[f.field_type].join(', ')}.</small>${f.field_type !== g.field_type ? `<small style="display:block;color:var(--pri)">Ao salvar: ${DEFL[f.field_type]} de linha por time e posições do ${f.field_type}.</small>` : ''}
   ${f.field_type === 'Society' ? `<label>Gramado do campinho</label><div class="chips">${[['preto', '⬛ Sintético preto'], ['verde', '🟩 Sintético verde']].map(([k, l]) => `<button class="chip ${(f.turf || 'preto') === k ? 'on' : ''}" data-a="n:fturf" data-v="${k}">${l}</button>`).join('')}</div>` : ''}
   ${N.posch && N.posch.length ? `<div class="note"><b>Posições convertidas · ${N.posch.length}</b><br><small>${N.posch.map(x => esc(x[0]) + ': ' + x[1] + ' → ' + x[2]).join(' · ')}</small><br><small>Confira e ajuste em Jogadores se precisar.</small> <button class="ghost" style="min-height:32px" data-a="n:poschx">OK</button></div>` : ''}
@@ -554,16 +556,16 @@ function cfgTab0() {
     : `<small>Mensalidades, jogos avulsos, goleiro de aluguel, campo, multas e caixa do grupo, com "Já paguei" e confirmação pelo tesoureiro. Desativado, nada disso aparece e não existe a função de tesoureiro.</small><button class="pri" style="width:100%;margin-top:10px" data-a="n:finena">Ativar o financeiro</button>`}</div>
   <h2>Lista de churrasco</h2><div class="card">${g.bbq_on ? `<p style="margin:0"><b>Ativada.</b> A aba Churrasco aparece para todos do grupo.</p><button class="dng ${N.bbqcf ? 'on' : ''}" style="width:100%;margin-top:10px" data-a="n:bbqena">${N.bbqcf ? 'Toque de novo para desativar (a aba some para todos)' : 'Desativar a lista de churrasco'}</button>`
     : `<small>Uma aba "Churrasco", separada do futebol: qualquer pessoa do grupo abre a lista (valor por pessoa, PIX e observação), todos confirmam e adicionam convidados, e os organizadores controlam quem pagou. Não tem nenhuma ligação com o financeiro da pelada.</small><button class="pri" style="width:100%;margin-top:10px" data-a="n:bbqena">Ativar a lista de churrasco</button>`}</div>
-  <h2>Agenda e lista de presença</h2><div class="card"><small>O padrão da pelada semanal. Com a criação automática ligada, o app cria a próxima pelada sozinho com estes horários. Para exceções, crie ou edite a pelada na aba Pelada.</small>
-  ${[['g', 'Dia e hora do jogo'], ['o', 'Abertura da lista'], ['c', 'Prazo para confirmar']].map(([k, l]) => `<label for="ag-${k}w">${l}</label><div class="row" style="flex-wrap:nowrap"><select id="ag-${k}w" data-nd="${k}w"><option value="">${k === 'g' ? 'Não definido' : k === 'o' ? 'Assim que for criada' : 'Até o início do jogo'}</option>${WD.map((d, i) => `<option value="${i}" ${String(f[k + 'w']) === String(i) ? 'selected' : ''}>${d}</option>`).join('')}</select><input type="time" id="ag-${k}t" value="${esc(f[k + 't'] || '')}" data-nd="${k}t" style="width:118px;flex:none"></div>`).join('')}
+  <h2>Agenda e lista de presença</h2><div class="card"><small>${isTime() ? 'Dia e horário preferidos do time. A lista de cada jogo marcado (aba Agenda) abre e fecha por estes horários, contados a partir do dia do jogo. Sem jogo marcado, a lista não abre; se o jogo for marcado depois da abertura, a lista abre na hora.' : 'O padrão da pelada semanal. Com a criação automática ligada, o app cria a próxima pelada sozinho com estes horários. Para exceções, crie ou edite a pelada na aba Pelada.'}</small>
+  ${[['g', isTime() ? 'Dia e hora preferidos' : 'Dia e hora do jogo'], ['o', 'Abertura da lista'], ['c', 'Prazo para confirmar']].map(([k, l]) => `<label for="ag-${k}w">${l}</label><div class="row" style="flex-wrap:nowrap"><select id="ag-${k}w" data-nd="${k}w"><option value="">${k === 'g' ? 'Não definido' : k === 'o' ? 'Assim que for criada' : 'Até o início do jogo'}</option>${WD.map((d, i) => `<option value="${i}" ${String(f[k + 'w']) === String(i) ? 'selected' : ''}>${d}</option>`).join('')}</select><input type="time" id="ag-${k}t" value="${esc(f[k + 't'] || '')}" data-nd="${k}t" style="width:118px;flex:none"></div>`).join('')}
   <small>Exemplos: abre domingo 18:00 e o prazo é quarta 23:59 (meia-noite do dia anterior) ou quinta 12:00 (meio-dia do dia do jogo).</small>
   <div class="row" style="margin-top:4px"><div class="sp"><label for="ag-ll">Vagas de linha</label><input type="text" id="ag-ll" inputmode="numeric" placeholder="sem limite" value="${esc(f.ll == null ? '' : f.ll)}" data-nd="ll"></div><div class="sp"><label for="ag-gl">Vagas de goleiro</label><input type="text" id="ag-gl" inputmode="numeric" placeholder="sem limite" value="${esc(f.gl == null ? '' : f.gl)}" data-nd="gl"></div></div>
   <small>Mensalistas entram direto enquanto houver vaga; com a lista cheia, vão para a espera na frente dos avulsos e sobem sozinhos quando alguém desiste. Avulsos sempre vão para a espera e são liberados por um administrador.</small>
-  <label for="ag-ln">Local do jogo</label><input type="text" id="ag-ln" maxlength="80" placeholder="Nome do campo (ex.: Arena Society)" value="${esc(f.ln || '')}" data-nd="ln">
+  <label for="ag-ln">${isTime() ? 'Campo de casa' : 'Local do jogo'}</label><input type="text" id="ag-ln" maxlength="80" placeholder="Nome do campo (ex.: Arena Society)" value="${esc(f.ln || '')}" data-nd="ln">
   <div class="row" style="margin-top:6px"><div class="sp"><input type="text" id="ag-lo" maxlength="60" placeholder="Observação (ex.: Campo 3)" aria-label="Observação do local" value="${esc(f.lo || '')}" data-nd="lo"></div></div>
   <input type="text" id="ag-lu" style="margin-top:6px" maxlength="500" inputmode="url" placeholder="Link do Google Maps (Compartilhar → Copiar link)" aria-label="Link do Google Maps" value="${esc(f.lu || '')}" data-nd="lu">
   <small>O local vale para todas as peladas; dá para trocar numa pelada específica ao criar ou editar. No app, o nome do campo vira o link do mapa.</small>
-  <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:14px"><input type="checkbox" ${f.auto ? 'checked' : ''} data-nd="auto"><span><b>Criar a pelada da semana automaticamente</b></span></label>
+  ${isTime() ? '' : `<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:14px"><input type="checkbox" ${f.auto ? 'checked' : ''} data-nd="auto"><span><b>Criar a pelada da semana automaticamente</b></span></label>`}
   ${saveBtn('agenda', 'Salvar agenda', 'agsave')}</div>
   <h2>Partida e sorteio</h2><div class="card">
   <label for="rm-m" style="margin-top:0">Registro das partidas</label><select id="rm-m" data-nd="rm">${Object.keys(MODE).map(k => `<option value="${k}" ${f.rm === k ? 'selected' : ''}>${MODE[k]}</option>`).join('')}</select>
@@ -606,6 +608,11 @@ const curPelId = () => { const ab = N.pel.find(x => x.status === 'ativa'); if (a
 const rateTop = () => { const r = rateOpen(); return r && (N.ro || r.id !== curPelId()) ? rateCard(r, true) : ''; };
 function pelTab() {
   const p = N.pel.find(x => x.id === N.pid);
+  if (isTime() && !N.ro && !(p && p.status === 'ativa')) return rateTop() + awBoard() + timeIdle() + pelHist();
+  if (isTime() && p) return jogoBanner(p) + pelTab0x(p);
+  return pelTab0x(p);
+}
+function pelTab0x(p) {
   // 2.9.0: ordem = aviso (próxima pelada ou consulta) → avaliação / destaques → cartão da pelada
   const mid = N.ro ? (p && p.status === 'encerrada' ? rateCard(p) : '') + awBoard() : rateTop() + awBoard() + (p && p.status === 'encerrada' ? rateCard(p) : '');
   const body = pelTab1(p);
@@ -665,7 +672,7 @@ function pelTab0() {
   // (o seletor de peladas saiu: a pelada atual aparece sempre; as anteriores ficam em "Peladas anteriores")
   const anyOpen = N.pel.some(x => x.status === 'ativa');
   if (!anyOpen && N.nxt && !N.ro) h += `<div class="card"><b>📅 Próxima pelada: ${esc(whenShort(N.nxt.starts_at))}</b><br><small>A lista abre ${esc(whenShort(N.nxt.opens_at))}. A pelada aparece aqui nessa hora.</small></div>`;
-  if (adm) h += N.pform ? pelForm() : `<div class="row" style="margin:6px 0">${anyOpen ? '' : rateOpen() ? `<small class="sp">⭐ Avaliações da pelada de ${esc(whenShort(rateOpen().starts_at))} abertas até ${esc(whenShort(rateOpen().rate_until))}. A próxima pelada pode ser criada depois (ou encerre as avaliações).</small>` : '<button class="sp" data-a="n:pformnew">＋ Nova pelada</button>'}${p && p.status !== 'encerrada' ? '<button class="sp" data-a="n:pformedit">✎ Editar esta pelada</button>' : ''}</div>${anyOpen && !N.pform ? '<small>Só uma pelada fica em andamento por vez. Para criar outra (inclusive com data passada), encerre a atual.</small>' : ''}`;
+  if (adm && !isTime()) h += N.pform ? pelForm() : `<div class="row" style="margin:6px 0">${anyOpen ? '' : rateOpen() ? `<small class="sp">⭐ Avaliações da pelada de ${esc(whenShort(rateOpen().starts_at))} abertas até ${esc(whenShort(rateOpen().rate_until))}. A próxima pelada pode ser criada depois (ou encerre as avaliações).</small>` : '<button class="sp" data-a="n:pformnew">＋ Nova pelada</button>'}${p && p.status !== 'encerrada' ? '<button class="sp" data-a="n:pformedit">✎ Editar esta pelada</button>' : ''}</div>${anyOpen && !N.pform ? '<small>Só uma pelada fica em andamento por vez. Para criar outra (inclusive com data passada), encerre a atual.</small>' : ''}`;
   h += '<!--MID-->';
   if (!p) return h + `<div class="note">Nenhuma pelada marcada. ${adm ? 'Crie uma pelada acima ou configure a agenda semanal em Configurações para o app criar sozinho.' : 'Aguarde um administrador marcar a próxima.'}</div>`;
 
@@ -735,7 +742,7 @@ function pelTab0() {
   if (p.teams && (adm || p.teams_published)) h += `<button class="card gbtn" data-a="n:tab" data-v="sor"><span class="sp"><b>🎲 ${p.teams_published ? 'Times sorteados' : 'Times sorteados (ainda não publicados)'}</b><br><small>${adm ? 'Sorteio, publicação e início das partidas na aba Sorteio.' : 'Veja os times na aba Sorteio.'}</small></span><span class="mut">›</span></button>`;
   if (!N.live || N.live.pid !== p.id || !N.live.rod) h += rodBtns(p.id);
   if (adm && played.length) h += `<button class="sec ${N.pecf ? 'pri' : ''}" style="width:100%;margin-top:12px" data-a="n:pend">${N.pecf ? 'Toque de novo para encerrar a pelada' : '🏁 Encerrar pelada'}</button><small>Encerre depois de registrar todas as partidas. A lista fecha e a próxima pelada pode ser criada.</small>`;
-  else if (adm && after && p.status === 'ativa') h += '<small style="display:block;margin-top:12px">O botão "Encerrar pelada" aparece depois da primeira partida registrada. Sem jogo, use Editar esta pelada para cancelar ou excluir.</small>';
+  else if (adm && after && p.status === 'ativa' && !isTime()) h += '<small style="display:block;margin-top:12px">O botão "Encerrar pelada" aparece depois da primeira partida registrada. Sem jogo, use Editar esta pelada para cancelar ou excluir.</small>';
   if (adm && after) h += `<p><small>Faltas: marque no histórico da partida (aba Ranking → partida → Faltas). As faltas ficam no histórico do jogador (só administradores veem) e não geram cobrança de avulso${N.fin && N.fin.cfg && N.fin.cfg.absence_fee_on ? '; para mensalistas, geram a multa por falta' : ''}.</small></p>`;
   if (N.warn) h += `<div class="ov"><div class="box"><h2 style="margin-top:0">Desistir depois do prazo?</h2><p>O prazo de confirmação desta pelada já terminou. A desistência agora pode gerar punição, conforme as regras do grupo.</p><p><b>Antes de confirmar, avise alguém da diretoria.</b> Os administradores serão notificados da sua desistência.</p><div class="row"><button class="sp" data-a="n:warnx">Voltar</button><button class="sp dng on" data-a="n:pnook">Confirmar desistência</button></div></div></div>`;
   return h;
@@ -744,11 +751,21 @@ function pelTab0() {
 /* ===== navegação (1.25.0) (topo ☰ · logo · 🔔, barra de baixo, menu e central de avisos) ===== */
 const NICO = {"niv": "<path d=\"M4 21h16\"/><path d=\"M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7\"/><path d=\"M5 16c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 5 0\"/><path d=\"M12 12V8\"/><path d=\"M12 5.5c.8-.8.8-1.7 0-2.5-.8.8-.8 1.7 0 2.5z\"/>", "pin": "<path d=\"M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z\"/><circle cx=\"12\" cy=\"11\" r=\"2\"/>", "lixo": "<path d=\"M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13\"/>", "pel": "<rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"3\"/><path d=\"M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4\"/>", "sor": "<path d=\"M4 7h3c4 0 6 10 10 10h3M4 17h3c1.6 0 2.8-1.6 3.9-3.6M14 9.6C15 8 16.1 7 17 7h3M18 4l3 3-3 3M18 14l3 3-3 3\"/>", "bbq": "<path d=\"M12 3c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-2 1-3 2-4 0 1.5 1 2.5 2 2.5 0-2.5-1-4 0-7z\"/><path d=\"M5 20h14\"/>", "est": "<path d=\"M5 20V12M12 20V5M19 20v-5\"/>", "fin": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"13\" rx=\"3\"/><path d=\"M3 10h18M16 15h2\"/>", "jog": "<circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5\"/><circle cx=\"17\" cy=\"9\" r=\"2.4\"/><path d=\"M16 14c2.4 0 4 1.5 4.6 4\"/>", "cfg": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1\"/>", "conv": "<path d=\"M10 14l4-4M8.5 11.5l-2 2a3 3 0 0 0 4.2 4.2l2-2M15.5 12.5l2-2a3 3 0 0 0-4.2-4.2l-2 2\"/>", "menu": "<path d=\"M4 7h16M4 12h16M4 17h10\"/>", "sino": "<path d=\"M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z\"/><path d=\"M10 20.5a2 2 0 0 0 4 0\"/>", "perfil": "<circle cx=\"12\" cy=\"8.5\" r=\"3.5\"/><path d=\"M5 20c1-3.5 3.8-5.5 7-5.5s6 2 7 5.5\"/>", "trocar": "<path d=\"M4 8h13l-3-3M20 16H7l3 3\"/>", "sair": "<path d=\"M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10\"/>", "voltar": "<path d=\"M15 5l-7 7 7 7\"/>", "oficial": "<path d=\"M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5\"/>"};
 const ico = (k, sz, w) => `<svg width="${sz || 24}" height="${sz || 24}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 1.8}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NICO[k]}</svg>`;
-const TABL = {pel: 'Pelada', sor: 'Sorteio', bbq: 'Churrasco', est: 'Ranking', fin: 'Financeiro', jog: 'Jogadores', niv: 'Aniversariantes', conv: 'Convites', cfg: 'Ajustes'};
-const tabL = k => k === 'sor' && liveOnly() ? 'Ao vivo' : TABL[k];
+const TABL = {jogos: 'Agenda', pel: 'Pelada', sor: 'Sorteio', bbq: 'Churrasco', est: 'Ranking', fin: 'Financeiro', jog: 'Jogadores', niv: 'Aniversariantes', conv: 'Convites', cfg: 'Ajustes'};
+const tabIco = k => k === 'jogos' ? 'pel' : k === 'pel' && isTime() ? 'sor' : k;
+const tabL = k => k === 'sor' && liveOnly() ? 'Ao vivo' : k === 'pel' && isTime() ? 'Jogo' : TABL[k];
+function homeGroups(L, title, always) {
+  if (!L.length && !(always && !N.groups.length)) return '';
+  return `<h2>${!N.groups.length ? 'Meus grupos' : title}</h2>` + (L.length ? L.map(x => `<button class="card gbtn" data-a="n:open" data-id="${x.group_id}" ${x.status === 'pendente' ? 'disabled' : ''}>${crest(x.groups.crest_path, x.groups.name)}<span class="sp"><b>${esc(x.groups.name)}</b><br><small>${x.groups.kind === 'time' ? 'Time · ' : ''}${esc(x.groups.field_type)}${x.groups.kind === 'time' && x.groups.category ? ' · ' + esc(x.groups.category) : ''} · ${x.status === 'pendente' ? 'aguardando aprovação' : roleLbl(x)}</small></span>${(N.liveG && N.liveG[x.group_id]) || (N.live && N.live.gid === x.group_id) ? '<span class="badge" style="background:var(--b);color:#fff;border-color:var(--b);font-weight:800">🔴 AO VIVO</span>' : ''}${N.pendG && N.pendG[x.group_id] ? `<span class="badge" style="background:var(--b);color:#fff;border-color:var(--b);font-weight:800">${N.pendG[x.group_id]}</span>` : ''}<span class="mut">›</span></button>`).join('')
+    : '<p class="mut">Você ainda não participa de nenhum grupo. Peça o link de convite ao administrador.</p>');
+}
 function navTabs() {
   if (liveOnly()) return {bar: ['sor'], all: ['sor']};
   const g = N.g || {}, adm = isAdm(), fin = !!g.fin_enabled, bbq = !!g.bbq_on;
+  if (g.kind === 'time') {   // 3.8.0: time (sem sorteio; escalação e ao vivo contra o adversário na próxima versão)
+    const bar = ['pel', 'jogos'].concat(fin ? ['fin'] : [], ['est', 'jog']), all = ['pel', 'jogos'].concat(bbq ? ['bbq'] : [], ['est'], fin ? ['fin'] : [], ['jog', 'niv'], adm ? ['conv', 'cfg'] : []);
+    return {bar: bar.length < 5 && adm ? bar.concat(['cfg']) : bar, all};
+  }
   const bar = fin && bbq ? ['pel', 'sor', 'bbq', 'est', 'fin'] : fin ? ['pel', 'sor', 'est', 'fin', 'jog'] : bbq ? ['pel', 'sor', 'bbq', 'est', 'jog'] : ['pel', 'sor', 'est', 'jog'].concat(adm ? ['cfg'] : []);
   const all = ['pel', 'sor'].concat(bbq ? ['bbq'] : [], ['est'], fin ? ['fin'] : [], ['jog', 'niv'], adm ? ['conv', 'cfg'] : []);
   return {bar, all};
@@ -787,7 +804,7 @@ function menuHtml(t) {
   return `<div class="drw"><div class="drwbg" data-a="n:menux"></div><nav aria-label="Menu">
     <div style="padding:2px 6px 6px">${lockup(20, true)}</div>
     <button class="gcard" data-a="n:home">${crest(g.crest_path, g.name, 1)}<span class="sp"><b>${esc(g.name)}</b><br><small>${esc(roleLbl(me))}</small></span>${ico('trocar', 20)}</button>
-    ${list.map(k => mi('navgo', k, k, tabL(k), c[k], t === k)).join('')}
+    ${list.map(k => mi('navgo', k, tabIco(k), tabL(k), c[k], t === k)).join('')}
     ${N.dev ? mi('devleave', '', 'sair', N.devcf ? 'Toque de novo para desconectar' : 'Desconectar este celular') : mi('busca', 'g', 'pin', 'Buscar campo') + mi('perfil', '', 'perfil', 'Meu perfil') + mi('signout', '', 'sair', 'Sair')}
     <small style="margin-top:auto;padding:10px 8px 0">DAZUM APP · versão ${NV.ver}</small></nav></div>`;
 }
@@ -797,11 +814,11 @@ function grupoView() {
   const {bar, all} = navTabs(), c = navCnt(), t = all.includes(N.tab) ? N.tab : all[0], bell = ntfUnread();
   const sorOk = sp0 && (adm || (sp0.teams && sp0.teams_published) || (canLive() && N.live && N.live.gid === N.gid));
   const sorWait = `<div class="card" style="text-align:center;padding:28px 16px">${ico('sor', 40, 1.6)}<h2 style="margin:10px 0 4px">Times ainda não publicados</h2><small>${sp0 ? (liveOnly() ? 'Quando um administrador publicar os times, o início das partidas aparece aqui.' : 'Quando o administrador publicar os times da pelada, eles aparecem aqui e você recebe um aviso.') : 'Não há pelada em andamento agora.'}</small></div>`;
-  const body = t === 'niv' ? nivTab() : t === 'conv' ? convTab() : t === 'cfg' ? cfgTab() : t === 'bbq' ? bbqTab() : t === 'fin' ? (proOk('fin') ? finTab() : proCard('Financeiro')) : t === 'jog' ? jogTab() : t === 'est' ? estTab() : t === 'sor' ? (sorOk ? sorTab() : sorWait) : pelTab();
+  const body = t === 'jogos' ? jogosTab() : t === 'niv' ? nivTab() : t === 'conv' ? convTab() : t === 'cfg' ? cfgTab() : t === 'bbq' ? bbqTab() : t === 'fin' ? (proOk('fin') ? finTab() : proCard('Financeiro')) : t === 'jog' ? jogTab() : t === 'est' ? estTab() : t === 'sor' ? (sorOk ? sorTab() : sorWait) : pelTab();
   return `<header class="tb"><button class="ib" data-a="n:menu" aria-label="Abrir o menu">${ico('menu', 26)}</button>${lockup(21, true)}${N.dev ? '<span class="ib" aria-hidden="true"></span>' : `<button class="ib bell" data-a="n:avisos" aria-label="Avisos${bell ? ': ' + bell : ''}">${ico('sino', 25)}${bell ? `<span class="tcnt2">${bell > 99 ? '99+' : bell}</span>` : ''}</button>`}</header>
     <main class="gm"><div class="gsub">${crest(g.crest_path, g.name, 1)}<span class="sp"><b>${esc(g.name)}</b><br><small>${esc(roleLbl(N.groups.find(x => x.group_id === N.gid)))}</small></span><button class="ghost" data-a="n:home">${ico('trocar', 16)} Trocar</button></div>` +
     body + rodSumHtml() + cardHtml() + awiHtml() + selHtml() + rshHtml() + wimHtml() + rateCloseHtml() + '</main>' +
-    `<nav class="bnav n${bar.length}" aria-label="Seções">${bar.map(k => `<button class="${t === k ? 'on' : ''}" data-a="n:tab" data-v="${k}" ${t === k ? 'aria-current="page"' : ''}>${ico(k, 24, t === k ? 2.1 : 1.7)}<span>${tabL(k)}</span>${c[k] ? `<span class="tcnt2">${c[k] > 99 ? '99+' : c[k]}</span>` : ''}</button>`).join('')}</nav>` +
+    `<nav class="bnav n${bar.length}" aria-label="Seções">${bar.map(k => `<button class="${t === k ? 'on' : ''}" data-a="n:tab" data-v="${k}" ${t === k ? 'aria-current="page"' : ''}>${ico(tabIco(k), 24, t === k ? 2.1 : 1.7)}<span>${tabL(k)}</span>${c[k] ? `<span class="tcnt2">${c[k] > 99 ? '99+' : c[k]}</span>` : ''}</button>`).join('')}</nav>` +
     (N.menu ? menuHtml(t) : '') + (N.avs ? avisosHtml() : '');
 }
 
@@ -1062,8 +1079,8 @@ function homeBlock0() {
   const me = N.me || {};
   const ask = N.push.st === 'inativo' && !localStorage.getItem('dazum-push-ask') && N.groups.length ? `<div class="card" style="border-left:6px solid var(--a)"><b>🔔 Receba os avisos no celular</b><br><small>Pedidos, aprovação, vaga confirmada e pelada cancelada.</small><div class="row" style="margin-top:8px"><button class="pri sp" data-a="n:pushon">Ativar</button><button class="sp ghost" data-a="n:pushlater">Agora não</button></div></div>` : '';
   return ask + (N.offline ? '<div class="note">📴 Sem conexão com a nuvem agora. Partidas em andamento continuam funcionando e sincronizam quando a internet voltar.</div>' : '') + `<button class="card gbtn" data-a="n:perfil">${avatar(me.photo_path, me.nickname)}<span class="sp"><b>${esc(me.nickname || 'Meu perfil')}</b><br><small>${esc(me.full_name || '')}</small></span><span class="mut">Meu perfil ›</span></button>
-  <h2>Meus grupos</h2>` + (N.groups.length ? N.groups.map(x => `<button class="card gbtn" data-a="n:open" data-id="${x.group_id}" ${x.status === 'pendente' ? 'disabled' : ''}>${crest(x.groups.crest_path, x.groups.name)}<span class="sp"><b>${esc(x.groups.name)}</b><br><small>${esc(x.groups.field_type)} · ${x.status === 'pendente' ? 'aguardando aprovação' : roleLbl(x)}</small></span>${(N.liveG && N.liveG[x.group_id]) || (N.live && N.live.gid === x.group_id) ? '<span class="badge" style="background:var(--b);color:#fff;border-color:var(--b);font-weight:800">🔴 AO VIVO</span>' : ''}${N.pendG && N.pendG[x.group_id] ? `<span class="badge" style="background:var(--b);color:#fff;border-color:var(--b);font-weight:800">${N.pendG[x.group_id]}</span>` : ''}<span class="mut">›</span></button>`).join('') : '<p class="mut">Você ainda não participa de nenhum grupo online. Peça o link de convite ao administrador.</p>') +
-    (N.owner ? `<div class="row" style="margin-top:8px"><input type="text" id="ng-n" class="sp" maxlength="60" placeholder="Nome do novo grupo" aria-label="Nome do novo grupo"><button class="pri" data-a="n:gcreate">Criar grupo</button></div>` : '') +
+  ` + homeGroups(N.groups.filter(x => x.groups.kind !== 'time'), 'Minhas peladas', true) + homeGroups(N.groups.filter(x => x.groups.kind === 'time'), 'Meus times', false) + (N.owner ? createCard() : '') + '' +
+    '' +
     (N.camps.length ? '<h2>Meus campos</h2>' + N.camps.map(c => `<button class="card gbtn" data-a="n:copen" data-id="${c.id}">${cLogo(c, 36)}<span class="sp"><b>${esc(c.name)}</b><br><small>Campo${c.city ? ' · ' + esc(c.city) : ''}</small></span>${N.pendC && N.pendC[c.id] ? `<span class="badge" style="background:var(--b);color:#fff;border-color:var(--b);font-weight:800">${N.pendC[c.id]}</span>` : ''}<span class="mut">›</span></button>`).join('') : '') +
     `<button style="width:100%;margin-top:16px" data-a="n:busca">🔎 Buscar campos e horários</button>` + (N.owner ? `<button class="ghost" style="width:100%;margin-top:10px" data-a="n:owner">Painel do dono</button>` : '');
 }
@@ -1098,6 +1115,7 @@ document.addEventListener('click', e => {
 });
 async function act0(a, el) {
   if (TRKA[a]) trk(TRKA[a]);
+  if (TIME_ACTS.has(a)) return timeAct(a, el);
   if (BUSCA_ACTS.has(a)) return buscaAct(a, el);
   if (CAMPO_ACTS.has(a)) return campoAct(a, el);
   if (a.startsWith('fin')) return finAct(a, el);
@@ -1599,6 +1617,7 @@ async function act0(a, el) {
     case 'gsave': return run(async () => {
       const n = (f.name || '').trim(); if (n.length < 2) return toast('Digite o nome do grupo');
       const up = {name: n, field_type: f.field_type, ranking_open: !!f.ranking_open, rank_monthly: !!f.rank_monthly && !f.ranking_open, cash_visible: !!f.cash_visible};
+      if (isTime()) Object.assign(up, {category: f.category || null, city: (f.city || '').trim() || null});
       const posBefore = f.field_type !== N.g.field_type ? N.mem.map(m => [m.id, m.display_name, m.position]) : null;
       if (f.field_type !== N.g.field_type) up.draw_opts = Object.assign({}, opts(), {linha: DEFL[f.field_type] || 6});
       if ((f.turf || 'preto') !== (opts().turf === 'verde' ? 'verde' : 'preto')) up.draw_opts = Object.assign({}, up.draw_opts || opts(), {turf: f.turf === 'verde' ? 'verde' : 'preto'});   // novo tipo: jogadores de linha no padrão (pode mudar em Partida e sorteio)
@@ -1619,7 +1638,7 @@ async function act0(a, el) {
     });
   }
 }
-const FORMS = {campo: ['c_name', 'c_city', 'c_addr', 'c_maps', 'c_wa', 'c_about', 'c_amen', 'c_hours_j', 'c_pub', 'c_pix', 'c_pixn', 'c_due', 'c_prepay', 'c_ph', 'c_pp', 'c_bairro', 'c_lat', 'c_lng', 'c_search', 'c_price'], aval: ['rt_on', 'rt_h', 'ac_d', 'ac_t'], grupo: ['name', 'field_type', 'turf', 'ranking_open', 'rank_monthly', 'cash_visible'], agenda: ['gw', 'gt', 'ow', 'ot', 'cw', 'ct', 'll', 'gl', 'auto', 'ln', 'lu', 'lo'],
+const FORMS = {campo: ['c_name', 'c_city', 'c_addr', 'c_maps', 'c_wa', 'c_about', 'c_amen', 'c_hours_j', 'c_pub', 'c_pix', 'c_pixn', 'c_due', 'c_prepay', 'c_ph', 'c_pp', 'c_bairro', 'c_lat', 'c_lng', 'c_search', 'c_price'], aval: ['rt_on', 'rt_h', 'ac_d', 'ac_t'], grupo: ['name', 'field_type', 'turf', 'ranking_open', 'rank_monthly', 'cash_visible', 'category', 'city'], agenda: ['gw', 'gt', 'ow', 'ot', 'cw', 'ct', 'll', 'gl', 'auto', 'ln', 'lu', 'lo'],
   partida: ['rm', 'al', 'dc0', 'dc1', 'dc2', 'oh', 'oo', 'ol'], lemb: ['rr_rate', 'rr_list', 'rr_mens', 'rr_bbq', 'rr_bbqd'], dest: ['aw_crq', 'aw_gk', 'aw_pos', 'aw_art', 'aw_gar', 'aw_par', 'aw_per'], perfil: ['full_name', 'nickname', 'position', 'whatsapp', 'birth']};
 N.sv = {};
 const snap = k => JSON.stringify(FORMS[k].map(x => N.f[x] == null ? '' : String(N.f[x])));
@@ -1631,7 +1650,7 @@ function setCfg() {
   const g = N.g; if (!g) return;
   if (!N.rko || N.rkoG !== N.gid) { N.rko = {ln: rkOrder('ln').slice(), gk: rkOrder('gk').slice()}; N.rkoG = N.gid; }
   const t = x => x ? String(x).slice(0, 5) : '', w = x => x == null ? '' : String(x);
-  N.f = {name: g.name, field_type: g.field_type, turf: (g.draw_opts && g.draw_opts.turf) === 'verde' ? 'verde' : 'preto', ranking_open: g.ranking_open, rank_monthly: !!g.rank_monthly && !g.ranking_open, cash_visible: g.cash_visible,
+  N.f = {name: g.name, category: g.category || 'Livre', city: g.city || '', field_type: g.field_type, turf: (g.draw_opts && g.draw_opts.turf) === 'verde' ? 'verde' : 'preto', ranking_open: g.ranking_open, rank_monthly: !!g.rank_monthly && !g.ranking_open, cash_visible: g.cash_visible,
     ln: g.field_name || '', lu: g.field_url || '', lo: g.field_obs || '',
     gw: w(g.game_weekday), gt: t(g.game_time), ow: w(g.open_weekday), ot: t(g.open_time), cw: w(g.close_weekday), ct: t(g.close_time),
     ll: g.line_limit, gl: g.gk_limit, auto: g.auto_pelada,
@@ -3969,9 +3988,7 @@ function cCfgTab() {
     <div class="row"><div class="sp"><label for="cc-c">Cidade</label><input type="text" id="cc-c" maxlength="60" value="${esc(f.c_city || '')}" data-nd="c_city"></div><div class="sp"><label for="cc-b">Bairro</label><input type="text" id="cc-b" maxlength="60" value="${esc(f.c_bairro || '')}" data-nd="c_bairro"></div></div>
     <label for="cc-a">Endereço</label><input type="text" id="cc-a" maxlength="160" value="${esc(f.c_addr || '')}" data-nd="c_addr">
     <label for="cc-m">Link do Google Maps</label><input type="text" inputmode="url" id="cc-m" maxlength="300" placeholder="https://maps.app.goo.gl/…" value="${esc(f.c_maps || '')}" data-nd="c_maps">
-    <label>Localização no mapa</label><small style="display:block" data-hx="1">Toque no mapa no lugar do campo (dá para dar zoom). É o ponto que aparece na busca de campos e no "Como chegar".</small>
-    <div id="cmap" style="height:220px;border-radius:12px;overflow:hidden;margin:6px 0;background:var(--bg2,#e5e9ef)" data-pts="${esc(JSON.stringify(f.c_lat ? [{lat: Number(f.c_lat), lng: Number(f.c_lng)}] : []))}"></div>
-    <div class="row"><button class="sp" data-a="n:cgeo">📍 Estou no campo: usar minha localização</button>${mapsLL(f.c_maps) ? '<button class="sp" data-a="n:cmapll">Usar o ponto do link do Maps</button>' : ''}</div><small id="cmapv">${f.c_lat ? '📍 Marcado no mapa' : 'Ainda sem localização: o campo aparece na busca, mas fora do mapa.'}</small>
+    <small style="display:block" data-hx="1">📍 ${f.c_lat ? `Localização no mapa: encontrada · <a href="${esc(mapsHref({lat: f.c_lat, lng: f.c_lng}))}" target="_blank" rel="noopener">conferir</a>. É atualizada sozinha ao salvar, pelo link do Google Maps (quando ele traz o ponto) ou pelo endereço.` : 'A localização no mapa sai sozinha ao salvar, pelo link do Google Maps (quando ele traz o ponto) ou pelo endereço, bairro e cidade.'}</small>
     <label for="cc-w">WhatsApp do campo</label><input type="text" inputmode="tel" id="cc-w" maxlength="20" value="${esc(f.c_wa || '')}" data-nd="c_wa">
     <label for="cc-ab">Sobre o campo</label><textarea id="cc-ab" maxlength="600" rows="3" data-nd="c_about">${esc(f.c_about || '')}</textarea>
     <label>Estrutura do campo</label><small style="display:block">Iluminação, replay, placar, cobertura e piso ficam em cada quadra (Quadras → Editar).</small><div class="chips">${AMEN.map(a => `<button class="chip ${am.includes(a) ? 'on' : ''}" data-a="n:camen" data-v="${esc(a)}">${esc(a)}</button>`).join('')}</div>
@@ -4418,7 +4435,7 @@ async function campoAct(a, el) {
     case 'cgno': if (N.cgcf !== d.id) { N.cgcf = d.id; return draw(); } return run(async () => { N.cgcf = null; const r = await N.sb.rpc('campo_group_answer', {p_campo: N.cid, p_group: d.id, p_accept: false}); if (r.error) throw r.error; await loadCampo(); toast('Time desligado'); });
     case 'camen': { const s = new Set(f.c_amen || []); s.has(d.v) ? s.delete(d.v) : s.add(d.v); f.c_amen = AMEN.filter(a => s.has(a)); return draw(); }
     case 'csavecfg': { if (f.c_maps && !/^https:\/\//.test(f.c_maps)) return toast('O link do mapa precisa começar com https://'); if (!Object.values(hrsClean(f.c_hours)).some(L => L.length)) return toast('Coloque o horário de pelo menos um dia'); if (Object.values(f.c_hours || {}).some(L => L.some(x => !x[0] || !x[1] || x[0] === x[1]))) return toast('Confira os horários (início e fim de cada período)');
-      return run(async () => { const r = await N.sb.rpc('campo_save', {p_campo: N.cid, p: {name: f.c_name, city: f.c_city, address: f.c_addr, maps_url: f.c_maps, whatsapp: f.c_wa, about: f.c_about, amenities: f.c_amen || [], hours: hrsClean(f.c_hours), public_on: !!f.c_pub, pix_key: f.c_pix, pix_name: f.c_pixn, due_day: Math.min(28, Math.max(1, Number(f.c_due) || 10)), prepay: !!f.c_prepay, prepay_hours: Number(f.c_ph) || 12, prepay_pct: Number(f.c_pp) || 100, bairro: f.c_bairro || '', lat: f.c_lat || '', lng: f.c_lng || '', in_search: !!f.c_search, show_price: !!f.c_price}}); if (r.error) throw r.error; await loadCampo(); await loadCamps(); campoSetCfg(); toast('✓ Salvo'); }); }
+      return run(async () => { await campoGeo(f); const r = await N.sb.rpc('campo_save', {p_campo: N.cid, p: {name: f.c_name, city: f.c_city, address: f.c_addr, maps_url: f.c_maps, whatsapp: f.c_wa, about: f.c_about, amenities: f.c_amen || [], hours: hrsClean(f.c_hours), public_on: !!f.c_pub, pix_key: f.c_pix, pix_name: f.c_pixn, due_day: Math.min(28, Math.max(1, Number(f.c_due) || 10)), prepay: !!f.c_prepay, prepay_hours: Number(f.c_ph) || 12, prepay_pct: Number(f.c_pp) || 100, bairro: f.c_bairro || '', lat: f.c_lat || '', lng: f.c_lng || '', in_search: !!f.c_search, show_price: !!f.c_price}}); if (r.error) throw r.error; await loadCampo(); await loadCamps(); campoSetCfg(); toast('✓ Salvo'); }); }
     case 'cqedit': { N.cqe = d.id; const q = V.q.find(x => x.id === d.id) || {}, c2 = v => v != null ? String(v).replace('.', ',') : '';
       Object.assign(f, {q_name: q.name || 'Campo ' + (V.q.length + 1), q_kind: q.kind || 'society', q_feat: (q.features || []).slice(), q_floor: q.floor || '', q_price: c2(q.price), q_pm: c2(q.price_mensal), q_ss: q.slot_start ? '00:' + q.slot_start.slice(3, 5) : '', q_own: !!q.hours, q_hours: q.hours ? hrsCopy(q.hours) : null, q_sm: q.slot_min || V.c.slot_min || 60, q_active: q.active !== false,
         q_fx: V.qf.filter(x => x.quadra_id === q.id).sort((a, b) => a.from_time.localeCompare(b.from_time)).map(x => ({from_time: x.from_time.slice(0, 5), to_time: x.to_time.slice(0, 5), price_avulso: c2(x.price_avulso), price_mensal: c2(x.price_mensal), _ed: false}))}); N.fxcf = null; return draw(); }
@@ -4567,6 +4584,103 @@ const CAMPO_ACTS = new Set(['cqfeat', 'cgeo', 'cmapll', 'cwfitd', 'owner', 'ownf
   'pddonex', 'cwok', 'cwrm', 'ctq', 'ctnew', 'cedit2', 'ctdel', 'ctav', 'ctavx', 'ctavsend', 'cntf', 'cntfx', 'cntfall', 'cntfdel', 'cntfgo', 'cqfxadd', 'cqfxdel', 'prkind', 'pubwait', 'pubwx', 'pubwsend',
   'cview', 'cq', 'cnav', 'cmday', 'cmmes', 'chold', 'ccx', 'cxdonex', 'pdcx', 'pddel', 'cwfit', 'cwfitx', 'cwfset', 'cwfitok', 'fitdonex', 'cwmv', 'cwdel', 'ceq', 'cdays', 'clogodel', 'choly', 'chol', 'cholopen', 'cqfxed', 'cqfxok', 'pubcal', 'hradd', 'hrdel', 'hrcopy', 'qown']);
 
+/* ---------------- 3.8.0: times (grupo do tipo "Time") ---------------- */
+const isTime = () => !!(N.g && N.g.kind === 'time');
+const CATS = ['Livre', 'Veteranos 35+', 'Master 45+', 'Sub-20', 'Feminino'];
+const VENUE = {casa: 'Em casa', fora: 'Fora', neutro: 'Campo neutro'};
+const jogoOf = p => p && p.jogo_id ? (N.jogos || []).find(j => j.id === p.jogo_id) : null;
+async function loadJogos() {
+  if (!isTime()) { N.jogos = []; return; }
+  const r = await N.sb.from('time_jogos').select('*').eq('group_id', N.gid).order('starts_at'); N.jogos = r.error ? [] : (r.data || []);
+}
+function jogoBanner(p) {
+  const j = jogoOf(p); if (!j) return '';
+  return `<div class="card" data-hx="1" style="border-left:6px solid var(--a)"><b style="font-size:17px">⚽ ${esc(N.g.name)} x ${esc(j.opp_name)}</b><br><small>${esc(whenLong(j.starts_at))} · ${VENUE[j.venue] || ''}${j.field_name ? ' · ' + esc(j.field_name) + (j.field_obs ? ' (' + esc(j.field_obs) + ')' : '') : ''}</small></div>`;
+}
+function timeIdle() {
+  const nx = (N.jogos || []).filter(j => j.status === 'marcado' && new Date(j.starts_at).getTime() > Date.now() - 4 * 3600e3)[0];
+  return `<div class="card">${nx ? `<b>Próximo jogo: ${esc(N.g.name)} x ${esc(nx.opp_name)}</b><br><small data-hx="1">${esc(whenLong(nx.starts_at))} · ${VENUE[nx.venue] || ''}. A lista abre pela agenda do time (Ajustes → Agenda e lista de presença).</small>`
+    : `<b>Nenhum jogo marcado</b><br><small data-hx="1">A lista de presença só abre quando há jogo marcado.${isAdm() ? ' Marque o próximo na aba Agenda.' : ''}</small>`}
+    <button style="width:100%;margin-top:10px" data-a="n:tab" data-v="jogos">Ver a agenda de jogos</button></div>`;
+}
+function jogosTab() {
+  const g = N.g, adm = isAdm(), f = N.f, J = N.jogos || [], now = Date.now();
+  const fut = J.filter(j => j.status === 'marcado' && new Date(j.starts_at).getTime() > now - 4 * 3600e3), past = J.filter(j => !fut.includes(j)).reverse();
+  let h = `<h2>Agenda de jogos</h2>`;
+  if (g.game_weekday != null && g.game_time) h += `<p class="mut" style="margin-top:0">Dia preferido: ${WD[g.game_weekday].toLowerCase()} às ${String(g.game_time).slice(0, 5)}h${g.field_name ? ' · campo de casa: ' + esc(g.field_name) : ''}</p>`;
+  if (adm && !N.jf) h += `<button class="pri cta" style="width:100%" data-a="n:jnew">＋ Marcar jogo</button>`;
+  if (adm && N.jf) {
+    const ed = N.jf !== 'new', fee = f.j_fee || '';
+    h += `<div class="card"><h3 style="margin-top:0">${ed ? 'Editar jogo' : 'Marcar jogo'}</h3>
+      <div class="row"><div class="sp"><label for="j-d">Data</label><input type="date" id="j-d" value="${esc(f.j_day || '')}" data-nd="j_day"></div><div class="sp"><label for="j-t">Hora</label><input type="time" id="j-t" value="${esc(f.j_time || '')}" data-nd="j_time"></div></div>
+      <label for="j-o">Adversário</label><input type="text" id="j-o" maxlength="60" placeholder="Nome do time adversário" value="${esc(f.j_opp || '')}" data-nd="j_opp">
+      <label>Mando</label><div class="chips">${Object.keys(VENUE).map(k => `<button class="chip ${f.j_venue === k ? 'on' : ''}" data-a="n:jven" data-v="${k}">${VENUE[k]}</button>`).join('')}</div>
+      <label for="j-ln">Local</label><input type="text" id="j-ln" maxlength="80" placeholder="Nome do campo" value="${esc(f.j_fn || '')}" data-nd="j_fn">
+      <div class="row" style="margin-top:6px"><div class="sp"><input type="text" id="j-lo" maxlength="80" placeholder="Observação (ex.: Campo 3)" aria-label="Observação do local" value="${esc(f.j_fo || '')}" data-nd="j_fo"></div></div>
+      <input type="text" id="j-lu" style="margin-top:6px" maxlength="500" inputmode="url" placeholder="Link do Google Maps" aria-label="Link do Google Maps" value="${esc(f.j_fu || '')}" data-nd="j_fu">
+      <label>Valor do jogo</label><div class="row"><select class="sp" id="j-fd" aria-label="Quem paga" data-nd="j_fdir"><option value="pagar" ${f.j_fdir !== 'receber' ? 'selected' : ''}>Nós pagamos</option><option value="receber" ${f.j_fdir === 'receber' ? 'selected' : ''}>Nós recebemos</option></select>
+        <input type="text" class="sp" id="j-fv" inputmode="decimal" placeholder="R$ (vazio = sem valor)" aria-label="Valor" value="${esc(fee)}" data-nd="j_fee"></div>
+      <small data-hx="1">Ex.: o visitante paga a taxa com árbitro e campo. ${g.fin_enabled ? 'O valor entra no Financeiro do time (a pagar ou a receber).' : 'Com o financeiro ativo, o valor entra no Financeiro do time.'}</small>
+      <label for="j-n">Observação</label><input type="text" id="j-n" maxlength="300" placeholder="Opcional (ex.: uniforme branco)" value="${esc(f.j_note || '')}" data-nd="j_note">
+      <div class="row" style="margin-top:12px"><button class="sp ghost" data-a="n:jx">Cancelar</button><button class="sp pri" data-a="n:jgsave">${ed ? 'Salvar' : 'Marcar jogo'}</button></div></div>`;
+  }
+  if (!fut.length && !N.jf) h += `<p class="mut">Nenhum jogo marcado.${adm ? ' Marque o próximo jogo: a lista de presença abre pela agenda do time (Ajustes).' : ''}</p>`;
+  fut.forEach(j => {
+    const op = j.pelada_id && (N.pel || []).some(p => p.id === j.pelada_id && p.status === 'ativa');
+    h += `<div class="card"><b>${esc(N.g.name)} x ${esc(j.opp_name)}</b> ${bd(VENUE[j.venue] || '', j.venue === 'casa' ? 'st-ok' : 'st-wait')}<br><small>${esc(whenLong(j.starts_at))}${j.field_name ? ' · ' + (j.field_url ? `<a href="${esc(j.field_url)}" target="_blank" rel="noopener">${esc(j.field_name)}</a>` : esc(j.field_name)) + (j.field_obs ? ' (' + esc(j.field_obs) + ')' : '') : ''}</small>
+      ${j.fee ? `<br><small>${j.fee_dir === 'receber' ? 'A receber' : 'A pagar'}: ${brl(j.fee)}</small>` : ''}${j.note ? `<br><small class="mut">${esc(j.note)}</small>` : ''}
+      <br><small>${op ? '✅ Lista aberta (aba Jogo)' : '⏳ A lista abre pela agenda do time'}</small>
+      ${adm ? `<div class="row" style="margin-top:8px"><button class="sp" data-a="n:jedit" data-id="${j.id}">Editar</button><button class="sp dng ${N.jccf === j.id ? 'on' : ''}" data-a="n:jcancel" data-id="${j.id}">${N.jccf === j.id ? 'Confirmar cancelamento' : 'Cancelar jogo'}</button></div>
+        ${N.jccf === j.id ? `<input type="text" style="margin-top:6px" maxlength="160" placeholder="Motivo (opcional, vai para os jogadores)" aria-label="Motivo do cancelamento" value="${esc(f.j_cn || '')}" data-nd="j_cn">` : ''}` : ''}</div>`;
+  });
+  if (past.length) h += `<details ${dk('jpast')}><summary>Jogos anteriores (${past.length})</summary>` + past.map(j => `<div class="card" style="padding:8px 12px"><b>${esc(N.g.name)} x ${esc(j.opp_name)}</b> ${bd(j.status === 'cancelado' ? 'Cancelado' : j.status === 'realizado' ? 'Realizado' : 'Não aconteceu', j.status === 'cancelado' ? 'st-late' : 'st-ok')}<br><small>${esc(whenShort(j.starts_at))} · ${VENUE[j.venue] || ''}${j.cancel_note ? ' · ' + esc(j.cancel_note) : ''}</small>${adm && j.status !== 'realizado' ? ` <button class="ib2 dng ${N.jdcf === j.id ? 'on' : ''}" data-a="n:jdel" data-id="${j.id}" aria-label="Excluir" title="Excluir">${N.jdcf === j.id ? '?' : '✕'}</button>` : ''}</div>`).join('') + '</details>';
+  return h;
+}
+function timeAct(a, el) {
+  const d = el.dataset, f = N.f, g = N.g;
+  switch (a) {
+    case 'jnew': { const t = g.game_time ? String(g.game_time).slice(0, 5) : '';
+      let day = today(); if (g.game_weekday != null) { while (dow(day) !== Number(g.game_weekday)) day = isoAdd(day, 1); }
+      Object.assign(f, {j_day: day, j_time: t, j_opp: '', j_venue: 'casa', j_fn: g.field_name || '', j_fo: g.field_obs || '', j_fu: g.field_url || '', j_fdir: 'pagar', j_fee: '', j_note: ''}); N.jf = 'new'; return draw(); }
+    case 'jedit': { const j = N.jogos.find(x => x.id === d.id), p = spParts(new Date(j.starts_at).getTime());
+      Object.assign(f, {j_day: p.d, j_time: p.t, j_opp: j.opp_name, j_venue: j.venue, j_fn: j.field_name || '', j_fo: j.field_obs || '', j_fu: j.field_url || '', j_fdir: j.fee_dir, j_fee: j.fee ? String(j.fee).replace('.', ',') : '', j_note: j.note || ''}); N.jf = d.id; window.scrollTo(0, 0); return draw(); }
+    case 'jx': N.jf = null; return draw();
+    case 'jven': f.j_venue = d.v; if (d.v === 'casa' && !f.j_fn) { f.j_fn = g.field_name || ''; f.j_fo = g.field_obs || ''; f.j_fu = g.field_url || ''; } return draw();
+    case 'jgsave': { if (!f.j_day || !f.j_time) return toast('Escolha a data e a hora'); if ((f.j_opp || '').trim().length < 2) return toast('Escreva o nome do adversário');
+      const fee = String(f.j_fee || '').replace(/\./g, '').replace(',', '.').trim(); if (fee && !(Number(fee) >= 0)) return toast('Valor inválido');
+      return run(async () => { const r = await N.sb.rpc('jogo_save', {p_group: N.gid, p_id: N.jf === 'new' ? null : N.jf, p: {day: f.j_day, time: f.j_time, opp_name: f.j_opp.trim(), venue: f.j_venue || 'casa', field_name: f.j_fn || '', field_url: f.j_fu || '', field_obs: f.j_fo || '', fee: fee, fee_dir: f.j_fdir || 'pagar', note: f.j_note || ''}});
+        if (r.error) throw r.error; const nw = N.jf === 'new'; N.jf = null; await loadPeladas(); toast(nw ? 'Jogo marcado' : 'Jogo atualizado'); }); }
+    case 'jcancel': if (N.jccf !== d.id) { N.jccf = d.id; f.j_cn = ''; return draw(); }
+      return run(async () => { const r = await N.sb.rpc('jogo_cancel', {p_id: d.id, p_note: f.j_cn || null}); if (r.error) throw r.error; N.jccf = null; await loadPeladas(); toast('Jogo cancelado'); });
+    case 'jdel': if (N.jdcf !== d.id) { N.jdcf = d.id; return draw(); }
+      return run(async () => { const r = await N.sb.rpc('jogo_delete', {p_id: d.id}); if (r.error) throw r.error; N.jdcf = null; await loadPeladas(); toast('Jogo excluído'); });
+    // criar (dono do app): pelada, time ou campo
+    case 'gnew': N.cnew = {k: null}; return draw();
+    case 'gnewx': N.cnew = null; return draw();
+    case 'gnewk': if (d.v === 'campo') { N.cnew = null; return act0('owner', el); } N.cnew = {k: d.v}; Object.assign(f, {cn_name: '', cn_ft: 'Society', cn_cat: 'Livre', cn_city: ''}); return draw();
+    case 'gnewgo': { const n = (f.cn_name || '').trim(); if (n.length < 2) return toast('Digite o nome');
+      return run(async () => { const k = N.cnew.k, r = await N.sb.rpc('create_group', {p_name: n, p_field_type: f.cn_ft || 'Society', p_kind: k, p_category: k === 'time' ? f.cn_cat || null : null, p_city: f.cn_city || null}); if (r.error) throw r.error;
+        N.cnew = null; await loadGroups(); N.gid = r.data; N.v = 'grupo'; N.tab = 'cfg'; await loadGroup(); setCfg(); toast(k === 'time' ? 'Time criado' : 'Pelada criada'); }); }
+  }
+  return null;
+}
+const TIME_ACTS = new Set(['jnew', 'jedit', 'jx', 'jven', 'jgsave', 'jcancel', 'jdel', 'gnew', 'gnewx', 'gnewk', 'gnewgo']);
+function createCard() {
+  const c = N.cnew, f = N.f;
+  if (!c) return `<button class="pri" style="width:100%;margin-top:8px" data-a="n:gnew">＋ Criar</button>`;
+  if (!c.k) return `<div class="card"><b>O que você quer criar?</b>
+    <button class="card gbtn" style="margin-top:8px" data-a="n:gnewk" data-v="pelada"><span class="sp"><b>Pelada</b><br><small>Grupo que confirma presença e sorteia os times.</small></span><span class="mut">›</span></button>
+    <button class="card gbtn" data-a="n:gnewk" data-v="time"><span class="sp"><b>Time</b><br><small>Time fixo que marca jogos contra outros times.</small></span><span class="mut">›</span></button>
+    <button class="card gbtn" data-a="n:gnewk" data-v="campo"><span class="sp"><b>Campo</b><br><small>Seu campo ou quadra, com agenda e página pública.</small></span><span class="mut">›</span></button>
+    <button class="ghost" style="width:100%" data-a="n:gnewx">Cancelar</button></div>`;
+  return `<div class="card"><b>${c.k === 'time' ? 'Novo time' : 'Nova pelada'}</b>
+    <label for="cn-n">Nome</label><input type="text" id="cn-n" maxlength="60" value="${esc(f.cn_name || '')}" data-nd="cn_name">
+    <div class="row"><div class="sp"><label for="cn-f">Modalidade</label><select id="cn-f" data-nd="cn_ft">${['Society', 'Campo', 'Futsal'].map(x => `<option ${f.cn_ft === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+      ${c.k === 'time' ? `<div class="sp"><label for="cn-c">Categoria</label><select id="cn-c" data-nd="cn_cat">${CATS.map(x => `<option ${f.cn_cat === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>` : ''}</div>
+    <label for="cn-ci">Cidade</label><input type="text" id="cn-ci" maxlength="60" value="${esc(f.cn_city || '')}" data-nd="cn_city">
+    <div class="row" style="margin-top:12px"><button class="sp ghost" data-a="n:gnewx">Cancelar</button><button class="sp pri" data-a="n:gnewgo">Criar ${c.k === 'time' ? 'time' : 'pelada'}</button></div></div>`;
+}
+
 /* ---------------- 3.7.0: busca de campos (…/?campos) ---------------- */
 const KNAME = {society: 'Society', futsal: 'Futsal', campo: 'Campo'};
 const BFEAT = {futsal: ['Coberta', 'Iluminação', 'Replay', 'Placar eletrônico', 'Arquibancada'], society: ['Coberta', 'Iluminação', 'Replay', 'Placar eletrônico'], campo: ['Iluminação', 'Replay', 'Placar eletrônico', 'Arquibancada']};
@@ -4607,6 +4721,17 @@ function mapsAfter() {
   }, () => { el.innerHTML = '<p class="mut" style="padding:12px">Não foi possível carregar o mapa.</p>'; });
 }
 
+// 3.8.0: localização do campo sem marcar à mão (link do Maps com o ponto → endereço no OpenStreetMap)
+async function campoGeo(f) {
+  const c = N.cv && N.cv.c, ll = mapsLL(f.c_maps); if (ll) { f.c_lat = ll.lat.toFixed(6); f.c_lng = ll.lng.toFixed(6); return; }
+  const adr = [f.c_addr, f.c_bairro, f.c_city].map(x => (x || '').trim()).filter(Boolean);
+  const same = c && (c.address || '') === (f.c_addr || '') && (c.bairro || '') === (f.c_bairro || '') && (c.city || '') === (f.c_city || '');
+  if (!adr.length || (same && f.c_lat)) return;
+  const q = async parts => { const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 5000); const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&accept-language=pt-BR&q=' + encodeURIComponent(parts.concat('Brasil').join(', ')), {signal: ac.signal}).finally(() => clearTimeout(tm)); const j = r.ok ? await r.json() : []; return j && j[0] ? {lat: Number(j[0].lat), lng: Number(j[0].lon)} : null; };
+  try { const x = (f.c_addr ? await q(adr) : null) || (f.c_bairro || f.c_city ? await q([f.c_bairro, f.c_city].filter(Boolean)) : null);
+    if (x) { f.c_lat = x.lat.toFixed(6); f.c_lng = x.lng.toFixed(6); } else { f.c_lat = ''; f.c_lng = ''; toast('Não achamos o endereço no mapa. O campo aparece na busca, mas fora do mapa.'); }
+  } catch (e) { /* sem internet para o mapa: mantém o que havia */ }
+}
 function bInit(pre) {
   const t = today(), g = pre || {};
   N.busca = Object.assign({dir: null, loaded: false, month: t.slice(0, 7), dates: [t], wds: [], kinds: [], am: [], qf: [], me: null, res: null}, g.busca || {});
@@ -4775,7 +4900,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '3.7.0',
+  ver: '3.8.0',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,
