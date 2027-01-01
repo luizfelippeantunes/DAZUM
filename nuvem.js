@@ -39,7 +39,7 @@ st.textContent = `.avi{width:44px;height:44px;border-radius:50%;object-fit:cover
 .prow{display:flex;align-items:center;gap:10px;padding:8px 12px;margin:6px 0}.prow .sp b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.num{width:24px;text-align:right;color:var(--mut);font-weight:700;flex:none;font-variant-numeric:tabular-nums}
 .apanel{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 8px;padding:10px;border:1px dashed var(--bd);border-radius:12px}.apanel button{min-height:40px;padding:0 12px;font-size:14px}.apanel select{width:auto;min-height:40px}
 .warnbox{border-left:6px solid var(--c)}
-.field{position:relative;aspect-ratio:2/3;border-radius:18px;margin:6px 0;overflow:hidden;background:repeating-linear-gradient(180deg,#2f8f46 0 10%,#2a8540 10% 20%)}.field.halfonly{aspect-ratio:4/3}
+.field{position:relative;aspect-ratio:2/3;border-radius:18px;margin:6px 0;overflow:hidden;background:repeating-linear-gradient(180deg,#2f8f46 0 10%,#2a8540 10% 20%)}.field.halfonly{aspect-ratio:4/3}.lufield{max-width:300px;margin:6px auto}.lufield .fp,.lulist .fp{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.lulist{border:2px dashed var(--bd);border-radius:14px;padding:8px;margin-top:8px;min-height:70px}.lurow{display:flex;flex-wrap:wrap;gap:8px 4px;margin-top:6px}.lurow .fp{width:74px;color:inherit}.lughost{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-50%);opacity:.85}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.g3 button{min-height:56px;font-weight:800}.cdy{background:#facc15!important;color:#111!important;border-color:#eab308!important}.cdr{background:#dc2626!important;color:#fff!important;border-color:#b91c1c!important}.tstats{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.tst{border:2px solid var(--bd);border-radius:12px;padding:8px;text-align:center;background:var(--card2)}.tst b{display:block;font-size:24px}.tst small{font-size:12px;opacity:.8}.tfm{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;font-weight:800;color:#fff}.tfm.v{background:#16a34a}.tfm.e{background:#6b7280}.tfm.d{background:#dc2626}.warnt{display:block;color:#f59e0b;margin-top:4px}
 .fs{position:absolute;transform:translate(-50%,-50%);width:84px}.fp{display:flex;flex-direction:column;align-items:center;gap:9px;background:none;border:0;padding:0;min-height:0;width:100%;color:#fff;font-weight:800;cursor:default}button.fp{cursor:pointer}
 .fpi{position:relative;display:block;width:50px;height:50px;border-radius:50%;box-shadow:0 0 0 3px var(--tc),0 0 0 5px #fff,0 4px 10px rgba(0,0,0,.35)}.fpi img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:#d9dfdc}
 .fpi i{position:absolute;right:-9px;bottom:-3px;min-width:19px;height:19px;padding:0 3px;border-radius:10px;font:800 11px/19px Inter,system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px #fff}
@@ -543,7 +543,8 @@ function cfgTab0() {
   <div style="text-align:center">${g.crest_path ? `<img src="${esc(pub('crests', g.crest_path))}" alt="Escudo" style="width:120px;height:120px;object-fit:contain;background:#fff;border-radius:50%;padding:10px;box-shadow:0 0 0 1px rgba(0,0,0,.08)">` : '<p class="mut">Sem escudo</p>'}
   <div class="row" style="justify-content:center;margin-top:6px"><label class="pc" style="display:inline-flex;align-items:center;cursor:pointer;margin:0;font-weight:600;border:1px solid var(--bd);background:var(--card2)">${g.crest_path ? 'Trocar escudo' : 'Enviar escudo'}<input type="file" accept="image/png,image/jpeg,image/webp" data-nf="crest" style="display:none"></label>${g.crest_path ? '<button class="ghost" data-a="n:rmcrest">Remover</button>' : ''}</div><small>Use PNG com fundo transparente para ficar melhor.</small></div>
   <label for="gc-n">${isTime() ? 'Nome do time' : 'Nome do grupo'}</label><input type="text" id="gc-n" maxlength="60" value="${esc(f.name)}" data-nd="name">
-  ${isTime() ? `<div class="row"><div class="sp"><label for="gc-cat">Categoria</label><select id="gc-cat" data-nd="category">${CATS.concat(f.category && !CATS.includes(f.category) ? [f.category] : []).map(x => `<option ${f.category === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div><div class="sp"><label for="gc-city">Cidade</label><input type="text" id="gc-city" maxlength="60" value="${esc(f.city || '')}" data-nd="city"></div></div>` : ''}
+  ${isTime() ? `<div class="row"><div class="sp"><label for="gc-cat">Categoria</label><select id="gc-cat" data-nd="category">${CATS.concat(f.category && !CATS.includes(f.category) ? [f.category] : []).map(x => `<option ${f.category === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div></div>` : ''}
+  ${ufCity('g')}
   <label>Tipo de campo ou quadra</label><div class="chips">${['Society', 'Campo', 'Futsal'].map(t => `<button class="chip ${f.field_type === t ? 'on' : ''}" data-a="n:ftipo" data-v="${t}">${t}</button>`).join('')}</div><small style="display:block">Posições: ${POSBY[f.field_type].join(', ')}.</small>${f.field_type !== g.field_type ? `<small style="display:block;color:var(--pri)">Ao salvar: ${DEFL[f.field_type]} de linha por time e posições do ${f.field_type}.</small>` : ''}
   ${f.field_type === 'Society' ? `<label>Gramado do campinho</label><div class="chips">${[['preto', '⬛ Sintético preto'], ['verde', '🟩 Sintético verde']].map(([k, l]) => `<button class="chip ${(f.turf || 'preto') === k ? 'on' : ''}" data-a="n:fturf" data-v="${k}">${l}</button>`).join('')}</div>` : ''}
   ${N.posch && N.posch.length ? `<div class="note"><b>Posições convertidas · ${N.posch.length}</b><br><small>${N.posch.map(x => esc(x[0]) + ': ' + x[1] + ' → ' + x[2]).join(' · ')}</small><br><small>Confira e ajuste em Jogadores se precisar.</small> <button class="ghost" style="min-height:32px" data-a="n:poschx">OK</button></div>` : ''}
@@ -609,7 +610,7 @@ const rateTop = () => { const r = rateOpen(); return r && (N.ro || r.id !== curP
 function pelTab() {
   const p = N.pel.find(x => x.id === N.pid);
   if (isTime() && !N.ro && !(p && p.status === 'ativa')) return rateTop() + awBoard() + timeIdle() + pelHist();
-  if (isTime() && p) return jogoBanner(p) + pelTab0x(p);
+  if (isTime() && p) return jogoBanner(p) + (p.status === 'ativa' ? liveCards() : '') + pelTab0x(p) + timeMatchHtml(p);
   return pelTab0x(p);
 }
 function pelTab0x(p) {
@@ -1116,6 +1117,7 @@ document.addEventListener('click', e => {
 async function act0(a, el) {
   if (TRKA[a]) trk(TRKA[a]);
   if (TIME_ACTS.has(a)) return timeAct(a, el);
+  if (LOC_ACTS.has(a)) return locAct(a, el);
   if (BUSCA_ACTS.has(a)) return buscaAct(a, el);
   if (CAMPO_ACTS.has(a)) return campoAct(a, el);
   if (a.startsWith('fin')) return finAct(a, el);
@@ -1350,7 +1352,7 @@ async function act0(a, el) {
     case 'pushon': return pushOn();
     case 'pushoff': return pushOff();
     case 'pushlater': localStorage.setItem('dazum-push-ask', 'depois'); return draw();
-    case 'lgo': case 'lgoal': case 'lstep': case 'lcancel': case 'lpick': case 'ldef': case 'lundo': case 'lend': case 'lexit': return liveAct(a, d);
+    case 'lgo': case 'lgoal': case 'lstep': case 'lcancel': case 'lpick': case 'ldef': case 'lopp': case 'tsw': case 'tswo': case 'tswi': case 'tswok': case 'tswx': case 'lundo': case 'lend': case 'lexit': return liveAct(a, d);
     case 'hist': return run(async () => { if (!(await pelRow(d.id))) throw new Error('Não foi possível abrir esta pelada.'); N.ro = true; N.pid = d.id; await loadAwFor(d.id); N.pa = null; N.pform = null; window.scrollTo(0, 0); await loadPres(); });
     case 'histx': N.ro = false; N.pid = curPelId(); N.pa = null; window.scrollTo(0, 0); return run(async () => { await loadPres(); await loadAw(); });
     case 'card': { const mk = d.m || ''; if (!canCard(d.id, mk)) return toast('Com o ranking fechado, cada um vê só a própria carta'); cardClose(); const id = d.id; N.card = {id, mk, url: null, blob: null}; draw();
@@ -1617,7 +1619,8 @@ async function act0(a, el) {
     case 'gsave': return run(async () => {
       const n = (f.name || '').trim(); if (n.length < 2) return toast('Digite o nome do grupo');
       const up = {name: n, field_type: f.field_type, ranking_open: !!f.ranking_open, rank_monthly: !!f.rank_monthly && !f.ranking_open, cash_visible: !!f.cash_visible};
-      if (isTime()) Object.assign(up, {category: f.category || null, city: (f.city || '').trim() || null});
+      if (isTime()) up.category = f.category || null;
+      if (f.g_city !== (N.g.city || '') || f.g_uf !== (N.g.uf || '')) { const cv = cityVal('g'); if (cv === undefined) return; const code = cityCode('g'); Object.assign(up, code ? {city_ibge: code, uf: f.g_uf, city: cityFind(f.g_uf, f.g_city)[1]} : {city: cv, city_ibge: null, uf: cv ? f.g_uf : null}); }
       const posBefore = f.field_type !== N.g.field_type ? N.mem.map(m => [m.id, m.display_name, m.position]) : null;
       if (f.field_type !== N.g.field_type) up.draw_opts = Object.assign({}, opts(), {linha: DEFL[f.field_type] || 6});
       if ((f.turf || 'preto') !== (opts().turf === 'verde' ? 'verde' : 'preto')) up.draw_opts = Object.assign({}, up.draw_opts || opts(), {turf: f.turf === 'verde' ? 'verde' : 'preto'});   // novo tipo: jogadores de linha no padrão (pode mudar em Partida e sorteio)
@@ -1638,7 +1641,7 @@ async function act0(a, el) {
     });
   }
 }
-const FORMS = {campo: ['c_name', 'c_city', 'c_addr', 'c_maps', 'c_wa', 'c_about', 'c_amen', 'c_hours_j', 'c_pub', 'c_pix', 'c_pixn', 'c_due', 'c_prepay', 'c_ph', 'c_pp', 'c_bairro', 'c_lat', 'c_lng', 'c_search', 'c_price'], aval: ['rt_on', 'rt_h', 'ac_d', 'ac_t'], grupo: ['name', 'field_type', 'turf', 'ranking_open', 'rank_monthly', 'cash_visible', 'category', 'city'], agenda: ['gw', 'gt', 'ow', 'ot', 'cw', 'ct', 'll', 'gl', 'auto', 'ln', 'lu', 'lo'],
+const FORMS = {campo: ['c_name', 'c_uf', 'c_city', 'c_addr', 'c_maps', 'c_wa', 'c_about', 'c_amen', 'c_hours_j', 'c_pub', 'c_pix', 'c_pixn', 'c_due', 'c_prepay', 'c_ph', 'c_pp', 'c_bairro', 'c_lat', 'c_lng', 'c_search', 'c_price'], aval: ['rt_on', 'rt_h', 'ac_d', 'ac_t'], grupo: ['name', 'field_type', 'turf', 'ranking_open', 'rank_monthly', 'cash_visible', 'category', 'g_uf', 'g_city'], agenda: ['gw', 'gt', 'ow', 'ot', 'cw', 'ct', 'll', 'gl', 'auto', 'ln', 'lu', 'lo'],
   partida: ['rm', 'al', 'dc0', 'dc1', 'dc2', 'oh', 'oo', 'ol'], lemb: ['rr_rate', 'rr_list', 'rr_mens', 'rr_bbq', 'rr_bbqd'], dest: ['aw_crq', 'aw_gk', 'aw_pos', 'aw_art', 'aw_gar', 'aw_par', 'aw_per'], perfil: ['full_name', 'nickname', 'position', 'whatsapp', 'birth']};
 N.sv = {};
 const snap = k => JSON.stringify(FORMS[k].map(x => N.f[x] == null ? '' : String(N.f[x])));
@@ -1650,7 +1653,7 @@ function setCfg() {
   const g = N.g; if (!g) return;
   if (!N.rko || N.rkoG !== N.gid) { N.rko = {ln: rkOrder('ln').slice(), gk: rkOrder('gk').slice()}; N.rkoG = N.gid; }
   const t = x => x ? String(x).slice(0, 5) : '', w = x => x == null ? '' : String(x);
-  N.f = {name: g.name, category: g.category || 'Livre', city: g.city || '', field_type: g.field_type, turf: (g.draw_opts && g.draw_opts.turf) === 'verde' ? 'verde' : 'preto', ranking_open: g.ranking_open, rank_monthly: !!g.rank_monthly && !g.ranking_open, cash_visible: g.cash_visible,
+  N.f = {name: g.name, category: g.category || 'Livre', g_uf: g.uf || '', g_city: g.city || '', field_type: g.field_type, turf: (g.draw_opts && g.draw_opts.turf) === 'verde' ? 'verde' : 'preto', ranking_open: g.ranking_open, rank_monthly: !!g.rank_monthly && !g.ranking_open, cash_visible: g.cash_visible,
     ln: g.field_name || '', lu: g.field_url || '', lo: g.field_obs || '',
     gw: w(g.game_weekday), gt: t(g.game_time), ow: w(g.open_weekday), ot: t(g.open_time), cw: w(g.close_weekday), ct: t(g.close_time),
     ll: g.line_limit, gl: g.gk_limit, auto: g.auto_pelada,
@@ -1883,7 +1886,8 @@ function liveRefresh() {
 function unsubscribe2() { if (N.rt2c) { try { N.sb.removeChannel(N.rt2c); } catch (e) {} N.rt2c = null; } }
 
 /* ---------- placar a partir dos lances ---------- */
-const score = evs => { let a = 0, b = 0; (evs || []).forEach(e => { if (e.kind !== 'def') { if (e.side === 'a') a++; else b++; } }); return [a, b]; };
+const isGoal = e => e.kind === 'gol' || e.kind === 'gc';
+const score = evs => { let a = 0, b = 0; (evs || []).forEach(e => { if (isGoal(e)) { if (e.side === 'a') a++; else b++; } }); return [a, b]; };
 const bdTag = id => { const b = N.bd && N.bd[id]; if (!b) return '';
   const now = new Date(new Date().toLocaleString('en-US', {timeZone: 'America/Sao_Paulo'}));
   return b[1] === now.getMonth() + 1 ? `<span class="bday" title="Aniversário">🎂 ${String(b[0]).padStart(2, '0')}/${String(b[1]).padStart(2, '0')}</span>` : ''; };
@@ -1897,7 +1901,9 @@ function evLine(e, p, nm) {
   // 1.15.0: bolinha na cor do time do lance (gol: quem marcou; gol contra: quem ganhou o gol; defesa: time do goleiro)
   const col = e.side === 'a' ? (p.color_a || p.ca) : (p.color_b || p.cb), dot = col ? `<i class="evdot" style="background:${esc(col)}" title="${esc(team || '')}" aria-label="${esc(team || '')}"></i>` : '';
   if (e.kind === 'gol') return `${dot}<small>${t}</small>⚽ ${e.member_id ? n(e.member_id) : 'Gol do ' + esc(team)}${e.assist_id ? ` <small>(assist. ${n(e.assist_id)})</small>` : ''}`;
-  if (e.kind === 'gc') return `${dot}<small>${t}</small>🔴 ${e.member_id ? n(e.member_id) + ' <small>(Gol contra)</small>' : 'Gol contra'}`;
+  if (e.kind === 'gc') return `${dot}<small>${t}</small>🔴 ${e.member_id ? n(e.member_id) + ' <small>(Gol contra)</small>' : 'Gol contra' + (p && (p.name_a || p.na) ? ' do ' + esc(e.side === 'a' ? (p.name_b || p.nb) : (p.name_a || p.na)) : '')}`;
+  if (e.kind === 'am') return `${dot}<small>${t}</small>🟨 ${e.member_id ? n(e.member_id) : esc(team)} <small>cartão amarelo</small>`;
+  if (e.kind === 'vm') return `${dot}<small>${t}</small>🟥 ${e.member_id ? n(e.member_id) : esc(team)} <small>cartão vermelho</small>`;
   return `${dot}<small>${t}</small>🧤 ${n(e.member_id)} <small>defesa difícil</small>`;
 }
 
@@ -2270,7 +2276,7 @@ setInterval(() => {
     if (L.rod && !L.rod.end && !L.rod.noTime && Date.now() - L.start >= L.rod.mins * 60000) rodEnd('tempo');
     if (L.alarm && !L.rod) { const k = Math.floor((Date.now() - L.start) / (L.alarm * 60000)); if (k > (L.lastAlarm || 0)) { L.lastAlarm = k; saveLive();
       // 1.16.1: o alarme é das trocas; se nenhum time tem banco (desde o início ou por machucados), não toca. Volta a tocar quando algum time voltar a ter banco.
-      const msg = trocaMsg(L, k); if (msg || (!hasOrd(L) && benchOn(L))) alarmOn(k * L.alarm, msg); } }
+      const msg = trocaMsg(L, k); if (isOpp(L)) alarmOn(k * L.alarm, null); else if (msg || (!hasOrd(L) && benchOn(L))) alarmOn(k * L.alarm, msg); } }
   }
   document.querySelectorAll('[data-since]').forEach(e => { e.textContent = fmtT(Date.now() - Number(e.dataset.since)); });
 }, 500);
@@ -2319,7 +2325,7 @@ function trocasHtml(L) {
     ${r.inj.length ? `<div><small>🤕 ${r.inj.map(id => `${esc(nm(id))} <button class="lnk" data-a="n:swback" data-id="${id}">voltou</button>`).join(' · ')}</small></div>` : ''}
     <div class="row" style="margin-top:8px;gap:6px">${act && r.bench.length ? `<button class="swb sp" style="${sty}" data-a="n:sws" data-v="${side}">🔁 Troca</button>` : ''}<button class="sp" data-a="n:ordv" data-v="${side}">Ver ordem</button></div></div>`; };
   const pre = L.info.injPre || [];
-  let h = `<h3>Trocas</h3><div class="cols">${box('a', L.a, L.na, L.ca)}${box('b', L.b, L.nb, L.cb)}</div>${pre.length ? `<p><small>🤕 Fora desta partida (machucado antes): ${pre.map(id => `${esc(nm(id))} <button class="lnk" data-a="n:swback" data-id="${id}">voltou a jogar</button>`).join(' · ')}</small></p>` : ''}`;
+  let h = `<h3>Trocas</h3><div class="${isOpp(L) ? '' : 'cols'}">${box('a', L.a, L.na, L.ca)}${isOpp(L) ? '' : box('b', L.b, L.nb, L.cb)}</div>${pre.length ? `<p><small>🤕 Fora desta partida (machucado antes): ${pre.map(id => `${esc(nm(id))} <button class="lnk" data-a="n:swback" data-id="${id}">voltou a jogar</button>`).join(' · ')}</small></p>` : ''}`;
   // pop-up "Ver ordem"
   if (N.ordv) { const side = N.ordv, ids = side === 'a' ? L.a : L.b, c = side === 'a' ? L.ca : L.cb, r = rotation(ids, L, k), gk = ids.filter(id => L.info.ps[id] === 'GK');
     const n = id => (L.info.ord[id] ? L.info.ord[id] + '. ' : '') + nm(id);
@@ -2368,18 +2374,19 @@ function liveView() {
   const sty = c => `--tc:${c};background:${c};color:${ink(c)}`;
   const gkOf = ids => ids.filter(id => L.info.ps[id] === 'GK');
   let h = `<header><button class="ib" data-a="n:lexit" aria-label="Sair">‹</button><h1>Ao vivo · ${esc(L.gname || '')}</h1></header><main class="wide">
-  <div class="clock"><b id="lclock">${on ? fmtT((L.endAt || Date.now()) - L.start) : '00:00'}</b>${on ? `<small>${L.rod ? '🔄 partida ' + L.rod.num + ' do rodízio · ' : ''}${L.alarm ? (benchOn(L) ? '⏰ alarme a cada ' + mmss(L.alarm) + ' · ' : '⏰ alarme pausado: nenhum time tem banco · ') : ''}${L.counts ? 'conta para o ranking' : 'amistoso: não conta para o ranking'}</small>` : ''}</div>`;
+  <div class="clock"><b id="lclock">${on ? fmtT((L.endAt || Date.now()) - L.start) : '00:00'}</b>${on ? `<small>${L.rod ? '🔄 partida ' + L.rod.num + ' do rodízio · ' : ''}${L.alarm ? (isOpp(L) || benchOn(L) ? '⏰ alarme a cada ' + mmss(L.alarm) + ' · ' : '⏰ alarme pausado: nenhum time tem banco · ') : ''}${L.counts ? 'conta para o ranking' : 'amistoso: não conta para o ranking'}</small>` : ''}</div>`;
   if (!on) h += `<div class="card"><label for="lmode" style="margin-top:0">Registro desta partida</label><select id="lmode" data-np="lmode">${Object.keys(MODE).map(k => `<option value="${k}" ${L.mode === k ? 'selected' : ''}>${MODE[k]}</option>`).join('')}</select>
     <label style="display:flex;gap:10px;align-items:center;font-weight:400;margin-top:12px"><input type="checkbox" data-np="lcounts" ${L.counts ? 'checked' : ''}> Conta para o ranking <small>(desmarque para amistoso ou jogo festivo)</small></label>
     <button class="pri big" style="width:100%;margin-top:12px" data-a="n:lgo">▶ INICIAR PARTIDA</button></div>`;
   h += `<div class="mhead"><div class="sc" style="${sty(L.ca)}"><small>${esc(L.na)}</small><strong>${sa}</strong></div><div class="x">×</div><div class="sc" style="${sty(L.cb)}"><small>${esc(L.nb)}</small><strong>${sb}</strong></div></div>`;
   if (L.mode === 'placar') h += `<div class="g2"><button class="big" style="${sty(L.ca)}" data-a="n:lgoal" data-s="a" ${on ? '' : 'disabled'}>⚽ GOL ${esc(L.na)}</button><button class="big" style="${sty(L.cb)}" data-a="n:lgoal" data-s="b" ${on ? '' : 'disabled'}>⚽ GOL ${esc(L.nb)}</button></div>`;
+  else if (isOpp(L)) h += oppButtons(L, on);
   else h += `<div class="g2"><button class="big goal" data-a="n:lstep" data-k="gol" ${on ? '' : 'disabled'}>⚽ GOL</button><button class="big" data-a="n:lstep" data-k="gc" ${on ? '' : 'disabled'}>↩️ Gol contra</button></div>`;
   if (L.mode === 'completo') {
     const side = (ids, c, n) => { const g = gkOf(ids); return `<div><h3 style="margin-top:0">🧤 ${esc(n)}</h3>${g.length ? `<div class="grid">${g.map(id => `<button class="gk" style="${sty(c)}" data-a="n:ldef" data-p="${id}" ${on ? '' : 'disabled'}>${esc(nm(id))}<span>${L.ev.filter(e => e.kind === 'def' && e.member_id === id).length}</span></button>`).join('')}</div>` : '<small>Sem goleiro neste time.</small>'}</div>`; };
-    h += `<h3>Defesas difíceis <small style="font-weight:400">(toque no goleiro só nas defesas importantes)</small></h3><div class="cols">${side(L.a, L.ca, L.na)}${side(L.b, L.cb, L.nb)}</div>`;
+    h += `<h3>Defesas difíceis <small style="font-weight:400">(toque no goleiro só nas defesas importantes)</small></h3><div class="${isOpp(L) ? '' : 'cols'}">${side(L.a, L.ca, L.na)}${isOpp(L) ? '' : side(L.b, L.cb, L.nb)}</div>`;
   }
-  h += L.rod ? rodWaitHtml(L) : trocasHtml(L);
+  h += L.rod ? rodWaitHtml(L) : isOpp(L) ? oppBench(L) : trocasHtml(L);
   const fake = {started_at: L.start, name_a: L.na, name_b: L.nb, color_a: L.ca, color_b: L.cb};
   h += `<h3>Lances${L.ev.length ? ' · ' + L.ev.length : ''}</h3><small>Toque em um lance para corrigir.</small><div class="log${L.ev.length > 10 ? ' scr' : ''}" data-ks="lv">${L.ev.length ? [...L.ev].reverse().map(e => `<div><button class="ghost" style="width:100%;text-align:left;min-height:36px;padding:4px 6px;border:0;font-weight:400" data-a="n:eedit" data-c="live" data-id="${e.id}">${evLine(e, fake, nm)} <span class="mut">✎</span></button></div>`).join('') : '<small>Nenhum lance registrado.</small>'}</div>
   <div class="note" id="syncst">${syncTxt()}</div>
@@ -2389,10 +2396,10 @@ function liveView() {
   if (L.rod && L.rod.end && !N.ee) h += rodOverlay(L);
   if (N.alarm) h += `<div class="ov" style="z-index:40"><div class="box" style="text-align:center"><div style="font-size:64px;line-height:1">⏰</div><h2 style="margin:8px 0">${minTxt(N.alarm.min)} de jogo</h2>${Array.isArray(N.alarm.msg) ? `<div class="altr">${N.alarm.msg.map(x => `<div class="alt" style="--tc:${x.c}"><div class="altn" style="background:${x.c};color:${ink(x.c)}">${esc(x.t)}</div><div class="alo"><small>${x.out.length > 1 ? 'SAEM' : 'SAI'}</small>${x.out.map(n => `<b>${esc(n)}</b>`).join('')}${altFix(x)}</div></div>`).join('')}</div>` : ''}<button class="pri big" style="width:100%;margin-top:10px" data-a="n:astop">Parar alarme</button></div></div>`;
   if (L.step) {
-    const k = L.step.k, sp = L.step.p, teams = k === 'ast' ? [L.a.includes(sp) ? 'a' : 'b'] : ['a', 'b'];
+    const k = L.step.k, sp = L.step.p, teams = isOpp(L) ? ['a'] : k === 'ast' ? [L.a.includes(sp) ? 'a' : 'b'] : ['a', 'b'];
     const colm = s => { let ids = [...(s === 'a' ? L.a : L.b)].sort((x, y) => nm(x).localeCompare(nm(y), 'pt-BR')); if (k === 'ast') ids = ids.filter(id => id !== sp); const c = s === 'a' ? L.ca : L.cb;
       return `<div><div class="th" style="${sty(c)}">Time ${esc(s === 'a' ? L.na : L.nb)}</div><div class="grid">${ids.map(id => `<button class="pl" style="${sty(c)}" data-a="n:lpick" data-p="${id}">${esc(nm(id))}</button>`).join('')}</div></div>`; };
-    const tt = k === 'gol' ? 'Quem fez o gol?' : k === 'gc' ? 'Quem fez o gol contra?' : `Quem deu a assistência para o gol de ${esc(nm(sp))}?`;
+    const tt = k === 'gol' ? 'Quem fez o gol?' : k === 'gc' ? 'Quem fez o gol contra?' : k === 'am' ? '🟨 Quem levou o cartão amarelo?' : k === 'vm' ? '🟥 Quem levou o cartão vermelho?' : `Quem deu a assistência para o gol de ${esc(nm(sp))}?`;
     h += `<div class="ov"><div class="box bw"><h2 style="margin-top:0">${tt}</h2>${k === 'ast' ? '<button class="pl" style="width:100%;margin-bottom:10px" data-a="n:lpick" data-p="">Sem assistência</button>' : ''}<div class="${teams.length > 1 ? 'cols' : ''}">${teams.map(colm).join('')}</div><button class="ghost" style="width:100%;margin-top:12px" data-a="n:lcancel">Cancelar</button></div></div>`;
   }
   return h;
@@ -2408,11 +2415,20 @@ function liveAct(a, d) {
     case 'lcancel': L.step = null; break;
     case 'lpick': { const s = L.step; if (!s) break;
       const sideOf = id => L.a.includes(id) ? 'a' : 'b', other = x => x === 'a' ? 'b' : 'a';
+      if (s.k === 'am' || s.k === 'vm') { L.step = null; add({kind: s.k, side: sideOf(d.p), member_id: d.p, at: s.at}); break; }
       if (s.k === 'gol' && L.mode === 'completo') { L.step = {k: 'ast', p: d.p, at: s.at}; break; }
       if (s.k === 'gol' || s.k === 'ast') { const pid = s.k === 'ast' ? s.p : d.p; L.step = null; add({kind: 'gol', side: sideOf(pid), member_id: pid, assist_id: s.k === 'ast' ? (d.p || null) : null, at: s.at}); }
       else { L.step = null; add({kind: 'gc', side: other(sideOf(d.p)), member_id: d.p, at: s.at}); }
       break; }
     case 'ldef': add({kind: 'def', side: L.a.includes(d.p) ? 'a' : 'b', member_id: d.p}); break;
+    case 'lopp': add(d.k === 'gc' ? {kind: 'gc', side: 'a'} : {kind: d.k, side: 'b'}); toast(d.k === 'gol' ? 'Gol do ' + L.nb : d.k === 'gc' ? 'Gol contra do ' + L.nb + ': gol nosso' : 'Cartão vermelho para o ' + L.nb); break;
+    case 'tsw': N.tsw = {}; break;
+    case 'tswo': if (N.tsw) N.tsw.out = d.id; break;
+    case 'tswi': if (N.tsw) N.tsw.inn = d.id; break;
+    case 'tswx': N.tsw = null; break;
+    case 'tswok': { const T = N.tsw, on = L.info.on; if (!T || !on || !T.out || !T.inn) break; const i = on.indexOf(T.out); if (i < 0 || on.includes(T.inn)) break;
+      on[i] = T.inn; (L.info.subs = L.info.subs || []).push({out: T.out, inn: T.inn, at: lnow()}); N.tsw = null; pushQ({t: 'm', row: liveRow()});
+      toast('Troca: sai ' + (L.info.nm[T.out] || nameOf(T.out)) + ', entra ' + (L.info.nm[T.inn] || nameOf(T.inn))); break; }
     case 'lundo': { const e = L.ev.pop(); if (e) { pushQ({t: 'de', id: e.id}); saveLive(); toast('Último lance desfeito'); } L.cf = false; break; }
     case 'lend':
       if (L.rod && L.start) { rodEnd('manual'); return; }
@@ -2598,8 +2614,8 @@ function liveCards() {
 
 /* ---------- estatísticas ---------- */
 function tally(evs) {
-  const S = {}, s = id => S[id] || (S[id] = {g: 0, a: 0, d: 0, c: 0});
-  (evs || []).forEach(e => { if (!e.member_id) return; if (e.kind === 'gol') { s(e.member_id).g++; if (e.assist_id) s(e.assist_id).a++; } else if (e.kind === 'gc') s(e.member_id).c++; else s(e.member_id).d++; });
+  const S = {}, s = id => S[id] || (S[id] = {g: 0, a: 0, d: 0, c: 0, y: 0, r: 0});
+  (evs || []).forEach(e => { if (!e.member_id) return; if (e.kind === 'gol') { s(e.member_id).g++; if (e.assist_id) s(e.assist_id).a++; } else if (e.kind === 'gc') s(e.member_id).c++; else if (e.kind === 'am') s(e.member_id).y++; else if (e.kind === 'vm') s(e.member_id).r++; else s(e.member_id).d++; });
   return S;
 }
 function eeCtx() {
@@ -2608,13 +2624,13 @@ function eeCtx() {
   const p = N.parts.find(x => x.id === c); return {mode: p.mode, a: p.team_a, b: p.team_b, na: p.name_a, nb: p.name_b, start: new Date(p.started_at || p.created_at).getTime(), nm: id => nameOf(id, p), p};
 }
 function eeForm() {
-  const e = N.ee, C = eeCtx(), kinds = C.mode === 'placar' ? [['gol', '⚽ Gol']] : C.mode === 'gols' ? [['gol', '⚽ Gol'], ['gc', '↩️ Gol contra']] : [['gol', '⚽ Gol'], ['gc', '↩️ Gol contra'], ['def', '🧤 Defesa']];
+  const e = N.ee, C = eeCtx(), opp = !C.b.length, kinds = (C.mode === 'placar' ? [['gol', '⚽ Gol']] : C.mode === 'gols' ? [['gol', '⚽ Gol'], ['gc', '↩️ Gol contra']] : [['gol', '⚽ Gol'], ['gc', '↩️ Gol contra'], ['def', '🧤 Defesa']]).concat(opp && C.mode !== 'placar' ? [['am', '🟨 Cartão amarelo'], ['vm', '🟥 Cartão vermelho']] : []);
   const opt = (ids, sel, skip) => ids.filter(id => id !== skip).map(id => `<option value="${id}" ${sel === id ? 'selected' : ''}>${esc(C.nm(id))}</option>`).join('');
   const team = id => C.a.includes(id) ? 'a' : C.b.includes(id) ? 'b' : null;
   const needP = C.mode !== 'placar';
   return `<h2 style="margin-top:0">${e.id ? 'Corrigir lance' : 'Novo lance'}</h2>
   <label style="margin-top:0">Tipo</label><select data-nd="ee.kind">${kinds.map(([k, l]) => `<option value="${k}" ${e.kind === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
-  ${needP ? `<label>${e.kind === 'gc' ? 'Quem fez o gol contra' : e.kind === 'def' ? 'Goleiro' : 'Quem fez o gol'}</label><select data-nd="ee.member_id"><option value="">Escolha…</option><optgroup label="${esc(C.na)}">${opt(C.a, e.member_id)}</optgroup><optgroup label="${esc(C.nb)}">${opt(C.b, e.member_id)}</optgroup></select>`
+  ${needP ? `<label>${e.kind === 'gc' ? 'Quem fez o gol contra' : e.kind === 'def' ? 'Goleiro' : e.kind === 'am' || e.kind === 'vm' ? 'Quem levou o cartão' : 'Quem fez o gol'}</label><select data-nd="ee.member_id"><option value="">Escolha…</option><optgroup label="${esc(C.na)}">${opt(C.a, e.member_id)}</optgroup>${opp ? (e.kind !== 'def' && e.kind !== 'am' ? `<option value="@opp" ${e.member_id === '@opp' ? 'selected' : ''}>${esc(C.nb)} (adversário)</option>` : '') : `<optgroup label="${esc(C.nb)}">${opt(C.b, e.member_id)}</optgroup>`}</select>`
     : `<label>Gol de qual time</label><select data-nd="ee.side"><option value="a" ${e.side === 'a' ? 'selected' : ''}>${esc(C.na)}</option><option value="b" ${e.side === 'b' ? 'selected' : ''}>${esc(C.nb)}</option></select>`}
   ${C.mode === 'completo' && e.kind === 'gol' && e.member_id ? `<label>Assistência</label><select data-nd="ee.assist_id"><option value="">Sem assistência</option>${opt(team(e.member_id) === 'a' ? C.a : C.b, e.assist_id, e.member_id)}</select>` : ''}
   <label>Minuto do jogo</label><input type="text" inputmode="numeric" value="${esc(e.min == null ? '' : e.min)}" data-nd="ee.min" placeholder="ex.: 12">
@@ -2626,8 +2642,10 @@ async function eeSave() {
   const team = id => C.a.includes(id) ? 'a' : 'b', other = x => x === 'a' ? 'b' : 'a';
   if (C.mode !== 'placar' && !e.member_id) return toast('Escolha o jogador');
   const min = Math.max(0, parseFloat(String(e.min || '0').replace(',', '.')) || 0);
-  const side = C.mode === 'placar' ? (e.side || 'a') : e.kind === 'gc' ? other(team(e.member_id)) : team(e.member_id);
-  const row = {id: e.id || uuid4(), kind: e.kind, side, member_id: C.mode === 'placar' ? null : e.member_id, assist_id: C.mode === 'completo' && e.kind === 'gol' ? (e.assist_id || null) : null, at: new Date(C.start + min * 60000).toISOString()};
+  const op = e.member_id === '@opp';
+  if (op && (e.kind === 'def' || e.kind === 'am')) return toast('Escolha um jogador do time');
+  const side = C.mode === 'placar' ? (e.side || 'a') : op ? (e.kind === 'gc' ? 'a' : 'b') : e.kind === 'gc' ? other(team(e.member_id)) : team(e.member_id);
+  const row = {id: e.id || uuid4(), kind: e.kind, side, member_id: C.mode === 'placar' || op ? null : e.member_id, assist_id: C.mode === 'completo' && e.kind === 'gol' ? (e.assist_id || null) : null, at: new Date(C.start + min * 60000).toISOString()};
   if (e.ctx === 'live') {
     const L = N.live, i = L.ev.findIndex(x => x.id === row.id);
     if (i > -1) L.ev[i] = Object.assign(L.ev[i], row); else L.ev.push(row);
@@ -2647,6 +2665,7 @@ function eeOpen(ctx, id) {
   N.eedcf = false;
   N.ee = ev ? {ctx, id: ev.id, kind: ev.kind, member_id: ev.member_id || '', assist_id: ev.assist_id || '', side: ev.side, min: start ? Math.max(0, Math.round((new Date(ev.at) - start) / 60000)) : 0}
     : {ctx, id: null, kind: 'gol', member_id: '', assist_id: '', side: 'a', min: ''};
+  if (ev && !ev.member_id && ev.kind !== 'def' && !eeCtx().b.length) N.ee.member_id = '@opp';
   draw();
 }
 function retroForm(p) {
@@ -2708,7 +2727,8 @@ function matchText(p) {
   const evs = N.evs[p.id] || [], [sa, sb] = score(evs), tn = sd => p[sd === 'a' ? 'name_a' : 'name_b'];
   const L = ['*' + N.g.name + '* · ' + whenShort(p.started_at || p.created_at) + (pelOf(p) && locTxt(pelOf(p)) ? ' · ' + locTxt(pelOf(p)) : ''), '*' + p.name_a + ' ' + sa + ' × ' + sb + ' ' + p.name_b + '*' + (p.counts ? '' : ' (amistoso)')];
   if (p.mode !== 'placar') {
-    const gl = evs.filter(e => e.kind !== 'def');
+    const gl = evs.filter(isGoal), cd = evs.filter(e => e.kind === 'am' || e.kind === 'vm');
+    if (cd.length) { L.push(''); cd.forEach(e => L.push((e.kind === 'am' ? '🟨 ' : '🟥 ') + hhmm(e.at) + ' ' + (e.member_id ? nameOf(e.member_id, p) : tn(e.side)))); }
     if (gl.length) { L.push(''); gl.forEach(e => L.push((e.kind === 'gol' ? '⚽ ' : '🔴 ') + hhmm(e.at) + ' ' + (e.kind === 'gol' ? (e.member_id ? nameOf(e.member_id, p) : 'Gol') + (e.assist_id ? ' (assist. ' + nameOf(e.assist_id, p) + ')' : '') + ' · ' + tn(e.side) : (e.member_id ? nameOf(e.member_id, p) + ' (Gol contra)' : 'Gol contra') + ' · a favor do ' + tn(e.side)))); }
     const D = {}; evs.filter(e => e.kind === 'def' && e.member_id).forEach(e => { D[e.member_id] = (D[e.member_id] || 0) + 1; });
     const dl = Object.entries(D).sort((a, b) => b[1] - a[1]).map(([id, n]) => nameOf(id, p) + ' ' + n);
@@ -2718,7 +2738,7 @@ function matchText(p) {
 }
 async function drawMatch(p) {
   const evs = N.evs[p.id] || [], [sa, sb] = score(evs), S = tally(evs), mode = p.mode, W = 1080, F = 'Inter, system-ui, sans-serif';
-  const gl = mode === 'placar' ? [] : evs.filter(e => e.kind !== 'def');
+  const gl = mode === 'placar' ? [] : evs.filter(isGoal);
   const D = {}; evs.filter(e => e.kind === 'def' && e.member_id).forEach(e => { D[e.member_id] = (D[e.member_id] || 0) + 1; });
   const dl = mode === 'completo' ? Object.entries(D).sort((a, b) => b[1] - a[1]) : [];
   const ord = ids => [...ids].sort((x, y) => (posOf(x, p) === 'GK' ? -1 : 0) - (posOf(y, p) === 'GK' ? -1 : 0) || ((S[y] || {}).g || 0) - ((S[x] || {}).g || 0) || nameOf(x, p).localeCompare(nameOf(y, p), 'pt-BR'));
@@ -3423,7 +3443,8 @@ function estTab0() {
   const adm = isAdm();
   if (N.mid) { const p = N.parts.find(x => x.id === N.mid); if (p) return matchDetail(p); N.mid = null; }
   const done = N.parts.filter(p => p.status === 'encerrada');
-  if (!done.length) return '<p class="mut">Nenhuma partida encerrada ainda.</p>';
+  if (!done.length) return `<p class="mut">Nenhum${isTime() ? ' jogo encerrado' : 'a partida encerrada'} ainda.</p>`;
+  if (isTime()) return estTime(done) + estParts(done);
   const mk = p => spDay(p.started_at || p.created_at).slice(0, 7), uniq = a => [...new Set(a)].sort().reverse();
   const counted = done.filter(p => p.counts), yrs = uniq(counted.map(p => mk(p).slice(0, 4))), mos = uniq(counted.map(mk)), nowK = spDay(Date.now()).slice(0, 7);
   const relV = relOn() && !adm, mode = relV || N.rk === 'mes' ? 'mes' : 'ano', ry = yrs.includes(N.ry) ? N.ry : yrs[0], rm = relV ? N.g.rank_month : mos.includes(N.rm) ? N.rm : (mos.includes(nowK) ? nowK : mos[0]);
@@ -3486,6 +3507,11 @@ function estTab0() {
     }
     h += `<p><small>Só mensalistas entram nos rankings. Amistosos não contam.</small></p>`;
   }
+  return h + estParts(done);
+}
+function estParts(done) {
+  const mk = p => spDay(p.started_at || p.created_at).slice(0, 7), mlabel = k => { const [y, m] = k.split('-'); return new Date(+y, +m - 1, 1).toLocaleDateString('pt-BR', {month: 'long', year: 'numeric'}); };
+  let h = '';
   const pm = [...new Set(done.map(mk))].sort().reverse(), pf = pm.includes(N.pmf) ? N.pmf : '';
   const PL = [...done].reverse().filter(p => (!pf || mk(p) === pf) && (!N.pam || p.counts)), lim = N.plim || 5;
   h += `<details style="margin-top:18px" ${dk('parts', false)}><summary><b>Partidas</b> <small>(${done.length})</small></summary><div class="row" style="margin:6px 0"><select class="sp" data-np="pmf" aria-label="Mês das partidas"><option value="">Todos os meses</option>${pm.map(k => `<option value="${k}" ${pf === k ? 'selected' : ''}>${mlabel(k)}</option>`).join('')}</select><button class="chip ${N.pam ? 'on' : ''}" data-a="n:pam">Sem amistosos</button></div>`;
@@ -3589,7 +3615,7 @@ function goBack() {
   if (N.bqed) { N.bqed = false; return draw(); }
   if (N.rcm) { N.rcm = false; return draw(); }
   if (N.v === 'grupo' && N.ro && N.tab === 'pel') { N.ro = false; N.pid = curPelId(); run(async () => { await loadPres(); await loadAw(); }); return; }
-  if (N.v === 'live') { if (N.ee) { N.ee = null; return draw(); } if (N.lsw || N.ordv) { N.lsw = null; N.ordv = null; return draw(); } return leaveLive(); }
+  if (N.v === 'live') { if (N.ee) { N.ee = null; return draw(); } if (N.lsw || N.ordv || N.tsw) { N.lsw = null; N.ordv = null; N.tsw = null; return draw(); } return leaveLive(); }
   if (N.ee) { N.ee = null; return draw(); }
   if (N.ed) { N.ed = null; N.inacf = false; return draw(); }
   if (N.pa) { N.pa = null; return draw(); }
@@ -3654,9 +3680,9 @@ function trk(f) {
 /* ---------- painel do dono ---------- */
 N.own = null;
 async function loadOwner() {
-  const [g, u, c] = await Promise.all([N.sb.rpc('owner_groups'), N.sb.rpc('owner_usage', {p_days: N.ownDays || 30}), N.sb.from('campos').select('*').order('name')]);
+  const [g, u, c, lp, ob] = await Promise.all([N.sb.rpc('owner_groups'), N.sb.rpc('owner_usage', {p_days: N.ownDays || 30}), N.sb.from('campos').select('*').order('name'), N.sb.rpc('owner_loc_pending'), N.sb.rpc('owner_bairros')]);
   if (g.error) throw g.error;
-  N.own = {groups: g.data || [], usage: (u && u.data) || [], campos: (c && c.data) || []};
+  N.own = {groups: g.data || [], usage: (u && u.data) || [], campos: (c && c.data) || [], pend: (lp && lp.data) || [], bairros: (ob && ob.data) || []};
 }
 const FEATL = {sorteio: 'Sorteio', publicar: 'Publicar times', aovivo: 'Ao vivo', rodizio: 'Rodízio', lance: 'Lances', partida_fim: 'Partidas encerradas', img_times: 'Imagem dos times',
   img_partida: 'Imagem da partida', img_vencedor: 'Imagem do vencedor', carta: 'Cartas', selecao: 'Seleção', img_ranking: 'Imagem do ranking', img_destaque: 'Imagens dos destaques',
@@ -3680,9 +3706,10 @@ function ownerView() {
   <div class="card"><b>Cadastrar campo</b>
     <label for="oc-n">Nome</label><input type="text" id="oc-n" maxlength="60" placeholder="Ex.: Arena F10" value="${esc(f.oc_name || '')}" data-nd="oc_name">
     <label for="oc-s">Endereço curto do link</label><input type="text" id="oc-s" maxlength="40" placeholder="ex.: f10" value="${esc(f.oc_slug || '')}" data-nd="oc_slug"><small>Só letras minúsculas, números e hífen. O link fica ${esc(BASE)}?campo=<b>${esc(f.oc_slug || '…')}</b></small>
-    <label for="oc-c">Cidade</label><input type="text" id="oc-c" maxlength="60" value="${esc(f.oc_city || '')}" data-nd="oc_city">
+    ${ufCity('oc')}
     <label for="oc-w">WhatsApp do campo</label><input type="text" inputmode="tel" id="oc-w" maxlength="20" placeholder="(48) 99999-0000" value="${esc(f.oc_wa || '')}" data-nd="oc_wa">
     <button class="okb" style="width:100%;margin-top:10px" data-a="n:ocreate">Cadastrar campo</button><small>Você entra na equipe do campo e pode adicionar o gestor pelo e-mail em Ajustes do campo.</small></div>
+  ${ownerLocHtml()}
   </main>`;
 }
 
@@ -3985,7 +4012,7 @@ function cCfgTab() {
   return `<h2>Campo</h2><div class="card">
     <div class="row" style="align-items:center;flex-wrap:nowrap;margin-bottom:6px">${c.logo_path ? cLogo(c, 64) : `<span class="clogo cl0">${ico('pel', 30)}</span>`}<div class="sp"><label class="pc" style="display:inline-flex;align-items:center;cursor:pointer;margin:0;font-weight:600;border:1px solid var(--bd);background:var(--card2);min-height:40px">${c.logo_path ? 'Trocar logo' : 'Adicionar logo'}<input type="file" accept="image/*" data-nf="clogo" style="display:none"></label>${c.logo_path ? ` <button class="ghost" data-a="n:clogodel">Tirar</button>` : ''}<br><small>Aparece no topo do campo, na página pública e na tela inicial.</small></div></div>
     <label for="cc-n">Nome</label><input type="text" id="cc-n" maxlength="60" value="${esc(f.c_name || '')}" data-nd="c_name">
-    <div class="row"><div class="sp"><label for="cc-c">Cidade</label><input type="text" id="cc-c" maxlength="60" value="${esc(f.c_city || '')}" data-nd="c_city"></div><div class="sp"><label for="cc-b">Bairro</label><input type="text" id="cc-b" maxlength="60" value="${esc(f.c_bairro || '')}" data-nd="c_bairro"></div></div>
+    ${ufCity('c')}${bairroField(cityCode('c'))}
     <label for="cc-a">Endereço</label><input type="text" id="cc-a" maxlength="160" value="${esc(f.c_addr || '')}" data-nd="c_addr">
     <label for="cc-m">Link do Google Maps</label><input type="text" inputmode="url" id="cc-m" maxlength="300" placeholder="https://maps.app.goo.gl/…" value="${esc(f.c_maps || '')}" data-nd="c_maps">
     <small style="display:block" data-hx="1">📍 ${f.c_lat ? `Localização no mapa: encontrada · <a href="${esc(mapsHref({lat: f.c_lat, lng: f.c_lng}))}" target="_blank" rel="noopener">conferir</a>. É atualizada sozinha ao salvar, pelo link do Google Maps (quando ele traz o ponto) ou pelo endereço.` : 'A localização no mapa sai sozinha ao salvar, pelo link do Google Maps (quando ele traz o ponto) ou pelo endereço, bairro e cidade.'}</small>
@@ -4051,7 +4078,7 @@ function quadraForm(q) {
 }
 function campoSetCfg() {
   const c = N.cv.c;
-  Object.assign(N.f, {c_name: c.name, c_city: c.city || '', c_addr: c.address || '', c_maps: c.maps_url || '', c_wa: c.whatsapp || '', c_about: c.about || '',
+  Object.assign(N.f, {c_name: c.name, c_uf: c.uf || '', c_city: c.city || '', c_addr: c.address || '', c_maps: c.maps_url || '', c_wa: c.whatsapp || '', c_about: c.about || '',
     c_amen: (c.amenities || []).slice(), c_hours: hrsCopy(HRS(c)), c_pub: c.public_on !== false,
     c_pix: c.pix_key || '', c_pixn: c.pix_name || '', c_due: c.due_day || 10, c_prepay: !!c.prepay, c_ph: c.prepay_hours || 12, c_pp: c.prepay_pct || 100,
     c_bairro: c.bairro || '', c_lat: c.lat != null ? String(c.lat) : '', c_lng: c.lng != null ? String(c.lng) : '', c_search: c.in_search !== false, c_price: c.show_price !== false});
@@ -4385,8 +4412,9 @@ async function campoAct(a, el) {
     case 'owndays': N.ownDays = Number(d.v); return run(loadOwner);
     case 'ocreate': { const n = (f.oc_name || '').trim(), s = (f.oc_slug || '').trim().toLowerCase();
       if (n.length < 2) return toast('Escreva o nome do campo'); if (!/^[a-z0-9-]{3,40}$/.test(s)) return toast('Endereço curto: 3 a 40 letras minúsculas, números ou hífen');
-      return run(async () => { const r = await N.sb.rpc('owner_campo_create', {p_name: n, p_slug: s, p_city: f.oc_city || null, p_whatsapp: f.oc_wa || null}); if (r.error) throw r.error;
-        Object.assign(f, {oc_name: '', oc_slug: '', oc_city: '', oc_wa: ''}); await loadCamps(); await loadOwner(); toast('Campo cadastrado'); }); }
+      const ocity = cityVal('oc'); if (ocity === undefined) return;
+      return run(async () => { const r = await N.sb.rpc('owner_campo_create', {p_name: n, p_slug: s, p_city: ocity, p_whatsapp: f.oc_wa || null}); if (r.error) throw r.error;
+        Object.assign(f, {oc_name: '', oc_slug: '', oc_uf: '', oc_city: '', oc_wa: ''}); await loadCamps(); await loadOwner(); toast('Campo cadastrado'); }); }
     case 'copen': N.cid = d.id; N.v = 'campo'; N.ctab = 'ag'; N.cv = null; N.ced = null; N.cday = today(); N.f = {}; N.cntf = []; N.cntfo = false; N.pdDone = null; N.cxDone = null; N.fitDone = null; N.cwfit = null; N.cwNew = null; N.cview = 'dia'; N.cq = ''; draw(); loadCntf().then(() => { if (N.v === 'campo') draw(); });
       return run(async () => { await loadCampo(); campoSetCfg(); });
     case 'ctab': N.ctab = d.v; N.ced = null; N.cqe = null; N.cfe = null; N.cpay = null; N.cadd = false; N.fcap = null; N.cwfit = null;
@@ -4435,7 +4463,8 @@ async function campoAct(a, el) {
     case 'cgno': if (N.cgcf !== d.id) { N.cgcf = d.id; return draw(); } return run(async () => { N.cgcf = null; const r = await N.sb.rpc('campo_group_answer', {p_campo: N.cid, p_group: d.id, p_accept: false}); if (r.error) throw r.error; await loadCampo(); toast('Time desligado'); });
     case 'camen': { const s = new Set(f.c_amen || []); s.has(d.v) ? s.delete(d.v) : s.add(d.v); f.c_amen = AMEN.filter(a => s.has(a)); return draw(); }
     case 'csavecfg': { if (f.c_maps && !/^https:\/\//.test(f.c_maps)) return toast('O link do mapa precisa começar com https://'); if (!Object.values(hrsClean(f.c_hours)).some(L => L.length)) return toast('Coloque o horário de pelo menos um dia'); if (Object.values(f.c_hours || {}).some(L => L.some(x => !x[0] || !x[1] || x[0] === x[1]))) return toast('Confira os horários (início e fim de cada período)');
-      return run(async () => { await campoGeo(f); const r = await N.sb.rpc('campo_save', {p_campo: N.cid, p: {name: f.c_name, city: f.c_city, address: f.c_addr, maps_url: f.c_maps, whatsapp: f.c_wa, about: f.c_about, amenities: f.c_amen || [], hours: hrsClean(f.c_hours), public_on: !!f.c_pub, pix_key: f.c_pix, pix_name: f.c_pixn, due_day: Math.min(28, Math.max(1, Number(f.c_due) || 10)), prepay: !!f.c_prepay, prepay_hours: Number(f.c_ph) || 12, prepay_pct: Number(f.c_pp) || 100, bairro: f.c_bairro || '', lat: f.c_lat || '', lng: f.c_lng || '', in_search: !!f.c_search, show_price: !!f.c_price}}); if (r.error) throw r.error; await loadCampo(); await loadCamps(); campoSetCfg(); toast('✓ Salvo'); }); }
+      const cc = N.cv.c, cityS = f.c_city === (cc.city || '') && f.c_uf === (cc.uf || '') ? (cc.city && cc.uf ? cc.city + ' - ' + cc.uf : cc.city) : cityVal('c'); if (cityS === undefined) return;
+      return run(async () => { await campoGeo(f); const r = await N.sb.rpc('campo_save', {p_campo: N.cid, p: {name: f.c_name, city: cityS || '', address: f.c_addr, maps_url: f.c_maps, whatsapp: f.c_wa, about: f.c_about, amenities: f.c_amen || [], hours: hrsClean(f.c_hours), public_on: !!f.c_pub, pix_key: f.c_pix, pix_name: f.c_pixn, due_day: Math.min(28, Math.max(1, Number(f.c_due) || 10)), prepay: !!f.c_prepay, prepay_hours: Number(f.c_ph) || 12, prepay_pct: Number(f.c_pp) || 100, bairro: f.c_bairro || '', lat: f.c_lat || '', lng: f.c_lng || '', in_search: !!f.c_search, show_price: !!f.c_price}}); if (r.error) throw r.error; await loadCampo(); await loadCamps(); campoSetCfg(); toast('✓ Salvo'); }); }
     case 'cqedit': { N.cqe = d.id; const q = V.q.find(x => x.id === d.id) || {}, c2 = v => v != null ? String(v).replace('.', ',') : '';
       Object.assign(f, {q_name: q.name || 'Campo ' + (V.q.length + 1), q_kind: q.kind || 'society', q_feat: (q.features || []).slice(), q_floor: q.floor || '', q_price: c2(q.price), q_pm: c2(q.price_mensal), q_ss: q.slot_start ? '00:' + q.slot_start.slice(3, 5) : '', q_own: !!q.hours, q_hours: q.hours ? hrsCopy(q.hours) : null, q_sm: q.slot_min || V.c.slot_min || 60, q_active: q.active !== false,
         q_fx: V.qf.filter(x => x.quadra_id === q.id).sort((a, b) => a.from_time.localeCompare(b.from_time)).map(x => ({from_time: x.from_time.slice(0, 5), to_time: x.to_time.slice(0, 5), price_avulso: c2(x.price_avulso), price_mensal: c2(x.price_mensal), _ed: false}))}); N.fxcf = null; return draw(); }
@@ -4584,9 +4613,224 @@ const CAMPO_ACTS = new Set(['cqfeat', 'cgeo', 'cmapll', 'cwfitd', 'owner', 'ownf
   'pddonex', 'cwok', 'cwrm', 'ctq', 'ctnew', 'cedit2', 'ctdel', 'ctav', 'ctavx', 'ctavsend', 'cntf', 'cntfx', 'cntfall', 'cntfdel', 'cntfgo', 'cqfxadd', 'cqfxdel', 'prkind', 'pubwait', 'pubwx', 'pubwsend',
   'cview', 'cq', 'cnav', 'cmday', 'cmmes', 'chold', 'ccx', 'cxdonex', 'pdcx', 'pddel', 'cwfit', 'cwfitx', 'cwfset', 'cwfitok', 'fitdonex', 'cwmv', 'cwdel', 'ceq', 'cdays', 'clogodel', 'choly', 'chol', 'cholopen', 'cqfxed', 'cqfxok', 'pubcal', 'hradd', 'hrdel', 'hrcopy', 'qown']);
 
+/* ---------------- 4.0.0: times completos (escalação, ao vivo contra o adversário, rankings) ---------------- */
+const T_US = '#ff5a1f', T_OPP = '#6b7280';
+const isOpp = L => !!(L && (L.opp || (L.info && L.info.opp)));
+const luOf = p => (p && p.lineup && p.lineup.spots) || {};
+const luConf = () => N.pres.filter(inGame).map(r => r.member_id);
+function timeMatchHtml(p) {
+  if (!p || p.status !== 'ativa') return '';
+  const j = jogoOf(p);
+  return (canLive() ? `<h2>Ao vivo</h2><button class="pri big" style="width:100%;margin:4px 0" data-a="n:tlstart">▶ Iniciar ao vivo: ${esc(N.g.name)} x ${esc(j ? j.opp_name : 'Adversário')}</button>
+    <small data-hx="1">Entram no ao vivo todos os confirmados. Com escalação, quem está no campinho começa em campo e os outros ficam no banco; as trocas são feitas à mão, quando acontecerem (o app não sugere trocas).</small>` : '') + lineupHtml(p);
+}
+function lineupHtml(p) {
+  const adm = isAdm(), conf = luConf();
+  if (adm && (!N.lu || N.lu.pid !== p.id)) N.lu = {pid: p.id, spots: JSON.parse(JSON.stringify(luOf(p))), sel: null, dirty: false};
+  const D = adm ? N.lu.spots : luOf(p), on = Object.keys(D).filter(id => conf.includes(id)), sel = adm && N.lu.sel;
+  if (!adm && !on.length) return '';
+  const fp = (id, sm) => `<div class="fp${sm ? ' sm' : ''}${sel === id ? ' sel' : ''}" ${adm ? `data-lp="${id}"` : ''} style="--tc:${T_US}"><span class="fpi"><img draggable="false" src="${esc(photoOf(id) || SIL)}" alt="" onerror="this.src='${SIL}'"><b class="fpos">${esc(posOf(id) || defPos())}</b></span><span class="fpn">${esc(nameOf(id))}</span></div>`;
+  const out = conf.filter(id => !D[id]).sort((a, b) => (posOf(a) === 'GK' ? -1 : 0) - (posOf(b) === 'GK' ? -1 : 0) || nameOf(a).localeCompare(nameOf(b), 'pt-BR'));
+  let h = `<h2>Escalação${adm ? ' <small style="font-weight:400">(opcional)</small>' : ''}</h2>`;
+  if (adm) h += `<small data-hx="1">Arraste os confirmados para o campinho (ou toque no jogador e depois no lugar). Quem fica fora é reserva. Para tirar do campinho, arraste de volta para a lista ou toque nele e depois na lista.</small>`;
+  h += `<div class="field lufield tf-${turf()}" data-luf="1">${fieldSvg(150, isQuadra())}${on.map(id => `<div class="fs" style="left:${D[id][0]}%;top:${D[id][1]}%">${fp(id)}</div>`).join('')}</div>`;
+  if (adm) h += `<div class="lulist" data-lul="1"><small>Confirmados fora do campinho${out.length ? ' (' + out.length + ')' : ''}</small><div class="lurow">${out.length ? out.map(id => fp(id, 1)).join('') : '<small class="mut">Todos os confirmados estão no campinho.</small>'}</div></div>
+    <div class="row" style="margin-top:8px"><button class="sp" data-a="n:luclr" ${on.length ? '' : 'disabled'}>Limpar campinho</button><button class="sp ${N.lu.dirty ? 'pri' : ''}" data-a="n:lusave" ${N.lu.dirty ? '' : 'disabled'}>${N.lu.dirty ? 'Salvar escalação' : 'Escalação salva'}</button></div>`;
+  else if (out.length) h += `<p><small><b>Reservas:</b> ${out.map(id => esc(nameOf(id))).join(', ')}</small></p>`;
+  return h;
+}
+// arrastar (ou tocar e tocar) os jogadores da escalação
+(function luDrag() {
+  let D = null;
+  const place = (id, x, y) => { const f = document.querySelector('[data-luf]'); if (!f || !N.lu) return; const r = f.getBoundingClientRect();
+    const px = Math.min(92, Math.max(8, (x - r.left) / r.width * 100)), py = Math.min(94, Math.max(6, (y - r.top) / r.height * 100));
+    N.lu.spots[id] = [Math.round(px * 10) / 10, Math.round(py * 10) / 10]; N.lu.dirty = true; N.lu.sel = null; draw(); };
+  const drop = id => { if (N.lu && N.lu.spots[id]) { delete N.lu.spots[id]; N.lu.dirty = true; } if (N.lu) N.lu.sel = null; draw(); };
+  document.addEventListener('pointerdown', e => { const t = e.target.closest && e.target.closest('[data-lp]'); D = t && N.lu ? {id: t.dataset.lp, x: e.clientX, y: e.clientY, el: t, mv: false} : null; if (D) e.preventDefault(); });
+  document.addEventListener('pointermove', e => {
+    if (!D) return;
+    if (!D.mv && Math.hypot(e.clientX - D.x, e.clientY - D.y) > 8) { D.mv = true; D.gh = D.el.cloneNode(true); D.gh.classList.add('lughost'); document.body.appendChild(D.gh); }
+    if (D.mv) { D.gh.style.left = e.clientX + 'px'; D.gh.style.top = e.clientY + 'px'; }
+  });
+  document.addEventListener('pointercancel', () => { if (D && D.gh) D.gh.remove(); D = null; });
+  document.addEventListener('pointerup', e => {
+    const d = D; D = null; if (d && d.gh) d.gh.remove();
+    if (!N.lu || N.v !== 'grupo') return;
+    const under = d && d.mv ? document.elementFromPoint(e.clientX, e.clientY) : e.target, fld = under && under.closest && under.closest('[data-luf]'), lst = under && under.closest && under.closest('[data-lul]');
+    if (d && d.mv) { if (fld) place(d.id, e.clientX, e.clientY); else drop(d.id); return; }
+    if (d) { N.lu.sel = N.lu.sel === d.id ? null : d.id; return draw(); }
+    if (N.lu.sel && fld) return place(N.lu.sel, e.clientX, e.clientY);
+    if (N.lu.sel && lst) return drop(N.lu.sel);
+  });
+})();
+function startTimeLive(p) {
+  if (N.live && N.live.status !== 'fim') { toast('Já existe uma partida em andamento neste aparelho'); return goLive(); }
+  const j = jogoOf(p), conf = luConf(), S = luOf(p);
+  if (!conf.length) return toast('Ninguém confirmado na lista do jogo');
+  const info = {nm: {}, ps: {}, ord: {}, opp: true}; conf.forEach(id => { info.nm[id] = nameOf(id); info.ps[id] = posOf(id); });
+  const st = conf.filter(id => S[id]); if (st.length) { info.on = st; info.subs = []; }
+  N.live = {linha: null, nl: st.length || 6, id: uuid4(), gid: N.gid, gname: N.g.name, pid: p.id, a: conf, b: [], na: N.g.name.slice(0, 40), nb: (j ? j.opp_name : 'Adversário').slice(0, 40), ca: T_US, cb: T_OPP, opp: true,
+    mode: N.g.record_mode || 'completo', counts: true, alarm: N.g.alarm_seconds ? N.g.alarm_seconds / 60 : (N.g.alarm_minutes || null), start: null, ev: [], step: null, cf: false, lastAlarm: 0, info, shift: shiftOf(p)};
+  saveLive(); pushQ({t: 'm', row: liveRow()}); goLive();
+}
+// em campo e banco (só com escalação): troca manual, sem sugestão; as trocas ficam guardadas com o horário (info.subs)
+function oppBench(L) {
+  const on = L.info.on; if (!on) return '';
+  const nm = id => L.info.nm[id] || nameOf(id), act = L.start && !L.endAt, bench = L.a.filter(id => !on.includes(id)), T = N.tsw;
+  const ch = (id, a, sel) => `<button class="chip ${sel ? 'on' : ''}" ${a ? `data-a="n:${a}" data-id="${id}"` : 'disabled'}>${esc(nm(id))}</button>`;
+  let h = `<h3>Em campo e banco</h3><div class="card"><small>Em campo (${on.length})</small><div class="chips" style="margin:4px 0 8px">${on.map(id => ch(id)).join('')}</div>
+    <small>Banco (${bench.length})</small><div class="chips" style="margin-top:4px">${bench.length ? bench.map(id => ch(id)).join('') : '<small class="mut">Ninguém no banco</small>'}</div>
+    ${act && bench.length ? `<button style="width:100%;margin-top:10px" data-a="n:tsw">🔁 Fazer troca</button>` : ''}</div>`;
+  if (T && act) h += `<div class="ov" style="z-index:35"><div class="box" style="max-width:420px"><h2 style="margin-top:0">🔁 Troca</h2>
+    <p style="margin:6px 0"><b>Quem saiu?</b></p><div class="chips">${on.map(id => ch(id, 'tswo', T.out === id)).join('')}</div>
+    <p style="margin:12px 0 6px"><b>Quem entrou?</b></p><div class="chips">${bench.map(id => ch(id, 'tswi', T.inn === id)).join('')}</div>
+    <div class="row" style="margin-top:14px"><button class="sp" data-a="n:tswx">Cancelar</button><button class="sp pri" data-a="n:tswok" ${T.out && T.inn ? '' : 'disabled'}>Confirmar</button></div></div></div>`;
+  return h;
+}
+// botões do ao vivo contra o adversário (nosso lado: gol, gol contra e cartões; adversário: gol, gol contra e vermelho)
+function oppButtons(L, on) {
+  const dis = on ? '' : 'disabled';
+  return `<div class="g2"><button class="big goal" data-a="n:lstep" data-k="gol" ${dis}>⚽ GOL</button><button class="big" data-a="n:lstep" data-k="gc" ${dis}>↩️ Gol contra</button></div>
+    <div class="g2" style="margin-top:8px"><button class="big cdy" data-a="n:lstep" data-k="am" ${dis}>🟨 Cartão amarelo</button><button class="big cdr" data-a="n:lstep" data-k="vm" ${dis}>🟥 Cartão vermelho</button></div>
+    <h3 style="margin-bottom:6px">${esc(L.nb)}</h3><div class="g3"><button class="oppb" data-a="n:lopp" data-k="gol" ${dis}>⚽ Gol</button><button class="oppb" data-a="n:lopp" data-k="gc" ${dis}>↩️ Gol contra <small>(nosso gol)</small></button><button class="oppb cdr" data-a="n:lopp" data-k="vm" ${dis}>🟥 Vermelho</button></div>`;
+}
+
+/* rankings do time: estatísticas do time e individuais */
+function estTime(done) {
+  const C = done.filter(p => p.counts), yk = p => spDay(p.started_at || p.created_at).slice(0, 4), yrs = [...new Set(C.map(yk))].sort().reverse();
+  const yr = N.tyr === 'all' ? 'all' : yrs.includes(N.tyr) ? N.tyr : (yrs[0] || 'all'), PP = C.filter(p => yr === 'all' || yk(p) === yr).sort((a, b) => new Date(a.started_at || a.created_at) - new Date(b.started_at || b.created_at));
+  const T = {j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0, am: 0, vm: 0, ovm: 0}, P = {}, form = [];
+  PP.forEach(p => { const ev = N.evs[p.id] || [], [a, b] = score(ev), r = a > b ? 'v' : a === b ? 'e' : 'd', t = tally(ev);
+    T.j++; T.gp += a; T.gc += b; T[r]++; form.push(r);
+    ev.forEach(e => { if (e.kind === 'am' && e.side === 'a') T.am++; if (e.kind === 'vm') T[e.side === 'a' ? 'vm' : 'ovm']++; });
+    (p.team_a || []).forEach(id => { const m = N.mem.find(x => x.id === id); if (!m) return;
+      const s = P[id] || (P[id] = {id, n: m.display_name, j: 0, pts: 0, g: 0, a: 0, y: 0, r: 0}); s.j++; s.pts += r === 'v' ? 3 : r === 'e' ? 1 : 0;
+      const q = t[id]; if (q) { s.g += q.g; s.a += q.a; s.y += q.y; s.r += q.r; } }); });
+  const f2 = n => n.toFixed(2).replace('.', ','), pc = (a, b) => b ? Math.round(100 * a / b) + '%' : '–', me = N.mem.find(m => m.user_id === N.uid), nm_ = (a, b) => a.n.localeCompare(b.n, 'pt-BR');
+  const tabs = [['time', 'Time'], ['art', 'Artilharia'], ['gar', 'Garçom'], ['ass', 'Assiduidade'], ['cart', 'Cartões']], rt = tabs.find(x => x[0] === N.trt) ? N.trt : 'time';
+  const table = (head, arr, cells, same) => { if (!arr.length) return '<p class="mut">Ninguém neste ranking ainda.</p>'; const R = tieRank(arr, same);
+    return `<div style="overflow-x:auto"><table><tr><th>#</th><th>Jogador</th>${head.map(x => `<th>${x}</th>`).join('')}</tr>${arr.map((s, i) => `<tr${me && s.id === me.id ? ' class="rkme"' : ''}><td>${R[i] <= 3 ? `<span class="rkb m${R[i]}">${R[i]}</span>` : R[i]}</td><td>${esc(s.n)}</td>${cells(s).map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`; };
+  let h = `<div class="chips" style="margin:6px 0">${yrs.map(y => `<button class="chip ${yr === y ? 'on' : ''}" data-a="n:tyr" data-v="${y}">${y}</button>`).join('')}<button class="chip ${yr === 'all' ? 'on' : ''}" data-a="n:tyr" data-v="all">Tudo</button></div>
+    <div class="chips" style="margin:6px 0">${tabs.map(([k, l]) => `<button class="chip ${rt === k ? 'on' : ''}" data-a="n:trt" data-v="${k}">${l}</button>`).join('')}</div>`;
+  if (!PP.length) return h + '<p class="mut">Nenhum jogo que conta para o ranking neste período.</p>';
+  const L = Object.values(P);
+  if (rt === 'time') {
+    const pts = 3 * T.v + T.e, sg = T.gp - T.gc, box = (v, l) => `<div class="tst"><b>${v}</b><small>${l}</small></div>`;
+    h += `<h2>${esc(N.g.name)}</h2><div class="tstats">${box(pts, 'Pontos')}${box(T.j, 'Jogos')}${box(T.v, 'Vitórias')}${box(T.e, 'Empates')}${box(T.d, 'Derrotas')}${box(T.gp, 'Gols pró')}${box(T.gc, 'Gols contra')}${box((sg > 0 ? '+' : '') + sg, 'Saldo')}${box(pc(pts, 3 * T.j), 'Aproveitamento')}${box(f2(T.gp / T.j), 'Gols por jogo')}</div>
+      <p style="margin:10px 0 4px"><b>Últimos jogos</b></p><div class="row" style="gap:6px">${form.slice(-5).map(r => `<span class="tfm ${r}">${r === 'v' ? 'V' : r === 'e' ? 'E' : 'D'}</span>`).join('')}</div>
+      <p style="margin:12px 0 4px"><b>Cartões</b></p><small>Nosso time: 🟨 ${T.am} · 🟥 ${T.vm}${T.ovm ? ` · Adversários: 🟥 ${T.ovm}` : ''}</small>
+      <p><small>Pontos: 3 por vitória e 1 por empate. Aproveitamento: pontos conquistados ÷ pontos disputados. Amistosos não contam.</small></p>`;
+  } else if (rt === 'art' || rt === 'gar') {
+    const k = rt === 'art' ? 'g' : 'a', A = L.filter(s => s[k] > 0).sort((x, y) => y[k] - x[k] || x.j - y.j || nm_(x, y));
+    h += `<h2>${rt === 'art' ? 'Artilharia' : 'Garçom'}</h2>` + table([rt === 'art' ? '⚽' : '🅰️', 'Jogos', 'Média'], A, s => [`<b>${s[k]}</b>`, s.j, f2(s[k] / s.j)], (a, b) => a[k] === b[k] && a.j === b.j);
+  } else if (rt === 'ass') {
+    const A = L.sort((x, y) => y.j - x.j || y.pts - x.pts || nm_(x, y));
+    h += `<h2>Assiduidade</h2>` + table(['Jogos', '% dos jogos', 'Aproveitamento'], A, s => [`<b>${s.j}</b>`, pc(s.j, T.j), pc(s.pts, 3 * s.j)], (a, b) => a.j === b.j && a.pts === b.pts)
+      + `<p><small>% dos jogos: jogos em que o jogador esteve ÷ jogos do time (${T.j}). Aproveitamento: pontos do time nos jogos dele ÷ pontos disputados.</small></p>`;
+  } else {
+    const A = L.filter(s => s.y + s.r > 0).map(s => Object.assign({}, s, {md: (s.y + s.r) / s.j})).sort((x, y) => y.r - x.r || y.y - x.y || y.md - x.md || nm_(x, y));
+    h += `<h2>Cartões</h2>` + table(['🟥', '🟨', 'Jogos', 'Média'], A, s => [`<b>${s.r}</b>`, s.y, s.j, f2(s.md)], (a, b) => a.r === b.r && a.y === b.y && a.md === b.md)
+      + `<p><small>Ordem: mais vermelhos, depois mais amarelos e depois a média de cartões por jogo.</small></p>`;
+  }
+  return h + `<p><small>Nos rankings do time entram todos os jogadores do time. Amistosos não contam.</small></p>`;
+}
+
+/* ---------------- 4.0.0: estado e cidade (lista do IBGE) e bairros ---------------- */
+const UFS = ['AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA', 'PB', 'PE', 'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO'];
+N.IBGE = null; N.bairros = {};
+let cidP = null;
+function cidLoad() {
+  if (N.IBGE || cidP) return cidP;
+  cidP = fetch('cidades.json').then(r => r.ok ? r.json() : Promise.reject(new Error('x'))).then(j => { N.IBGE = j; draw(); })
+    .catch(() => { cidP = null; N.cidErr = true; toast('Não foi possível carregar a lista de cidades. Confira a internet.'); });
+  return cidP;
+}
+const txtKey = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const cityFind = (uf, name) => { const L = N.IBGE && N.IBGE[uf]; if (!L || !name) return null; const k = txtKey(name); return L.find(c => txtKey(c[1]) === k) || null; };
+const cityCode = pfx => { const c = cityFind(N.f[pfx + '_uf'], N.f[pfx + '_city']); return c ? c[0] : null; };
+// estado (lista fixa) + cidade (lista do estado, filtra enquanto digita)
+function ufCity(pfx, lab) {
+  const f = N.f, uf = f[pfx + '_uf'] || '', nm = f[pfx + '_city'] || '', L = uf && N.IBGE ? N.IBGE[uf] || [] : [];
+  if (uf && !N.IBGE && !N.cidErr) cidLoad();
+  const bad = uf && nm && N.IBGE && !cityFind(uf, nm), noUf = !uf && nm;
+  return `<div class="row" style="flex-wrap:nowrap"><div style="flex:0 0 92px"><label for="${pfx}-uf">Estado</label><select id="${pfx}-uf" data-ch="ufch" data-p="${pfx}"><option value="">UF</option>${UFS.map(u => `<option ${uf === u ? 'selected' : ''}>${u}</option>`).join('')}</select></div>
+    <div class="sp"><label for="${pfx}-ci">${lab || 'Cidade'}</label><input type="text" id="${pfx}-ci" list="${pfx}-dl" autocomplete="off" maxlength="60" ${uf ? 'placeholder="Digite e escolha na lista"' : 'placeholder="Escolha o estado antes"'} value="${esc(nm)}" data-nd="${pfx}_city" data-ch="cich" data-p="${pfx}"><datalist id="${pfx}-dl">${L.map(c => `<option value="${esc(c[1])}">`).join('')}</datalist></div></div>
+    ${bad ? `<small class="warnt" data-hx="1">⚠️ "${esc(nm)}" não está na lista de ${uf}. Escolha a cidade na lista.</small>` : noUf ? `<small class="warnt" data-hx="1">⚠️ Escolha o estado e depois a cidade na lista.</small>` : ''}`;
+}
+// valor para gravar: "Nome - UF" (o banco liga ao código do IBGE); null = sem cidade; undefined = inválido (já avisou)
+function cityVal(pfx) {
+  const f = N.f, uf = f[pfx + '_uf'], n = (f[pfx + '_city'] || '').trim();
+  if (!n) return null; if (!uf) { toast('Escolha o estado da cidade'); return undefined; }
+  if (!N.IBGE) return n + ' - ' + uf;
+  const c = cityFind(uf, n); if (!c) { toast('Escolha a cidade na lista de ' + uf); return undefined; }
+  return c[1] + ' - ' + uf;
+}
+function bairrosLoad(code) {
+  if (!code || N.bairros[code]) return; N.bairros[code] = [];
+  try { N.sb.rpc('bairros_of', {p_ibge: code}).then(r => { N.bairros[code] = (r && r.data) || []; draw(); }, () => {}); } catch (e) {}
+}
+const tri = s => { const x = '  ' + txtKey(s) + ' ', S = new Set(); for (let i = 0; i + 3 <= x.length; i++) S.add(x.slice(i, i + 3)); return S; };
+const txtSim = (a, b) => { const A = tri(a), B = tri(b); let n = 0; A.forEach(t => { if (B.has(t)) n++; }); const u = A.size + B.size - n; return u ? n / u : 0; };
+// bairro: grafia já usada na cidade (sem acento e maiúscula) ou aviso "Você quis dizer…?"
+const bairroSame = (code, v) => (N.bairros[code] || []).find(x => txtKey(x.n) === txtKey(v));
+function bairroHint(code, v) {
+  if (!code || !v || bairroSame(code, v)) return '';
+  const best = (N.bairros[code] || []).map(x => ({n: x.n, s: txtSim(x.n, v)})).sort((a, b) => b.s - a.s)[0];
+  return best && best.s >= 0.45 ? `<small class="warnt" data-hx="1">Você quis dizer <button class="lnk" data-a="n:bsug" data-v="${esc(best.n)}">${esc(best.n)}</button>? Outros campos da cidade usam esse nome.</small>` : '';
+}
+function bairroField(code) {
+  const f = N.f; bairrosLoad(code);
+  return `<label for="cc-b">Bairro</label><input type="text" id="cc-b" maxlength="60" list="cc-bl" autocomplete="off" value="${esc(f.c_bairro || '')}" data-nd="c_bairro" data-ch="bach"><datalist id="cc-bl">${(N.bairros[code] || []).map(x => `<option value="${esc(x.n)}">`).join('')}</datalist>${bairroHint(code, f.c_bairro)}`;
+}
+function locAct(a, el) {
+  const d = el.dataset, f = N.f;
+  switch (a) {
+    case 'ufch': { const p = d.p; f[p + '_uf'] = el.value; if (f[p + '_city'] && N.IBGE && !cityFind(el.value, f[p + '_city'])) f[p + '_city'] = ''; if (p === 'b') f.b_bairro = ''; updSave(); return setTimeout(draw, 0); }
+    case 'cich': { const p = d.p; f[p + '_city'] = el.value; const c = cityFind(f[p + '_uf'], el.value); if (c) f[p + '_city'] = c[1]; if (p === 'b') f.b_bairro = ''; updSave(); return setTimeout(draw, 0); }
+    case 'bach': { f.c_bairro = el.value.replace(/\s+/g, ' ').trim(); const s = bairroSame(cityCode('c'), f.c_bairro); if (s) f.c_bairro = s.n; updSave(); return setTimeout(draw, 0); }
+    case 'bsug': f.c_bairro = d.v; updSave(); return draw();
+    case 'olfix': { const r = (N.own.pend || []).find(x => x.id === d.id), code = cityCode('o' + d.id.slice(0, 8)); if (!code) return toast('Escolha o estado e a cidade na lista');
+      return run(async () => { const q = await N.sb.rpc('owner_loc_fix', {p_kind: r.kind, p_id: r.id, p_ibge: code}); if (q.error) throw q.error; await loadOwner(); toast('Cidade corrigida'); }); }
+    case 'olclr': { const r = (N.own.pend || []).find(x => x.id === d.id); if (N.olcf !== d.id) { N.olcf = d.id; return draw(); }
+      return run(async () => { const q = await N.sb.rpc('owner_loc_fix', {p_kind: r.kind, p_id: r.id, p_ibge: null}); if (q.error) throw q.error; N.olcf = null; await loadOwner(); toast('Cidade apagada'); }); }
+    case 'obtog': { const k = d.k, S = N.obsel[k] || (N.obsel[k] = {}); S[d.v] = S[d.v] === false; return draw(); }
+    case 'obmerge': { const cl = (N.obcl || [])[Number(d.i)]; if (!cl) return; const S = N.obsel[cl.k] || {}, from = cl.names.filter(n => S[n] !== false), to = (f['obn_' + cl.k] || '').trim();
+      if (from.length < 2) return toast('Marque pelo menos duas grafias'); if (to.length < 2) return toast('Escreva o nome certo do bairro');
+      return run(async () => { const q = await N.sb.rpc('owner_bairro_merge', {p_ibge: cl.ibge, p_from: from, p_to: to}); if (q.error) throw q.error; N.bairros = {}; await loadOwner(); toast(q.data + ' campo(s) atualizados'); }); }
+  }
+  return null;
+}
+const LOC_ACTS = new Set(['ufch', 'cich', 'bach', 'bsug', 'olfix', 'olclr', 'obtog', 'obmerge']);
+// painel do dono: cidades que não bateram com a lista e bairros escritos de jeitos diferentes
+function ownerLocHtml() {
+  const O = N.own, P = O.pend || [];
+  let h = `<h2>Cidades para conferir</h2>`;
+  if (!P.length) h += '<p class="mut">Todas as cidades de grupos, times e campos estão ligadas à lista do IBGE.</p>';
+  else h += '<small data-hx="1">Cidades digitadas antes da lista padronizada que o app não conseguiu reconhecer sozinho. Escolha o estado e a cidade certa.</small>' + P.map(r => { const px = 'o' + r.id.slice(0, 8);
+    if (N.f[px + '_uf'] === undefined) { N.f[px + '_uf'] = r.uf || ''; N.f[px + '_city'] = ''; }
+    return `<div class="card"><b>${esc(r.name)}</b> ${bd(r.kind === 'campo' ? 'Campo' : 'Grupo')}<br><small>Digitado: "${esc(r.city)}"</small>${ufCity(px)}
+      <div class="row" style="margin-top:8px"><button class="sp dng ${N.olcf === r.id ? 'on' : ''}" data-a="n:olclr" data-id="${r.id}">${N.olcf === r.id ? 'Confirmar: apagar cidade' : 'Apagar cidade'}</button><button class="sp pri" data-a="n:olfix" data-id="${r.id}">Salvar cidade</button></div></div>`; }).join('');
+  // grupos de grafias parecidas por cidade
+  N.obsel = N.obsel || {}; const CL = [];
+  (O.bairros || []).forEach(c => { const B = c.bairros || [], seen = new Set();
+    B.forEach(b => { if (seen.has(b.n) || !(b.similar || []).length) return; const grp = new Set([b.n]); let add = true;
+      while (add) { add = false; B.filter(x => grp.has(x.n)).forEach(x => (x.similar || []).forEach(s => { if (!grp.has(s)) { grp.add(s); add = true; } })); }
+      grp.forEach(n => seen.add(n)); const names = [...grp].sort(), cnt = n => ((B.find(x => x.n === n) || {}).campos || []).length;
+      CL.push({k: c.ibge + ':' + names.join('|').slice(0, 40).replace(/[^\w]/g, ''), ibge: c.ibge, city: c.city + ' - ' + c.uf, names, best: [...names].sort((a, b) => cnt(b) - cnt(a) || (/[^\x00-\x7f]/.test(b) ? 1 : 0) - (/[^\x00-\x7f]/.test(a) ? 1 : 0))[0], B}); }); });
+  N.obcl = CL;
+  h += `<h2>Bairros parecidos</h2>`;
+  if (!CL.length) return h + '<p class="mut">Nenhum bairro escrito de jeitos diferentes.</p>';
+  return h + '<small data-hx="1">Bairros da mesma cidade com grafias parecidas. Marque as que são o mesmo bairro, confira o nome certo e junte: os campos passam a usar esse nome.</small>' + CL.map((cl, i) => {
+    if (N.f['obn_' + cl.k] === undefined) N.f['obn_' + cl.k] = cl.best; const S = N.obsel[cl.k] || {};
+    return `<div class="card"><b>${esc(cl.city)}</b>${cl.names.map(n => { const cs = (cl.B.find(x => x.n === n) || {}).campos || [];
+      return `<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:8px"><input type="checkbox" ${S[n] !== false ? 'checked' : ''} data-a="n:obtog" data-k="${cl.k}" data-v="${esc(n)}"><span><b>${esc(n)}</b><br><small>${cs.map(esc).join(', ')}</small></span></label>`; }).join('')}
+      <label for="obn-${i}">Nome certo</label><input type="text" id="obn-${i}" maxlength="60" value="${esc(N.f['obn_' + cl.k])}" data-nd="obn_${cl.k}">
+      <button class="pri" style="width:100%;margin-top:8px" data-a="n:obmerge" data-i="${i}">Juntar bairros</button></div>`; }).join('');
+}
+
 /* ---------------- 3.8.0: times (grupo do tipo "Time") ---------------- */
 const isTime = () => !!(N.g && N.g.kind === 'time');
-const CATS = ['Livre', 'Veteranos 35+', 'Master 45+', 'Sub-20', 'Feminino'];
+const CATS = ['Livre', 'Veterano 40+', 'Master 50+', 'Sub-20', 'Feminino'];
 const VENUE = {casa: 'Em casa', fora: 'Fora', neutro: 'Campo neutro'};
 const jogoOf = p => p && p.jogo_id ? (N.jogos || []).find(j => j.id === p.jogo_id) : null;
 async function loadJogos() {
@@ -4654,17 +4898,23 @@ function timeAct(a, el) {
       return run(async () => { const r = await N.sb.rpc('jogo_cancel', {p_id: d.id, p_note: f.j_cn || null}); if (r.error) throw r.error; N.jccf = null; await loadPeladas(); toast('Jogo cancelado'); });
     case 'jdel': if (N.jdcf !== d.id) { N.jdcf = d.id; return draw(); }
       return run(async () => { const r = await N.sb.rpc('jogo_delete', {p_id: d.id}); if (r.error) throw r.error; N.jdcf = null; await loadPeladas(); toast('Jogo excluído'); });
+    case 'tlstart': { const p = N.pel.find(x => x.id === N.pid); if (!p) return; trk('lstart'); return startTimeLive(p); }
+    case 'luclr': if (N.lu) { N.lu.spots = {}; N.lu.dirty = true; N.lu.sel = null; } return draw();
+    case 'lusave': { const p = N.pel.find(x => x.id === N.pid); if (!p || !N.lu) return; const spots = Object.assign({}, N.lu.spots);
+      return run(async () => { const r = await N.sb.from('peladas').update({lineup: Object.keys(spots).length ? {spots} : null}).eq('id', p.id); if (r.error) throw r.error; p.lineup = Object.keys(spots).length ? {spots} : null; N.lu.dirty = false; toast('Escalação salva'); }); }
+    case 'tyr': N.tyr = d.v; return draw();
+    case 'trt': N.trt = d.v; return draw();
     // criar (dono do app): pelada, time ou campo
     case 'gnew': N.cnew = {k: null}; return draw();
     case 'gnewx': N.cnew = null; return draw();
-    case 'gnewk': if (d.v === 'campo') { N.cnew = null; return act0('owner', el); } N.cnew = {k: d.v}; Object.assign(f, {cn_name: '', cn_ft: 'Society', cn_cat: 'Livre', cn_city: ''}); return draw();
-    case 'gnewgo': { const n = (f.cn_name || '').trim(); if (n.length < 2) return toast('Digite o nome');
-      return run(async () => { const k = N.cnew.k, r = await N.sb.rpc('create_group', {p_name: n, p_field_type: f.cn_ft || 'Society', p_kind: k, p_category: k === 'time' ? f.cn_cat || null : null, p_city: f.cn_city || null}); if (r.error) throw r.error;
+    case 'gnewk': if (d.v === 'campo') { N.cnew = null; return act0('owner', el); } N.cnew = {k: d.v}; Object.assign(f, {cn_name: '', cn_ft: 'Society', cn_cat: 'Livre', cn_uf: '', cn_city: ''}); return draw();
+    case 'gnewgo': { const n = (f.cn_name || '').trim(); if (n.length < 2) return toast('Digite o nome'); const city = cityVal('cn'); if (city === undefined) return;
+      return run(async () => { const k = N.cnew.k, r = await N.sb.rpc('create_group', {p_name: n, p_field_type: f.cn_ft || 'Society', p_kind: k, p_category: k === 'time' ? f.cn_cat || null : null, p_city: city}); if (r.error) throw r.error;
         N.cnew = null; await loadGroups(); N.gid = r.data; N.v = 'grupo'; N.tab = 'cfg'; await loadGroup(); setCfg(); toast(k === 'time' ? 'Time criado' : 'Pelada criada'); }); }
   }
   return null;
 }
-const TIME_ACTS = new Set(['jnew', 'jedit', 'jx', 'jven', 'jgsave', 'jcancel', 'jdel', 'gnew', 'gnewx', 'gnewk', 'gnewgo']);
+const TIME_ACTS = new Set(['jnew', 'jedit', 'jx', 'jven', 'jgsave', 'jcancel', 'jdel', 'gnew', 'gnewx', 'gnewk', 'gnewgo', 'tlstart', 'luclr', 'lusave', 'tyr', 'trt']);
 function createCard() {
   const c = N.cnew, f = N.f;
   if (!c) return `<button class="pri" style="width:100%;margin-top:8px" data-a="n:gnew">＋ Criar</button>`;
@@ -4677,7 +4927,7 @@ function createCard() {
     <label for="cn-n">Nome</label><input type="text" id="cn-n" maxlength="60" value="${esc(f.cn_name || '')}" data-nd="cn_name">
     <div class="row"><div class="sp"><label for="cn-f">Modalidade</label><select id="cn-f" data-nd="cn_ft">${['Society', 'Campo', 'Futsal'].map(x => `<option ${f.cn_ft === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
       ${c.k === 'time' ? `<div class="sp"><label for="cn-c">Categoria</label><select id="cn-c" data-nd="cn_cat">${CATS.map(x => `<option ${f.cn_cat === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>` : ''}</div>
-    <label for="cn-ci">Cidade</label><input type="text" id="cn-ci" maxlength="60" value="${esc(f.cn_city || '')}" data-nd="cn_city">
+    ${ufCity('cn')}
     <div class="row" style="margin-top:12px"><button class="sp ghost" data-a="n:gnewx">Cancelar</button><button class="sp pri" data-a="n:gnewgo">Criar ${c.k === 'time' ? 'time' : 'pelada'}</button></div></div>`;
 }
 
@@ -4727,19 +4977,21 @@ async function campoGeo(f) {
   const adr = [f.c_addr, f.c_bairro, f.c_city].map(x => (x || '').trim()).filter(Boolean);
   const same = c && (c.address || '') === (f.c_addr || '') && (c.bairro || '') === (f.c_bairro || '') && (c.city || '') === (f.c_city || '');
   if (!adr.length || (same && f.c_lat)) return;
-  const q = async parts => { const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 5000); const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&accept-language=pt-BR&q=' + encodeURIComponent(parts.concat('Brasil').join(', ')), {signal: ac.signal}).finally(() => clearTimeout(tm)); const j = r.ok ? await r.json() : []; return j && j[0] ? {lat: Number(j[0].lat), lng: Number(j[0].lon)} : null; };
+  const q = async parts => { const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 5000); const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&addressdetails=1&countrycodes=br&accept-language=pt-BR&q=' + encodeURIComponent(parts.concat('Brasil').join(', ')), {signal: ac.signal}).finally(() => clearTimeout(tm)); const j = r.ok ? await r.json() : []; const a = j && j[0] && j[0].address; return j && j[0] ? {lat: Number(j[0].lat), lng: Number(j[0].lon), bairro: a ? a.suburb || a.neighbourhood || a.quarter || a.city_district || '' : ''} : null; };
   try { const x = (f.c_addr ? await q(adr) : null) || (f.c_bairro || f.c_city ? await q([f.c_bairro, f.c_city].filter(Boolean)) : null);
-    if (x) { f.c_lat = x.lat.toFixed(6); f.c_lng = x.lng.toFixed(6); } else { f.c_lat = ''; f.c_lng = ''; toast('Não achamos o endereço no mapa. O campo aparece na busca, mas fora do mapa.'); }
+    if (x) { f.c_lat = x.lat.toFixed(6); f.c_lng = x.lng.toFixed(6);
+      if (!f.c_bairro && x.bairro && f.c_addr) { const sm = bairroSame(cityCode('c'), x.bairro); f.c_bairro = sm ? sm.n : x.bairro; toast('Bairro preenchido pelo endereço: ' + f.c_bairro + '. Confira em Ajustes.'); } } else { f.c_lat = ''; f.c_lng = ''; toast('Não achamos o endereço no mapa. O campo aparece na busca, mas fora do mapa.'); }
   } catch (e) { /* sem internet para o mapa: mantém o que havia */ }
 }
 function bInit(pre) {
   const t = today(), g = pre || {};
   N.busca = Object.assign({dir: null, loaded: false, month: t.slice(0, 7), dates: [t], wds: [], kinds: [], am: [], qf: [], me: null, res: null}, g.busca || {});
-  Object.assign(N.f, {b_mode: g.mode || 'avulso', b_from: g.from || '18:00', b_to: g.to || '22:00', b_dur: g.dur || '60', b_city: '', b_bairro: '', b_cov: false, b_floor: ''});
+  Object.assign(N.f, {b_mode: g.mode || 'avulso', b_from: g.from || '18:00', b_to: g.to || '22:00', b_dur: g.dur || '60', b_uf: '', b_city: '', b_bairro: '', b_cov: false, b_floor: ''});
 }
 async function loadDir() {
   const B = N.busca; if (!B) return; const r = await N.sb.rpc('campo_directory'); B.dir = r.error ? [] : (r.data || []); B.loaded = true;
-  const C = [...new Set(B.dir.map(c => c.city).filter(Boolean))]; if (C.length === 1 && !N.f.b_city) N.f.b_city = C[0];
+  const U = [...new Set(B.dir.map(c => c.uf).filter(Boolean))], C = [...new Set(B.dir.map(c => c.city).filter(Boolean))];
+  if (U.length === 1 && !N.f.b_uf) N.f.b_uf = U[0]; if (C.length === 1 && !N.f.b_city) N.f.b_city = C[0];
 }
 // horários livres de uma quadra num dia (início que cabe a duração pedida)
 function bFree(c, q, d, dur) {
@@ -4759,7 +5011,7 @@ async function bSearch() {
   const B = N.busca, f = N.f, mode = f.b_mode, dur = Number(f.b_dur) || 60, w0 = t2m(f.b_from || '00:00'), w1 = Math.max(w0, t2m(f.b_to || f.b_from || '23:59'));
   if (mode === 'avulso' && !B.dates.length) throw new Error('Escolha pelo menos um dia');
   if (mode === 'mensal' && !B.wds.length) throw new Error('Escolha pelo menos um dia da semana');
-  let C = B.dir.filter(c => (!f.b_city || c.city === f.b_city) && (!f.b_bairro || c.bairro === f.b_bairro) && (!B.kinds.length || B.kinds.some(k => (c.kinds || []).includes(k))) && B.am.every(a => (c.amenities || []).includes(a)));
+  let C = B.dir.filter(c => (!f.b_uf || c.uf === f.b_uf) && (!f.b_city || txtKey(c.city) === txtKey(f.b_city)) && (!f.b_bairro || txtKey(c.bairro) === txtKey(f.b_bairro)) && (!B.kinds.length || B.kinds.some(k => (c.kinds || []).includes(k))) && B.am.every(a => (c.amenities || []).includes(a)));
   if (B.me) C = C.map(c => Object.assign({}, c, {km: kmTo(B.me, c)})).sort((a, b) => (a.km == null ? 1e9 : a.km) - (b.km == null ? 1e9 : b.km));
   C = C.slice(0, 25);
   // dias: avulso = os escolhidos; mensalista = as próximas 4 semanas de cada dia da semana
@@ -4802,7 +5054,8 @@ function buscaView() {
   let h = `<main><div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0"><a href="${esc(BASE)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit" aria-label="Conhecer o DAZUM, o app da pelada">${lockup(20)}</a>${back}</div>
     <h1 style="margin:6px 0 2px">Buscar campos</h1><p class="mut" style="margin:0 0 10px">Ache horário livre para jogo avulso ou para ser mensalista e peça direto ao campo.</p>`;
   if (!B.loaded) return h + '<p class="mut">Carregando…</p></main>';
-  const av = f.b_mode !== 'mensal', cities = [...new Set(B.dir.map(c => c.city).filter(Boolean))].sort(), bairros = [...new Set(B.dir.filter(c => !f.b_city || c.city === f.b_city).map(c => c.bairro).filter(Boolean))].sort();
+  const av = f.b_mode !== 'mensal', uniqK = a => { const M = new Map(); a.filter(Boolean).forEach(x => { if (!M.has(txtKey(x))) M.set(txtKey(x), x); }); return [...M.values()].sort((x, y) => x.localeCompare(y, 'pt-BR')); };
+  const ufs = uniqK(B.dir.map(c => c.uf)), cities = uniqK(B.dir.filter(c => !f.b_uf || c.uf === f.b_uf).map(c => c.city)), bairros = uniqK(B.dir.filter(c => (!f.b_uf || c.uf === f.b_uf) && (!f.b_city || txtKey(c.city) === txtKey(f.b_city))).map(c => c.bairro));
   const chip = (a, v, l, on) => `<button class="chip ${on ? 'on' : ''}" data-a="n:${a}" data-v="${esc(v)}">${esc(l)}</button>`;
   h += `<div class="card"><div class="chips">${chip('bmode', 'avulso', 'Jogo avulso', av)}${chip('bmode', 'mensal', 'Quero ser mensalista', !av)}</div>`;
   if (av) h += `<label>Dias <small class="mut">(toque para marcar até 7)</small></label>` + calMonth(B.month, null, 'bday', d => d < today() || d > isoAdd(today(), 366) ? {off: 1} : B.dates.includes(d) ? {cls: 'on'} : {}, 'bcal', {min: today().slice(0, 7), max: isoAdd(today(), 366).slice(0, 7)}) +
@@ -4810,7 +5063,7 @@ function buscaView() {
   else h += `<label>Dias da semana <small class="mut">(pode marcar mais de um)</small></label><div class="chips">${[1, 2, 3, 4, 5, 6, 0].map(w => chip('bwd', w, WD[w].slice(0, 3), B.wds.includes(w))).join('')}</div>`;
   h += `<div class="row"><div class="sp"><label for="b-f">Começando entre</label><input type="time" id="b-f" value="${esc(f.b_from || '')}" data-nd="b_from"></div><div class="sp"><label for="b-t">e</label><input type="time" id="b-t" value="${esc(f.b_to || '')}" data-nd="b_to"></div>
       <div class="sp"><label for="b-d">Duração</label><select id="b-d" data-nd="b_dur">${[60, 90, 120].map(m => `<option value="${m}" ${Number(f.b_dur) === m ? 'selected' : ''}>${m === 60 ? '1 hora' : m === 90 ? '1h30' : '2 horas'}</option>`).join('')}</select></div></div>
-    <div class="row"><div class="sp"><label for="b-c">Cidade</label><select id="b-c" data-ch="bcity" data-nd="b_city"><option value="">Todas</option>${cities.map(x => `<option ${f.b_city === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
+    <div class="row"><div style="flex:0 0 92px"><label for="b-u">Estado</label><select id="b-u" data-ch="buf" data-nd="b_uf"><option value="">Todos</option>${ufs.map(x => `<option ${f.b_uf === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div><div class="sp"><label for="b-c">Cidade</label><select id="b-c" data-ch="bcity" data-nd="b_city"><option value="">Todas</option>${cities.map(x => `<option ${f.b_city === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div></div><div class="row">
       <div class="sp"><label for="b-b">Bairro</label><select id="b-b" data-nd="b_bairro"><option value="">Todos</option>${bairros.map(x => `<option ${f.b_bairro === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div></div>
     <button style="width:100%;margin-top:8px" data-a="n:bgeo">${B.me ? '📍 Perto de você ✓ (toque para tirar)' : '📍 Mostrar os mais perto de mim'}</button>
     <label>Modalidade</label><div class="chips">${Object.keys(KNAME).map(k => chip('bkind', k, KNAME[k], B.kinds.includes(k))).join('')}</div>
@@ -4867,10 +5120,11 @@ function buscaAct(a, el) {
     case 'bkind': { const i = B.kinds.indexOf(d.v); i >= 0 ? B.kinds.splice(i, 1) : B.kinds.push(d.v); return draw(); }
     case 'bam': { const i = B.am.indexOf(d.v); i >= 0 ? B.am.splice(i, 1) : B.am.push(d.v); return draw(); }
     case 'bqf': { const i = B.qf.indexOf(d.v); i >= 0 ? B.qf.splice(i, 1) : B.qf.push(d.v); return draw(); }
-    case 'bcity': f.b_bairro = ''; return draw();
+    case 'bcity': f.b_city = el.value; f.b_bairro = ''; return draw();
+    case 'buf': f.b_uf = el.value; f.b_city = ''; f.b_bairro = ''; return draw();
     case 'bgeo': if (B.me) { B.me = null; return draw(); }
       if (!navigator.geolocation) return toast('Seu navegador não informa a localização');
-      navigator.geolocation.getCurrentPosition(p => { B.me = {lat: p.coords.latitude, lng: p.coords.longitude}; f.b_city = ''; f.b_bairro = ''; draw(); toast('Mostrando os mais perto de você'); }, () => toast('Não foi possível pegar a sua localização'), {enableHighAccuracy: false, timeout: 10000, maximumAge: 600000});
+      navigator.geolocation.getCurrentPosition(p => { B.me = {lat: p.coords.latitude, lng: p.coords.longitude}; f.b_uf = ''; f.b_city = ''; f.b_bairro = ''; draw(); toast('Mostrando os mais perto de você'); }, () => toast('Não foi possível pegar a sua localização'), {enableHighAccuracy: false, timeout: 10000, maximumAge: 600000});
       return null;
     case 'bgo': N.msg = ''; return run(async () => { await bSearch(); setTimeout(() => { const e = document.querySelector('#bmap, main h2'); if (e) e.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 80); });
     case 'bslot': return bOpen(d, 'req');
@@ -4879,7 +5133,7 @@ function buscaAct(a, el) {
   }
   return null;
 }
-const BUSCA_ACTS = new Set(['busca', 'bx', 'bmode', 'bday', 'bcal', 'bwd', 'bkind', 'bam', 'bqf', 'bcity', 'bgeo', 'bgo', 'bslot', 'bwait', 'bpage']);
+const BUSCA_ACTS = new Set(['busca', 'bx', 'bmode', 'bday', 'bcal', 'bwd', 'bkind', 'bam', 'bqf', 'bcity', 'buf', 'bgeo', 'bgo', 'bslot', 'bwait', 'bpage']);
 
 /* ---------------- integração com o app ---------------- */
 window.NV = {
@@ -4900,7 +5154,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '3.8.0',
+  ver: '4.0.1',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,

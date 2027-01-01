@@ -2,9 +2,9 @@
 
 Documento oficial de funções e versões do app. **Atualizado a cada nova versão**: a parte 1 sempre descreve o app como ele está hoje, e a parte 2 ganha uma entrada nova no topo.
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
-Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = app na nuvem até a 1.24.1, 2 = relançamento como DAZUM APP, com a identidade nova, 3 = o app passa a atender também os campos), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
+Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = app na nuvem até a 1.24.1, 2 = relançamento como DAZUM APP, com a identidade nova, 3 = o app passa a atender também os campos, 4 = times completos, além das peladas), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 3.8.0 (31/12/2026)**
+**Versão atual: 4.0.1 (01/01/2027)**
 
 ---
 
@@ -72,6 +72,7 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 
 ### Partida ao vivo
 - Placar, gols, assistências, defesas difíceis dos goleiros e trocas, funcionando mesmo sem internet.
+- Nos times (4.0.0), o ao vivo é Time x Adversário, com cartões amarelo e vermelho para o nosso time e Gol, Gol contra e Vermelho para o adversário (ver Times).
 - Cronômetro com alarme em minutos ou minutos e segundos (ex.: 8:30): um quadro na cor de cada time, com quem sai. Se na hora sair outro jogador, "Saiu outro?" no próprio aviso corrige, e quem ficou em campo continua como o próximo a sair.
 - O alarme é só para as trocas: quando nenhum dos dois times tem banco (desde o início ou porque jogadores saíram machucados), ele não toca, e embaixo do cronômetro aparece "alarme pausado: nenhum time tem banco". Volta a tocar quando algum time voltar a ter banco (ex.: um machucado volta). Se só um time tem banco, toca normalmente. Vale também para grupos que não usam a ordem de trocas: o app compara os jogadores de linha de cada time com os "jogadores de linha em campo" dos Ajustes.
 - Embaixo do placar, só a próxima troca de cada time (quem sai e quando); a ordem completa fica em "Ver ordem".
@@ -137,26 +138,36 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Página pública do campo (link …/?campo=nome-do-campo): o endereço continua o do campo (atualizar a página não sai dela) e não tem botão de voltar; o logo do DAZUM no topo e a palavra DAZUM no rodapé abrem o app numa nova aba (de dentro do app, "Ver página" continua com "Voltar ao app"). Qualquer pessoa, sem conta, vê a logo, o horário de hoje (tocando, a tabela da semana inteira, como no Google), as fotos, a estrutura, o WhatsApp e o mapa. Os horários ficam num calendário mês a mês, com qualquer dia até 12 meses à frente (dias em que o campo não abre ou está fechado ficam bloqueados). No dia escolhido, a grade de cada quadra em verde (livre, com o preço e "Solicitar reserva") e vermelho ("Ocupado (Mensalista)" no horário fixo e "Ocupado (Avulso)" no jogo avulso; nome de time nunca aparece), com "Tenho interesse" nos dois. A dica da lista de espera fica em cima, aberta. O pedido escolhe "Jogo avulso" ou "Quero ser mensalista".
 - Ajustes do campo: logo, dados do campo, estrutura, horário de funcionamento por dia, PIX e favorecido, dia de vencimento das mensalidades, pagamento antecipado, página pública, fotos, quadras (horários e preços), feriados, tablet e equipe. O botão Salvar fica "✓ Salvo" quando não há alteração.
 
-### Times (novo na 3.8.0)
+### Times (novos na 3.8.0, completos na 4.0.0)
 - Além da pelada, o grupo pode ser um **Time**: time fixo que marca jogos contra outros times. Na tela inicial, os blocos "Minhas peladas", "Meus times" e "Meus campos" (cada um só aparece para quem participa daquele tipo); o cartão do time mostra "Time · modalidade · categoria".
-- Criar (por enquanto, só o dono do app): botão "＋ Criar" na tela inicial, com "O que você quer criar?" — Pelada, Time (nome, modalidade, categoria e cidade) ou Campo (leva ao Painel do dono).
-- Dentro do time, a barra tem Jogo, Agenda, Financeiro (se ativo), Ranking e Jogadores (sem Sorteio). Nos Ajustes: nome do time, categoria (Livre, Veteranos 35+, Master 45+, Sub-20, Feminino) e cidade; na agenda, "Dia e hora preferidos" e "Campo de casa".
+- Criar (por enquanto, só o dono do app): botão "＋ Criar" na tela inicial, com "O que você quer criar?" — Pelada, Time (nome, modalidade, categoria, estado e cidade) ou Campo (leva ao Painel do dono).
+- Dentro do time, a barra tem Jogo, Agenda, Financeiro (se ativo), Ranking e Jogadores (sem Sorteio). Nos Ajustes: nome do time, categoria (Livre, Veterano 40+, Master 50+, Sub-20, Feminino), estado e cidade; na agenda, "Dia e hora preferidos" e "Campo de casa".
 - Agenda de jogos: o administrador marca o jogo com data, hora, adversário (pelo nome), mando (em casa, fora, campo neutro), local (já vem o campo de casa), valor do jogo (nós pagamos ou nós recebemos) e observação. Dá para editar, cancelar (com motivo, que vai para os jogadores) e excluir jogos sem partida. Jogos anteriores ficam numa lista à parte.
 - Lista do jogo: abre pela agenda do time (abertura e prazo contados a partir do dia do jogo). Sem jogo marcado, a lista não abre; se o jogo for marcado depois do horário de abertura, a lista abre na hora. A aba Jogo mostra o confronto no topo ("Time x Adversário", data, mando e local) e a lista igual à da pelada (mensalistas, avulsos, espera). Aviso "📣 Lista aberta" com "Jogo contra …". Cancelar o jogo cancela a lista; encerrar a lista marca o jogo como realizado.
 - Valor do jogo no Financeiro do time (com o financeiro ativo): entra como conta a pagar ou a receber, acompanha as mudanças e é cancelado junto com o jogo.
+- Escalação (opcional), na aba Jogo: o administrador arrasta os confirmados da lista para o campinho (ou toca no jogador e depois no lugar); quem fica fora é reserva. Para tirar do campinho, arrasta de volta para a lista. "Salvar escalação" guarda; os jogadores veem o campinho e a lista de reservas.
+- Ao vivo Time x Adversário ("▶ Iniciar ao vivo", na aba Jogo, para administradores e quem tem a função Ao vivo): entram todos os confirmados. Com escalação, o quadro "Em campo e banco" mostra quem começou e quem está no banco, e "🔁 Fazer troca" registra a troca à mão quando ela acontece (quem saiu e quem entrou, com o horário guardado). O app não sugere trocas nem tempo de troca. O alarme dos Ajustes funciona só como cronômetro (ex.: 45 minutos para saber que chegou o fim do primeiro tempo). O nosso time tem gol com assistência, gol contra e defesas difíceis, como na pelada. Além disso, 🟨 cartão amarelo e 🟥 cartão vermelho para os nossos jogadores. Do adversário, que não tem jogadores no app, só três botões: ⚽ Gol, ↩️ Gol contra (vira gol nosso) e 🟥 Vermelho. Os lances podem ser corrigidos como na pelada (no lance do adversário, escolhe-se "Adversário").
+- Ranking do time, separado da pelada: filtro por ano (ou Tudo) e as abas Time (pontos, jogos, vitórias, empates, derrotas, gols pró e contra, saldo, aproveitamento, gols por jogo, os últimos 5 resultados e os cartões do time e dos adversários), Artilharia, Garçom, Assiduidade (jogos, % dos jogos do time e aproveitamento de cada jogador) e Cartões (ordem: mais vermelhos, depois mais amarelos e depois a média de cartões por jogo). Entram todos os jogadores do time; amistosos não contam. Embaixo, a lista de jogos.
 
 ### Busca de campos (nova na 3.7.0)
 - Página pública …/?campos, sem conta: quem procura horário escolhe "Jogo avulso" (marca até 7 dias no calendário) ou "Quero ser mensalista" (um ou mais dias da semana), a faixa de horário de começo (ex.: entre 19:00 e 22:00) e a duração (1 hora, 1h30 ou 2 horas).
-- Filtros: cidade, bairro, "Mostrar os mais perto de mim" (pela localização do celular, com a distância), modalidade (Society, Futsal, Campo), "Só quadra coberta" e, em "Mais filtros", estrutura do campo, características da quadra e piso do futsal.
+- Filtros: estado, cidade, bairro (sem diferença de acento ou maiúscula), "Mostrar os mais perto de mim" (pela localização do celular, com a distância), modalidade (Society, Futsal, Campo), "Só quadra coberta" e, em "Mais filtros", estrutura do campo, características da quadra e piso do futsal.
 - Resultado: mapa com os campos encontrados (quando o campo marcou a localização) e, em cada campo, os horários livres por dia e quadra, com o preço (se o campo mostra). Sem horário na faixa, aparecem os mais próximos (borda tracejada) e, se o horário está ocupado, "Tenho interesse" (lista de espera). No mensalista, vale o horário livre nas próximas 4 semanas; se só vaga mais adiante, aparece "a partir de dd/mm".
 - Tocar num horário abre a página do campo já com o pedido pronto (dia, horário, avulso ou mensalista; para quem está logado, nome e WhatsApp já preenchidos), com "Voltar à busca". Botões "Ver página do campo" e "Como chegar".
 - Quando não encontra nada, um aviso amigável com sugestões e os convites "Organize sua pelada no DAZUM" e "Tem um campo ou quadra?" (que também ficam no fim da página).
 - Entradas: tela de entrada ("Buscar campos e horários (sem conta)"), tela inicial, menu ☰ do grupo ("Buscar campo", já com o dia, o horário e o tipo do grupo) e o rodapé da página de cada campo.
-- Ajustes do campo: "Aparecer na busca de campos do DAZUM" e "Mostrar os preços" (vale para a página do campo e para a busca), ligados por padrão; bairro e localização no mapa, que sai sozinha ao salvar: pelo link do Google Maps (quando ele traz o ponto) ou pelo endereço, bairro e cidade (OpenStreetMap). Se o endereço não for achado, o campo aparece na busca, mas fora do mapa.
+- Ajustes do campo: "Aparecer na busca de campos do DAZUM" e "Mostrar os preços" (vale para a página do campo e para a busca), ligados por padrão; bairro e localização no mapa, que sai sozinha ao salvar (se o bairro estiver vazio, ele também vem pelo endereço): pelo link do Google Maps (quando ele traz o ponto) ou pelo endereço, bairro e cidade (OpenStreetMap). Se o endereço não for achado, o campo aparece na busca, mas fora do mapa.
 - Estrutura do campo: vestiário, bar, estacionamento e churrasqueira. Características de cada quadra (Quadras → Editar), conforme o tipo: Futsal (coberta, iluminação, replay, placar eletrônico, arquibancada e piso de taco, emborrachado ou concreto), Society (coberta, iluminação, replay, placar eletrônico) e Campo (iluminação, replay, placar eletrônico, arquibancada). Aparecem na página do campo, ao lado do nome de cada quadra, e na busca.
 
 ### Painel do dono (novo na 3.0.0)
 - Só para o dono do app: planos dos grupos (Grátis ou Pro, com data de fim opcional), a chave "Tudo liberado" (ligada na fase de testes: todos usam tudo), o uso das funções por grupo nos últimos 7, 30 ou 90 dias (quantas vezes, quantas pessoas e em quantos dias) e o cadastro de campos.
+- Cidades para conferir (4.0.0): grupos, times e campos com cidade digitada antes da lista padronizada que o app não reconheceu sozinho (ex.: "Floripa"). O dono escolhe o estado e a cidade certa, ou apaga a cidade.
+- Bairros parecidos (4.0.0): bairros da mesma cidade escritos de jeitos diferentes (ex.: "Abraão" e "Abrao") aparecem juntos, com os campos de cada grafia. O dono marca os que são o mesmo bairro, confere o nome certo e junta.
+
+### Estado, cidade e bairro (novo na 4.0.0)
+- Estado numa lista fixa com as 27 UFs e cidade na lista oficial do IBGE do estado escolhido (os 5.570 municípios): basta digitar parte do nome, sem acento, e escolher na lista. Cidade fora da lista não é aceita (aparece um aviso). A lista fica num arquivo do app (cidades.json), carregado só quando precisa.
+- Vale na criação de peladas e times, nos Ajustes do grupo (peladas e times), nos Ajustes do campo, no cadastro de campo do Painel do dono e nos filtros da busca de campos. A cidade gravada fica sempre com o nome oficial, ligada ao código do IBGE.
+- Bairro continua digitado, mas: comparação sem acento e sem maiúscula (na busca, "Abraão" e "abraao" são o mesmo); sugestões com os bairros já usados na cidade; se o nome for parecido com um já usado, o aviso "Você quis dizer …?" (um toque troca); e, ao salvar o campo com o bairro vazio, o bairro vem do endereço.
 
 ### Financeiro (opcional por grupo)
 - Mensalidades, jogos avulsos, goleiro de aluguel e campo gerados sozinhos.
@@ -175,13 +186,32 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 
 ## 2. Histórico de versões
 
+### 4.0.1 · 01/01/2027
+**Mudanças**
+- Ao vivo do time: saiu a sugestão de trocas (ordem e "Saem…"). Com escalação, aparece o quadro "Em campo e banco", com "🔁 Fazer troca" manual (quem saiu e quem entrou); as trocas ficam guardadas com o horário, para estatísticas de tempo de jogo no futuro. Sem escalação, não há quadro de trocas.
+- O alarme do grupo vale no ao vivo do time só como cronômetro (toca no tempo marcado, sem nome de quem sai).
+- Só app (sem SQL).
+
+### 4.0.0 · 01/01/2027
+A versão 4 começa com os times completos, além das peladas.
+
+**Novidades**
+- Times: escalação opcional arrastando os confirmados para o campinho; ao vivo Time x Adversário (nosso time com tudo o que o ao vivo tem, incluindo trocas, mais cartões amarelo e vermelho; o adversário com Gol, Gol contra e Vermelho); ranking do time separado, com as abas Time, Artilharia, Garçom, Assiduidade (com aproveitamento) e Cartões.
+- Categorias novas dos times: Veterano 40+ e Master 50+ (os times em "Veteranos 35+" e "Master 45+" foram convertidos). Livre, Sub-20 e Feminino continuam.
+- Estado e cidade padronizados: lista fixa das UFs e cidade na lista do IBGE do estado, na criação, nos Ajustes do grupo e do campo, no cadastro de campo e na busca. As cidades já digitadas foram ligadas à lista sem diferença de acento ou maiúscula (ex.: "florianopolis - sc"); as que não bateram vão para o Painel do dono conferir.
+- Bairros sem variações: comparação sem acento e maiúscula, sugestões dos bairros da cidade, aviso "Você quis dizer …?", bairro sugerido pelo endereço do campo e, no Painel do dono, a ferramenta para juntar grafias diferentes do mesmo bairro.
+
+**Ajustes**
+- O placar conta só gols e gols contra (cartões não mexem no placar); o resumo em texto da partida lista os cartões.
+- **Precisa rodar o SQL dazum-4.0.0.sql** e subir também o arquivo novo **cidades.json** (na mesma pasta do nuvem.js).
+
 ### 3.8.0 · 31/12/2026
 **Novidades**
 - Times: novo tipo de grupo para time fixo que marca jogos contra outros times, com agenda de jogos (adversário, mando, local, valor), lista de presença que só abre com jogo marcado (pela agenda do time) e valor do jogo no financeiro.
 - Tela inicial com "Minhas peladas", "Meus times" e "Meus campos", e o botão "＋ Criar" (pelada, time ou campo) para o dono do app.
 - Localização do campo automática: ao salvar os Ajustes do campo, o ponto no mapa sai do link do Google Maps (quando ele traz o ponto) ou do endereço, bairro e cidade. Saiu o mapa para marcar à mão.
 
-**Em seguida (3.9.0):** escalação arrastando para o campinho, ao vivo Time x Adversário (gol, gol contra e cartão vermelho do adversário), cartões amarelo e vermelho e os rankings do time.
+**Em seguida (4.0.0, a versão 4 começa com os times completos):** escalação arrastando para o campinho, ao vivo Time x Adversário (gol, gol contra e cartão vermelho do adversário), cartões amarelo e vermelho e os rankings do time.
 - **Precisa rodar o SQL dazum-3.8.0.sql.**
 
 ### 3.7.0 · 30/12/2026
