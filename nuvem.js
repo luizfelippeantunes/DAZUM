@@ -4014,8 +4014,8 @@ function cCfgTab() {
     <label for="cc-n">Nome</label><input type="text" id="cc-n" maxlength="60" value="${esc(f.c_name || '')}" data-nd="c_name">
     ${ufCity('c')}${bairroField(cityCode('c'))}
     <label for="cc-a">Endereço</label><input type="text" id="cc-a" maxlength="160" value="${esc(f.c_addr || '')}" data-nd="c_addr">
-    <label for="cc-m">Link do Google Maps</label><input type="text" inputmode="url" id="cc-m" maxlength="300" placeholder="https://maps.app.goo.gl/…" value="${esc(f.c_maps || '')}" data-nd="c_maps">
-    <small style="display:block" data-hx="1">📍 ${f.c_lat ? `Localização no mapa: encontrada · <a href="${esc(mapsHref({lat: f.c_lat, lng: f.c_lng}))}" target="_blank" rel="noopener">conferir</a>. É atualizada sozinha ao salvar, pelo link do Google Maps (quando ele traz o ponto) ou pelo endereço.` : 'A localização no mapa sai sozinha ao salvar, pelo link do Google Maps (quando ele traz o ponto) ou pelo endereço, bairro e cidade.'}</small>
+    <label for="cc-m">Link do Google Maps</label><input type="text" inputmode="url" id="cc-m" maxlength="2000" placeholder="https://maps.app.goo.gl/…" value="${esc(f.c_maps || '')}" data-nd="c_maps">
+    <small style="display:block" data-hx="1">📍 ${f.c_lat ? `Ponto do campo no mapa da busca de campos e no "perto de mim": <a href="${esc(mapsHref({lat: f.c_lat, lng: f.c_lng}))}" target="_blank" rel="noopener">conferir</a>.` : 'O campo ainda não tem ponto no mapa da busca de campos.'} O ponto sai sozinho ao salvar: do link completo do Google Maps (copiado da barra do navegador no computador) ou, sem ele, do endereço, bairro e cidade. O link curto (maps.app.goo.gl) funciona no "Como chegar", mas ainda não traz o ponto.</small>
     <label for="cc-w">WhatsApp do campo</label><input type="text" inputmode="tel" id="cc-w" maxlength="20" value="${esc(f.c_wa || '')}" data-nd="c_wa">
     <label for="cc-ab">Sobre o campo</label><textarea id="cc-ab" maxlength="600" rows="3" data-nd="c_about">${esc(f.c_about || '')}</textarea>
     <label>Estrutura do campo</label><small style="display:block">Iluminação, replay, placar, cobertura e piso ficam em cada quadra (Quadras → Editar).</small><div class="chips">${AMEN.map(a => `<button class="chip ${am.includes(a) ? 'on' : ''}" data-a="n:camen" data-v="${esc(a)}">${esc(a)}</button>`).join('')}</div>
@@ -4942,7 +4942,8 @@ const kmTo = (a, c) => { if (!a || c.lat == null) return null; const r = x => x 
   const h = Math.sin(dl / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(c.lat)) * Math.sin(dg / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
 const kmTxt = k => k == null ? '' : k < 1 ? Math.round(k * 1000) + ' m' : k.toFixed(k < 10 ? 1 : 0).replace('.', ',') + ' km';
 // coordenadas que vêm no próprio link do Google Maps (quando o link é o comprido)
-const mapsLL = u => { const m = String(u || '').match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || String(u || '').match(/[?&](?:q|query|ll)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/); return m ? {lat: Number(m[1]), lng: Number(m[2])} : null; };
+const mapsLL = u => { const pin = [...String(u || '').matchAll(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/g)].pop(); if (pin) return {lat: Number(pin[1]), lng: Number(pin[2])};
+  const m = String(u || '').match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || String(u || '').match(/[?&](?:q|query|ll)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/); return m ? {lat: Number(m[1]), lng: Number(m[2])} : null; };
 
 // mapa (Leaflet + OpenStreetMap), carregado só quando aparece um mapa na tela
 let LFP = null;
@@ -5154,7 +5155,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '4.0.1',
+  ver: '4.0.2',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,

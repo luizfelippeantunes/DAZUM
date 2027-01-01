@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = app na nuvem até a 1.24.1, 2 = relançamento como DAZUM APP, com a identidade nova, 3 = o app passa a atender também os campos, 4 = times completos, além das peladas), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 4.0.1 (01/01/2027)**
+**Versão atual: 4.0.2 (01/01/2027)**
 
 ---
 
@@ -185,6 +185,12 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 4.0.2 · 01/01/2027
+**Correções**
+- Ponto do campo no mapa da busca: com o link completo do Google Maps, o app passa a usar o ponto do lugar marcado (antes pegava o centro da tela do mapa, que podia ficar a centenas de metros do campo). O campo do link aceita links longos (antes cortava em 300 caracteres).
+- Ajustes do campo: a legenda explica que o ponto é usado no mapa da busca de campos e no "perto de mim", e que o link curto (maps.app.goo.gl) funciona no "Como chegar", mas ainda não traz o ponto.
+- Só app (sem SQL).
 
 ### 4.0.1 · 01/01/2027
 **Mudanças**
