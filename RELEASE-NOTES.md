@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = app na nuvem até a 1.24.1, 2 = relançamento como DAZUM APP, com a identidade nova, 3 = o app passa a atender também os campos, 4 = times completos, além das peladas), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 4.0.2 (01/01/2027)**
+**Versão atual: 4.1.0 (02/01/2027)**
 
 ---
 
@@ -144,9 +144,15 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Dentro do time, a barra tem Jogo, Agenda, Financeiro (se ativo), Ranking e Jogadores (sem Sorteio). Nos Ajustes: nome do time, categoria (Livre, Veterano 40+, Master 50+, Sub-20, Feminino), estado e cidade; na agenda, "Dia e hora preferidos" e "Campo de casa".
 - Agenda de jogos: o administrador marca o jogo com data, hora, adversário (pelo nome), mando (em casa, fora, campo neutro), local (já vem o campo de casa), valor do jogo (nós pagamos ou nós recebemos) e observação. Dá para editar, cancelar (com motivo, que vai para os jogadores) e excluir jogos sem partida. Jogos anteriores ficam numa lista à parte.
 - Lista do jogo: abre pela agenda do time (abertura e prazo contados a partir do dia do jogo). Sem jogo marcado, a lista não abre; se o jogo for marcado depois do horário de abertura, a lista abre na hora. A aba Jogo mostra o confronto no topo ("Time x Adversário", data, mando e local) e a lista igual à da pelada (mensalistas, avulsos, espera). Aviso "📣 Lista aberta" com "Jogo contra …". Cancelar o jogo cancela a lista; encerrar a lista marca o jogo como realizado.
-- Valor do jogo no Financeiro do time (com o financeiro ativo): entra como conta a pagar ou a receber, acompanha as mudanças e é cancelado junto com o jogo.
+- Valor do jogo no Financeiro do time (com o financeiro ativo): "Nós pagamos", "Nós recebemos" ou "Dividido" (cada time paga a sua parte ao juiz e/ou ao campo; "Nossa parte" e, opcional, o "Valor total"). Entra como "Taxa de jogo · adversário" (a pagar ou a receber) só depois do horário do jogo; jogo cancelado antes não gera cobrança.
+- Nome único: dois times não podem ter o mesmo nome (sem diferença de acento ou maiúscula); o segundo diferencia, ex.: "Entre Amigos (Pantanal)". Peladas continuam aceitando nomes iguais.
+- Sigla ou nome curto (opcional, até 10 letras, ex.: "PSG"): usada nos botões e no placar do ao vivo ("▶ Iniciar ao vivo: PSG x Bartira"). Nas telas entre times (próximas versões) aparece "Peri Saint-Germain (PSG)".
+- Responsável pelo time (Ajustes; padrão: quem criou; escolhido entre os administradores): quem marca os jogos com os outros times. Em Meu perfil, "Mostrar meu WhatsApp para outros times" (ligado por padrão) vale para quando ele for o responsável.
+- Agenda em calendário: mês a mês (e o ano inteiro de relance), com os jogos marcados (laranja), realizados (verde), cancelados e os dias livres pelo dia preferido (tracejado). Tocar num dia livre marca um jogo nesse dia; tocar num jogo marcado abre a edição. Mando: Casa, Fora ou Neutro.
+- Ajustes do time: a seção chama "Partida", sem as opções de sorteio (cores dos 3 times, evitar repetir times, ordem de trocas); o texto das avaliações não fala de sorteio.
+- Aba Jogo: "🏁 Encerrar jogo" fica no fim, depois do ao vivo e da escalação.
 - Escalação (opcional), na aba Jogo: o administrador arrasta os confirmados da lista para o campinho (ou toca no jogador e depois no lugar); quem fica fora é reserva. Para tirar do campinho, arrasta de volta para a lista. "Salvar escalação" guarda; os jogadores veem o campinho e a lista de reservas.
-- Ao vivo Time x Adversário ("▶ Iniciar ao vivo", na aba Jogo, para administradores e quem tem a função Ao vivo): entram todos os confirmados. Com escalação, o quadro "Em campo e banco" mostra quem começou e quem está no banco, e "🔁 Fazer troca" registra a troca à mão quando ela acontece (quem saiu e quem entrou, com o horário guardado). O app não sugere trocas nem tempo de troca. O alarme dos Ajustes funciona só como cronômetro (ex.: 45 minutos para saber que chegou o fim do primeiro tempo). O nosso time tem gol com assistência, gol contra e defesas difíceis, como na pelada. Além disso, 🟨 cartão amarelo e 🟥 cartão vermelho para os nossos jogadores. Do adversário, que não tem jogadores no app, só três botões: ⚽ Gol, ↩️ Gol contra (vira gol nosso) e 🟥 Vermelho. Os lances podem ser corrigidos como na pelada (no lance do adversário, escolhe-se "Adversário").
+- Ao vivo Time x Adversário ("▶ Iniciar ao vivo", na aba Jogo, para administradores e quem tem a função Ao vivo): entram todos os confirmados. Com escalação, o quadro "Em campo e banco" mostra quem começou e quem está no banco, e "🔁 Fazer troca" registra a troca à mão quando ela acontece (quem saiu e quem entrou, com o horário guardado). O app não sugere trocas nem tempo de troca. O cronômetro é por tempos: "⏸ Pausar" / "▶ Continuar", "Encerrar 1º tempo" (intervalo), "▶ Iniciar 2º tempo" (e 3º, se precisar), "Zerar o cronômetro deste tempo" e "Voltar ao 1º tempo" no intervalo; os lances mostram o minuto e o tempo, ex.: "(30' 1ºT)". O alarme dos Ajustes conta dentro de cada tempo (ex.: 45 minutos). O nosso time tem gol com assistência, gol contra e defesas difíceis, como na pelada. Além disso, 🟨 cartão amarelo e 🟥 cartão vermelho para os nossos jogadores. Do adversário, que não tem jogadores no app, só três botões: ⚽ Gol, ↩️ Gol contra (vira gol nosso) e 🟥 Vermelho. Os lances podem ser corrigidos como na pelada (no lance do adversário, escolhe-se "Adversário").
 - Ranking do time, separado da pelada: filtro por ano (ou Tudo) e as abas Time (pontos, jogos, vitórias, empates, derrotas, gols pró e contra, saldo, aproveitamento, gols por jogo, os últimos 5 resultados e os cartões do time e dos adversários), Artilharia, Garçom, Assiduidade (jogos, % dos jogos do time e aproveitamento de cada jogador) e Cartões (ordem: mais vermelhos, depois mais amarelos e depois a média de cartões por jogo). Entram todos os jogadores do time; amistosos não contam. Embaixo, a lista de jogos.
 
 ### Busca de campos (nova na 3.7.0)
@@ -156,7 +162,7 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - Tocar num horário abre a página do campo já com o pedido pronto (dia, horário, avulso ou mensalista; para quem está logado, nome e WhatsApp já preenchidos), com "Voltar à busca". Botões "Ver página do campo" e "Como chegar".
 - Quando não encontra nada, um aviso amigável com sugestões e os convites "Organize sua pelada no DAZUM" e "Tem um campo ou quadra?" (que também ficam no fim da página).
 - Entradas: tela de entrada ("Buscar campos e horários (sem conta)"), tela inicial, menu ☰ do grupo ("Buscar campo", já com o dia, o horário e o tipo do grupo) e o rodapé da página de cada campo.
-- Ajustes do campo: "Aparecer na busca de campos do DAZUM" e "Mostrar os preços" (vale para a página do campo e para a busca), ligados por padrão; bairro e localização no mapa, que sai sozinha ao salvar (se o bairro estiver vazio, ele também vem pelo endereço): pelo link do Google Maps (quando ele traz o ponto) ou pelo endereço, bairro e cidade (OpenStreetMap). Se o endereço não for achado, o campo aparece na busca, mas fora do mapa.
+- Ajustes do campo: "Aparecer na busca de campos do DAZUM" e "Mostrar os preços" (vale para a página do campo e para a busca), ligados por padrão; bairro e localização no mapa, que sai sozinha ao salvar (também quando o link do Maps muda; botão "Atualizar o ponto pelo endereço"; se o bairro estiver vazio, ele também vem pelo endereço): pelo link do Google Maps (quando ele traz o ponto) ou pelo endereço, bairro e cidade (OpenStreetMap). Se o endereço não for achado, o campo aparece na busca, mas fora do mapa.
 - Estrutura do campo: vestiário, bar, estacionamento e churrasqueira. Características de cada quadra (Quadras → Editar), conforme o tipo: Futsal (coberta, iluminação, replay, placar eletrônico, arquibancada e piso de taco, emborrachado ou concreto), Society (coberta, iluminação, replay, placar eletrônico) e Campo (iluminação, replay, placar eletrônico, arquibancada). Aparecem na página do campo, ao lado do nome de cada quadra, e na busca.
 
 ### Painel do dono (novo na 3.0.0)
@@ -175,7 +181,14 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 - "Já paguei" pelo PIX do grupo, com botão para copiar a chave e confirmação do tesoureiro.
 - Tesoureiros: com pelo menos um tesoureiro no grupo, só os tesoureiros fazem lançamentos e confirmam pagamentos (todos com o mesmo acesso e todos recebem os avisos); administradores que não são tesoureiros só visualizam. Sem tesoureiro, os administradores cuidam do financeiro.
 - Caixa do grupo com entradas, despesas e extrato; os jogadores veem o saldo se o grupo permitir.
-- Acompanhamento por mês, com os jogadores separados em Mensalistas, Avulsos e Outros, e filtro Em aberto / Quitados / Todos. Em "Tudo em aberto", quem deve mais de um mês aparece com o número de meses.
+- Tela nova (4.1.0), em quatro abas para tesoureiros e administradores:
+  - **Resumo:** o saldo do caixa em destaque, com "＋ Entrada" e "－ Saída"; os quadros A receber e A pagar; "Para confirmar" (os "Já paguei", com Confirmar e Não recebi); as mensalidades dos últimos meses em linhas ("9 de 13 pagas", com barra); "Em aberto agora" por pessoa, somando todos os meses; e as contas a pagar, com "Pagar" (ou "Recebi", no que entra sem jogador).
+  - **Mensalidades:** a lista de meses; tocando no mês, cada jogador com foto, posição e um interruptor "Pago", que dá baixa em um toque com o valor da mensalidade. Um aviso "Desfazer" aparece por alguns segundos, e tocar de novo no interruptor (dois toques) desfaz. Filtros Todos / Em aberto / Pagas e "Compartilhar lista no WhatsApp". Quem informou pagamento aparece em destaque com "Confirmar"; quem deve outros meses mostra quanto.
+  - **Jogador:** tocando no nome, todas as cobranças em aberto dele, de qualquer mês, cada uma com "Dar baixa" (valor editável) ou cancelar; "Dar baixa em tudo", "Cobrar no WhatsApp" (mensagem pronta com as pendências e o PIX), "Nova cobrança" e o histórico.
+  - **Extrato:** o que entrou e saiu no mês, separado por dia, com "Nova saída" e "Nova entrada"; tocar num lançamento permite desfazer o pagamento ou excluir a entrada/saída avulsa.
+  - **Ajustes:** nova cobrança para um jogador, isenções e as configurações de sempre (valores, multas, PIX).
+- Jogador (sem gestão do financeiro): uma tela só com o que deve, cada cobrança com "Já paguei", o PIX do grupo com "Copiar", o histórico e, se o grupo deixar, o caixa. Tesoureiro ou administrador com algo em aberto vê "Você tem R$ X em aberto" no Resumo.
+- Acompanhamento por mês pela aba Mensalidades (antes: lista por mês separada em Mensalistas, Avulsos e Outros). Em "Tudo em aberto", quem deve mais de um mês aparece com o número de meses.
 - Multas opcionais: por atraso, por desistência depois do prazo e por falta (só mensalistas).
 - Mensalidade que vence antes da pelada: o mensalista vê um alerta ao confirmar; se no dia do jogo ainda estiver em aberto, ele recebe um aviso, os administradores recebem a lista e a etiqueta "mensalidade atrasada" aparece na lista da pelada (ninguém sai da lista automaticamente).
 - Pagamento antecipado do avulso (opcional por grupo): a cobrança do jogo é gerada quando o administrador libera a vaga, e a vaga só fica garantida com o pagamento confirmado.
@@ -185,6 +198,19 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 4.1.0 · 02/01/2027
+**Novidades**
+- Financeiro novo, mais simples para o tesoureiro: Resumo com o saldo em destaque e o que fazer agora (confirmar "Já paguei", quem está em aberto, contas a pagar), Mensalidades por mês com interruptor "Pago" (baixa em um toque, com Desfazer), tela do jogador com todas as cobranças em aberto de qualquer mês, Extrato por dia e Ajustes. O jogador vê uma tela só com o que deve, o PIX e o "Já paguei".
+- Times: sigla (ex.: PSG) nos botões e no placar; responsável pelo time; nome único entre os times; agenda em calendário (mês e ano) com os dias livres; valor do jogo "Dividido"; taxa de jogo no financeiro só depois do jogo, como "Taxa de jogo · adversário"; cronômetro do ao vivo por tempos (pausar, encerrar o 1º tempo, iniciar o 2º) com o minuto de cada lance.
+- Meu perfil: "Mostrar meu WhatsApp para outros times" (para o responsável de um time; ligado por padrão).
+
+**Ajustes**
+- Grupo criado como Campo já vem com 10 jogadores de linha (Futsal 4, Society 6).
+- Ajustes do time sem as opções de sorteio; "Encerrar jogo" no fim da aba Jogo; mando Casa / Fora / Neutro.
+- Ranking do time: o quadro "Aproveitamento" não vaza mais o texto.
+- Campo: o ponto no mapa é recalculado também quando o link do Google Maps muda, e há o botão "Atualizar o ponto pelo endereço".
+- **Precisa rodar o SQL dazum-4.1.0.sql.** Cobranças de jogos ainda não realizados (sem pagamento) saem do financeiro e voltam sozinhas depois do jogo. Se já houver dois times com o mesmo nome, o mais novo ganha um número no fim (ex.: "(2)"), para você renomear.
 
 ### 4.0.2 · 01/01/2027
 **Correções**
