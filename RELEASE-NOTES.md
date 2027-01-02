@@ -4,7 +4,7 @@ Documento oficial de funções e versões do app. **Atualizado a cada nova vers�
 A versão instalada aparece no rodapé da tela inicial ("DAZUM · versão X").
 Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 = protótipo antigo, 1 = app na nuvem até a 1.24.1, 2 = relançamento como DAZUM APP, com a identidade nova, 3 = o app passa a atender também os campos, 4 = times completos, além das peladas), o do meio quando há funções novas e o último em correções e ajustes pequenos. Até a 1.13.0 as versões tinham códigos de fase (ex.: 2C.10), que aparecem entre parênteses.
 
-**Versão atual: 4.1.0 (02/01/2027)**
+**Versão atual: 4.1.2 (02/01/2027)**
 
 ---
 
@@ -198,6 +198,16 @@ Numeração MAJOR.MINOR.PATCH: o primeiro número muda em mudanças grandes (0 =
 ---
 
 ## 2. Histórico de versões
+
+### 4.1.2 · 02/01/2027
+**Correções**
+- A tela inicial voltou a carregar os grupos: a consulta dos grupos passa a dizer ao Supabase exatamente qual ligação usar entre grupos e jogadores (o erro "Sem conexão com a nuvem" da 4.1.0 continuava mesmo depois da 4.1.1).
+- Só app (sem SQL).
+
+### 4.1.1 · 02/01/2027
+**Correções**
+- Depois da 4.1.0, o app não carregava os grupos e mostrava "Sem conexão com a nuvem". A ligação nova entre o time e o responsável confundia a consulta dos grupos; ela saiu (a regra do responsável continua valendo).
+- Só banco (dazum-4.1.1.sql); o app continua mostrando 4.1.0 no rodapé.
 
 ### 4.1.0 · 02/01/2027
 **Novidades**

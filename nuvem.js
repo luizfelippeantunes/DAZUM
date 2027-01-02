@@ -200,7 +200,7 @@ const NTF_ICO = {pedido: 'jog', aviso: 'pel', avaliacao_adm: 'pel', churrasco: '
 const ntfUnread = () => (N.ntf || []).filter(x => !x.read_at).length;
 const ago = ts => { const m = Math.round((Date.now() - new Date(ts).getTime()) / 60000); if (m < 1) return 'agora'; if (m < 60) return 'há ' + m + ' min'; const h = Math.round(m / 60); if (h < 24) return 'há ' + h + ' h'; if (h < 48) return 'ontem'; return dmy(ts); };
 async function loadGroups() {
-  const r = await N.sb.from('group_members').select('*,groups(name,crest_path,field_type,kind,category)').eq('user_id', N.uid);
+  const r = await N.sb.from('group_members').select('*,groups!group_members_group_id_fkey(name,crest_path,field_type,kind,category)').eq('user_id', N.uid);
   if (r.error) throw r.error;
   N.groups = (r.data || []).filter(x => x.groups).sort((a, b) => a.groups.name.localeCompare(b.groups.name, 'pt-BR'));
   N.pendG = {}; N.liveG = {};
@@ -5293,7 +5293,7 @@ window.NV = {
     return null;
   },
   home: homeBlock,
-  ver: '4.1.0',
+  ver: '4.1.2',
   _img: () => N.timg ? N.timg.blob.size : 0,
   _imgB64: async () => N.timg ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(N.timg.blob); }) : '',
   uid: () => N.uid,
